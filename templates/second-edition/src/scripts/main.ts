@@ -1,7 +1,12 @@
-document.querySelectorAll("[data-open]").forEach((trigger) => {
-  const panel = document.getElementById(trigger.dataset.open);
+export {};
+
+document.querySelectorAll<HTMLAnchorElement>("[data-open]").forEach((trigger) => {
+  const id = trigger.dataset.open;
+  if (!id || typeof HTMLDialogElement === "undefined") return;
+  const panel = document.getElementById(id);
   trigger.addEventListener("click", (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !panel?.showModal) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!(panel instanceof HTMLDialogElement) || typeof panel.showModal !== "function") return;
     event.preventDefault();
     panel.showModal();
     panel.scrollTop = 0;
@@ -9,7 +14,7 @@ document.querySelectorAll("[data-open]").forEach((trigger) => {
   });
 });
 document.querySelectorAll("dialog").forEach((panel) => {
-  panel.querySelector("[data-close]").addEventListener("click", () => panel.close());
+  panel.querySelector("[data-close]")?.addEventListener("click", () => panel.close());
   panel.addEventListener("click", (event) => {
     const b = panel.getBoundingClientRect();
     if (
@@ -24,13 +29,13 @@ document.querySelectorAll("dialog").forEach((panel) => {
 });
 
 // Scope the reading preference to this tab and portfolio, including permanent pages.
-const tools = [...document.querySelectorAll(".size")];
+const tools = [...document.querySelectorAll<HTMLButtonElement>(".size")];
 const key = "edition-size:" + location.pathname.split("/essays/")[0].replace(/\/$/, "");
 let large = false;
-function applySize(next) {
+function applySize(next: boolean) {
   large = next;
   for (const button of tools) {
-    button.closest("dialog,.reader").querySelector("article").classList.toggle("large", large);
+    button.closest("dialog,.reader")?.querySelector("article")?.classList.toggle("large", large);
     button.setAttribute("aria-pressed", String(large));
     button.textContent = large ? "Standard text" : "Larger text";
   }
@@ -56,18 +61,20 @@ for (const button of tools) {
   button.hidden = false;
 }
 document.querySelectorAll("dialog").forEach((reader) => {
-  const bar = reader.querySelector(".progress");
-  function progress() {
+  const bar = reader.querySelector<HTMLElement>(".progress");
+  const article = reader.querySelector("article");
+  if (!bar || !article) return;
+  const progress = () => {
     const available = reader.scrollHeight - reader.clientHeight;
     bar.hidden = available <= 1;
     bar.style.transform = "scaleX(" + (available > 0 ? reader.scrollTop / available : 1) + ")";
-  }
+  };
   reader.addEventListener("scroll", progress);
-  new ResizeObserver(progress).observe(reader.querySelector("article"));
+  new ResizeObserver(progress).observe(article);
 });
 
 // Align the opening reader to the actual cover bounds, including a scrolled row.
-function unfold(trigger, panel) {
+function unfold(trigger: HTMLAnchorElement, panel: HTMLDialogElement) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const jacket = trigger.querySelector(".jacket");
   if (!jacket) {

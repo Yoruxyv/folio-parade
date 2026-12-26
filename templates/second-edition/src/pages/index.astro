@@ -16,6 +16,8 @@ const words = lead.title.trim().split(/\s+/);
 const lastWord = words.pop();
 const url = (slug: string) => import.meta.env.BASE_URL + "essays/" + slug + "/";
 import { asset } from "../asset";
+type Illustration = { image: string; alt?: string };
+const { cover, authorArt }: { cover?: Illustration; authorArt?: Illustration } = profile;
 const opening = lead.paragraphs[0]?.trim() || "";
 // Prefer the author's deck. A long first paragraph should not eclipse the reading link.
 const end = opening.search(/[.!?…](?:\s|$)/);
@@ -99,10 +101,10 @@ const excerpt =
           Continue reading &nbsp; →
         </a>
       </section>
-      {asset(profile.cover?.image) && (
-        <img class="lead" src={asset(profile.cover.image)} alt={profile.cover.alt} />
+      {asset(cover?.image) && (
+        <img class="lead" src={asset(cover?.image)} alt={cover?.alt ?? ""} />
       )}
-      {!asset(profile.cover?.image) && !archive.length && (
+      {!asset(cover?.image) && !archive.length && (
         <div class="volume lone" aria-hidden="true">
           <Jacket essay={lead} i={0} />
         </div>
@@ -165,13 +167,13 @@ const excerpt =
       </section>
     )}
     <section id="author">
-      {asset(profile.authorArt?.image) && (
+      {asset(authorArt?.image) && (
         <img
           width="621"
           height="621"
           loading="lazy"
-          src={asset(profile.authorArt.image)}
-          alt={profile.authorArt.alt}
+          src={asset(authorArt?.image)}
+          alt={authorArt?.alt ?? ""}
         />
       )}
       <div>
@@ -204,5 +206,5 @@ const excerpt =
     </dialog>
   ))}
 
-  <script src="../scripts/main.js"></script>
+  <script src="../scripts/main.ts"></script>
 </Page>
