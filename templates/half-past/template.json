@@ -1,0 +1,17 @@
+{
+  "name": "Half Past",
+  "number": 17,
+  "category": "Cafés & restaurants",
+  "description": "Turn a morning bakery into an evening kitchen. Each branch has its own menu, hours, prices and printable page.",
+  "focus": "Menus by service",
+  "title": "Café and restaurant website",
+  "audience": "Independent cafés, bakeries and neighbourhood restaurants",
+  "needs": "A location, opening hours, currency and one menu. Food photography is optional.",
+  "file": "menus.ts",
+  "example": "Start with one all-day menu and a few house favourites. Add a second service when supper has a different menu. Share the supper link with returning diners.",
+  "mobile": "A compact sign and service switch lead into a photograph and the price list. Each branch links directly to its own menu.",
+  "related": [
+    "trestle",
+    "jam-parade"
+  ]
+}

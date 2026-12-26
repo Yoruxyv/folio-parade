@@ -1,10 +1,10 @@
-[![Folio Parade. Ten free Astro portfolio templates with a notebook, a print rack, an engineering model, an essay archive and a photo viewer.](showcase/public/folio-parade.jpg)](https://templates.yoruxyv.dev/)
+[![Folio Parade. Free Astro website templates with a notebook, a print rack, an engineering model, an essay archive and a photo viewer.](showcase/public/folio-parade.jpg)](https://templates.yoruxyv.dev/)
 
-# Folio Parade · Astro portfolio templates
+# Folio Parade · Free Astro website templates
 
-**Ten independent portfolios.** Pick one for the work you make, download its source and edit two data files. Each builds to a static site with local fonts. No account required.
+**Thirteen free Astro websites for creatives, professionals and independent businesses.** Pick a template, download its source and edit two data files. Each builds to a static site with local fonts. No account required.
 
-[**Try all ten**](https://templates.yoruxyv.dev/) · [Run one locally](#run-one-portfolio) · [Every layout](#desktop-and-phone) · [License](#license-and-example-content)
+[**Try all thirteen**](https://templates.yoruxyv.dev/) · [Run one locally](#run-one-template) · [Every layout](#desktop-and-phone) · [License](#license-and-example-content)
 
 ## Which template should I choose?
 
@@ -20,13 +20,18 @@
 | Built spaces, plans and project notes | [Sill](https://templates.yoruxyv.dev/portfolios/sill/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/sill.zip) |
 | Essays to read from start to finish | [Second Edition](https://templates.yoruxyv.dev/portfolios/second-edition/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/second-edition.zip) |
 | Papers to find, cite and share | [Estuary](https://templates.yoruxyv.dev/portfolios/estuary/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/estuary.zip) |
+| Live type proofs | [Counterform](https://templates.yoruxyv.dev/portfolios/counterform/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/counterform.zip) |
+| Menus by service | [Half Past](https://templates.yoruxyv.dev/portfolios/half-past/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/half-past.zip) |
+| Furniture & fit | [Trestle](https://templates.yoruxyv.dev/portfolios/trestle/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/trestle.zip) |
+
+Catalogue numbers are permanent. The available entries continue with 11, 17 and 19. Each of these three starters includes `npm run check` for strict Astro and TypeScript diagnostics.
 
 <a href="https://templates.yoruxyv.dev/templates/looseleaf/"><img src="docs/motion/looseleaf.webp" width="49%" alt="Looseleaf opens the notebook into a printable résumé"></a>
 <a href="https://templates.yoruxyv.dev/templates/jam-parade/"><img src="docs/motion/jam-parade.webp" width="49%" alt="Pippa skates across the Jam Parade print rack as the selection changes"></a>
 
 Try [opening the résumé](https://templates.yoruxyv.dev/templates/looseleaf/), [sending Pippa skating](https://templates.yoruxyv.dev/templates/jam-parade/), [taking apart a project](https://templates.yoruxyv.dev/templates/bitfield/) or [opening a book](https://templates.yoruxyv.dev/templates/second-edition/).
 
-## Run one portfolio
+## Run one template
 
 Install Node.js 24 LTS. Extract a ZIP and open the folder with `package.json` in a terminal. From a clone of this repository, start in a folder such as `templates/looseleaf/`.
 
@@ -35,7 +40,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address Astro prints. Edit `src/data/profile.ts`, then the work file in that same folder. Keep one example as a guide, remove unused entries and replace any media under `public/assets/`. Each starter’s README lists optional fields and a quick check for its main interaction.
+Open the local address Astro prints. Edit `src/data/profile.ts`, then the content file in that same folder. Keep one example as a guide, remove unused entries and replace any media under `public/assets/`. Each starter’s README lists optional fields and a quick check for its main interaction.
 
 ### What happens with just one project?
 
@@ -156,6 +161,33 @@ Give each publication a stable link, expandable abstract and copyable citation. 
 [**Live preview**](https://templates.yoruxyv.dev/templates/estuary/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/estuary.zip) · [Editing guide](templates/estuary) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/estuary/)
 
 
+### Counterform · Type & lettering
+
+Set a visitor’s word on a street sign, menu and receipt. Try a different weight or bring one application closer. One licensed webfont, a sample word, credits and licence details.
+
+<a href="https://templates.yoruxyv.dev/templates/counterform/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/counterform-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/counterform-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/counterform-1792.avif"><img src="showcase/public/previews/counterform.jpg" loading="lazy" width="76%" alt="Counterform desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/counterform-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/counterform-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/counterform-mobile-780.avif"><img src="showcase/public/previews/counterform-mobile.webp" loading="lazy" width="22%" alt="Counterform on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/counterform/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/counterform.zip) · [Editing guide](templates/counterform) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/counterform/)
+
+### Half Past · Cafés & restaurants
+
+Turn a morning bakery into an evening kitchen. Each branch has its own menu, hours, prices and printable page. A location, opening hours, currency and one menu. Food photography is optional.
+
+<a href="https://templates.yoruxyv.dev/templates/half-past/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/half-past-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/half-past-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/half-past-1792.avif"><img src="showcase/public/previews/half-past.jpg" loading="lazy" width="76%" alt="Half Past desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/half-past-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/half-past-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/half-past-mobile-780.avif"><img src="showcase/public/previews/half-past-mobile.webp" loading="lazy" width="22%" alt="Half Past on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/half-past/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/half-past.zip) · [Editing guide](templates/half-past) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/half-past/)
+
+### Trestle · Furniture & objects
+
+Compare a table’s closed and extended footprint on one scale. Carry the chosen size, material and finish into an enquiry. One piece, its material, verified dimensions and one named finish.
+
+<a href="https://templates.yoruxyv.dev/templates/trestle/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/trestle-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/trestle-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/trestle-1792.avif"><img src="showcase/public/previews/trestle.jpg" loading="lazy" width="76%" alt="Trestle desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/trestle-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/trestle-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/trestle-mobile-780.avif"><img src="showcase/public/previews/trestle-mobile.webp" loading="lazy" width="22%" alt="Trestle on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/trestle/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/trestle.zip) · [Editing guide](templates/trestle) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/trestle/)
+
 If you’d like to come back when your next project is ready, star the repository.
 
 ## Preview the collection
@@ -181,7 +213,7 @@ Existing shell variables take precedence. For a fork, set both URLs to your own 
 
 ### Refresh the HiDPI screenshots
 
-The gallery reads `templates/*/template.json`. For each changed portfolio, open `/demos/<slug>/` on the local preview server. Capture the first viewport as a PNG at device scale with reduced motion, after fonts and visible images have loaded. Use the template folder name for `<slug>`.
+The gallery reads `templates/*/template.json`. For each changed template, open `/demos/<slug>/` on the local preview server. Capture the first viewport as a PNG at device scale with reduced motion, after fonts and visible images have loaded. Use the template folder name for `<slug>`.
 
 | View | CSS viewport | Device scale | Captured pixels | AVIF widths in pixels |
 | --- | --- | --- | --- | --- |

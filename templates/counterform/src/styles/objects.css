@@ -1,0 +1,452 @@
+#measure,
+[data-proof] {
+  font:
+    var(--weight) 100px/1.08 Specimen,
+    Arial,
+    sans-serif;
+  font-kerning: normal;
+  font-optical-sizing: none;
+  font-synthesis: none;
+  letter-spacing: -0.008em;
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+#measure {
+  position: fixed;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  width: max-content;
+  white-space: pre;
+  visibility: hidden;
+}
+.line {
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+}
+[data-proof] {
+  font-size: clamp(16px, var(--fit, 32cqi), 53cqi);
+  display: block;
+  position: relative;
+  left: -0.009em;
+  line-height: 1.06;
+}
+.proofs {
+  display: grid;
+  grid-template-columns: minmax(0, 2.36fr) minmax(0, 1.06fr) minmax(0, 0.9fr);
+  min-height: clamp(390px, 36.4vw, 780px);
+  --time: 530ms;
+  position: relative;
+  overflow: clip;
+}
+.proofs[data-mode="near"] {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 2fr) minmax(0, 1fr);
+}
+.proofs[data-mode="fine"] {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) minmax(0, 1.88fr);
+}
+.proofs section {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: inline-size;
+  position: relative;
+  text-align: center;
+  isolation: isolate;
+}
+.proofs:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.19;
+  background-image: radial-gradient(#25120028 .5px, transparent .7px);
+  background-size: 3px 3px;
+}
+.tint {
+  display: none;
+}
+@media (min-width: 741px) {
+  .proofs {
+    background: #dc3922;
+  }
+  .proofs .tint {
+    display: block;
+  }
+  .proofs .street,
+  .gold {
+    grid-area: 1/1;
+  }
+  .proofs .table {
+    grid-area: 1/2;
+  }
+  .proofs .slip,
+  .grey {
+    grid-area: 1/3;
+  }
+  .proofs section {
+    z-index: 1;
+  }
+  .proofs .street,
+  .proofs .table,
+  .proofs .slip {
+    background: none;
+    box-shadow: none;
+  }
+  .gold {
+    transform-origin: left;
+  }
+  .grey {
+    transform-origin: right;
+  }
+}
+.street,
+.gold {
+  background: #f5bd17;
+  box-shadow: inset 0 0 56px #a3610321;
+}
+.plate {
+  width: 94%;
+  margin-block: 3cqi;
+  border: 2px solid currentColor;
+  outline: 1px solid;
+  outline-offset: 4px;
+  border-radius: 10px;
+  padding: 4.2cqi 5cqi 5.5cqi;
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  align-items: center;
+  grid-template-rows: auto 1fr auto;
+  min-height: calc(100% - 6cqi);
+  align-self: stretch;
+}
+.flag,
+.base,
+.headnote,
+.courses p,
+.ledger p {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1cqi;
+}
+.flag {
+  justify-content: center;
+  font-size: 3.8cqi;
+  letter-spacing: -0.03em;
+  font-weight: 780;
+  line-height: 1;
+  gap: 2.8cqi;
+}
+.flag span {
+  flex: 1;
+  text-align: left;
+}
+.flag span:first-child {
+  text-align: right;
+}
+.flower {
+  width: 7cqi;
+  height: 7cqi;
+}
+.base {
+  padding-top: 2.5cqi;
+  border-top: 2px solid;
+  line-height: 1;
+  font:
+    400 max(10px, 2cqi)/1.1 Tape,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.095em;
+}
+.plate i {
+  position: absolute;
+  width: clamp(6px, 1.42cqi, 14px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(
+    135deg,
+    #eee1bd 15%,
+    #a8a18c 43%,
+    #3d392f 45%,
+    #302a22 53%,
+    #c3bdb0 56%,
+    #d9cfae 72%,
+    #7d7867
+  );
+  box-shadow:
+    1px 2px 3px #68450199,
+    0 0 0 0.6px #17100580;
+}
+.plate i:nth-child(1) {
+  top: 2.1cqi;
+  left: 2.1cqi;
+}
+.plate i:nth-child(2) {
+  top: 2.1cqi;
+  right: 2.1cqi;
+  transform: rotate(70deg);
+}
+.plate i:nth-child(3) {
+  bottom: 2.1cqi;
+  left: 2.1cqi;
+  transform: rotate(-28deg);
+}
+.plate i:nth-child(4) {
+  bottom: 2.1cqi;
+  right: 2.1cqi;
+}
+.table {
+  background: #dc3922;
+  color: #802017;
+  padding-block: 25px;
+}
+.bill,
+.paper {
+  position: relative;
+  box-shadow:
+    0 1px 1px #3714006b,
+    2px 5px 8px -3px #38190055,
+    12px 24px 32px -6px #2307003b;
+  transition: transform var(--time) cubic-bezier(0.23, 0.78, 0.13, 1);
+}
+.bill {
+  width: 75%;
+  max-width: clamp(240px, 25vw, 510px);
+  background: #fff4d5;
+  transform: rotate(-7deg);
+  padding: 5.5%;
+  container-type: inline-size;
+  border: 1px solid #f8eed7;
+  outline: 1px solid #962f1d;
+  outline-offset: -8px;
+}
+.headnote,
+.bill .tiny {
+  font:
+    400 max(9px, 4.6cqi)/1.2 Tape,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.bill .line {
+  margin-block: 8cqi 2cqi;
+}
+.courses {
+  font:
+    550 max(12px, 6.2cqi)/1.95 Specimen,
+    Georgia,
+    serif;
+  border-block: 1px solid;
+  margin-block: 10cqi;
+  padding: 4.5cqi 0;
+}
+.bill .flower {
+  width: 16cqi;
+  height: 16cqi;
+}
+[data-mode="near"] .bill,
+[data-mode="fine"] .paper {
+  transform: rotate(0);
+}
+.slip,
+.grey {
+  background: #bcbab0;
+  padding-block: 24px;
+}
+.paper {
+  background: #fffef2;
+  color: #2b2b29;
+  transform: rotate(6deg);
+  width: 72%;
+  max-width: clamp(210px, 20vw, 440px);
+  padding: 8% 5%;
+  container-type: inline-size;
+}
+.paper:before,
+.paper:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 6px;
+  background:
+    linear-gradient(135deg, #fffef2 4px, transparent 0) 0 0 /8px 6px repeat-x,
+    linear-gradient(-135deg, #fffef2 4px, transparent 0) 0 0 /8px 6px repeat-x;
+  top: calc(100% - 0.5px);
+}
+.paper:before {
+  transform: rotate(180deg);
+  top: auto;
+  bottom: calc(100% - 0.5px);
+}
+.paper .flower {
+  width: 18cqi;
+  height: 18cqi;
+}
+.paper .line {
+  width: 84%;
+  margin: 4cqi auto;
+}
+.paper .tiny,
+.ledger,
+.thanks {
+  font:
+    400 max(9px, 5.9cqi)/1.5 Tape,
+    monospace;
+  text-transform: uppercase;
+}
+.ledger {
+  border-block: 1px dashed;
+  margin-top: 8cqi;
+  padding-block: 3.5cqi;
+}
+.ledger p:first-child {
+  margin-bottom: 5cqi;
+}
+.ledger p:last-child {
+  border-top: 1px dashed;
+  padding-top: 3cqi;
+  margin-top: 4cqi;
+}
+.barcode {
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2px,
+    transparent 2px 3px,
+    currentColor 3px 4px,
+    transparent 4px 6px,
+    currentColor 6px 9px,
+    transparent 9px 12px,
+    currentColor 12px 13px,
+    transparent 13px 16px,
+    currentColor 16px 18px,
+    transparent 18px 19px
+  );
+  height: 10cqi;
+  margin: 9cqi 4cqi 4cqi;
+}
+.proofs.long .paper,
+.proofs.long .bill {
+  transform: none;
+}
+@media (max-width: 920px) {
+  .proofs {
+    min-height: 350px;
+  }
+  .bill {
+    width: 82%;
+    outline-offset: -4px;
+  }
+  .ledger,
+  .paper .tiny,
+  .thanks {
+    font-size: max(9px, 5.5cqi);
+  }
+  .flag {
+    font-size: max(15px, 4cqi);
+  }
+  .base {
+    letter-spacing: 0;
+  }
+  .bill,
+  .paper {
+    padding: 5%;
+  }
+  .plate {
+    padding: 7cqi;
+  }
+}
+@media (max-width: 740px) {
+  .proofs[data-mode] {
+    display: grid;
+    min-height: auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .proofs section {
+    padding-block: 20px;
+    min-height: 245px;
+  }
+  .proofs .street {
+    padding: 0;
+  }
+  [data-mode="far"] .street,
+  [data-mode="near"] .table,
+  [data-mode="fine"] .slip {
+    order: -1;
+    grid-column: 1/-1;
+    min-height: clamp(245px, 64vw, 390px);
+  }
+  .plate {
+    padding: 6cqi;
+    min-height: 0;
+    width: 91%;
+    margin-block: 4.5cqi;
+  }
+  .flag {
+    font-size: max(13px, 4.2cqi);
+  }
+  .base {
+    font-size: max(8px, 2.8cqi);
+  }
+  .bill {
+    width: 76%;
+  }
+  .paper {
+    width: 67%;
+  }
+  .bill .line {
+    margin: 5cqi auto 2cqi;
+  }
+  .bill,
+  .paper {
+    padding: 6%;
+  }
+  .bill .tiny,
+  .headnote,
+  .ledger,
+  .paper .tiny,
+  .thanks {
+    font-size: max(8px, 4.5cqi);
+  }
+  .courses {
+    font-size: max(10px, 5.5cqi);
+    line-height: 1.75;
+  }
+  .bill,
+  .paper {
+    max-width: 300px;
+  }
+  .proofs[data-mode="near"] .bill,
+  .proofs[data-mode="fine"] .paper {
+    padding: 20px;
+  }
+  .long section {
+    min-height: auto;
+  }
+  .plate i {
+    width: 5px;
+  }
+}
+@media (max-width: 365px) {
+  .bill {
+    width: 86%;
+  }
+  .bill,
+  .paper {
+    transform: none;
+  }
+  .plate {
+    padding: 7cqi;
+  }
+  .base {
+    font-size: 8px;
+  }
+}

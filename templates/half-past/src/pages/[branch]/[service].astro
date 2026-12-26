@@ -1,0 +1,15 @@
+---
+import Cafe from "../../components/Cafe.astro";
+import { scenes, type Scene } from "../../menu";
+export function getStaticPaths() {
+  return scenes.map((current) => ({
+    params: { branch: current.b.id, service: current.s.id },
+    props: { current },
+  }));
+}
+interface Props {
+  current: Scene;
+}
+---
+
+<Cafe current={Astro.props.current} />

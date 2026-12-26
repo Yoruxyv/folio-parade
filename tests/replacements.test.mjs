@@ -89,6 +89,9 @@ async function layout(page) {
 }
 
 const absent = {
+  "half-past": ".service a, .place summary, .pastry img",
+  counterform: "#weight, details, img",
+  trestle: "figure, .states, .sizes, a.finish, details",
   looseleaf: "#campus,[aria-controls=campus],.record nav",
   daymark: "[data-select],.meadow,.local,.cover,#about",
   estuary: "#field, .lagoon, .tide, a[href='#field'], figure",
@@ -131,6 +134,21 @@ for (const slug of Object.keys(cases)) {
       await page.setViewportSize({ width: 390, height: 844 });
     }
     switch (slug) {
+      case "half-past": {
+        const price = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR" }).format(27000);
+        assert.equal((await page.locator(".dish dd").first().textContent()).trim(), price);
+        assert.match(await page.locator(".letterpress").innerText(), /Sourdough/i);
+        break;
+      }
+      case "counterform": {
+        assert.equal(await page.locator("#word").inputValue(), "Médan");
+        assert.equal(await page.locator("[data-proof]").count(), 3);
+        break;
+      }
+      case "trestle": {
+        assert.match(await page.locator(".summary").innerText(), /Length 900 mm, depth 330 mm, height 410 mm/);
+        break;
+      }
       case "looseleaf": {
         await page.locator("#resume").press("Enter");
         assert.equal(await page.locator(".record section:visible").count(), 1);

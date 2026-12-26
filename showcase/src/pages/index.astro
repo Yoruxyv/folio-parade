@@ -5,11 +5,11 @@ import { catalog } from "../catalog";
 const pad = (n: number) => String(n).padStart(2, "0");
 const first = catalog[0].slug;
 ---
-<Layout title="10 free Astro portfolio templates | Folio Parade"
-  description="Choose a free Astro portfolio by the work you want to show. Try ten live demos, compare desktop and phone layouts and download one independent starter.">
+<Layout title={catalog.length + " free Astro website templates | Folio Parade"}
+  description="Free Astro website templates for creatives, professionals and independent businesses. Try live demos, compare phone and desktop layouts and download individual starters.">
   <div class="intro">
-    <h1>Ten free Astro <em>portfolios.</em></h1>
-    <p>Pick one for the work you make. <br/>Edit two data files. Publish a static site.</p>
+    <h1>{catalog.length} free Astro <em>templates.</em></h1>
+    <p>For creatives, professionals and independent businesses. <br/>Edit two data files. Publish a static site.</p>
   </div>
   <div hidden class="collection">
     <div class="index" role="group" aria-label="Choose a template">
@@ -68,7 +68,7 @@ const first = catalog[0].slug;
             <a class="cover" href={"/templates/" + item.slug + "/"} aria-label={"Open live preview of " + item.name}>
               <PreviewImage
                 slug={item.slug}
-                alt={item.name + " desktop portfolio screenshot"}
+                alt={item.name + " desktop website screenshot"}
                 sizes="(max-width: 500px) calc(100vw - 40px), (max-width: 860px) 92vw, (max-width: 1000px) calc(60.64vw - 16px), (max-width: 1143px) calc(88vw - 350px), min(58.08vw, 884px)"
                 eager={i === 0}
                 priority={i === 0}
@@ -76,7 +76,7 @@ const first = catalog[0].slug;
               <PreviewImage
                 phone
                 slug={item.slug}
-                alt={item.name + " phone portfolio screenshot"}
+                alt={item.name + " phone website screenshot"}
                 sizes="(max-width: 430px) calc(100vw - 40px), 390px"
               />
             </a>
@@ -114,7 +114,7 @@ const first = catalog[0].slug;
       <p>Install Node.js 24 LTS. Extract one ZIP, then open a terminal in the folder containing <code>package.json</code>.</p>
     </div>
     <pre>npm ci<br/>npm run dev</pre>
-    <p>Open the local URL. Replace the profile and one work entry under <code>src/data/</code>. Each starter’s README explains its optional fields.</p>
+    <p>Open the local URL. Edit the profile and one example under <code>src/data/</code>. Each starter’s README explains its optional fields.</p>
     <p>Run <code>npm run build</code> and upload <code>dist/</code> to a static host. Keep the MIT and font notices. Replace the sample work with your own.</p>
   </section>
     <script>
@@ -168,7 +168,7 @@ const first = catalog[0].slug;
 .intro p,#choose>p,#start p{color:var(--muted);font-size:clamp(16px,1.25vw,19px)}
 .collection{display:grid;grid-template-columns:minmax(350px,34fr) minmax(0,66fr);gap:4vw;align-items:start}
 .index{border-bottom:1px solid var(--rule)}
-.entry{width:100%;border-top:1px solid var(--rule);gap:14px;padding:0 12px;min-height:clamp(48px,min(4.8vw,7svh),72px)}
+.entry{width:100%;border-top:1px solid var(--rule);gap:14px;padding:0 12px;min-height:clamp(48px,min(4.25vw,5.85svh),72px)}
 .entry strong{font-size:clamp(17px,1.44vw,22px);letter-spacing:-.04em}
 .entry small,.entry span{color:var(--muted)}
 .entry span{font-size:clamp(13px,1vw,15px);margin-left:auto;text-align:right}

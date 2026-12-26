@@ -1,0 +1,67 @@
+---
+interface Props {
+  night: boolean;
+  label: string;
+}
+const { night, label } = Astro.props;
+---
+
+<svg viewBox="0 0 160 160" class="seal" aria-hidden="true">
+  <defs>
+    <path id="curve" d="M 22,80 a 58,58 0 1 1 116,0 a 58,58 0 1 1 -116,0" />
+    <path id="lower-arc" d="M17 80 a63 63 0 0 0 126 0" />
+  </defs>
+  <path
+    fill="currentColor"
+    d={
+      Array.from({ length: 96 }, (_, i) => {
+        const t = (i * Math.PI) / 48;
+        const r = i % 2 === 0 ? 79 : 73;
+        return (
+          (i ? "L" : "M") +
+          (80 + r * Math.sin(t)) +
+          " " +
+          (80 + r * Math.cos(t))
+        );
+      }).join(" ") + "Z"
+    }
+  />
+  <g stroke="var(--sealInk)" stroke-linecap="round" fill="none">
+    <circle cx="80" cy="80" r="68" stroke-width="1.5" />
+    <circle cx="80" cy="80" r="49" />
+    <g stroke-width="2.6">
+      {night ? (
+        <>
+          <path d="M91 44c-22 7-23 48 17 49-8 27-49 28-59-4-7-25 11-47 42-45Z" />
+          <path d="m105 54 2 9 8 3-8 2-2 10-3-10-8-2 8-3zM54 80q5 5 9 0m-3 11q5 6 13 0" />
+        </>
+      ) : (
+        <>
+          {Array.from({ length: 16 }, (_, i) => (
+            <path
+              transform={"rotate(" + 22.5 * i + " 80 80)"}
+              d={i % 2 ? "M80 39v8" : "M80 36v11"}
+            />
+          ))}
+          <circle cx="80" cy="80" r="27.5" />
+          <path d="M68 88Q80 102 93 87m-27 3 4-4m21-1 4 4m-11-13q5-7 10 0" />
+          <ellipse cx="71" cy="75" rx="1.8" ry="4" fill="var(--sealInk)" />
+        </>
+      )}
+    </g>
+  </g>
+  <text
+    fill="var(--sealInk)"
+    font-size="10"
+    font-weight="800"
+    letter-spacing="2.1"
+    text-anchor="middle"
+  >
+    <textPath href="#curve" startOffset="25%">
+      {label.length > 19 ? "✦ ✦ ✦" : label.toUpperCase()}
+    </textPath>
+    <textPath href="#lower-arc" startOffset="50%">
+      ✦ {night ? "GOOD EVENING" : "GOOD MORNING"} ✦
+    </textPath>
+  </text>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "name": "Counterform",
+  "number": 11,
+  "category": "Type & lettering",
+  "description": "Set a visitor’s word on a street sign, menu and receipt. Try a different weight or bring one application closer.",
+  "focus": "Live type proofs",
+  "title": "Independent type specimen website",
+  "audience": "Type designers, lettering students and small foundries",
+  "needs": "One licensed webfont, a sample word, credits and licence details.",
+  "file": "families.ts",
+  "example": "Use one static regular cut for a student study. Credit its designer and identify the writing systems you actually tested. Add a weight range only for a variable file that supports it.",
+  "mobile": "The selected specimen moves above the other two. The word stays editable while the layout changes.",
+  "related": [
+    "overprint",
+    "half-past"
+  ]
+}

@@ -1,0 +1,194 @@
+---
+import { menus } from "../data/menus";
+import { profile } from "../data/profile";
+import { keyOf, base, type Scene } from "../menu";
+import Seal from "./Seal.astro";
+interface Props {
+  scene: Scene;
+}
+const { scene } = Astro.props;
+const { s, b, key, photo, prices, reviewed } = scene;
+const night = s.tone === "night";
+const title = [profile.name, b.title, s.label].join(" · ");
+---
+
+<main data-scene={key} data-tone={s.tone} data-name={title}>
+  <div class="awning" aria-hidden="true">
+    <i></i>
+  </div>
+  <header>
+    <div class="place">
+      <svg
+        width="18"
+        height="19"
+        viewBox="0 0 24 26"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.9"
+      >
+        <path d="M21 10c0 6-9 14-9 14S3 16 3 10a9 9 0 1 1 18 0Z" />
+        <circle cx="12" cy="10" r="3.1" />
+      </svg>
+      {menus.length > 1 ? (
+        <details>
+          <summary>
+            {b.title} <span aria-hidden="true">⌄</span>
+          </summary>
+          <div class="options">
+            {menus.map((branch) => {
+              const match = branch.services.find((x) => x.id === s.id);
+              const active = match ?? branch.services[0];
+              return (
+                <a
+                  data-switch={keyOf(branch, active)}
+                  aria-current={b === branch ? "location" : undefined}
+                  href={base + keyOf(branch, active) + "/"}
+                >
+                  <strong>{branch.title}</strong>
+                  <small>
+                    {match
+                      ? branch.address
+                      : active.label + " · " + active.hours}
+                  </small>
+                </a>
+              );
+            })}
+          </div>
+        </details>
+      ) : (
+        <span>{b.title}</span>
+      )}
+    </div>
+    <nav aria-label="Visit">
+      <a href="#visit">Find us ↗</a>
+      <button data-print hidden>
+        Print menu
+      </button>
+    </nav>
+  </header>
+  <div class="brand">
+    <h1
+      class:list={{ descenders: /[gjpqy]/.test(profile.name) }}
+      style={"--chars:" + Math.max(6, [...profile.name].length)}
+    >
+      {profile.name}
+    </h1>
+    <p>{profile.bio}</p>
+  </div>
+  {b.services.length === 1 ? (
+    <p class="service solo" tabindex="-1">
+      {s.label}
+    </p>
+  ) : (
+    <nav class="service" aria-label="Choose service">
+      {b.services.map((x) => (
+        <a
+          data-switch={keyOf(b, x)}
+          href={base + keyOf(b, x) + "/"}
+          aria-current={x.id === s.id ? "page" : undefined}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="19"
+            height="19"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            {x.tone === "day" ? (
+              <>
+                <circle cx="12" cy="12" r="5" />
+                <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+              </>
+            ) : (
+              <path d="M21 14A9.3 9.3 0 0 1 10 3a9.4 9.4 0 1 0 11 11Z" />
+            )}
+          </svg>
+          {x.label}
+        </a>
+      ))}
+    </nav>
+  )}
+  <div class="hours">
+    <span>{s.hours}</span>
+  </div>
+  <figure class:list={["pastry", { plain: !photo }]}>
+    {photo ? (
+      <picture>
+        {photo.thumbnail && (
+          <source
+            media="(max-width: 700px) and (max-resolution: 2dppx)"
+            srcset={photo.thumbnail}
+          />
+        )}
+        <img src={photo.src} alt={photo.alt} fetchpriority="high" />
+      </picture>
+    ) : (
+      <div class="letterpress">
+        <span>✦</span>
+        {s.sections[0].dishes[0].title}
+        <span>✦</span>
+      </div>
+    )}
+    <Seal night={night} label={profile.name} />
+    {photo && (
+      <figcaption>
+        <span>✦</span>
+        {photo.caption}
+      </figcaption>
+    )}
+  </figure>
+  <div class="list" id="dishes">
+    {s.sections.length > 3 && (
+      <nav class="jumps" aria-label="Menu sections">
+        {s.sections.map((a, i) => (
+          <a href={"#part-" + i}>{a.title}</a>
+        ))}
+      </nav>
+    )}
+    {s.sections.map((part, i) => (
+      <section id={"part-" + i}>
+        <h2>{part.title}</h2>
+        <dl>
+          {part.dishes.map((d) => (
+            <div class="dish">
+              <dt>
+                <strong>{d.title}</strong>
+              </dt>
+              <dd>
+                {typeof d.price === "number" ? prices.format(d.price) : d.price}
+              </dd>
+              {d.detail && <dd class="detail">{d.detail}</dd>}
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
+  </div>
+  <footer id="visit">
+    <h2>Visit {b.title}</h2>
+    <address>{b.address}</address>
+    <p>{b.opening}</p>
+    {b.exception && <p>{b.exception}</p>}
+    <nav aria-label="Contact">
+      {b.directions && (
+        <a href={b.directions} target="_blank" rel="noopener">
+          Directions ↗
+        </a>
+      )}
+      {s.destination && (
+        <a href={s.destination.url} rel="noopener">
+          {s.destination.label} ↗
+        </a>
+      )}
+      <a href={"mailto:" + profile.email}>{profile.email}</a>
+    </nav>
+    <p class="note">
+      Menu reviewed <time datetime={s.reviewed}>{reviewed}</time> · {b.currency}
+      {profile.demo ? " · Fictional café" : ""}
+    </p>
+  </footer>
+</main>

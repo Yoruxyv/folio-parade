@@ -5,6 +5,7 @@ import { projects } from "../templates/bitfield/src/data/projects.ts";
 import { test, before, after } from "node:test";
 import { chromium } from "playwright";
 import { unzipSync } from "fflate";
+import { registerFlagships } from "./flagships.mjs";
 import { serve } from "../showcase/preview.mjs";
 
 const slugs = readdirSync("templates", { withFileTypes: true })
@@ -904,6 +905,9 @@ test("Every static portfolio has real work and destinations with scripting disab
   t.after(() => p.close());
   p.setDefaultTimeout(3000);
   const checks = {
+    "half-past": { ".dish": 7, "#visit": 1, ".service a": 2 },
+    counterform: { "[data-proof]": 3, "#license": 1 },
+    trestle: { "svg#plan": 1, ".finish": 2, ".summary": 1 },
     northfall: { ".original": 3, "#photographer a": 1 },
     sill: { ".entries a": 4, "figure a": 4, "#about-practice": 1 },
     looseleaf: { "#projects h3": 3, "#campus": 1 },
@@ -1052,7 +1056,7 @@ test("keyboard inspection keeps the focused project in view during smooth naviga
   }
 });
 
-test("the ten guides and their download paths work without JavaScript", async (t) => {
+test("all template guides and their download paths work without JavaScript", async (t) => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 780 } });
   t.after(() => page.close());
   await page.goto(server.origin);
@@ -1097,3 +1101,5 @@ test("the sitemap excludes preview tools and hosted demonstration copies", () =>
     }
   }
 });
+
+registerFlagships(visit, checkPage, () => browser.newPage({ baseURL: server.origin }));

@@ -1,0 +1,105 @@
+---
+import Flower from "./Flower.astro";
+interface Props {
+  word: string;
+}
+const { word } = Astro.props;
+---
+
+<div class="proofs" id="proofs" data-mode="far">
+  <div class="tint gold" aria-hidden="true"></div>
+  <div class="tint grey" aria-hidden="true"></div>
+  <section class="street" aria-label="Street sign">
+    <div class="plate">
+      <i />
+      <i />
+      <i />
+      <i />
+      <div class="flag">
+        <span>Bar</span>
+        <Flower />
+        <span>Vino</span>
+      </div>
+      <div class="line">
+        <b dir="auto" data-proof>
+          {word}
+        </b>
+      </div>
+      <div class="base">
+        <span>Piatti piccoli</span>
+        <span>Milano</span>
+      </div>
+    </div>
+  </section>
+  <section class="table" aria-label="Printed menu">
+    <div class="bill">
+      <div class="headnote">
+        <span>La carta</span>
+        <span>01</span>
+      </div>
+      <div class="line">
+        <b data-proof dir="auto">
+          {word}
+        </b>
+      </div>
+      <div class="tiny">Cucina di quartiere</div>
+      <div class="courses">
+        <p>
+          <span>Olive verdi</span>
+          <span>4</span>
+        </p>
+        <p>
+          <span>Focaccia</span>
+          <span>5</span>
+        </p>
+        <p>
+          <span>Insalata</span>
+          <span>8</span>
+        </p>
+        <p>
+          <span>Rigatoni</span>
+          <span>14</span>
+        </p>
+        <p>
+          <span>Affogato</span>
+          <span>6</span>
+        </p>
+      </div>
+      <Flower />
+    </div>
+  </section>
+  <section class="slip" aria-label="Printed receipt">
+    <div class="paper">
+      <Flower />
+      <div class="line">
+        <b data-proof dir="auto">
+          {word}
+        </b>
+      </div>
+      <p class="tiny">
+        Via Roma 25
+        <br />
+        Milano
+      </p>
+      <div class="ledger">
+        <p>
+          Table 04 <span>13:26</span>
+        </p>
+        <p>
+          Olive <span>4,00</span>
+        </p>
+        <p>
+          Rigatoni <span>14,00</span>
+        </p>
+        <p>
+          Caffè <span>2,00</span>
+        </p>
+        <p>
+          Total <span>€20,00</span>
+        </p>
+      </div>
+      <div class="barcode"></div>
+      <p class="thanks">Grazie!</p>
+    </div>
+  </section>
+</div>
