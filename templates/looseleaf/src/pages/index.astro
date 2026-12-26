@@ -3,6 +3,8 @@ import Page from "../layouts/Page.astro";
 import { profile } from "../data/profile";
 import { projects } from "../data/projects";
 
+// An empty list hides this page without narrowing its entries to never.
+const campus: { meta: string; title: string; description: string }[] = profile.campus;
 const destination = (url?: string) =>
   url && URL.canParse(url.trim()) && /^https?:\/\/\S+$/i.test(url.trim()) ? url.trim() : undefined;
 const initials = profile.name
@@ -148,7 +150,7 @@ const initials = profile.name
             ))}
           </div>
         </div>
-        {profile.campus.length > 0 && (
+        {campus.length > 0 && (
           <nav aria-label="Notebook">
             <button aria-controls="projects" aria-pressed="true">
               Projects
@@ -158,7 +160,7 @@ const initials = profile.name
             </button>
           </nav>
         )}
-        {profile.campus.length > 0 && (
+        {campus.length > 0 && (
           <button hidden class="turn" id="turn" aria-label="Turn to Campus"></button>
         )}
         <section id="projects" tabindex="-1">
@@ -185,14 +187,14 @@ const initials = profile.name
             </article>
           ))}
         </section>
-        {profile.campus.length > 0 && (
+        {campus.length > 0 && (
           <section id="campus">
             <span class="sheetMark" aria-hidden="true">
-              02 / {String(profile.campus.length).padStart(2, "0")}{" "}
-              {profile.campus.length === 1 ? "note" : "notes"}
+              02 / {String(campus.length).padStart(2, "0")}{" "}
+              {campus.length === 1 ? "note" : "notes"}
             </span>
             <h2>On campus</h2>
-            {profile.campus.map((item) => (
+            {campus.map((item) => (
               <article>
                 <div class="meta">{item.meta}</div>
                 <h3>{item.title}</h3>
@@ -209,5 +211,5 @@ const initials = profile.name
     <span>{[profile.name, profile.city, profile.country].filter(Boolean).join(" · ")}</span>
     <a href={"mailto:" + profile.email}>Email me ↗</a>
   </footer>
-  <script src="../scripts/main.js"></script>
+  <script src="../scripts/main.ts"></script>
 </Page>

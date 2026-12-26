@@ -1,15 +1,20 @@
-import SheetWorker from "./worker.js?worker&inline";
-import { createSheet } from "./sheet.js";
+import SheetWorker from "./worker.ts?worker&inline";
+import { createSheet, type Frame, type Pose, type Sheet, type TextureKey } from "./sheet";
+import type { SheetRequest, SheetReply } from "./worker";
+
+interface SheetPort {
+  postMessage(message: SheetRequest, transfer?: Transferable[]): void;
+}
 
 // Reuse one transferable pixel buffer. Keep only the latest pending
 // gesture while the mesh is busy. There is no queued replay after a fast drag.
-export function renderer(canvas, onFailure) {
+export function renderer(canvas: HTMLCanvasElement, onFailure: () => void) {
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  if (!ctx) return null;
   const shadow = document.createElement("canvas");
   const pen = shadow.getContext("2d", { willReadFrequently: true });
+  if (!ctx || !pen) return null;
   const blur = 7;
-  function paint({ buffer, width, height, maskPath, lift }) {
+  const paint = ({ buffer, width, height, maskPath, lift }: Frame) => {
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
@@ -52,17 +57,16 @@ export function renderer(canvas, onFailure) {
     ctx.drawImage(shadow, 4 * lift, 8 * lift, width, height);
     ctx.restore();
     ready();
-  }
-  let buffer,
-    local,
-    worker,
-    pending,
+  };
+  let buffer: ArrayBuffer | null = null,
+    pending: Pose | null = null,
     busy = false,
     epoch = 0,
-    reveal;
-  function render(...args) {
-    if (local) {
-      paint(local.render(null, args));
+    reveal: (() => void) | undefined;
+  const backend = start();
+  function render(...args: Pose) {
+    if ("render" in backend) {
+      paint(backend.render(null, args));
       return;
     }
     if (busy) {
@@ -70,57 +74,57 @@ export function renderer(canvas, onFailure) {
       return;
     }
     busy = true;
-    worker.postMessage({ method: "render", buffer, args, id: epoch }, buffer ? [buffer] : []);
+    // Only the other end may reuse this buffer until it transfers it back.
+    backend.postMessage({ method: "render", buffer, args, id: epoch }, buffer ? [buffer] : []);
     buffer = null;
   }
   function ready() {
     if (reveal) {
       reveal();
-      reveal = null;
+      reveal = undefined;
     }
   }
-  try {
-    if (typeof Worker === "undefined") local = createSheet();
-    else {
+  function start(): Sheet | SheetPort {
+    if (typeof Worker === "undefined") return createSheet();
+    let worker: Worker;
+    try {
       worker = new SheetWorker();
-      worker.onerror = (e) => {
-        e.preventDefault();
-        worker.terminate();
-        onFailure();
-      };
-      worker.onmessage = ({ data }) => {
-        buffer = data.buffer;
-        if (data.id === epoch) paint(data);
-        busy = false;
-        if (pending) {
-          const args = pending;
-          pending = null;
-          render(...args);
-        }
-      };
+    } catch {
+      return createSheet();
     }
-  } catch {
-    worker?.terminate();
-    local = createSheet();
+    worker.onerror = (event) => {
+      event.preventDefault();
+      worker.terminate();
+      onFailure();
+    };
+    worker.onmessage = ({ data }: MessageEvent<SheetReply>) => {
+      buffer = data.buffer;
+      if (data.id === epoch) paint(data);
+      busy = false;
+      if (pending) {
+        const args = pending;
+        pending = null;
+        render(...args);
+      }
+    };
+    return worker;
   }
-  if (!local && !worker) return null;
-  function upload(key, tex, profileEnd) {
-    const pixels = tex.getContext("2d").getImageData(0, 0, tex.width, tex.height);
-    const args = [key, pixels, profileEnd];
-    if (local) local.upload(...args);
-    else worker.postMessage({ method: "upload", args }, [pixels.data.buffer]);
+  function upload(key: TextureKey, pixels: ImageData, profileEnd?: number) {
+    const args: Parameters<Sheet["upload"]> = [key, pixels, profileEnd];
+    if ("upload" in backend) backend.upload(...args);
+    else backend.postMessage({ method: "upload", args }, [pixels.data.buffer]);
   }
   function cancel() {
     epoch++;
     pending = null;
-    reveal = null;
+    reveal = undefined;
   }
-  function bind(a, b, c, onFirstPaint) {
+  function bind(a: TextureKey, b: TextureKey, c: TextureKey, onFirstPaint?: () => void) {
     cancel();
     reveal = onFirstPaint;
-    const args = [a, b, c, innerWidth, innerHeight, devicePixelRatio];
-    if (local) local.bind(...args);
-    else worker.postMessage({ method: "bind", args });
+    const args: Parameters<Sheet["bind"]> = [a, b, c, innerWidth, innerHeight, devicePixelRatio];
+    if ("bind" in backend) backend.bind(...args);
+    else backend.postMessage({ method: "bind", args });
   }
   return { upload, bind, render, cancel };
 }
