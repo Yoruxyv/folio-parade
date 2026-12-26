@@ -1,0 +1,35 @@
+---
+import Mockup from "./Mockup.astro";
+import type { projects } from "../data/projects";
+interface Props {
+  project: (typeof projects)[number];
+  standalone?: boolean;
+}
+const { project, standalone } = Astro.props;
+const sections = standalone
+  ? project.sections
+  : project.sections.slice(0, project.sections.length > 2 ? 2 : 1).map((s) => ({
+      ...s,
+      text: s.text.length > 215 ? s.text.slice(0, 210).replace(/\s+\S*$/, "") + "…" : s.text,
+    }));
+const Heading = Astro.props.standalone ? "h1" : "h2";
+const Subheading = Astro.props.standalone ? "h2" : "h3";
+---
+
+<Heading>{project.title}</Heading>
+<p>
+  {project.role} &nbsp; / &nbsp; {project.platform} · {project.year}
+</p>
+{(project.summary?.trim() || project.status?.trim()) && (
+  <p class="takeaway">
+    <strong>{project.status || "Current status"}</strong>
+    {project.summary}
+  </p>
+)}
+{standalone && <Mockup project={project} />}
+{sections.map((section) => (
+  <>
+    <Subheading>{section.heading}</Subheading>
+    <p>{section.text}</p>
+  </>
+))}

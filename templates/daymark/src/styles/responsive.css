@@ -1,0 +1,181 @@
+@media (max-width: 1040px) {
+  .desk,
+  .desk.single {
+    gap: 3.5vw;
+  }
+  .desk .lead h1 {
+    font-size: 5.6vw;
+  }
+  .sequence {
+    font-size: 12px;
+  }
+  .sequence button {
+    padding: 9px;
+  }
+  .open .read {
+    font-size: 13px;
+    padding: 12px;
+  }
+}
+@media (max-width: 820px) {
+  .desk,
+  .desk.single {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 23px;
+    gap: 18px;
+  }
+  .desk .lead {
+    padding: 0 0 18px;
+  }
+  .desk .lead h1 {
+    font-size: clamp(41px, 10.7vw, 62px);
+    max-width: 14ch;
+  }
+  .desk .lead p {
+    font-size: 16px;
+    margin-top: 13px;
+  }
+  .work {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .bar {
+    display: none;
+  }
+  .work a {
+    flex: 1;
+    gap: 7px;
+    padding-block: 10px;
+    min-height: 39px;
+  }
+  .work a span:last-child {
+    display: none;
+  }
+  .work strong {
+    font-size: 16px;
+  }
+  .vision {
+    height: clamp(310px, 91vw, 529px);
+  }
+  .desk .stage .open {
+    margin-top: 13px;
+  }
+  .desk .open .read {
+    order: 0;
+    align-self: start;
+    gap: 7px;
+  }
+  .sequence button {
+    padding: 8px 9px;
+  }
+  .sequence {
+    width: max-content;
+    bottom: 9px;
+  }
+  .memo {
+    width: 63cqw;
+  }
+  .objects {
+    height: calc(100% - 46px);
+  }
+  .desk .open .credit {
+    font-size: 12px;
+  }
+  .desk .open .case-label {
+    font-size: 28px;
+  }
+  .desk .open .takeaway {
+    font-size: 15px;
+  }
+  body:has(.desk) header {
+    padding-block: 14px;
+  }
+}
+
+.memo[aria-hidden="true"] p {
+  color: transparent;
+  background: repeating-linear-gradient(
+    transparent 0 0.58em,
+    #24274f26 0.58em 0.67em,
+    transparent 0.67em 1.24em
+  );
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 72% 80%, 72% 100%, 0 100%);
+}
+.memo[aria-hidden="false"] p {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.memo[aria-hidden="true"] span {
+  color: transparent;
+}
+.memo[aria-hidden="true"]:after {
+  content: "✳";
+  font-size: 2em;
+  position: absolute;
+  right: 9%;
+  top: 2%;
+  color: var(--blue);
+}
+.desk .lead h1 i {
+  margin-inline-end: 0.05em;
+}
+.sequence button {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@media (min-width: 821px) {
+  .desk .lead h1 {
+    font-size: clamp(48px, 5.48vw, 98px);
+    max-width: 13ch;
+    text-wrap: balance;
+  }
+  .vision .prototype {
+    transform: translate3d(-10%, -1%, 21px) rotateZ(-8deg) rotateY(-14deg) rotateX(5deg);
+  }
+}
+@media (max-width: 500px) {
+  .open .read svg {
+    width: 14px;
+  }
+  .desk .open .read {
+    padding: 11px;
+    font-size: 12px;
+  }
+  .work {
+    overflow-x: auto;
+    padding-inline: 3px;
+  }
+  .work a {
+    min-width: 38%;
+  }
+  .sequence button {
+    font-size: 11px;
+  }
+  .memo {
+    font-size: 14px;
+  }
+}
+
+.vision .prototype {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+}
+[data-page="0"] .vision .prototype:has(.cover) {
+  transform: translate3d(-5%, 1%, 24px) rotateZ(-5deg) rotateY(-11deg);
+}
+.desk .open .facts[hidden],
+.desk .open .takeaway[hidden] {
+  display: none;
+}
+.desk .open .case-head {
+  min-width: 0;
+}
+.desk .open .read {
+  grid-area: 1/2;
+}
+@media (max-width: 550px) {
+  .desk .open .case-label {
+    font-size: clamp(22px, 6vw, 28px);
+  }
+}

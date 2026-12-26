@@ -1,0 +1,133 @@
+---
+import Page from "../layouts/Page.astro";
+import { profile } from "../data/profile";
+import { projects } from "../data/projects";
+const destination = (url?: string) =>
+  url && URL.canParse(url.trim()) && /^https?:\/\/[^\s]+$/i.test(url.trim()) ? url.trim() : undefined;
+import PointCloud from "../components/PointCloud.astro";
+
+const initials = profile.name
+  .split(/\s+/)
+  .map((part) => part[0])
+  .join("");
+---
+
+<Page>
+  <header>
+    <a href="#top">
+      <svg aria-hidden="true" fill="currentColor" height="40" viewBox="0 0 48 48" width="40">
+        <path d="M0 6h14v14H0zm17 0h14v14H17zm0 17h14v14H17zm17 0h14v14H34z"></path>
+      </svg>
+      <span class="brand">{initials} / ENGINEERING</span>
+    </a>
+    <nav>
+      <a href="#builds">Builds</a>
+      {profile.experience.length > 0 && <a href="#history">Experience</a>}
+      <a href={"mailto:" + profile.email}>Contact ↗</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="console">
+      <section class="hero">
+        <div class="identity">
+          <p class="tag">{profile.role}</p>
+          <h1
+            class:list={{
+              lengthy:
+                profile.name.length > 16 || profile.name.split(/\s+/).some((word) => word.length > 10),
+            }}
+          >
+            {profile.name.split(" ").slice(0, -1).join(" ")} <em>{profile.name.split(" ").at(-1)}</em>
+          </h1>
+          <p class="bio">{profile.bio}</p>
+        </div>
+        <div id="insight" hidden>
+          <div class="tag">
+            <span id="number"></span>
+            <span id="year"></span>
+          </div>
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="project" tabindex="-1"></h2>
+            <div class="stack"></div>
+            <small id="field"></small>
+            <p id="reading"></p>
+          </div>
+          <div id="sample" hidden>
+            <button id="interrupt">Cut link</button>
+            <output id="trace">Example queue · 3 acknowledged</output>
+          </div>
+          <div class="references"></div>
+        </div>
+        <div class="actions" hidden>
+          <button id="explore" aria-expanded="false" aria-controls="insight">
+            Explore build <span aria-hidden="true">↗</span>
+          </button>
+          {projects.length > 1 && (
+            <button id="next" hidden>
+              Next build →
+            </button>
+          )}
+        </div>
+      </section>
+
+      <section id="builds">
+        <h2 class="indexTitle">
+          Selected builds <span> [{String(projects.length).padStart(2, "0")}]</span>
+        </h2>
+        {projects.map((project, i) => (
+          <details
+            name="projects"
+            data-example={
+              project.title === "Relaybox" && "example" in project ? project.example : undefined
+            }
+          >
+            <summary>
+              <span>{String(i + 1).padStart(2, "0")}</span>
+              <div class="name">
+                <h3>{project.title}</h3>
+                <p>{project.summary}</p>
+              </div>
+              <span>{project.stack}</span>
+              <span>{project.year}</span>
+            </summary>
+            <div>
+              <p>
+                <small>Constraint</small>
+                {project.problem}
+              </p>
+              <p>
+                <small>Outcome</small>
+                {project.outcome}
+              </p>
+              <a class="inspect" href="#project" hidden>
+                Inspect layers ↑
+              </a>
+              {destination(project.source) && <a href={destination(project.source)}>Source code ↗</a>}
+              {destination(project.demo) && <a href={destination(project.demo)}>Live demo ↗</a>}
+            </div>
+          </details>
+        ))}
+      </section>
+      <PointCloud />
+    </div>
+    {profile.experience.length > 0 && (
+      <section id="history">
+        <h2>Experience</h2>
+        {profile.experience.map((job) => (
+          <div>
+            <p>
+              <b>{job.position}</b>
+              <br />
+              {job.description}
+            </p>
+            <span>{job.dates}</span>
+          </div>
+        ))}
+      </section>
+    )}
+  </main>
+  <footer>
+    <p>{profile.location}</p>
+    <a href={"mailto:" + profile.email}>{profile.email}</a>
+  </footer>
+</Page>

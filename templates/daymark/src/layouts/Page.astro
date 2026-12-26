@@ -1,0 +1,26 @@
+---
+import { profile } from "../data/profile";
+import "../styles/main.css";
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = profile.name + " | " + profile.role, description = profile.bio } = Astro.props;
+---
+
+<!doctype html>
+<html lang={profile.lang || "en"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="data:," />
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <slot />
+  </body>
+</html>

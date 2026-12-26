@@ -1,0 +1,24 @@
+---
+import { essays } from "../../data/essays";
+import { profile } from "../../data/profile";
+import Page from "../../layouts/Page.astro";
+import Essay from "../../components/Essay.astro";
+
+export function getStaticPaths() {
+  return essays.map((essay) => ({ params: { slug: essay.slug }, props: { essay } }));
+}
+const { essay } = Astro.props;
+---
+
+<Page title={essay.title + " | " + profile.name} description={essay.summary || essay.paragraphs[0]}>
+  <main id="main" class="reader">
+    <div class="tools">
+      <a href={import.meta.env.BASE_URL}>← {profile.name}</a>
+      <button hidden class="size" aria-pressed="false">
+        Larger text
+      </button>
+    </div>
+    <Essay essay={essay} standalone />
+  </main>
+  <script src="../../scripts/main.js"></script>
+</Page>

@@ -1,0 +1,154 @@
+---
+import Page from "../layouts/Page.astro";
+import { profile } from "../data/profile";
+import { frames as collection } from "../data/frames";
+import { asset } from "../asset";
+const frames = collection.filter((frame) => asset(frame.image));
+if (!frames.length)
+  console.warn(
+    "Northfall: add at least one photograph to public/assets and src/data/frames.ts. Showing the photographer profile.",
+  );
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+
+<Page>
+  <header>
+    <h1>
+      <svg aria-hidden="true" fill="currentColor" height="40" viewBox="0 0 48 48" width="40">
+        <path d="M2 40 18 7l5 10L12 40zm15 0L32 9l15 31H36l-4-9-5 9z"></path>
+      </svg>
+      {profile.name}
+    </h1>
+    <nav>
+      {frames.length > 0 && <a href="#photographer">About</a>}
+      <a href={"mailto:" + profile.email}>Enquire ↗</a>
+    </nav>
+  </header>
+  <main id="main">
+    {frames.length > 0 && (
+      <section aria-label="Selected photographs" class="stage">
+        <div class="settings" hidden>
+          <button aria-pressed="false" id="loupe">
+            <i aria-hidden="true"></i> Magnify
+          </button>
+
+          <label hidden>
+            Zoom{" "}
+            <input
+              type="range"
+              disabled
+              min="11"
+              max="45"
+              step="1"
+              value="24"
+              aria-label="Loupe magnification"
+            />
+            <output>2.4×</output>
+          </label>
+        </div>
+        <div aria-live="polite">
+          {frames.map((frame, i) => {
+            const words = frame.title.trim().split(/\s+/);
+            const lastWord = words.pop();
+            return (
+              <article>
+                <div class="mat">
+                  <div class="mount">
+                    <img
+                      class="panorama"
+                      draggable="false"
+                      style={{ "--subject": frame.subject }}
+                      src={asset(frame.image)}
+                      alt={frame.alt}
+                    />
+                    <div
+                      class="glass"
+                      hidden
+                      tabindex="0"
+                      role="group"
+                      aria-label="Move the loupe with arrow keys"
+                    >
+                      <div class="lens">
+                        <div class="optic"></div>
+                      </div>
+                      <span aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <span class="print-id">
+                    {pad(i + 1)} / {frame.year}
+                  </span>
+                </div>
+                <div class="caption">
+                  <span class="sheet">Field notes &nbsp; / &nbsp; {pad(i + 1)}</span>
+                  <p class="label">
+                    {frame.place} &nbsp; / &nbsp; {frame.year}
+                  </p>
+                  <h2
+                    class:list={{
+                      lengthy:
+                        frame.title.length > 16 || frame.title.split(/\s+/).some((w) => w.length > 10),
+                    }}
+                  >
+                    {words.join(" ")} <i>{lastWord}</i>
+                  </h2>
+                  {frame.note && <p class="note">{frame.note}</p>}
+                  <div class="utilities">
+                    <a class="original" href={asset(frame.image)}>
+                      Open original ↗
+                    </a>
+                    <button hidden data-open={"frame-" + i}>
+                      View full frame ＋
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+        {frames.length > 1 && (
+          <div class="rail" hidden>
+            <span class="strip-label">Contact sheet</span>
+            <div aria-label="Choose a frame" class="thumbs" role="group"></div>
+            <div class="step">
+              <span class="label" id="position">
+                {pad(1)} / {pad(frames.length)}
+              </span>
+              <button aria-label="Previous photograph">←</button>
+              <button aria-label="Next photograph">→</button>
+            </div>
+          </div>
+        )}
+      </section>
+    )}
+    <section id="photographer">
+      <h2 class="label">
+        {profile.role}
+        <br />
+        {profile.location}
+      </h2>
+      <div>
+        <p>{profile.bio}</p>
+        <p>{profile.booking}</p>
+        <a href={"mailto:" + profile.email}>{profile.email}</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    © {profile.name} <a href="#top">{frames.length ? "Back to photographs ↑" : "Back to top ↑"}</a>
+  </footer>
+  {frames.map((frame, i) => (
+    <dialog id={"frame-" + i} aria-label={frame.title}>
+      <button data-close>Close ×</button>
+      <a href={asset(frame.image)} aria-label="Open original photograph">
+        <img src={asset(frame.image)} alt={frame.alt} />
+      </a>
+      <h2>{frame.title}</h2>
+      <p>
+        {frame.place} / {frame.year}
+      </p>
+      {frame.note && <p>{frame.note}</p>}
+    </dialog>
+  ))}
+
+  <script src="../scripts/main.js"></script>
+</Page>

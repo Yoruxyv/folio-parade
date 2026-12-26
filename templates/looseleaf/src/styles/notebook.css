@@ -1,0 +1,436 @@
+@media screen {
+  .book {
+    .folder {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      padding-top: 49px;
+    }
+    aside {
+      min-width: 0;
+      padding-top: 5px;
+    }
+    .flight {
+      display: block;
+      width: 76%;
+      margin: -52px 0 24px -2%;
+      color: var(--blue);
+      transform: rotate(-5deg);
+    }
+    .paper,
+    .skills {
+      position: relative;
+      box-shadow:
+        0 1px 2px #26304b35,
+        0 5px 10px #14294b15,
+        3px 14px 26px -8px #15265425;
+    }
+    .paper {
+      background: linear-gradient(115deg, #fff, #fff0 50%, #eae4d829), var(--paper);
+      padding: 43px 28px 36px 44px;
+      transform: rotate(-2.3deg);
+      margin-left: 4px;
+    }
+    .punch {
+      display: flex;
+      position: absolute;
+      inset: 17% auto 17% 10px;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .punch i {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #e8eef9;
+      box-shadow:
+        inset 1px 1.5px 3px #1e396333,
+        0 1px white;
+    }
+    .tape {
+      display: block;
+      width: 40%;
+      height: 36px;
+      position: absolute;
+      top: -16px;
+      left: 33%;
+      background: repeating-linear-gradient(0deg, #fff1, #e7a52a11 2px), #ffda64c9;
+      transform: rotate(6deg);
+      clip-path: polygon(
+        1% 0,
+        99% 0,
+        98% 13%,
+        100% 18%,
+        98% 28%,
+        100% 49%,
+        99% 60%,
+        100% 69%,
+        98% 76%,
+        100% 88%,
+        99% 100%,
+        0 100%,
+        1% 85%,
+        0 70%,
+        2% 59%,
+        0 48%,
+        1% 36%,
+        0 19%
+      );
+    }
+    .note,
+    .skills h2 {
+      font: var(--hand);
+      color: var(--blue);
+      letter-spacing: 0;
+    }
+    h1 {
+      font-size: clamp(49px, 5vw, 76px);
+      margin: 12px 0 4px;
+      letter-spacing: -0.063em;
+      word-spacing: 0.04em;
+    }
+    h1.lengthy {
+      font-size: clamp(30px, 3vw, 43px);
+      letter-spacing: -0.06em;
+    }
+    .degree {
+      font-size: 1.16em;
+      margin-bottom: 16px;
+    }
+    .paper a {
+      margin-top: 22px;
+      display: inline-block;
+    }
+    .skills {
+      margin: 24px 3% 0 8%;
+      padding: 21px 26px 26px;
+      color: #342b35;
+      background: linear-gradient(161deg, #ffe577, #fff09a 82%, #ffdd67);
+      transform: rotate(2.7deg);
+      font-size: 15px;
+      font-weight: 700;
+      border-bottom-right-radius: 55px 6px;
+      box-shadow:
+        0 3px 4px #42280721,
+        2px 13px 15px -9px #291a1850;
+    }
+    .skills h2 {
+      color: inherit;
+      margin-bottom: 5px;
+    }
+    .pin {
+      display: block;
+      position: absolute;
+      top: -6px;
+      right: 10%;
+      width: 18px;
+      height: 18px;
+      background: radial-gradient(ellipse at 32% 27%, #fff3e4, #ff6843 19%, #d12b19 54%, #851205 74%);
+      border-radius: 50%;
+      box-shadow:
+        2px 3px 3px #5b1a1685,
+        6px 9px 4px #6d2e1866;
+    }
+    .pencil {
+      display: block;
+      position: relative;
+      margin: 65px auto 45px 17%;
+      transform: rotate(-12deg);
+      height: 17px;
+      width: 65%;
+      background: linear-gradient(#d6870f, #f3a112 22%, #ffda49 24% 56%, #f2a016 58% 83%, #aa5514);
+      filter: drop-shadow(1px 4px 2px #0c265348);
+    }
+    .pencil:before,
+    .pencil:after,
+    .pencil i {
+      position: absolute;
+      content: "";
+      height: 100%;
+      width: 36px;
+    }
+    .pencil:before {
+      right: 99.8%;
+      clip-path: polygon(0 50%, 100% 0, 95% 24%, 100% 55%, 96% 80%, 100% 100%);
+      background:
+        linear-gradient(90deg, #262842 26%, transparent 26%),
+        linear-gradient(#ffcf8b, #ffe0af 40%, #c38247);
+    }
+    .pencil:after {
+      left: 100%;
+      width: 24px;
+      background:
+        repeating-linear-gradient(90deg, #17224044, transparent 1px 4px),
+        linear-gradient(#797a83, #fff 25%, #a8aabc 55%, #373b50 90%, #9192aa);
+    }
+    .pencil i {
+      left: 100%;
+      width: 43px;
+      border-radius: 0 6px 6px 0;
+      background: linear-gradient(#c0443d, #ff9e85 29%, #e67364 60%, #a63b30);
+    }
+    .record {
+      position: relative;
+      min-width: 0;
+      --margin: 10%;
+      --line: 31px;
+    }
+    .record nav {
+      display: flex;
+      position: absolute;
+      bottom: 100%;
+      left: 10%;
+      gap: 4px;
+    }
+    nav button {
+      min-height: 49px;
+      padding: 8px 25px 13px;
+      background: #ffbd4a;
+      color: #422907;
+      border-radius: 12px 12px 0 0;
+      box-shadow: inset 0 -9px 9px #47201526;
+      font-weight: 700;
+    }
+    nav button:first-child {
+      background: #bfd1f8;
+      color: #142861;
+    }
+    nav [aria-pressed="true"] {
+      background: #244fc8 !important;
+      color: white !important;
+      transform: translateY(-4px);
+      box-shadow: 0 10px #244fc8;
+    }
+    nav button:hover {
+      filter: brightness(1.07);
+    }
+    .turn {
+      display: block;
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 50px;
+      height: 50px;
+      z-index: 2;
+      background: linear-gradient(45deg, #e8dfc9, #fffef9 48%, #203f9e 50%);
+
+      transform-origin: 100% 0;
+      filter: drop-shadow(-2px 4px 2px #0003);
+    }
+    .turn:hover,
+    .turn:focus-visible {
+      transform: scale(1.12);
+      background: linear-gradient(45deg, #ffc346, #fff0b5 48%, #152554 50%);
+    }
+    section {
+      position: relative;
+      border-radius: 2px 7px 6px 1px;
+      padding: 28px 6% 45px calc(var(--margin) + 22px);
+      box-shadow: 2px 3px 4px #2a271733;
+      background:
+        linear-gradient(90deg, #786b3924, transparent 6%, transparent 93%, #6b5c2408),
+        linear-gradient(
+          90deg,
+          transparent var(--margin),
+          #de5a6844 var(--margin) calc(var(--margin) + 1px),
+          transparent 0
+        ),
+        repeating-linear-gradient(
+          transparent 0 calc(var(--line) - 1px),
+          #5d76a823 calc(var(--line) - 1px) var(--line)
+        ),
+        var(--paper);
+    }
+    .sheetMark {
+      display: block;
+      font: var(--type);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+    section h2 {
+      position: relative;
+      font:
+        700 clamp(34px, 3.25vw, 46px)/1.1 caveat,
+        cursive;
+      letter-spacing: -0.02em;
+      color: var(--blue);
+      display: inline-block;
+      margin: 7px 0 16px;
+    }
+    .ink {
+      display: block;
+      position: absolute;
+      inset: 91% 0 auto;
+      width: 92%;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 3;
+      transform: rotate(-1deg);
+    }
+    article {
+      position: relative;
+      padding-top: 23px;
+    }
+    article + article {
+      margin-top: 23px;
+      border-top: 1px dashed #33457642;
+    }
+    .folio {
+      display: block;
+      white-space: nowrap;
+      position: absolute;
+      top: 27px;
+      right: calc(100% + 29px);
+      font:
+        700 21px/1 caveat,
+        cursive;
+      color: var(--blue);
+    }
+    h3 {
+      font-size: clamp(24px, 2vw, 32px);
+      margin: 6px 0 10px;
+    }
+    article p {
+      line-height: 1.58;
+      margin-bottom: 9px;
+    }
+    .single h3 {
+      font-size: clamp(32px, 3.3vw, 46px);
+      margin: 13px 0 20px;
+    }
+    .single article p {
+      font-size: 1.09em;
+    }
+  }
+  @media (max-width: 950px) {
+    .book .folder {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .book .paper {
+      padding: 31px 21px 27px 31px;
+      font-size: 15px;
+    }
+    .book .punch i {
+      width: 9px;
+      height: 9px;
+    }
+    .book h1 {
+      font-size: 39px;
+    }
+    .book h1.lengthy {
+      font-size: 31px;
+    }
+    .book .skills {
+      padding: 18px;
+    }
+    .book section {
+      padding-left: 15%;
+    }
+  }
+  @media (max-width: 760px) {
+    header,
+    footer,
+    main {
+      width: 90%;
+    }
+    header {
+      padding: 17px 0;
+      gap: 4px;
+    }
+    header button {
+      font-size: 13px;
+      padding: 0 11px;
+      gap: 5px;
+      height: 40px;
+    }
+    #views {
+      gap: 0;
+      padding: 2px;
+    }
+    .seal {
+      font-size: 20px;
+    }
+    .seal span,
+    #print span {
+      display: none;
+    }
+    #print {
+      width: 40px;
+      padding: 0;
+    }
+    .book .folder {
+      display: block;
+      padding-top: 30px;
+    }
+    .book aside {
+      width: min(97%, 480px);
+      margin: auto;
+      padding: 0 0 54px;
+    }
+    .book .flight {
+      display: none;
+    }
+    .book .paper {
+      margin: auto;
+      padding-top: 29px;
+      font-size: 16px;
+    }
+    .book .paper h1 {
+      font-size: clamp(36px, 10vw, 58px);
+    }
+    .book .paper h1.lengthy {
+      font-size: 31px;
+    }
+    .book .skills {
+      margin-top: 13px;
+      padding: 14px 18px;
+    }
+    .book .pencil {
+      margin: 26px auto 14px 47%;
+      transform: rotate(-7deg);
+      width: 33%;
+      height: 12px;
+    }
+    .book .record {
+      margin: 0 4px 0 6px;
+      --margin: 12%;
+    }
+    .book section {
+      padding: 21px 15px 32px 16%;
+    }
+    .book .rings {
+      left: -5px;
+      transform: scaleX(0.72);
+      transform-origin: left;
+    }
+    .book nav {
+      left: 5%;
+    }
+    .book nav button {
+      font-size: 14px;
+      padding: 8px 16px 12px;
+    }
+    .book .folio {
+      font-size: 16px;
+      right: calc(100% + 13px);
+    }
+    .book .single h3 {
+      font-size: 28px;
+    }
+    .book .sheetMark {
+      font-size: 11px;
+    }
+    .book section h2 {
+      font-size: 31px;
+    }
+  }
+  @media (max-width: 410px) {
+    header button svg:not(#print svg) {
+      display: none;
+    }
+    .seal {
+      font-size: 17px;
+    }
+  }
+}

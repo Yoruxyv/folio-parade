@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Light studies</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #ede9ff;
+        background: #09090c;
+        font: 13px monospace;
+        height: 100dvh;
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      h1 {
+        font-size: 1.4em;
+      }
+      main {
+        margin: auto;
+        max-width: 42ch;
+        padding: 1.5rem;
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+        cursor: ew-resize;
+        touch-action: pan-y;
+      }
+      footer {
+        display: flex;
+        align-items: center;
+        gap: clamp(8px, 2vw, 26px);
+        border-top: 1px solid #484352;
+        padding: 12px 2px;
+        margin: 0 auto;
+        width: min(560px, 94%);
+      }
+      button {
+        background: #ece6ff;
+        color: #1a142d;
+        cursor: pointer;
+        border: 0;
+        border-radius: 22px;
+        font: inherit;
+        padding: 9px 16px;
+        min-width: 74px;
+      }
+      input {
+        accent-color: #c6aeff;
+        flex: 1;
+        min-width: 24px;
+        height: 26px;
+        cursor: ew-resize;
+      }
+      output {
+        min-width: 3ch;
+      }
+      :focus-visible {
+        outline: 2px solid #ffce81;
+        outline-offset: 3px;
+      }
+      #phase {
+        color: #c2aaf8;
+      }
+      @media (max-width: 410px) {
+        #phase {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Light studies</h1>
+      <p>
+        These three interactive drawings use lines of light to form a pleated rose, a pair of currents
+        and a field of overlapping lenses. Enable JavaScript and canvas to explore them.
+      </p>
+    </main>
+    <canvas hidden role="img" aria-label="Luminous threads folding into overlapping waves"></canvas>
+    <footer hidden>
+      <button id="play">Play</button><label for="fold">Fold</label
+      ><input type="range" id="fold" min="0" max="100" value="50" /><output for="fold">50</output
+      ><span id="phase" aria-hidden="true"></span>
+    </footer>
+    <script>
+      const canvas = document.querySelector("canvas"),
+        ctx = canvas.getContext("2d");
+      const play = document.querySelector("#play"),
+        dial = document.querySelector("#phase");
+      const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      const slider = document.querySelector("#fold");
+
+      const index = Math.max(0, ["afterglow", "undertow", "halation"].indexOf(location.hash.slice(1)));
+      let phase = 0,
+        paused = motion.matches,
+        visible = false,
+        frame = 0,
+        last = 0;
+      const { sin, cos, PI } = Math;
+
+      canvas.setAttribute(
+        "aria-label",
+        [
+          "A pleated rose of violet, coral and yellow light",
+          "Two blue-green currents spiralling around a dark eye",
+          "Chromatic interference between angled lenses",
+        ][index],
+      );
+      const tau = PI * 2;
+      // Expose a single reusable film, building colour where light paths meet.
+      // Draw subpixel thread segments directly into it. This avoids dispatching
+      // thousands of tiny gradient strokes to software canvas implementations.
+      let film, pixels, stock;
+      function ramp(colors) {
+        const tbl = new Uint8Array(3 * 256);
+        for (let i = 0; i < 256; i++) {
+          const t = (i / 256) * (colors.length - 1),
+            k = t | 0,
+            f = t - k;
+          for (let j = 0; j < 3; j++)
+            tbl[i * 3 + j] =
+              ((colors[k] >> (16 - 8 * j)) & 255) * (1 - f) +
+              ((colors[k + 1] >> (16 - 8 * j)) & 255) * f;
+        }
+        return tbl;
+      }
+      const palettes = [
+        ramp([0x2910a9, 0x651dda, 0xde257a, 0xff4325, 0xffaf68, 0xffdf96]),
+        ramp([0x2311bb, 0x2f64fc, 0x68ebff, 0x16e2a4, 0x162d87]),
+        ramp([0x1138f1, 0x5c20ae, 0xf22942, 0xfea331, 0xedff75, 0x18d6bb, 0x4250ea]),
+      ];
+      let W, H, S;
+      const palette = palettes[index];
+      function light(i, f, r, g, b) {
+        pixels[i] += f * r;
+        pixels[i + 1] += f * g;
+        pixels[i + 2] += f * b;
+      }
+      function stroke(x, y, X, Y, t, a) {
+        const dx = X - x,
+          dy = Y - y;
+        const N = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)));
+        if (!N) return;
+        const k = (Math.min(255, Math.max(0, t * 255)) | 0) * 3;
+        const r = palette[k] * a,
+          g = palette[k + 1] * a,
+          b = palette[k + 2] * a;
+        for (let n = 0; n < N; n++) {
+          const p = x + (dx * n) / N,
+            q = y + (dy * n) / N;
+          if (p < 0 || p >= W - 1 || q < 0 || q >= H - 1) continue;
+          const u = p | 0,
+            v = q | 0,
+            s = p - u,
+            d = q - v,
+            i = (v * W + u) * 4;
+          light(i, (1 - s) * (1 - d), r, g, b);
+          light(i + 4, s * (1 - d), r, g, b);
+          light(i + W * 4, (1 - s) * d, r, g, b);
+          light(i + W * 4 + 4, s * d, r, g, b);
+        }
+      }
+      function bloom(u, t) {
+        const rows = W < 600 ? 108 : 148,
+          rot = -0.32 + 0.12 * cos(t),
+          a = cos(rot),
+          b = sin(rot);
+        for (let j = 0; j <= rows; j++) {
+          const v = j / rows,
+            q = v * tau,
+            bright = (j % 16 === 0 ? 0.91 : 0.22) * Math.min(1.4, S / 240);
+          let X, Y;
+          for (let i = 0; i <= 170; i++) {
+            const h = (i / 170) * tau + t * 0.21,
+              twist = 2 * h + 0.78 * t + v * 2.4;
+            const z = 0.32 * sin(twist) + 0.13 * sin(5 * h - q + t) + 0.15 * cos(q);
+            const r =
+              0.54 +
+              (0.18 + 0.16 * u) * cos(q + sin(h * 3 + t) * (0.5 + u * 2)) +
+              0.16 * sin(3 * h + v * 4 + t) +
+              0.066 * sin(5 * h - v * 5 - t);
+            const p = 1 / (1 - z * 0.34);
+            const x = (r * cos(h) + 0.19 * sin(twist)) * p * 1.01,
+              y = (r * sin(h) * 0.74 + z * 0.57) * p * 0.82;
+            const nx = W * 0.5 + (a * x - b * y) * S,
+              ny = H * 0.5 + (b * x + a * y) * S;
+            if (i) stroke(X, Y, nx, ny, 0.52 + 0.62 * x - 0.2 * y, bright);
+            X = nx;
+            Y = ny;
+          }
+        }
+      }
+      function wake(u, t) {
+        const phase = -0.48 + 0.08 * cos(t * 0.7),
+          c = cos(phase),
+          s = sin(phase);
+        for (let j = 0; j < 2230; j++) {
+          const g = j % 6,
+            f = (j * 0.61803399) % 1,
+            a = (j * 3.774 + 0.53 * t + f * t * 0.19) % tau;
+          let X, Y;
+          for (let k = 0; k <= 4; k++) {
+            const b = a + k * (0.003 + 0.006 * g),
+              r = 0.14 + u * 0.4 + 0.23 * f + 0.24 * (1 + cos(b)) + 0.085 * cos(19 * f - b * 4 + t);
+            const x = (r * cos(b) + 0.33 * (1 - f)) * 0.96,
+              y = (r * sin(b) + 0.13 * sin(3 * b + f * 2 + t)) * 0.63;
+            const nx = W * 0.5 + (x * c - y * s) * S,
+              ny = H * 0.5 + (x * s + y * c) * S;
+            if (k) {
+              const tint = 0.49 + 0.29 * x + 0.53 * y,
+                exposure = (0.16 + 0.092 * g) * Math.min(1.32, S / 220);
+              stroke(X, Y, nx, ny, tint, exposure);
+              stroke(W - X, H - Y, W - nx, H - ny, tint, exposure);
+            }
+            X = nx;
+            Y = ny;
+          }
+        }
+      }
+      function glass(u, t) {
+        for (let l = -1; l <= 1; l += 2) {
+          const h = l * (0.46 + 0.45 * sin(t * 0.53));
+          for (let i = 0; i < 148; i++) {
+            const f = i / 148,
+              r = 0.67 - 0.37 * f * f;
+            const a = cos(h + f * 0.86),
+              b = sin(h + f * 0.86),
+              A = 0.19 * sin(f * 3 + t),
+              B = 0.11 * cos(f * 4 + t);
+            const dx = A * cos(h) - B * sin(h) + l * 0.64 * u,
+              dy = A * sin(h) + B * cos(h) + 0.13 * cos(t) * l;
+            const bright = (0.13 + 0.34 * cos(f * 13 + t) ** 4) * Math.min(1.4, S / 240);
+            let X, Y;
+            for (let j = 0; j <= 108; j++) {
+              const x = r * 0.78 * cos((tau * j) / 108),
+                y = r * 1.21 * sin((tau * j) / 108);
+              const nx = W * 0.5 + (a * x - b * y + dx) * S,
+                ny = H * 0.5 + (b * x + a * y + dy) * S;
+              if (j)
+                stroke(
+                  X,
+                  Y,
+                  nx,
+                  ny,
+                  0.5 +
+                    0.57 * (x * cos(f * 0.86) - y * sin(f * 0.86) + A) +
+                    0.4 * (x * sin(f * 0.86) + y * cos(f * 0.86) + B),
+                  bright,
+                );
+              X = nx;
+              Y = ny;
+            }
+          }
+        }
+      }
+      const study = [bloom, wake, glass][index];
+      function render() {
+        if (!canvas.width || !canvas.height) return;
+        if (canvas.width !== W || canvas.height !== H) {
+          W = canvas.width;
+          H = canvas.height;
+          S = Math.min(W * 0.414, H * 0.497);
+          film = ctx.createImageData(W, H);
+          pixels = film.data;
+          stock = new Uint8ClampedArray(pixels.length);
+          const tint = [
+            [29, 3, 32],
+            [0, 19, 22],
+            [24, 6, 25],
+          ][index];
+          for (let y = 0; y < H; y++)
+            for (let x = 0; x < W; x++) {
+              const i = (y * W + x) * 4,
+                f = Math.max(0, 1 - ((x - W / 2) ** 2 + (y - H / 2) ** 2) / (S * S)) ** 3;
+              stock[i] = 9 + tint[0] * f;
+              stock[i + 1] = 9 + tint[1] * f;
+              stock[i + 2] = 12 + tint[2] * f;
+              stock[i + 3] = 255;
+            }
+        }
+        pixels.set(stock);
+        study(slider.value / 100, phase);
+        ctx.putImageData(film, 0, 0);
+
+        dial.textContent = String(Math.floor((phase * 180) / PI) % 360).padStart(3, "0") + "°";
+      }
+      function tick(now) {
+        frame = 0;
+        if (paused || document.hidden || !visible) return;
+        if (now - last >= 1000 / 36) {
+          phase += Math.min(70, now - last) * 0.00062;
+          last = now;
+          render();
+        }
+        schedule();
+      }
+      function schedule() {
+        if (!frame && !paused && visible && !document.hidden) frame = requestAnimationFrame(tick);
+      }
+      function setPaused(value) {
+        paused = value;
+        play.textContent = paused ? "Play" : "Pause";
+        if (paused) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        } else schedule();
+      }
+      play.onclick = () => setPaused(!paused);
+      motion.onchange = () => setPaused(motion.matches);
+      document.addEventListener("visibilitychange", schedule);
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        schedule();
+      }).observe(canvas);
+      new ResizeObserver(() => {
+        if (!ctx || !canvas.clientWidth || !canvas.clientHeight) return;
+        const ratio = Math.min(devicePixelRatio, 1.75, 1300 / canvas.clientWidth);
+        canvas.width = Math.round(canvas.clientWidth * ratio);
+        canvas.height = Math.round(canvas.clientHeight * ratio);
+        render();
+      }).observe(canvas);
+      slider.oninput = () => {
+        document.querySelector("output").textContent = slider.value;
+        render();
+      };
+
+      canvas.addEventListener("pointerdown", (e) => canvas.setPointerCapture(e.pointerId));
+      canvas.addEventListener("pointermove", (event) => {
+        if (!event.buttons) return;
+        slider.value = String(Math.round((100 * event.offsetX) / canvas.clientWidth));
+        slider.dispatchEvent(new Event("input"));
+      });
+      if (ctx) {
+        document.querySelector("main").hidden = true;
+        canvas.hidden = false;
+        document.querySelector("footer").hidden = false;
+        setPaused(paused);
+      }
+    </script>
+  </body>
+</html>

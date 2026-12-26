@@ -1,0 +1,34 @@
+---
+---
+
+<figure id="instrument" hidden aria-label="Interactive project sculpture">
+  <div class="scope">
+    <div class="orbit" aria-hidden="true"></div>
+    <canvas role="img" aria-label="A ribbed metal knot in three interlocking sections"></canvas>
+    <div class="mark">
+      <span id="mode" aria-live="polite">
+        01 / KNOT
+      </span>{" "}
+      <span>DRAG TO ROTATE</span>
+    </div>
+    <div id="layers" role="group" aria-label="Read a project layer" hidden>
+      {["Brief", "Constraint", "Outcome"].map((label, i) => (
+        <button aria-pressed={i === 0 ? "true" : "false"}>
+          <span>0{i + 1}</span>
+          {label}
+        </button>
+      ))}
+    </div>
+  </div>
+  <figcaption>
+    <div class="controls">
+      <div class="tilt" role="group" aria-label="Rotate the model">
+        <button aria-label="Rotate left">↶</button>
+        <button aria-label="Rotate right">↷</button>
+      </div>
+      <button id="change">Change shape</button>
+      <button id="spin">Pause</button>
+    </div>
+  </figcaption>
+</figure>
+<script src="../scripts/points.js"></script>

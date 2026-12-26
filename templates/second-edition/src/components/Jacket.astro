@@ -1,0 +1,48 @@
+---
+import { profile } from "../data/profile";
+import { asset } from "../asset";
+interface Props {
+  essay: { title: string; category: string; art?: { image: string; alt: string } };
+  i: number;
+}
+const { essay, i } = Astro.props;
+const art = essay.art;
+---
+
+<span class={"jacket cloth" + (i % 4)}>
+  <span class="foil">
+    {essay.category} <b>{String(i + 1).padStart(2, "0")}</b>
+  </span>
+  <span class:list={["book-title", { lengthy: essay.title.length > 22 }]}>{essay.title}</span>
+  <span class="woodcut">
+    {asset(art?.image) ? (
+      <img src={asset(art?.image)} alt={art?.alt || ""} />
+    ) : (
+      <svg viewBox="0 0 180 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3">
+        {i % 4 === 3 ? (
+          Array.from({ length: 24 }, (_, n) => (
+            <ellipse
+              cx="90"
+              cy="50"
+              rx="67"
+              ry="23"
+              transform={"rotate(" + (n - 12) * 2.6 + " 90 50)"}
+            />
+          ))
+        ) : i % 2 ? (
+          Array.from({ length: 20 }, (_, n) => (
+            <ellipse cx={53 + n * 3.8} cy={50 + Math.sin(n * 0.4) * 12} rx={30 + n * 0.42} ry="34" />
+          ))
+        ) : (
+          <>
+            <circle cx="112" cy="31" r="23" fill="currentColor" />
+            {Array.from({ length: 16 }, (_, n) => (
+              <path d={`M0 ${51 + n * 3} Q34 ${17 + n * 5} 70 ${49 + n * 3} T180 ${42 + n * 3}`} />
+            ))}
+          </>
+        )}
+      </svg>
+    )}
+  </span>
+  <span class="byline">{profile.name}</span>
+</span>

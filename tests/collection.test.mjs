@@ -1,0 +1,1099 @@
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { projects } from "../templates/bitfield/src/data/projects.ts";
+import { test, before, after } from "node:test";
+import { chromium } from "playwright";
+import { unzipSync } from "fflate";
+import { serve } from "../showcase/preview.mjs";
+
+const slugs = readdirSync("templates", { withFileTypes: true })
+  .filter((dir) => dir.isDirectory() && !dir.name.startsWith("."))
+  .map((dir) => dir.name);
+let server, browser;
+before(async () => {
+  server = await serve();
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+});
+after(async () => {
+  await browser?.close();
+  await server?.close();
+});
+
+async function visit(t, path, width = 1280, reducedMotion = "reduce") {
+  const page = await browser.newPage({ viewport: { width, height: 850 }, reducedMotion });
+  page.setDefaultTimeout(6000);
+  const errors = [];
+  page.on("response", (res) => {
+    if (res.status() >= 400) errors.push(res.status() + " " + res.url());
+  });
+  page.on("pageerror", (err) => errors.push(err.message));
+  page.on("requestfailed", (req) => {
+    if (!req.failure()?.errorText.includes("ERR_ABORTED")) errors.push(req.url());
+  });
+  t.after(async () => {
+    await page.close();
+    assert.deepEqual(errors, []);
+  });
+  await page.goto(server.origin + path);
+  return page;
+}
+
+async function checkPage(page) {
+  const result = await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      [...document.images].map((img) => {
+        img.loading = "eager";
+        return img.decode();
+      }),
+    );
+    return {
+      headings: document.querySelectorAll("h1").length,
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      missing: [...document.links]
+        .filter(
+          (link) =>
+            link.hash &&
+            link.pathname === location.pathname &&
+            !document.getElementById(link.hash.slice(1)),
+        )
+        .map((link) => link.hash),
+      failedFonts: [...document.fonts]
+        .filter((font) => font.status === "error")
+        .map((font) => font.family),
+    };
+  });
+  assert.deepEqual(result, { headings: 1, overflow: 0, missing: [], failedFonts: [] }, page.url());
+}
+
+test("gallery discovers every portfolio and switches thumbnail sizes", async (t) => {
+  const page = await visit(t, "/", 390);
+  await checkPage(page);
+  // Only the explicitly configured repository may be an external navigation target.
+  for (const href of await page.locator('a[href^="https:"]').evaluateAll(links => links.map(a => a.href)))
+    assert.equal(href, process.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, ""));
+  const cards = await page
+    .locator("article a")
+    .evaluateAll((links) => links.map((link) => link.pathname));
+  assert.deepEqual(cards.sort(), slugs.map((slug) => "/templates/" + slug + "/").sort());
+  await page.locator('[data-view="mobile"]').click();
+  await checkPage(page);
+  assert.equal(await page.locator('picture[data-preview="mobile"]').count(), slugs.length);
+  assert.equal(await page.locator('.cover img:visible').count(), 1);
+});
+
+test("gallery keeps one sharp screenshot in view and leaves unselected images lazy", async (t) => {
+  for (const [width, height, deviceScaleFactor] of [[390, 844, 3], [1440, 900, 2]]) {
+    const page = await browser.newPage({
+      viewport: { width, height }, deviceScaleFactor, reducedMotion: "reduce",
+    });
+    t.after(() => page.close());
+    const requests = new Set();
+    page.on("request", request => {
+      const path = new URL(request.url()).pathname;
+      if (path.startsWith("/previews/")) requests.add(path);
+    });
+    await page.goto(server.origin + "/");
+    for (const mode of ["desktop", "mobile"]) {
+      if (mode === "mobile") await page.locator('[data-view="mobile"]').click();
+      const image = page.locator('.cover img:visible');
+      const preview = await image.evaluate(async el => {
+        el.scrollIntoView({ block: "center" });
+        await el.decode();
+        const file = new Image();
+        file.src = el.currentSrc;
+        await file.decode();
+        return {
+          width: el.getBoundingClientRect().width,
+          pixels: file.naturalWidth,
+          mode: el.closest("picture").dataset.preview,
+        };
+      });
+      assert.equal(preview.mode, mode);
+      assert.ok(preview.pixels >= Math.ceil(preview.width * deviceScaleFactor));
+      if (mode === "mobile") assert.equal(preview.width, Math.min(width - 40, 390));
+      assert.equal(requests.size, mode === "desktop" ? 1 : 2);
+    }
+  }
+});
+
+test("every guide links to native 2x desktop and 3x phone captures", async (t) => {
+  const page = await visit(t, "/portfolios/" + slugs[0] + "/", 390);
+  for (const slug of slugs) {
+    if (slug !== slugs[0]) await page.goto(server.origin + "/portfolios/" + slug + "/");
+    const dimensions = await page.locator("figcaption a").evaluateAll(links =>
+      Promise.all(links.map(async link => {
+        const file = new Image();
+        file.src = link.href;
+        await file.decode();
+        return [file.naturalWidth, file.naturalHeight];
+      })),
+    );
+    assert.deepEqual(dimensions, [[2880, 1800], [1170, 2532]], slug);
+  }
+});
+
+test("preview resizes the live site and switches templates", async (t) => {
+  const page = await visit(t, "/templates/bitfield/", 375);
+  for (const width of [1440, 768, 390]) {
+    await page.locator('[data-width="' + width + '"]').click();
+    await page.waitForFunction(
+      (width) => document.querySelector("iframe").contentWindow.innerWidth === width,
+      width,
+    );
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375);
+  }
+  await page.frameLocator("iframe").locator("#change").click();
+  assert.match(await page.frameLocator("iframe").locator("#mode").innerText(), /WAVE/);
+  await page.locator("select").selectOption("/templates/looseleaf/");
+  await page.waitForURL("**/templates/looseleaf/");
+  await page.frameLocator("iframe").locator("#print").waitFor();
+});
+
+for (const slug of slugs) {
+  test(slug + " ships a standalone source archive", () => {
+    const files = unzipSync(readFileSync("showcase/dist/downloads/" + slug + ".zip"));
+    const tracked = execFileSync("git", ["ls-files", "-z"], {
+      cwd: "templates/" + slug,
+      encoding: "utf8",
+    })
+      .split("\0")
+      .filter(Boolean);
+    assert.deepEqual(Object.keys(files).sort(), tracked.map((name) => slug + "/" + name).sort());
+    for (const name of tracked) {
+      assert.deepEqual(
+        Buffer.from(files[slug + "/" + name]),
+        readFileSync("templates/" + slug + "/" + name),
+        name,
+      );
+    }
+    assert.ok(
+      Object.keys(files).every(
+        (path) =>
+          path.startsWith(slug + "/") && !/(^|\/)(\.env|node_modules|dist|\.git\/|\.astro\/)/.test(path),
+      ),
+    );
+  });
+  test(slug + " renders at phone, tablet and desktop widths", async (t) => {
+    const page = await visit(t, "/demos/" + slug + "/", 320);
+    for (const width of [320, 390, 768, 820, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 844 });
+      await checkPage(page);
+    }
+    assert.ok(await page.locator('a[href^="mailto:"]').count());
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const trigger of await page.locator("[data-open]:visible").all()) {
+      await trigger.press("Enter");
+      const dialog = page.locator("dialog[open]");
+      await dialog.waitFor();
+      await checkPage(page);
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+    }
+  });
+}
+
+for (const slug of ["daymark", "second-edition"]) {
+  test(slug + " links each dialog to a standalone page with matching content", async (t) => {
+    const page = await visit(t, "/demos/" + slug + "/", 375);
+    const links = await page
+      .locator("a[data-open]")
+      .evaluateAll((nodes) => nodes.map((a) => a.pathname));
+    assert.ok(links.length);
+    for (const [i, path] of links.entries()) {
+      if (slug === "daymark") await page.locator("[data-select]").nth(i).click();
+      await page.locator("a[data-open]").nth(i).click();
+      const title = await page.locator("dialog[open] h2").innerText();
+      assert.equal(await page.locator("dialog[open] .permalink").getAttribute("href"), path);
+      await page.locator("dialog[open] .permalink").click();
+      await page.waitForURL(server.origin + path);
+      await checkPage(page);
+      assert.equal(await page.locator("h1").innerText(), title);
+      if (slug === "second-edition") {
+        if (i > 0) {
+          assert.ok(await page.locator("article.large").isVisible());
+          await page.locator(".size").press("Enter");
+          assert.equal(await page.locator("article.large").count(), 0);
+        }
+        await page.locator(".size").press("Enter");
+        await page.locator("article.large").waitFor();
+      }
+      await page.locator("main > a:first-child, .reader .tools a").click();
+      await page.waitForURL((url) => url.pathname === "/demos/" + slug + "/");
+    }
+  });
+}
+
+const interactions = {
+  northfall: [".thumbs button:nth-child(2)", '.thumbs button:nth-child(2)[aria-pressed="true"]'],
+  bitfield: ["summary", "details[open]"],
+  sill: [".entries button:nth-child(2)", "figure:nth-child(2):visible"],
+  "jam-parade": [".filters button:nth-child(2)", ".tiles article[hidden]"],
+  estuary: ["summary", "details[open] blockquote"],
+  overprint: ["#list", "#editions.compact"],
+  looseleaf: ['[aria-controls="campus"]', "#campus:visible"],
+  noctilume: ["nav button:nth-child(2)", 'nav button:nth-child(2)[aria-pressed="true"]'],
+};
+for (const [slug, [trigger, expected]] of Object.entries(interactions)) {
+  test(slug + " supports keyboard interaction", async (t) => {
+    const page = await visit(t, "/demos/" + slug + "/", 375);
+    await page.locator(trigger).first().press("Enter");
+    await page.locator(expected).first().waitFor({ state: "attached" });
+    if (slug === "northfall") {
+      await page.locator("article:visible button[data-open]").press("Enter");
+      assert.equal(
+        await page.locator("dialog[open] h2").innerText(),
+        await page.locator("article:visible h2").innerText(),
+      );
+    }
+    if (slug === "estuary") {
+      await page.locator("details[open] .copy").click();
+      await page.locator("details[open] [role=status]:not(:empty)").waitFor();
+    }
+    if (slug === "looseleaf") {
+      await page.emulateMedia({ media: "print" });
+      assert.equal(await page.locator("#projects:visible, #campus:visible").count(), 2);
+      assert.ok((await page.pdf({ preferCSSPageSize: true })).length > 1000);
+    }
+    if (slug === "noctilume") {
+      const frame = page.frameLocator("article:visible iframe");
+      await frame.locator("#fold").press("ArrowRight");
+      assert.equal(await frame.locator("output").textContent(), "51");
+    }
+  });
+}
+
+test("gallery keeps the visible preview and free download in sync", async (t) => {
+  const page = await visit(t, "/");
+  await checkPage(page);
+  await page.locator(".entry").first().press("ArrowDown");
+  assert.equal(await page.locator("article:visible").getAttribute("id"), "daymark");
+  for (const slug of slugs) {
+    await page.locator('[data-template="' + slug + '"]').click();
+    assert.equal(
+      await page.locator("article:visible a").getAttribute("href"),
+      "/templates/" + slug + "/",
+    );
+    assert.equal(await page.locator(".zip").getAttribute("href"), "/downloads/" + slug + ".zip");
+    assert.equal(await page.locator(".info").getAttribute("href"), "/portfolios/" + slug + "/");
+    assert.equal(await page.locator(".launch").getAttribute("href"), "/templates/" + slug + "/");
+  }
+  for (const width of [320, 390, 768, 950, 1152, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    // A resize can replace a responsive source while decode() is pending.
+    await page.evaluate(() => new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    ));
+    await page.waitForFunction(() => [...document.images].every(img => img.complete));
+    await checkPage(page);
+  }
+});
+
+for (const [slug, toggle] of [
+  ["bitfield", "#spin"],
+  ["noctilume", "#play"],
+]) {
+  test(slug + " plays, pauses and responds to reduced motion", async (t) => {
+    const page = await visit(t, "/demos/" + slug + "/", 1080, "no-preference");
+    const scope = slug === "noctilume" ? page.frameLocator("article:visible iframe") : page;
+    const button = scope.locator(toggle);
+    const surface = scope.locator("canvas");
+    await surface.scrollIntoViewIfNeeded();
+    const read = () => surface.evaluate((canvas) => canvas.toDataURL());
+    const frame = async () => (await surface.elementHandle()).ownerFrame();
+    async function verifyPlayback(playing) {
+      assert.equal((await button.innerText()).toLowerCase(), playing ? "pause" : "play");
+      const start = await read();
+      if (playing) {
+        await (
+          await frame()
+        ).waitForFunction((first) => document.querySelector("canvas").toDataURL() !== first, start);
+      } else {
+        await page.waitForTimeout(180);
+        assert.ok(start === (await read()), "drawing must remain still");
+      }
+    }
+    await verifyPlayback(true);
+    await button.click();
+    await verifyPlayback(false);
+    await button.press("Enter");
+    await verifyPlayback(true);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await (
+      await frame()
+    ).waitForFunction((sel) => document.querySelector(sel).textContent.trim() === "Play", toggle);
+    await verifyPlayback(false);
+    await page.reload();
+    await (
+      await frame()
+    ).waitForFunction((sel) => document.querySelector(sel).textContent.trim() === "Play", toggle);
+    await page.evaluate(() => document.fonts.ready);
+    await verifyPlayback(false);
+    const still = await read();
+    if (slug === "bitfield") await page.locator("#change").click();
+    else await scope.locator("#fold").press("ArrowRight");
+    assert.ok(still !== (await read()), "interactive control works while paused");
+  });
+}
+
+test("looseleaf keeps the opening notebook inside a narrow phone during motion", async (t) => {
+  const page = await visit(t, "/demos/looseleaf/", 320, "no-preference");
+  // Restart the transitions under a paused clock so CI speed cannot skip the first few frames.
+  await page.addStyleTag({ content: ".paper,.skills,section {animation-play-state:paused !important}" });
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const maximum = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const parts = document.querySelectorAll(".paper,.skills,section:not([hidden])");
+      for (const part of parts) part.style.animationName = "none";
+      void document.body.offsetWidth;
+      for (const part of parts) part.style.removeProperty("animation-name");
+      const animations = [...parts].flatMap((el) => el.getAnimations());
+      let extra = 0;
+      for (let ms = 0; ms <= 900; ms += 50) {
+        for (const animation of animations) animation.currentTime = ms;
+        extra = Math.max(extra, document.documentElement.scrollWidth - innerWidth);
+      }
+      return extra;
+    });
+    assert.equal(maximum, 0);
+  }
+});
+
+test("following anchors never scrolls or widens the scaled preview host", async (t) => {
+  const page = await visit(t, "/templates/daymark/", 1080);
+  async function check(frame, link, keyboard) {
+    await frame.evaluate(() => scrollTo(0, 0));
+    if (keyboard) await link.press("Enter");
+    else await link.click();
+    const hash = await link.getAttribute("href");
+    const target = await frame.locator(hash).boundingBox();
+    const pos = await page.evaluate(() => {
+      const box = document.querySelector("main"),
+        r = box.getBoundingClientRect(),
+        i = box.querySelector("iframe").getBoundingClientRect();
+      return {
+        drift: [
+          box.scrollTop,
+          box.scrollLeft,
+          scrollX,
+          scrollY,
+          document.documentElement.scrollWidth - innerWidth,
+          Math.round(i.top - r.top),
+        ],
+        left: i.left,
+        right: i.right,
+        w: innerWidth,
+        top: r.top,
+        bottom: r.bottom,
+      };
+    });
+    assert.deepEqual(pos.drift, [0, 0, 0, 0, 0, 0], page.url() + hash);
+    assert.ok(pos.left >= -1 && pos.right <= pos.w + 1);
+    assert.ok(target.y < pos.bottom && target.y + target.height > pos.top);
+  }
+  for (const slug of slugs) {
+    await page.goto(server.origin + "/templates/" + slug + "/");
+    await page.locator('[data-width="1440"]').click();
+    const frame = page.frameLocator("iframe");
+    await frame.locator("main").waitFor();
+    for (const link of await frame.locator('a[href^="#"]:not(.skip):not([href="#top"]):visible').all()) {
+      const child = await (await page.locator("iframe").elementHandle()).contentFrame();
+      await check(child, link, false);
+    }
+    if (slug === "bitfield") {
+      await page.locator('[data-width="390"]').click();
+      const child = await (await page.locator("iframe").elementHandle()).contentFrame();
+      for (const record of await child.locator("details").all()) {
+        await record.locator("summary").press("Enter");
+        await check(child, record.locator(".inspect"), true);
+      }
+    }
+  }
+  await page.goto(server.origin + "/templates/daymark/");
+  const child = await (await page.locator("iframe").elementHandle()).contentFrame();
+  for (const width of [1080, 820, 390]) {
+    await page.setViewportSize({ width, height: 740 });
+    for (const target of [1440, 768, 390, 0]) {
+      await page.locator('[data-width="' + target + '"]').click();
+      await page.waitForFunction(
+        (w) =>
+          document.querySelector("iframe").contentWindow.innerWidth ===
+          (w || document.querySelector("main").clientWidth),
+        target,
+      );
+      await check(child, child.locator('a[href="#about"]'), true);
+    }
+  }
+});
+
+test("Northfall lays the biography beside its label, then below on phones", async (t) => {
+  const p = await visit(t, "/demos/northfall/");
+  for (const width of [1440, 820, 390]) {
+    await p.setViewportSize({ width, height: 844 });
+    await p.locator('a[href="#photographer"]').press("Enter");
+    const label = await p.locator("#photographer h2").boundingBox();
+    const body = await p.locator("#photographer div").boundingBox();
+    if (width > 780) {
+      assert.ok(Math.abs(label.y - body.y) < 2 && label.width * 1.9 < body.width && label.x < body.x);
+    } else assert.ok(label.y + label.height <= body.y && body.width > width * 0.85);
+  }
+});
+
+test("switching sketches unloads the old one and discloses the reset", async (t) => {
+  const page = await visit(t, "/demos/noctilume/", 390);
+  await page.locator(".reset").waitFor();
+  const fold = page.frameLocator("article:visible iframe").locator("#fold");
+  await fold.press("End");
+  assert.equal(await fold.inputValue(), "100");
+  for (const i of [1, 0]) {
+    await page.locator("nav button").nth(i).press("Enter");
+    assert.equal(await page.locator("iframe[src]").count(), 1);
+  }
+  assert.equal(await fold.inputValue(), "50");
+});
+
+test("Looseleaf can be printed or interrupted mid-release without losing either sheet", async (t) => {
+  const p = await visit(t, "/demos/looseleaf/", 1330, "no-preference");
+  await p.evaluate(() => document.fonts.ready);
+  await p.locator("#resume").click();
+  await p.locator("#leaf:visible").waitFor();
+  assert.equal(await p.locator(".replica").count(), 1);
+  await p.keyboard.press("Escape");
+  assert.equal(await p.locator("#leaf:visible,.replica").count(), 0);
+  assert.equal(await p.locator(".record section:visible").count(), 2);
+  await p.locator("#book").press("Enter");
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  // The canvas also starts hidden while the worker prepares its first pose.
+  // Wait for the interrupted transfer to restore the actual notebook.
+  await p.locator(".replica").waitFor({ state: "detached" });
+  await p.locator("#leaf").waitFor({ state: "hidden" });
+  await p.locator("main.book #turn:visible").waitFor();
+  assert.equal(await p.locator("#projects:visible").count(), 1);
+  await p.locator("#turn").press("Enter");
+  await p.locator("#campus:visible").waitFor();
+  await p.locator("#resume").press("Enter");
+  assert.equal(await p.locator("#leaf:visible,.replica").count(), 0);
+  await p.locator("#book").press("Enter");
+  assert.equal(await p.locator("#campus:visible").count(), 1);
+  const pdf = await p.pdf({ preferCSSPageSize: true });
+  assert.equal(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length, 1);
+  await p.locator("#campus:visible").waitFor();
+  assert.equal(await p.locator("#projects:visible").count(), 0);
+});
+
+test("Looseleaf dog-ear springs back on a short pull and commits on a full one", async (t) => {
+  const p = await visit(t, "/demos/looseleaf/", 1280, "no-preference");
+  await p.evaluate(() => document.fonts.ready);
+  for (const pull of [0.1, 0.65]) {
+    const { x, y, width } = await p.locator("#turn").boundingBox();
+    const page = await p.locator("#projects").boundingBox();
+    await p.mouse.move(x + width - 8, y + 7);
+    await p.mouse.down();
+    await p.mouse.move(x + width - 8 - pull * page.width, y + 40, { steps: 5 });
+    await p.locator("#leaf:visible").waitFor();
+    await p.mouse.up();
+    await p.locator("#leaf").waitFor({ state: "hidden" });
+    assert.equal(await p.locator("#campus").isVisible(), pull > 0.32);
+  }
+});
+
+test("Bitfield layers use owner text and the queue illustration is opt-in", async (t) => {
+  const p = await visit(t, "/demos/bitfield/", 1300);
+  const pixels = () => p.locator("canvas").evaluate((c) => c.toDataURL());
+  const knot = await pixels();
+  await p.locator("#change").press("Enter");
+  assert.match(await p.locator("#mode").innerText(), /WAVE/);
+  assert.ok((await pixels()) !== knot);
+  await p.locator("#explore").press("Enter");
+  assert.equal(await p.locator("details[open]").count(), 1);
+  await p.locator("#interrupt").press("Enter");
+  assert.match(await p.locator("#trace").innerText(), /held locally/);
+  await p.locator("#interrupt").press("Enter");
+  assert.match(await p.locator("#trace").innerText(), /delivered in order/);
+  await p.locator("#next").press("Enter");
+  assert.equal(await p.locator("#sample").isVisible(), false);
+  assert.equal(await p.locator("details[open] h3").innerText(), "Index garden");
+  for (let i = 0; i < 3; i++) {
+    await p.locator("#layers button").nth(i).press("Enter");
+    assert.equal(await p.locator("#layers [aria-pressed=true]").count(), 1);
+    assert.ok(
+      (await p.locator("details[open]").innerText()).includes(await p.locator("#reading").innerText()),
+    );
+  }
+  const original = await pixels();
+  assert.equal(await p.locator("#spread").count(), 0);
+  await p.locator("#layers button").first().press("Enter");
+  assert.ok((await pixels()) !== original);
+  const folded = await pixels();
+  await p.locator(".tilt button").last().press("Enter");
+  assert.ok((await pixels()) !== folded);
+  await p.locator("#explore").press("Enter");
+  assert.equal(await p.locator("#insight").isVisible(), false);
+  assert.equal(await p.locator("details[open]").count(), 0);
+});
+
+test("Bitfield animates between poses and preserves its layer controls on a phone", async (t) => {
+  const p = await visit(t, "/demos/bitfield/", 390, "no-preference");
+  await p.locator("#explore").click();
+  await p.locator("#layers button").last().click();
+  assert.match(await p.locator("#reading").innerText(), /append-only/);
+  await p.locator("#next").click();
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.waitForFunction(() => document.querySelector("#spin").textContent.trim() === "Play");
+  await checkPage(p);
+  const canvas = p.locator("canvas");
+  await canvas.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = await canvas.boundingBox();
+  const read = () => canvas.evaluate((el) => el.toDataURL());
+  const start = await read();
+  await p.mouse.move(x + width * 0.32, y + height * 0.5);
+  await p.mouse.down();
+  await p.mouse.move(x + width * 0.55, y + height * 0.5, { steps: 4 });
+  await p.mouse.up();
+  assert.ok(start !== (await read()));
+});
+
+test("Looseleaf keeps the lifted sheet opaque between its bound edge and outer fold", async (t) => {
+  const p = await visit(t, "/demos/looseleaf/", 1280, "no-preference");
+  await p.evaluate(() => document.fonts.ready);
+  const tab = await p.locator("#turn").boundingBox();
+  const rect = await p.locator("#projects").boundingBox();
+  await p.mouse.move(tab.x + tab.width - 9, tab.y + 8);
+  await p.mouse.down();
+  await p.mouse.move(tab.x + tab.width - 9 - rect.width * 0.24, tab.y + 36, { steps: 4 });
+  await p.locator("#leaf:visible").waitFor();
+  const pixels = await p.locator("#leaf").evaluate((leaf, { x, y, width }) => {
+    const ctx = leaf.getContext("2d");
+    const area = ctx.getImageData(
+      Math.ceil(((x + width * 0.08) * leaf.width) / innerWidth),
+      Math.ceil(((y + 100) * leaf.height) / innerHeight),
+      Math.floor((width * 0.31 * leaf.width) / innerWidth),
+      84,
+    );
+    let clear = 0,
+      ink = 0;
+    for (let i = 0; i < area.data.length; i += 4) {
+      if (area.data[i + 3] !== 255) clear++;
+      if (area.data[i] < 200) ink++;
+    }
+    return { clear, ink };
+  }, rect);
+  assert.equal(pixels.clear, 0);
+  assert.ok(pixels.ink > 0);
+  await p.mouse.up();
+  await p.keyboard.press("Escape");
+  await checkPage(p);
+});
+
+test("Bitfield reads the picked ring and retains the model and controls on a phone", async (t) => {
+  const p = await visit(t, "/demos/bitfield/", 390);
+  await p.locator("#explore").click();
+  const canvas = p.locator("canvas");
+  const point = await canvas.evaluate((c) => {
+    const { width: w, height: h } = c;
+    const data = c.getContext("2d").getImageData(0, 0, w, h).data;
+    const r = c.getBoundingClientRect();
+    for (let y = Math.floor(h * 0.9); y > h * 0.67; y--) {
+      for (let x = Math.floor(w * 0.24); x < w * 0.46; x++) {
+        if (data[(y * w + x) * 4 + 3] === 255)
+          return { x: r.left + (x * r.width) / w, y: r.top + ((y - 4) * r.height) / h };
+      }
+    }
+  });
+  assert.ok(point);
+  await p.mouse.click(point.x, point.y);
+  assert.match(await p.locator("#reading").innerText(), /append-only/);
+  assert.ok(await p.locator("#spin").evaluate((b) => b.getBoundingClientRect().bottom <= innerHeight));
+  await p.keyboard.press("Escape");
+  assert.equal(await p.locator("#insight").isVisible(), false);
+  assert.ok(await p.locator("h1").isVisible());
+});
+
+test("Both flagships retain readable work when canvas is unavailable", async (t) => {
+  const p = await visit(t, "/demos/looseleaf/", 390, "no-preference");
+  await p.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await p.reload();
+  await p.locator("#resume").press("Enter");
+  assert.equal(await p.locator(".record section:visible").count(), 2);
+  await p.goto(server.origin + "/demos/bitfield/");
+  await p.locator("summary").first().press("Enter");
+  assert.match(await p.locator("details[open]").innerText(), /append-only/);
+  assert.equal(await p.locator("#explore").isVisible(), false);
+  await checkPage(p);
+});
+
+test("Northfall moves the sample point, disables the loupe and keeps full prints", async (t) => {
+  const p = await visit(t, "/demos/northfall/", 390);
+  const lens = p.locator("article:visible .glass"),
+    optic = lens.locator(".optic");
+  assert.equal(await lens.isVisible(), false);
+  await p.locator("#loupe").click();
+  await lens.waitFor();
+  const position = () => optic.evaluate((el) => el.style.backgroundPosition);
+  const initial = await position();
+  await lens.press("ArrowLeft");
+  assert.notEqual(await position(), initial);
+  const start = await lens.boundingBox();
+  const x = start.x + start.width / 2;
+  const y = start.y + start.height / 2;
+  const prior = await position();
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(x - 92, y - 20, { steps: 6 });
+  await p.mouse.up();
+  assert.notEqual(await position(), prior);
+  assert.ok(await p.evaluate(() => getSelection().isCollapsed));
+  await p.locator("#loupe").click();
+  assert.equal(await lens.isVisible(), false);
+  await p.locator(".thumbs button").nth(1).click();
+  assert.equal(await p.locator(".glass:visible").count(), 0);
+  await p.locator("#loupe").click();
+  await lens.waitFor();
+  assert.match(await optic.evaluate((el) => el.style.backgroundImage), /erg\.webp/);
+});
+test("Northfall contains a desktop lens even before the mobile resize callback", async (t) => {
+  const p = await visit(t, "/demos/northfall/", 1440);
+  await p.addInitScript(() => {
+    const Observer = window.ResizeObserver;
+    window.ResizeObserver = class extends Observer {
+      constructor(update) {
+        super((...args) => {
+          if (!window.holdResize) update(...args);
+        });
+      }
+    };
+  });
+  await p.reload();
+  // A smaller mounted print leaves native pixels for the desktop lens.
+  await p.addStyleTag({ content: ".mount {max-width:780px;margin:auto}" });
+  // ResizeObserver must measure the new fit before the conditional button can take focus.
+  const lensButton = p.locator("#loupe");
+  await lensButton.waitFor({ state: "visible" });
+  await lensButton.press("Enter");
+  assert.equal(await lensButton.getAttribute("aria-pressed"), "true");
+  await p.waitForFunction(() => document.querySelector(".glass").getBoundingClientRect().left > 390);
+  await p.evaluate(() => (window.holdResize = true));
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.locator("[data-open]").first().press("Enter");
+  await p.locator("dialog[open]").waitFor();
+  await checkPage(p);
+});
+
+test("Sill's small plate numbers have sufficient contrast against the paper", async (t) => {
+  const p = await visit(t, "/demos/sill/", 390);
+  for (const width of [390, 1440]) {
+    await p.setViewportSize({ width, height: 844 });
+    const ratios = await p.locator(".entries button span:first-child").evaluateAll((numbers) => {
+      function luminance(rgb) {
+        const [red, green, blue] = rgb.match(/\d+/g).map((channel) => {
+          const x = Number(channel) / 255;
+          return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+      }
+      const paper = luminance(getComputedStyle(document.body).backgroundColor);
+      return numbers.map(
+        (number) => (paper + 0.05) / (luminance(getComputedStyle(number).color) + 0.05),
+      );
+    });
+    assert.ok(ratios.length && Math.min(...ratios) >= 4.5, "Plate number contrast at " + width);
+  }
+});
+
+test("Sill rotates and lifts the model independently of the project plate", async (t) => {
+  const p = await visit(t, "/demos/sill/", 390);
+  const canvas = p.locator(".model canvas"),
+    image = () => canvas.evaluate((el) => el.toDataURL());
+  assert.equal(await canvas.isVisible(), false);
+  await p.locator(".study").press("Enter");
+  await p.locator("#pavilion[open]").waitFor();
+  await canvas.waitFor();
+  const start = await image();
+  await p.locator(".bench input").press("End");
+  await p.waitForFunction((url) => document.querySelector(".model canvas").toDataURL() !== url, start);
+  const turned = await image();
+  await p.locator(".lift").press("Enter");
+  await p.waitForFunction((url) => document.querySelector(".model canvas").toDataURL() !== url, turned);
+  assert.equal(await p.locator(".lift").getAttribute("aria-pressed"), "true");
+  assert.equal(await p.locator("figure:visible").count(), 1);
+  await p.keyboard.press("Escape");
+  assert.ok(await p.locator(".study").evaluate((el) => el === document.activeElement));
+  await p.locator(".entries button").nth(1).press("Enter");
+  assert.equal(await canvas.isVisible(), false);
+  await p.locator(".study").press("Enter");
+  assert.equal(await p.locator(".bench input").inputValue(), "100");
+  assert.equal(await p.locator(".lift").getAttribute("aria-pressed"), "true");
+});
+test("Daymark lets readers inspect both owner sections without losing the permanent case", async (t) => {
+  const p = await visit(t, "/demos/daymark/", 390);
+  const stage = p.locator(".stage article:visible"),
+    opts = stage.locator(".sequence button");
+  const url = await stage.locator(".open").getAttribute("href");
+  const result = await stage.locator(".takeaway").textContent();
+  assert.ok(result.trim());
+  assert.equal(await stage.locator(".direct").getAttribute("href"), url);
+  for (const i of [1, 2, 0]) {
+    await opts.nth(i).press("Enter");
+    assert.equal(await stage.locator('.memo[aria-hidden="false"]').count(), Number(i !== 0));
+    assert.equal(await stage.locator(".open").getAttribute("href"), url);
+    assert.ok(await stage.locator(".takeaway").isVisible());
+    assert.equal(await stage.locator(".takeaway").textContent(), result);
+  }
+});
+test("Second Edition gives each cover a reader and suppresses the flying jacket in reduced motion", async (t) => {
+  const p = await visit(t, "/demos/second-edition/", 390);
+  const items = p.locator(".shelves a");
+  assert.equal(await items.count(), 3);
+  assert.equal(await p.locator("#feature a").count(), 1);
+  const paths = await p
+    .locator("a[data-open]")
+    .evaluateAll((nodes) => nodes.map((node) => node.pathname));
+  assert.equal(new Set(paths).size, paths.length);
+  for (let i = 0; i < (await items.count()); i++) {
+    const book = items.nth(i);
+    await book.press("Enter");
+    await p.locator("dialog[open]").waitFor();
+    assert.equal(await p.locator(".cover-motion").count(), 0);
+    assert.equal(
+      await p.locator("dialog[open]").getAttribute("id"),
+      await book.getAttribute("data-open"),
+    );
+    await p.keyboard.press("Escape");
+    assert.ok(await book.evaluate((b) => document.activeElement === b));
+  }
+});
+test("Estuary shows a still plate and keeps each exact citation accessible", async (t) => {
+  const p = await visit(t, "/demos/estuary/", 390);
+  assert.equal(await p.locator("input[type=range],.register").count(), 0);
+  assert.ok(
+    await p
+      .locator("#papers h3")
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().top < 600),
+  );
+  assert.ok(await p.locator(".lagoon canvas").evaluate((c) => c.toDataURL().length > 10000));
+  const title = p.locator("#papers h3 a").first();
+  assert.equal(await title.getAttribute("href"), "#paper-creek-edges");
+  const cite = p.locator("blockquote").first();
+  const text = await cite.textContent();
+  await title.press("Enter");
+  await p.locator("summary").first().press("Enter");
+  assert.ok(await cite.isVisible());
+  assert.equal(await cite.textContent(), text);
+});
+test("Overprint swaps real originals and retains both links in list mode", async (t) => {
+  const p = await visit(t, "/demos/overprint/");
+  assert.equal(await p.locator(".pull,canvas").count(), 0);
+  const image = p.locator(".bed img").first(),
+    swap = p.locator("button.inset");
+  for (const file of ["stock", "orbit"]) {
+    await swap.press("Enter");
+    assert.ok(await image.evaluate((n) => n.src === n.parentElement.href && n.src.endsWith(".webp")));
+    assert.ok((await image.getAttribute("src")).endsWith(file + ".webp"));
+    assert.match(await p.locator(".legend").innerText(), file === "stock" ? /stationery/i : /cover/i);
+  }
+  await p.locator("#list").press("Enter");
+  for (const row of await p.locator("article").all()) {
+    const source = await row.locator(".originals a").first().getAttribute("href");
+    assert.ok(await row.locator(".originals a").first().isVisible());
+    assert.equal(source, await row.locator(".bed img").evaluate((n) => new URL(n.src).pathname));
+  }
+});
+test("Looseleaf reaches projects in one action and the shortcut stays out of print", async (t) => {
+  const p = await visit(t, "/demos/looseleaf/", 390);
+  assert.equal(await p.locator(".bookmark").count(), 0);
+  await p.locator("#turn").press("Enter");
+  await p.locator(".find-work").press("Enter");
+  assert.equal(await p.evaluate(() => document.activeElement.id), "projects");
+  assert.ok(await p.locator("#projects h3").first().isVisible());
+  await p.emulateMedia({ media: "print" });
+  assert.ok(await p.locator(".find-work").isHidden());
+  assert.ok(await p.locator("#projects h3").first().isVisible());
+  await p.emulateMedia({ media: "screen" });
+  await p.locator("#resume").click();
+  assert.ok(await p.locator(".find-work").isHidden());
+});
+test("Jam Parade can change categories rapidly and reopen a matching print", async (t) => {
+  const p = await visit(t, "/demos/jam-parade/", 390, "no-preference");
+  const controls = p.locator(".filters button");
+  for (const i of [1, 0, 2]) await controls.nth(i).press("Enter");
+  const tile = p.locator(".tiles article:visible").first();
+  assert.equal(await tile.getAttribute("data-kind"), await controls.nth(2).textContent());
+  await tile.locator("button").press("Enter");
+  await p.locator("dialog[open] .commission").waitFor();
+  await p.keyboard.press("Escape");
+  await checkPage(p);
+});
+
+test("Jam Parade skates across the sign on each filter change and respects reduced motion", async (t) => {
+  const page = await visit(t, "/demos/jam-parade/", 1440, "no-preference");
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    const run = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const [, posters, editorial] = document.querySelectorAll(".filters button");
+      const dog = () => document.querySelector(".pip");
+      const x = () => dog().getBoundingClientRect().left;
+      const home = document.querySelector(".rink").getBoundingClientRect().left;
+      posters.click();
+      const skate = dog().getAnimations()[0];
+      skate.pause();
+      const track = [];
+      for (let ms = 0; ms <= 1500; ms += 25) {
+        skate.currentTime = ms;
+        track.push(x());
+      }
+      // Switching again partway through a pass must still use the resting position.
+      skate.currentTime = 660;
+      editorial.click();
+      const replay = dog().getAnimations();
+      const spinning = dog().querySelector(".wheel").getAnimations().length > 0;
+      replay[0].finish();
+      return { home, track, count: replay.length, spinning, end: x() };
+    });
+    assert.ok(Math.max(...run.track) > width - 2, "The dog exits on the right");
+    assert.ok(Math.min(...run.track) < 0, "The dog enters from the left");
+    assert.equal(run.count, 1);
+    assert.ok(run.spinning);
+    assert.ok(Math.abs(run.end - run.home) < 1);
+    await checkPage(page);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator(".filters button").first().press("Enter");
+  assert.equal(
+    await page.locator(".pip").evaluate((el) => el.getAnimations({ subtree: true }).length),
+    0,
+  );
+  assert.equal(await page.locator(".tiles article[hidden]").count(), 0);
+});
+
+test("Each Jam Parade category replays the approved full skate from rest on touch", async (t) => {
+  const p = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    reducedMotion: "no-preference",
+  });
+  t.after(() => p.close());
+  await p.goto(server.origin + "/demos/jam-parade/");
+  for (const index of [0, 0, 2, 2, 1, 1, 0]) {
+    await p.locator(".filters button").nth(index).tap();
+    assert.ok(
+      await p.evaluate((i) => {
+        const pip = document.querySelector(".pip"),
+          moves = pip.getAnimations();
+        const active = document.querySelectorAll(".filters button")[i].getAttribute("aria-pressed");
+        return (
+          active === "true" &&
+          moves.length === 1 &&
+          moves[0].effect.getTiming().duration === 1500 &&
+          [".wheel", ".push", ".scarf", ".tail", ".ear"].every(
+            (s) => pip.querySelector(s).getAnimations().length > 0,
+          )
+        );
+      }, index),
+    );
+  }
+});
+
+test("Every static portfolio has real work and destinations with scripting disabled", async (t) => {
+  const p = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  t.after(() => p.close());
+  p.setDefaultTimeout(3000);
+  const checks = {
+    northfall: { ".original": 3, "#photographer a": 1 },
+    sill: { ".entries a": 4, "figure a": 4, "#about-practice": 1 },
+    looseleaf: { "#projects h3": 3, "#campus": 1 },
+    bitfield: { summary: 3 },
+    "second-edition": { "#feature a": 1, ".shelves a": 3 },
+    noctilume: { ".stage h2": 3, ".notes p:first-of-type": 3, ".actions a": 3 },
+    "jam-parade": { ".byline a": 4, "#bio a": 1 },
+    estuary: { summary: 3, "#papers h3 a": 3 },
+    overprint: { ".bed a": 3, ".originals a": 4 },
+    daymark: { ".work a": 2, ".direct": 1, ".stage .facts": 1 },
+  };
+  assert.deepEqual(Object.keys(checks).sort(), slugs.slice().sort());
+  for (const [s, selectors] of Object.entries(checks)) {
+    await p.goto(server.origin + "/demos/" + s + "/");
+    assert.equal(await p.locator("button:visible,input:visible").count(), 0, s);
+    for (const [key, n] of Object.entries(selectors))
+      assert.equal(await p.locator(key + ":visible").count(), n, s + " " + key);
+    assert.ok(await p.locator("a[href^=mailto]:visible").count(), s);
+    if (s === "estuary" || s === "bitfield") {
+      await p.locator("summary").first().press("Enter");
+      assert.ok(
+        await p
+          .locator(s === "estuary" ? "details[open] blockquote" : "details[open] p")
+          .first()
+          .isVisible(),
+      );
+    }
+    if (s === "looseleaf") {
+      await p.emulateMedia({ media: "print" });
+      assert.ok(await p.locator("#campus").isVisible());
+      assert.equal(await p.locator("#projects h3:visible").count(), 3);
+      assert.ok((await p.pdf()).length > 1000);
+      await p.emulateMedia({ media: "screen" });
+    }
+    await checkPage(p);
+  }
+});
+test("Northfall caps magnification at source detail and interrupts a burst of shutters", async (t) => {
+  for (const deviceScaleFactor of [1, 2, 3]) {
+    const p = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor });
+    t.after(() => p.close());
+    await p.goto(server.origin + "/demos/northfall/");
+    await p.waitForFunction(() => !document.querySelector(".settings").hidden);
+    await p.locator("#loupe").click();
+    await p.locator(".settings input").press("End");
+    const result = await p.evaluate(() => {
+      const img = document.querySelector(".panorama"),
+        input = document.querySelector(".settings input");
+      const zoom = +input.value / 10;
+      const ratio = Math.min(img.width / img.naturalWidth, img.height / img.naturalHeight);
+      const buttons = document.querySelectorAll(".thumbs button");
+      for (const index of [1, 0, 2, 1, 0, 2]) buttons[index].click();
+      return { native: zoom * ratio * devicePixelRatio, last: buttons[2].getAttribute("aria-pressed") };
+    });
+    assert.ok(result.native <= 1.00001);
+    assert.equal(result.last, "true");
+    await p.setViewportSize({ width: 1920, height: 1080 });
+    await p.locator(".settings").waitFor({ state: "hidden" });
+    assert.ok(await p.locator("article:visible [data-open]").isVisible());
+  }
+});
+test("A case preview preserves the decision and leaves the complete account on its own URL", async (t) => {
+  const p = await visit(t, "/demos/daymark/", 390);
+  assert.ok((await p.locator(".direct").first().boundingBox()).y < 600);
+  await p.locator(".open").first().press("Enter");
+  const headings = await p.locator("dialog[open] h3").allTextContents();
+  assert.equal(headings.length, 2);
+  await p.locator("dialog[open] .permalink").click();
+  await p.waitForURL("**/work/meadow/");
+  const full = await p.locator("main h2").allTextContents();
+  assert.ok(full.length > headings.length);
+  assert.deepEqual(full.slice(0, 2), headings);
+});
+
+for (const failure of ["disabled", "blocked"]) {
+  test("showcase retains previews and downloads with scripts " + failure, async (t) => {
+    const p = await browser.newPage({
+      javaScriptEnabled: failure !== "disabled",
+      viewport: { width: 320, height: 740 },
+    });
+    t.after(() => p.close());
+    if (failure === "blocked") {
+      await p.route("**/*", async (route) => {
+        if (route.request().resourceType() !== "document") return route.continue();
+        const response = await route.fetch();
+        await route.fulfill({
+          response,
+          headers: { ...response.headers(), "content-security-policy": "script-src 'none'" },
+        });
+      });
+    }
+    await p.goto(server.origin + "/");
+    await checkPage(p);
+    assert.equal(await p.locator("button:visible").count(), 0);
+    for (const slug of slugs) {
+      assert.ok(await p.locator('a[href="/templates/' + slug + '/"]:visible').count());
+      assert.ok(await p.locator('a[download][href="/downloads/' + slug + '.zip"]:visible').count());
+    }
+    await p.goto(server.origin + "/templates/noctilume/");
+    await checkPage(p);
+    assert.equal(await p.locator("button:visible, select:visible").count(), 0);
+    assert.ok(await p.locator("a.download").isVisible());
+    assert.ok(await p.frameLocator("iframe").locator("h1").isVisible());
+    await p.goto(server.origin + "/demos/noctilume/assets/light-study.html");
+    assert.ok(await p.locator("main").isVisible());
+    assert.equal(await p.locator("button:visible, input:visible").count(), 0);
+  });
+}
+
+test("Bitfield reads every brief, constraint and outcome in place before optional inspection", async (t) => {
+  const p = await visit(t, "/demos/bitfield/", 390);
+  for (const [i, project] of projects.entries()) {
+    const item = p.locator("#builds details").nth(i);
+    const summary = item.locator("summary");
+    await summary.press("Enter");
+    for (const el of await item.locator("p").all()) assert.ok(await el.isVisible());
+    assert.deepEqual(
+      await item.locator("p").evaluateAll((ps) => ps.map((p) => p.lastChild.textContent.trim())),
+      [project.summary, project.problem, project.outcome],
+    );
+    assert.ok((await item.innerText()).includes(project.stack));
+    assert.equal(await p.locator("#explore").getAttribute("aria-expanded"), "false");
+    assert.ok(await p.locator("summary:focus").count());
+  }
+  await p.setViewportSize({ width: 1360, height: 850 });
+  assert.ok(await p.locator("details[open] .inspect").isVisible());
+  await p.locator("details[open] .inspect").press("Enter");
+  assert.equal(await p.locator("#project:focus").textContent(), projects.at(-1).title);
+});
+
+test("keyboard inspection keeps the focused project in view during smooth navigation", async (t) => {
+  const p = await visit(t, "/demos/bitfield/", 1300, "no-preference");
+  for (const width of [1300, 390]) {
+    await p.setViewportSize({ width, height: 850 });
+    await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await p.locator("summary").first().press("Enter");
+    await p.locator("details[open] .inspect").press("Enter");
+    await p.waitForFunction(() => {
+      const section = document.querySelector(".console").getBoundingClientRect();
+      const title = document.querySelector("#project:focus")?.getBoundingClientRect();
+      return (
+        section.top >= 0 && section.top < 24 && title && title.top > 0 && title.bottom < innerHeight
+      );
+    });
+    await p.keyboard.press("Escape");
+  }
+});
+
+test("the ten guides and their download paths work without JavaScript", async (t) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 780 } });
+  t.after(() => page.close());
+  await page.goto(server.origin);
+  const paths = await page.locator(".choices .detail").evaluateAll(links => links.map(a => a.pathname));
+  assert.deepEqual(paths.sort(), slugs.map(slug => "/portfolios/" + slug + "/").sort());
+  const titles = new Set(), descriptions = new Set();
+  for (const slug of slugs) {
+    const response = await page.goto(server.origin + "/portfolios/" + slug + "/");
+    assert.equal(response.status(), 200);
+    titles.add(await page.title());
+    descriptions.add(await page.locator('meta[name="description"]').getAttribute("content"));
+    assert.equal(await page.locator("main h1").count(), 1);
+    assert.equal(await page.locator(".related a").count(), 2);
+    assert.equal(await page.locator(".actions a[download]").getAttribute("href"), "/downloads/" + slug + ".zip");
+    assert.equal(await page.locator(".actions a").first().getAttribute("href"), "/templates/" + slug + "/");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
+  }
+  assert.equal(titles.size, slugs.length);
+  assert.equal(descriptions.size, slugs.length);
+});
+
+test("the sitemap excludes preview tools and hosted demonstration copies", () => {
+  const read = name => readFileSync("showcase/dist/" + name, "utf8");
+  const paths = ["", ...slugs.map(slug => "portfolios/" + slug + "/")];
+  const sitemap = read("sitemap.xml");
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  const site = read("index.html").match(/rel="canonical" href="([^"]+)"/)?.[1];
+  assert.deepEqual(urls.sort(), site ? paths.map(path => site + path).sort() : []);
+  for (const path of paths) {
+    const html = read(path + "index.html");
+    if (site) {
+      assert.ok(html.includes('rel="canonical" href="' + site + path + '"'));
+      assert.ok(html.includes('property="og:url" content="' + site + path + '"'));
+      assert.ok(html.includes('type="application/ld+json"'));
+      assert.ok(!html.includes('name="robots" content="noindex"'));
+    } else assert.ok(html.includes('name="robots" content="noindex"'));
+  }
+  for (const folder of ["templates", "demos"]) {
+    for (const path of readdirSync("showcase/dist/" + folder, { recursive: true })) {
+      if (path.endsWith(".html"))
+        assert.ok(read(folder + "/" + path).includes('name="robots" content="noindex"'), path);
+    }
+  }
+});

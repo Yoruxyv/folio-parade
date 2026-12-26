@@ -1,0 +1,17 @@
+{
+  "name": "Overprint",
+  "number": 10,
+  "category": "Brand & graphic design",
+  "description": "Show an identity on a real application. Swap between the original and a second supplied image, or scan the credits in a compact list.",
+  "focus": "Identities in use",
+  "title": "Graphic design and brand identity portfolio",
+  "audience": "Brand designers, graphic designers and studios",
+  "needs": "One project, service, year and brief. A second image enables the swap.",
+  "file": "projects.ts",
+  "example": "Pair a wordmark with a photograph of the printed stationery. Write separate alt text for both. If you only have a poster, omit the inset. A text-only project can still appear in the list. No mockup is generated from your work.",
+  "mobile": "The main image and inset adapt to a narrow screen. A button exchanges the two originals. The list keeps the artwork links available without the swap.",
+  "related": [
+    "daymark",
+    "jam-parade"
+  ]
+}

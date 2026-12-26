@@ -1,0 +1,40 @@
+---
+import { screens } from "../data/sample-screens";
+import type { projects } from "../data/projects";
+interface Props {
+  project: (typeof projects)[number];
+}
+import { asset } from "../asset";
+const { project } = Astro.props;
+const photo = asset(project.image);
+---
+
+{photo ? (
+  <img class="frame cover" src={photo} alt={project.alt} />
+) : project.image === "@local" ? (
+  <span class="frame local" aria-hidden="true">
+    <span class="pass">
+      <span class="passTop">
+        ❖   {project.title} <small>{screens.pass.type}</small>
+      </span>
+      <span class="route">{screens.pass.route}</span>
+      <span class="time">{screens.pass.departure}</span>
+      <span class="passPic"></span>
+      <span class="barcode"></span>
+    </span>
+  </span>
+) : (
+  project.image === "@meadow" && (
+    <span class="frame meadow" aria-hidden="true">
+      <span class="phone">
+        <span class="clock">
+          {screens.walk.clock} <i></i> ▮▮
+        </span>
+        <span class="phoneTitle">{screens.walk.greeting}</span>
+        <span class="walk">{screens.walk.label}</span>
+        <span class="minutes">{screens.walk.duration}</span>
+        <span class="start">{screens.walk.action}   →</span>
+      </span>
+    </span>
+  )
+)}

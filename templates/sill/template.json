@@ -1,0 +1,17 @@
+{
+  "name": "Sill",
+  "number": 6,
+  "category": "Architecture & interiors",
+  "description": "Pair a photograph with a drawing from the same project. The register keeps the location, brief and your contribution together.",
+  "focus": "Spaces + drawings",
+  "title": "Architecture and interiors portfolio",
+  "audience": "Architects, interior designers and spatial designers",
+  "needs": "One space, its brief and project details. Add a photo or a paired drawing if available.",
+  "file": "spaces.ts",
+  "example": "For a small reading room, show the finished interior and a plan that explains where daylight enters. Describe your contribution and omit any measurement you cannot verify. A drawing is optional. The separate pavilion study is an example you can turn off.",
+  "mobile": "The register and project plate stack on a phone. Readers can compare supplied views without opening the optional pavilion model.",
+  "related": [
+    "northfall",
+    "overprint"
+  ]
+}

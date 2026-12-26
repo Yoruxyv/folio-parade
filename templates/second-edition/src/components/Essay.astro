@@ -1,0 +1,21 @@
+---
+import type { essays } from "../data/essays";
+import { profile } from "../data/profile";
+interface Props {
+  essay: (typeof essays)[number];
+  standalone?: boolean;
+}
+const { essay, standalone } = Astro.props;
+const Heading = standalone ? "h1" : "h2";
+---
+
+<article>
+  <div class="cap">
+    {essay.category} &nbsp; / &nbsp; {essay.date}
+  </div>
+  <Heading>{essay.title}</Heading>
+  {essay.paragraphs.map((p) => (
+    <p>{p}</p>
+  ))}
+  <i>{profile.name}</i>
+</article>

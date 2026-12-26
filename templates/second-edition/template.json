@@ -1,0 +1,17 @@
+{
+  "name": "Second Edition",
+  "number": 8,
+  "category": "Writing & essays",
+  "description": "Publish complete essays with book covers, adjustable type and permanent reading links. The first story leads the issue.",
+  "focus": "Long-form writing",
+  "title": "Writer portfolio with essays and a reading archive",
+  "audience": "Essayists, journalists and independent writers",
+  "needs": "One finished piece with a title, date and paragraphs. Cover art is optional.",
+  "file": "essays.ts",
+  "example": "Give your lead essay a short, stable slug. Each paragraph is a separate string. With one piece, the archive stays out of the way. More stories fill the shelf and the date index. Leave the summary empty to use an excerpt.",
+  "mobile": "Readers can open a volume, enlarge the text and continue on a dedicated reading page. Phone layouts preserve the text even without cover artwork.",
+  "related": [
+    "estuary",
+    "looseleaf"
+  ]
+}

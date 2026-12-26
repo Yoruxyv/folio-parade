@@ -1,0 +1,17 @@
+{
+  "name": "Bitfield",
+  "number": 3,
+  "category": "Software engineering",
+  "description": "Explain a constraint, your technical decision and its outcome. Visitors can read the project list or explore the same work through an interactive model.",
+  "focus": "Engineering decisions",
+  "title": "Software engineering project portfolio",
+  "audience": "Software, systems and infrastructure engineers",
+  "needs": "One build, the stack, a problem and an observed outcome. No 3D files.",
+  "file": "projects.ts",
+  "example": "For an offline invoice uploader, describe the lost connection and the receipt check that prevents a retry creating two invoices. Remove the sample queue setting. The rings still work for your project and act as a reading aid, never a diagram of your architecture.",
+  "mobile": "The three layer buttons stay available on a phone. Readers can skip the geometry entirely, open the project text and follow your source links.",
+  "related": [
+    "looseleaf",
+    "noctilume"
+  ]
+}

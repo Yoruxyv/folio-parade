@@ -1,0 +1,17 @@
+{
+  "name": "Estuary",
+  "number": 9,
+  "category": "Research & academia",
+  "description": "Give each publication a stable link, expandable abstract and copyable citation. Keep the paper, DOI and publisher destinations distinct.",
+  "focus": "Papers + citations",
+  "title": "Academic portfolio with publications and citations",
+  "audience": "Researchers, graduate students and field scientists",
+  "needs": "One paper with authors, title, year, venue and a checked reference.",
+  "file": "papers.ts",
+  "example": "Start with one paper. Enter the reference exactly as it should be copied and check it against the journal. Add a DOI only if one exists. Supply an abstract for readers deciding whether to open the paper. The field illustration is optional.",
+  "mobile": "The publications list stacks below the profile on a phone. Readers can expand just the abstract they need and copy its reference without opening a PDF.",
+  "related": [
+    "second-edition",
+    "looseleaf"
+  ]
+}
