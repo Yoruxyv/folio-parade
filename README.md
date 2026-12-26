@@ -160,20 +160,40 @@ If you’d like to come back when your next project is ready, star the repositor
 
 ## Preview the collection
 
-Use a Git clone for the gallery. It uses Git’s tracked files to make the individual ZIPs. GitHub’s **Download ZIP** works for running one template and omits the Git metadata needed for this step.
+Use a Git clone for the gallery. It packages tracked files into the individual template ZIPs. GitHub’s **Download ZIP** works for running one template but omits the Git metadata needed for the collection build.
 
 ```sh
+git clone https://github.com/Yoruxyv/folio-parade.git
+cd folio-parade
 npm ci
 npm run setup
 npm run build
 npm run preview
 ```
 
-Publish `showcase/dist/` at a domain root. Set `SITE_URL` to the final HTTPS origin before building. An unset origin keeps the local gallery out of search and its sitemap empty. Set `PUBLIC_REPOSITORY_URL` to the public GitHub repository URL to enable source links pinned to the build commit. Leave it unset until that repository exists. If you change the host, update the absolute links in this README and the starter guides too.
+The default build leaves the sitemap empty and requests no indexing when `SITE_URL` is unset. To check changes, run `npx playwright install chromium` and `npm test` after `npm run build`. Checks include navigation, keyboard controls, permanent pages, print styles, content replacement and ZIP contents. See the [design notes](docs/design-research.md) and [interaction decisions](docs/field-review.md).
 
-The gallery reads `templates/*/template.json`. Keep corresponding 1440 × 900 and 390 × 844 screenshots and 640 px thumbnails under `showcase/public/previews/`. Stage new source and assets before rebuilding. Keep private files out of `public/` because Astro copies its entire contents.
+### Build for production
 
-To verify changes, run `npx playwright install chromium` and `npm test` after the collection build. Checks include navigation, keyboard controls, permanent pages, print styles, content replacement and ZIP contents. Read the [design notes](docs/design-research.md) or [interaction decisions](docs/field-review.md) for context.
+`npm run build:production` reads [production.env](production.env) and writes a static site to `showcase/dist/`. It does not deploy. `SITE_URL` sets the canonical origin and sitemap for `https://templates.yoruxyv.dev`. `PUBLIC_REPOSITORY_URL` points to [Yoruxyv/folio-parade](https://github.com/Yoruxyv/folio-parade). The build pins template source links to the checked-out commit by default.
+
+Existing shell variables take precedence. For a fork, set both URLs to your own destinations and update the absolute links in this README and the starter guides. Serve the output at the domain root. Keep secrets out of the tracked settings and `public/`.
+
+### Refresh the HiDPI screenshots
+
+The gallery reads `templates/*/template.json`. For each changed portfolio, open `/demos/<slug>/` on the local preview server. Capture the first viewport as a PNG at device scale with reduced motion, after fonts and visible images have loaded. Use the template folder name for `<slug>`.
+
+| View | CSS viewport | Device scale | Captured pixels | AVIF widths in pixels |
+| --- | --- | --- | --- | --- |
+| Phone | 390 × 844 | 3× | 1170 × 2532 | 260, 520, 780, 1170 |
+| Desktop | 1440 × 900 | 2× | 2880 × 1800 | 480, 768, 1152, 1792, 2880 |
+
+Generate each size directly from the corresponding PNG, preserving its aspect ratio. Save the following files in [showcase/public/previews/](showcase/public/previews/) and keep the PNGs outside the public folder.
+
+- **Phone** `<slug>-mobile-<width>.avif`, `<slug>-mobile-small.webp` (390 px) and `<slug>-mobile.webp` (780 px).
+- **Desktop** `<slug>-<width>.avif`, `<slug>-small.webp` (1152 px) and `<slug>.jpg` (1728 px).
+
+Keep all 13 files per template in sync with [PreviewImage.astro](showcase/src/PreviewImage.astro) and the image markup above. Stage the changes, rebuild and check both gallery views and the template guide at phone and desktop widths.
 
 ## License and example content
 
