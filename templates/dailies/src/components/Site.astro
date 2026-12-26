@@ -52,21 +52,21 @@ const captions = asset(item.captions);
                 aria-label={title}
                 aria-describedby="description"
               >
-                {asset(item.video) && (
-                  <source
-                    src={asset(item.video)}
-                    type={
-                      item.video?.endsWith(".mp4") ? "video/mp4" : undefined
-                    }
-                  />
-                )}
                 {asset(item.alternate) && (
                   <source
                     src={asset(item.alternate)}
                     type={
                       item.alternate?.endsWith(".webm")
-                        ? "video/webm"
+                        ? 'video/webm; codecs="vp9"'
                         : undefined
+                    }
+                  />
+                )}
+                {asset(item.video) && (
+                  <source
+                    src={asset(item.video)}
+                    type={
+                      item.video?.endsWith(".mp4") ? "video/mp4" : undefined
                     }
                   />
                 )}

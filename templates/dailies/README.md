@@ -13,7 +13,7 @@ Install Node.js 24 LTS. In this directory run `npm ci` then `npm run dev`. Open 
 
 ## Dailies workflow
 
-Use ranges in seconds, inclusive start and exclusive end. Keep them ordered, nonoverlapping and within the actual edit. A cue link pauses and seeks. Live time updates can lag the cut. Unassigned time has no credit. Supply a local MP4, optionally a WebM alternative, a poster and a visual description. For speech or meaningful audio add a local WebVTT captions file and caption language. Scrub on the target host and check byte-range support. Stills and written breakdowns work independently. Add a reel to reveal the programme. Each gets a printable /breakdown/slug/ route.
+Use ranges in seconds, inclusive start and exclusive end. Keep them ordered, nonoverlapping and within the actual edit. A cue link pauses and seeks. Live time updates can lag the cut. Unassigned time has no credit. Supply a local MP4, optionally a VP9 WebM alternative (offered first to compatible players), a poster and a visual description. For speech or meaningful audio add a local WebVTT captions file and caption language. Scrub on the target host and check byte-range support. Stills and written breakdowns work independently. Add a reel to reveal the programme. Each gets a printable /breakdown/slug/ route.
 
 ## Extend it
 
