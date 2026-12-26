@@ -1,0 +1,17 @@
+{
+  "name": "Load-in",
+  "number": 20,
+  "category": "Concerts & bookings",
+  "description": "Hear the lineup you want to book. Compare set lengths, check stage needs and send the right advance sheet to a venue.",
+  "focus": "Live bookings",
+  "title": "Live music booking website",
+  "audience": "Performers, bands and independent booking agents",
+  "needs": "An act, one bookable format, a contact and stage requirements.",
+  "file": "sets.ts",
+  "example": "Start with a duo. Add a five-piece date with a separate clip and its own channel list.",
+  "mobile": "Choose a lineup and play its sample before opening a compact production sheet.",
+  "related": [
+    "half-past",
+    "footfall"
+  ]
+}

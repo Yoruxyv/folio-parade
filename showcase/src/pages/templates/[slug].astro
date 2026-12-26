@@ -21,8 +21,8 @@ const source =
   <body>
     <header>
       <nav aria-label="Collection">
-        <a href="/">← All ten</a>
-        <select hidden aria-label="Choose a portfolio">
+        <a href="/">← All templates</a>
+        <select hidden aria-label="Choose a template">
           {catalog.map((entry) => (
             <option selected={entry.slug === item.slug} value={"/templates/" + entry.slug + "/"}>
               {entry.name}
@@ -66,8 +66,8 @@ const source =
       </nav>
     </header>
     <main>
-      <h1>{item.name} portfolio preview</h1>
-      <iframe title={item.name + " portfolio"} src={demo}></iframe>
+      <h1>{item.name} website preview</h1>
+      <iframe title={item.name + " website"} src={demo}></iframe>
     </main>
     <script>
       const picker = document.querySelector("select")!;

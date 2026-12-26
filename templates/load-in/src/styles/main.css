@@ -1,0 +1,381 @@
+body {
+  --ink: #181914;
+  --blue: #173aae;
+  --sun: #fff246;
+  background: var(--sun);
+  color: var(--ink);
+  width: 92%;
+  max-width: 1750px;
+  margin: auto;
+  padding-block: 1.5vw;
+}
+header,
+.label,
+footer,
+.eyebrow,
+.runtime,
+.take,
+nav,
+.links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+header,
+footer,
+.eyebrow,
+.take h2,
+.runtime span {
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+}
+header {
+  border-bottom: 4px solid;
+  padding-bottom: 1.3vw;
+}
+.label {
+  gap: 0.75rem;
+}
+.label b {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 5px 9px;
+  color: var(--sun);
+  background: var(--blue);
+  letter-spacing: -0.06em;
+  font:
+    400 24px Display,
+    sans-serif;
+}
+header a {
+  padding-block: 9px;
+  color: var(--blue);
+}
+main {
+  display: grid;
+  grid-template-columns: 55fr 42fr;
+  gap: 3vw;
+  padding: 2.1vw 0;
+}
+.poster,
+.booking,
+.take > div {
+  min-width: 0;
+}
+.poster {
+  container-type: inline-size;
+  display: grid;
+  position: relative;
+  align-content: center;
+}
+h1,
+.runtime strong,
+.links,
+.booking > h2 {
+  font:
+    400 1em/0.99 Display,
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+}
+h1 {
+  font-size: 30cqw;
+  line-height: 1.01;
+  letter-spacing: -0.013em;
+  max-width: 74%;
+  padding-bottom: 0.03em;
+}
+h1 span {
+  display: block;
+  font-size: var(--em);
+}
+.plain h1 {
+  max-width: 100%;
+}
+.cut {
+  position: absolute;
+  width: 51%;
+  right: -6.8%;
+  height: 102%;
+  top: -1%;
+  object-fit: contain;
+  transform: rotate(5deg);
+  pointer-events: none;
+}
+.booking {
+  padding-left: 3vw;
+  border-left: 2px solid;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.eyebrow {
+  color: var(--blue);
+  margin-bottom: 12px;
+}
+nav {
+  gap: 0;
+  border: 2px solid;
+  flex-wrap: wrap;
+}
+nav a {
+  flex: 1 0 min(155px, 100%);
+  padding: 13px 5px;
+  text-align: center;
+  font-weight: 750;
+  font-size: clamp(16px, 1.35vw, 25px);
+  text-decoration: none;
+}
+nav a[aria-current],
+nav a:hover {
+  background: var(--ink);
+  color: var(--sun);
+}
+nav a:focus-visible,
+.ask:focus-visible {
+  outline-color: var(--blue);
+  z-index: 1;
+}
+.booking > h2 {
+  font-size: 3rem;
+}
+.bill {
+  padding-block: 1.25em 1.5em;
+  border-bottom: 2px solid;
+  font-size: clamp(15px, 1.23vw, 21px);
+}
+.runtime {
+  margin-block: 1.1rem 0.85rem;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.runtime strong {
+  font-size: clamp(48px, 5.5vw, 96px);
+  letter-spacing: -0.025em;
+}
+.runtime span {
+  padding: 5px 10px;
+  border: 2px solid;
+  color: var(--blue);
+  transform: rotate(-5deg);
+}
+ul {
+  display: flex;
+  list-style: none;
+  flex-wrap: wrap;
+  padding: 0;
+  font-weight: 750;
+}
+li + li:before {
+  content: "✦";
+  color: var(--blue);
+  margin-inline: 0.53em;
+}
+.take {
+  padding: 1.35em 0;
+  justify-content: start;
+}
+.disc {
+  width: clamp(62px, 6.6vw, 112px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--sun);
+  flex: none;
+  display: grid;
+  place-items: center;
+  outline-color: var(--ink);
+}
+.disc:focus-visible {
+  outline-color: var(--ink);
+}
+.disc span {
+  border-left: 1.4em solid;
+  border-top: 0.86em solid transparent;
+  border-bottom: 0.86em solid transparent;
+  margin-left: 0.32em;
+}
+.disc.playing span {
+  margin: 0;
+  border: 0;
+  border-inline: 0.4em solid;
+  width: 1.1em;
+  height: 1.6em;
+}
+.take p {
+  font-size: clamp(14px, 1.08vw, 18px);
+  max-width: 44ch;
+}
+.take h2 {
+  color: var(--blue);
+  margin-bottom: 4px;
+}
+audio {
+  width: 100%;
+  margin-top: 8px;
+  height: 40px;
+}
+.links {
+  font-size: clamp(21px, 1.7vw, 34px);
+}
+.links a {
+  padding: 0.7em 0.6em;
+  text-decoration: none;
+  border: 2px solid var(--ink);
+  margin-top: 7px;
+}
+.links a:hover {
+  background: var(--blue);
+  color: white;
+}
+.links span {
+  font:
+    700 1.04em/1 Text,
+    sans-serif;
+}
+.ask {
+  background: var(--ink);
+  color: var(--sun);
+}
+.address {
+  font-size: 15px;
+  margin-top: 14px;
+}
+footer {
+  border-top: 4px solid;
+  padding-block: 1em;
+  justify-content: flex-start;
+}
+footer strong {
+  color: var(--blue);
+  flex: none;
+}
+footer span:last-child {
+  margin-left: auto;
+}
+.notice {
+  font-size: 13px;
+  margin-bottom: 1rem;
+}
+.show {
+  max-height: 65vh;
+  margin: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cut {
+    animation: up 0.39s ease-out;
+  }
+  .runtime span {
+    animation: stamp 0.19s 0.1s backwards;
+  }
+  @keyframes up {
+    from {
+      transform: translateY(8px) rotate(9deg);
+    }
+  }
+  @keyframes stamp {
+    from {
+      opacity: 0;
+      transform: scale(1.18) rotate(-12deg);
+    }
+  }
+}
+@media (max-width: 1000px) {
+  main {
+    grid-template-columns: 1fr 1fr;
+  }
+  .runtime span {
+    font-size: 12px;
+  }
+  .cut {
+    right: -4%;
+  }
+  .poster {
+    align-self: start;
+  }
+}
+@media (max-width: 760px) {
+  body {
+    padding: 14px 0;
+    width: 90%;
+  }
+  header {
+    padding-bottom: 9px;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .label b {
+    font-size: 19px;
+  }
+  header > span:nth-child(2) {
+    order: 3;
+    width: 100%;
+    font-size: 11px;
+  }
+  main {
+    display: block;
+    padding: 0;
+  }
+  h1 {
+    padding: 0;
+    font-size: 24cqw;
+  }
+  .poster {
+    padding: 1.25em 0;
+  }
+  .cut {
+    height: 100%;
+    top: 0;
+    right: 0;
+  }
+  .booking {
+    padding: 0;
+    border: none;
+  }
+  .eyebrow {
+    border-top: 2px solid;
+    padding-top: 0.6em;
+  }
+  .bill {
+    padding-block: 14px;
+  }
+  .runtime {
+    margin: 0.8em 0;
+  }
+  .take {
+    padding-block: 1em;
+  }
+  footer {
+    margin-top: 18px;
+    display: block;
+  }
+  footer span {
+    display: block;
+    margin-block: 6px;
+  }
+  nav a {
+    flex-basis: min(120px, 100%);
+  }
+}
+@media print {
+  .poster,
+  .links,
+  .disc,
+  .notice,
+  nav {
+    display: none;
+  }
+  main {
+    display: block;
+  }
+  .booking {
+    border: none;
+  }
+  body {
+    background: white;
+  }
+}

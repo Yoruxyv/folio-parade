@@ -1,0 +1,236 @@
+---
+import Applications from "./Applications.astro";
+import { profile } from "../data/profile";
+import { families, type Family } from "../data/families";
+import { path, asset } from "../specimen";
+import "../styles/desk.css";
+import "../styles/objects.css";
+interface Props {
+  face: Family;
+}
+const { face } = Astro.props;
+const range = face.axis
+  ? face.axis.min + " " + face.axis.max
+  : String(face.weight);
+const src = asset(face.font);
+const { text } = profile;
+const controls = [
+  ["far", text.sign],
+  ["near", text.menu],
+  ["fine", text.receipt],
+];
+---
+
+<!doctype html>
+<html lang={profile.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content={face.title + " · " + profile.bio + " · " + face.about}
+    />
+    <title>{face.title} / {profile.name}</title>
+    <link rel="icon" href="data:," />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+      href={src}
+    />
+    <style
+      is:inline
+      set:html={
+        '@font-face{font-family:Specimen;src:url("' +
+        src +
+        '") format("woff2");font-display:swap;font-weight:' +
+        range +
+        "}"
+      }
+    />
+  </head>
+  <body>
+    <a class="skip" href="#license">
+      {text.skip}
+    </a>
+    <header>
+      <div class="identity">
+        <svg
+          width="42"
+          height="36"
+          aria-hidden="true"
+          viewBox="0 0 48 42"
+          fill="currentColor"
+        >
+          <path d="M14 1H25L11 41H0ZM31 1H45L31 41H17Z" />
+          <circle fill="var(--cream)" cx="31" cy="21" r="4.5" />
+        </svg>
+        <span>{profile.name}</span>
+      </div>
+      <span class="tag">{profile.bio}</span>
+      <nav aria-label={text.nav}>
+        {families.length > 1 && (
+          <details>
+            <summary>
+              {text.faces} <span>↓</span>
+            </summary>
+            <div class="picker">
+              {families.map((f) => (
+                <a
+                  href={path(f.slug)}
+                  aria-current={face === f ? "page" : undefined}
+                >
+                  {f.title}
+                </a>
+              ))}
+            </div>
+          </details>
+        )}
+        <a href="#license">
+          {text.licence}{" "}
+          <svg
+            aria-hidden="true"
+            style="vertical-align:-.08em;flex:none"
+            width="0.88em"
+            height="0.88em"
+            viewBox="0 0 18 18"
+            stroke="currentColor"
+            stroke-width="1.8"
+            fill="none"
+          >
+            <path d="M3 3 15 15" />
+            <path d="M4 15h11V4" />
+          </svg>
+        </a>
+      </nav>
+    </header>
+    <main style={"--weight:" + face.weight}>
+      <div class="intro">
+        <h1>{face.title}</h1>
+        <span class="kind">
+          {face.axis
+            ? text.variable + " · " + face.axis.min + "–" + face.axis.max
+            : text.regular + " · " + face.weight}
+        </span>
+      </div>
+      <div class="edit" hidden>
+        <div class="entry">
+          <label for="word">
+            <span>{text.word}</span>
+            <span class="short">{text.shortWord}</span>
+          </label>
+          <input
+            id="word"
+            dir="auto"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            maxlength="120"
+            value={face.sample}
+            aria-describedby="private"
+          />
+          <button id="reset" aria-label={text.reset}>
+            ↺
+          </button>
+        </div>
+        <div class="modes" role="group" aria-label={text.enlarge}>
+          {controls.map(([value, name]) => (
+            <button
+              type="button"
+              data-choice={value}
+              aria-controls="proofs"
+              aria-pressed={value === "far" ? "true" : "false"}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        {face.axis && (
+          <label class="weight">
+            {text.weight}
+            <input
+              type="range"
+              min={face.axis.min}
+              max={face.axis.max}
+              step="1"
+              value={face.weight}
+              id="weight"
+            />
+            <output for="weight">{face.weight}</output>
+          </label>
+        )}
+      </div>
+      <p role="alert" hidden id="fallback">
+        {text.error}
+      </p>
+      <Applications word={face.sample} />
+      <span id="measure" aria-hidden="true"></span>
+      <div class="notes">
+        <span id="private">{text.privacy}</span>
+        <span>
+          {face.coverage} {text.fallback}
+        </span>
+      </div>
+      <section id="license" tabindex="-1">
+        <div>
+          <p class="over">{text.about}</p>
+          <p class="about">{face.about}</p>
+        </div>
+        <div class="rights">
+          <h2>{text.credits}</h2>
+          <p>{face.designer}</p>
+          <p>
+            {face.terms ? (
+              <a href={asset(face.terms)}>
+                {face.license}{" "}
+                <svg
+                  aria-hidden="true"
+                  style="vertical-align:-.08em;flex:none"
+                  width="0.88em"
+                  height="0.88em"
+                  viewBox="0 0 18 18"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  fill="none"
+                >
+                  <path d="M3 15 15 3" />
+                  <path d="M4 3h11v11" />
+                </svg>
+              </a>
+            ) : (
+              face.license
+            )}
+          </p>
+          <a
+            href={
+              "mailto:" +
+              profile.email +
+              "?subject=" +
+              encodeURIComponent(
+                face.title + " / " + profile.name + " · " + text.subject,
+              )
+            }
+          >
+            {text.enquire} {face.title}{" "}
+            <svg
+              aria-hidden="true"
+              style="vertical-align:-.08em;flex:none"
+              width="0.88em"
+              height="0.88em"
+              viewBox="0 0 18 18"
+              stroke="currentColor"
+              stroke-width="1.8"
+              fill="none"
+            >
+              <path d="M3 15 15 3" />
+              <path d="M4 3h11v11" />
+            </svg>
+          </a>
+          {profile.demo && <p class="example">{text.notice}</p>}
+        </div>
+      </section>
+    </main>
+    <script src="../scripts/proof.ts"></script>
+  </body>
+</html>

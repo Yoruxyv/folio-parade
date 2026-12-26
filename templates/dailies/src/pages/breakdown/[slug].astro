@@ -1,0 +1,63 @@
+---
+import { profile } from "../../data/profile";
+import { reels, type Reel } from "../../data/reels";
+import { page, contact, count, time } from "../../site";
+import Credits from "../../components/Credits.astro";
+import "../../styles/base.css";
+import "../../styles/main.css";
+export function getStaticPaths() {
+  return reels.map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+interface Props {
+  item: Reel;
+}
+const { item } = Astro.props;
+---
+
+<!doctype html>
+<html lang={profile.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{item.title} · Breakdown · {profile.name}</title>
+  </head>
+  <body class="sheet">
+    <a class="skip" href="#work">
+      Skip to credits
+    </a>
+    <header>
+      <b>{profile.name}</b>
+      <span>{profile.bio}</span>
+      <a href={page(item.slug)}>Back to reel</a>
+      <button hidden>Print</button>
+    </header>
+    <main id="work">
+      <h1>{item.title}</h1>
+      <p>{item.role}</p>
+      <p>{item.description}</p>
+      {item.shots.map((shot, i) => (
+        <article>
+          <h2>
+            <a href={page(item.slug) + "#shot-" + shot.slug}>
+              {count(i)} / {shot.name}
+            </a>
+          </h2>
+          {shot.range && <small>{shot.range.map(time).join(" – ")}</small>}
+          <Credits shot={shot} />
+        </article>
+      ))}
+    </main>
+    <footer>
+      <a href={contact(item.title)}>{profile.email}</a>
+      {profile.demo && <span>Example portfolio</span>}
+    </footer>
+    <script>
+      const printSheet = document.querySelector("button")!;
+      printSheet.hidden = false;
+      printSheet.onclick = () => window.print();
+    </script>
+  </body>
+</html>

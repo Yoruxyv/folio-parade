@@ -1,0 +1,129 @@
+---
+import { profile } from "../data/profile";
+import "../styles/base.css";
+import "../styles/main.css";
+import { type Level, levels } from "../data/levels";
+import { page, asset, contact, checkIds } from "../site";
+import Notes from "./Notes.astro";
+interface Props {
+  item: Level;
+}
+const { item } = Astro.props;
+checkIds(item.stops);
+const title = item.title,
+  plan = asset(item.map?.file),
+  old = asset(item.map?.before);
+const format = (n: number) => String(n + 1).padStart(2, "0");
+const markable =
+  item.stops.length <= 8 &&
+  item.stops.every(
+    ({ point }) => point && point.every((v) => v >= 5 && v <= 95),
+  );
+---
+
+<!doctype html>
+<html lang={profile.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · {profile.name}</title>
+    <meta name="description" content={profile.bio + " · " + title} />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <a class="skip" href="#work">
+      Skip to content
+    </a>
+
+    <header>
+      <a class="brand" href="#work">
+        <svg width="39" height="30" viewBox="0 0 40 30" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M0 26 15 1l4 7L8 26zm12 0L26 2l14 24H22l4-7h3l-3-5-7 12z"
+          />
+        </svg>
+        {profile.name}
+      </a>
+      <span>{profile.bio}</span>
+      <a href={contact(title)}>Contact ↗</a>
+    </header>
+    <main id="work">
+      {levels.length > 1 && (
+        <nav class="levels" aria-label="Levels">
+          {levels.map((l) => (
+            <a
+              href={page(l.slug)}
+              aria-current={l.slug === item.slug ? "page" : undefined}
+            >
+              {l.title}
+            </a>
+          ))}
+        </nav>
+      )}
+      <section class="intro">
+        <h1>{title}</h1>
+        <p>{item.objective}</p>
+        <div>
+          <strong>{item.role}</strong>
+          {item.engine && <span>{item.engine}</span>}
+        </div>
+      </section>
+      <div class:list={["field", { written: !plan }]}>
+        {plan && (
+          <figure>
+            <div class="survey">
+              <img
+                class="map"
+                src={plan}
+                alt={item.map?.alt}
+                data-old={old}
+                data-first={item.map?.beforeAlt}
+              />
+              {markable &&
+                item.stops.map((stop, i) => (
+                  <a
+                    class="pin"
+                    href={"#" + stop.slug}
+                    aria-label={format(i) + " " + stop.place}
+                    style={
+                      "left:" +
+                      stop.point?.[0] +
+                      "%;top:" +
+                      stop.point?.[1] +
+                      "%"
+                    }
+                  >
+                    {format(i)}
+                  </a>
+                ))}
+            </div>
+            <figcaption>
+              <a class="original" href={plan} target="_blank" rel="noopener">
+                Open full plan ↗
+              </a>
+              {old && (
+                <div class="switch" hidden>
+                  <button aria-pressed="false">Before</button>
+                  <button aria-pressed="true">Revised</button>
+                </div>
+              )}
+            </figcaption>
+          </figure>
+        )}
+        <Notes stops={item.stops} />
+      </div>
+      <footer>
+        <span>{item.credit}</span>
+        {item.build && <a href={item.build}>Project build ↗</a>}
+        <a href={"mailto:" + profile.email}>{profile.email}</a>
+      </footer>
+      {profile.demo && (
+        <small>Portfolio example · Illustrative observations</small>
+      )}
+    </main>
+    <script>
+      import "../scripts/path";
+    </script>
+  </body>
+</html>

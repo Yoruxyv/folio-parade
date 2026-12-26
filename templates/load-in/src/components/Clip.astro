@@ -1,0 +1,29 @@
+---
+import { asset } from "../site";
+import type { SetInfo } from "../data/sets";
+interface Props {
+  take: NonNullable<SetInfo["performance"]>;
+}
+const { take } = Astro.props;
+const clip = asset(take.file);
+---
+
+<div class="take">
+  {clip && (
+    <button type="button" hidden aria-label="Play sample" class="disc">
+      <span aria-hidden="true"></span>
+    </button>
+  )}
+  <div>
+    <h2>
+      {take.place} · {take.date}
+    </h2>
+    <p>{take.description}</p>
+    {clip && (
+      <audio aria-label={take.place} controls preload="none" src={clip}></audio>
+    )}
+    {take.href && <a href={take.href}>Performance link ↗</a>}
+    {!clip && !take.href && <p>Ask for a recording by email.</p>}
+    <p id="error" role="status"></p>
+  </div>
+</div>

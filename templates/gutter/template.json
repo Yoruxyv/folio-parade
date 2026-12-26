@@ -1,0 +1,17 @@
+{
+  "name": "Gutter",
+  "number": 18,
+  "category": "Comics",
+  "description": "Read sequential pages in the intended order. Move between facing pages and a continuous strip, with a transcript for each folio.",
+  "focus": "Comics",
+  "title": "Sequential art portfolio",
+  "audience": "Comic artists, manga creators and illustrators",
+  "needs": "A titled sequence, page images and transcripts in story order.",
+  "file": "sequences.ts",
+  "example": "Start with one excerpt, or set a single opener and pair the remaining pages right to left.",
+  "mobile": "The reader follows one continuous column. Jump to a folio or open the original to zoom.",
+  "related": [
+    "dailies",
+    "selvedge"
+  ]
+}

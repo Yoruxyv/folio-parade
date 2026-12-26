@@ -8,6 +8,31 @@ export const paperURL = "https://example.org/papers/rain";
 export const status = "Awaiting the next round of testing.";
 export const openSentence = "I missed the last bus by a minute.";
 export const cases = {
+  "half-past": ["menus", {}, {
+    id: "medan", title: "Medan", directions: undefined, opening: "Daily 08.00 to 16.00",
+    currency: "IDR", locale: "id-ID", address: "Medan, Indonesia",
+    services: [{id:"day",tone:"day",label:"All day",hours:"08.00 to 16.00",reviewed:"2026-12-21",
+      photo:{file:"absent.jpg",alt:"Toast",caption:"Breakfast"},sections:[{title:"Morning favourites",dishes:[
+        {title:"Sourdough with roast tomatoes, local herbs and whipped butter on the side",price:27000}
+      ]}]}]
+  }],
+  counterform: ["families", { business:{
+    locale:"fr-FR",currency:"EUR",
+    sign:{left:"Pains",right:"Douceurs",tagline:"Boulangerie du quartier",place:"Saint-Étienne"},
+    menu:{heading:"Petit déjeuner",edition:"Juin",subtitle:"Le choix de la maison"},
+    items:[
+      {name:"Tartine à la crème de noisettes et fleur de sel",price:6.1,receipt:"Tartine"},
+      {name:"Chocolat à l’ancienne",price:4.2,receipt:"Chocolat"}
+    ],
+    receipt:{address:["82 rue des Tisserands","42000 Saint-Étienne"],reference:"Sur place",time:"09:41",total:"À payer",thanks:"À bientôt !"}
+  }}, {
+    title:"Young Serif",slug:"letters",axis:undefined,weight:400,coverage:undefined,
+    font:"young-serif.woff2",terms:"young-serif-OFL.txt",designer:"Young Serif Project Authors",sample:"Médan"
+  }],
+  trestle: ["pieces", {}, {
+    title:"Balai Bench",id:"balai",image:undefined,material:"Ash",
+    variants:[{id:"small",title:"Compact",unit:"mm",length:900,depth:330,height:410,finishes:[{id:"wax",name:"Wax"}]}]
+  }],
   looseleaf: [
     "projects",
     { campus: [], skills: "TypeScript, SQL and Git" },

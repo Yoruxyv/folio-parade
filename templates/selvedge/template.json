@@ -1,0 +1,17 @@
+{
+  "name": "Selvedge",
+  "number": 16,
+  "category": "Garments & construction",
+  "description": "Study a garment at full length, then follow a seam into a construction note, detail photograph or technical flat.",
+  "focus": "Fashion design",
+  "title": "Fashion designer portfolio",
+  "audience": "Fashion designers, costume makers and textile students",
+  "needs": "One look or drawing with a material, role and a feature worth explaining.",
+  "file": "looks.ts",
+  "example": "Pair a hanging shirt with a single note on its collar. Add extra views when available.",
+  "mobile": "The complete silhouette comes first. Detail links lead to the matching label below.",
+  "related": [
+    "counterform",
+    "gutter"
+  ]
+}

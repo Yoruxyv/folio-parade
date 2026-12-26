@@ -1,0 +1,15 @@
+---
+import Site from "../components/Site.astro";
+import { levels, type Level } from "../data/levels";
+export function getStaticPaths() {
+  return levels.map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+interface Props {
+  item: Level;
+}
+---
+
+<Site item={Astro.props.item} />

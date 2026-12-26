@@ -1,0 +1,152 @@
+---
+import { profile } from "../data/profile";
+import "../styles/base.css";
+import "../styles/main.css";
+import { reels, type Reel } from "../data/reels";
+import { asset, contact, page, time, count } from "../site";
+import Credits from "./Credits.astro";
+interface Props {
+  item: Reel;
+}
+const { item } = Astro.props;
+const { title, shots } = item;
+const poster = asset(item.poster);
+const movie = asset(item.video) || asset(item.alternate);
+const captions = asset(item.captions);
+---
+
+<!doctype html>
+<html lang={profile.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · {profile.name}</title>
+    <meta name="description" content={profile.bio + " · " + title} />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <a class="skip" href="#work">
+      Skip to content
+    </a>
+
+    <header>
+      <b>{profile.name}</b>
+      <span>{profile.bio}</span>
+      <a href={page("breakdown/" + item.slug)}>Breakdown ↗</a>
+      <a href={contact(title)}>Contact</a>
+    </header>
+    <main id="work">
+      <div class="billing">
+        <h1>{title}</h1>
+        <p>{item.role}</p>
+      </div>
+      <div class="project">
+        <div class="screen">
+          <div class="frame">
+            {movie ? (
+              <video
+                controls
+                playsinline
+                preload="none"
+                poster={poster}
+                aria-label={title}
+                aria-describedby="description"
+              >
+                {asset(item.alternate) && (
+                  <source
+                    src={asset(item.alternate)}
+                    type={
+                      item.alternate?.endsWith(".webm")
+                        ? 'video/webm; codecs="vp9"'
+                        : undefined
+                    }
+                  />
+                )}
+                {asset(item.video) && (
+                  <source
+                    src={asset(item.video)}
+                    type={
+                      item.video?.endsWith(".mp4") ? "video/mp4" : undefined
+                    }
+                  />
+                )}
+                {captions && (
+                  <track
+                    default
+                    kind="captions"
+                    srclang={item.captionLanguage || profile.lang}
+                    src={captions}
+                  />
+                )}
+              </video>
+            ) : poster ? (
+              <img src={poster} alt={item.description} />
+            ) : (
+              <p>
+                {item.role} · {shots[0]!.mine}
+              </p>
+            )}
+          </div>
+          <div class="line"></div>
+          <div class="description">
+            <p id="description">{item.description}</p>
+            {movie && <a href={movie}>Film file ↗</a>}
+          </div>
+          <p role="status"></p>
+        </div>
+        <section aria-label="Shot credits">
+          {shots.map((shot, i) => (
+            <article
+              id={"shot-" + shot.slug}
+              data-clip={"shot-" + shot.slug}
+              data-start={shot.range?.[0]}
+              data-end={shot.range?.[1]}
+            >
+              <div class="number">
+                <span>{count(i)}</span>
+                {shot.range && (
+                  <small>{shot.range.map(time).join(" – ")}</small>
+                )}
+              </div>
+              <h2>{shot.name}</h2>
+              <Credits shot={shot} />
+            </article>
+          ))}
+          <p hidden class="gap">
+            Outside credited shots. See the full breakdown.
+          </p>
+        </section>
+      </div>
+      {shots.length > 1 && (
+        <nav aria-label="Shot index">
+          {shots.map((shot, i) => (
+            <a href={"#shot-" + shot.slug}>
+              <b>{count(i)}</b> {shot.name}
+              {shot.range && <small>{shot.range.map(time).join(" – ")}</small>}
+            </a>
+          ))}
+        </nav>
+      )}
+      {reels.length > 1 && (
+        <nav aria-label="Reels">
+          {reels.map((r) => (
+            <a
+              href={page(r.slug)}
+              aria-current={item === r ? "page" : undefined}
+            >
+              {r.title}
+            </a>
+          ))}
+        </nav>
+      )}
+    </main>
+    <footer>
+      <a href={contact(title)}>{profile.email}</a>
+      {profile.demo && <span>Example portfolio · original study</span>}
+    </footer>
+
+    <script>
+      import "../scripts/player";
+    </script>
+  </body>
+</html>

@@ -1,0 +1,67 @@
+---
+import { sets, type SetInfo } from "../../data/sets";
+import { profile } from "../../data/profile";
+import { page, contact } from "../../site";
+import "../../styles/base.css";
+import "../../styles/advance.css";
+export function getStaticPaths() {
+  return sets.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+}
+interface Props {
+  item: SetInfo;
+}
+const { item } = Astro.props;
+---
+
+<html lang={profile.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Advance · {item.format} · {profile.name}</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <nav>
+      <a href={page(item.slug)}>← {item.format}</a>
+      <button hidden>Print sheet</button>
+    </nav>
+    <main>
+      <p>Technical advance / {item.updated}</p>
+      <h1>
+        {profile.name} · {item.format}
+      </h1>
+      <strong>
+        {item.duration} · {profile.city}
+      </strong>
+      <p>{item.lineup.join(" / ")}</p>
+      {[
+        ["Venue supplies", item.needs],
+        ["Act brings", item.provides],
+      ].map(
+        ([label, rows]) =>
+          Array.isArray(rows) &&
+          rows.length > 0 && (
+            <section>
+              <h2>{label}</h2>
+              <ul>
+                {rows.map((x) => (
+                  <li>{x}</li>
+                ))}
+              </ul>
+            </section>
+          ),
+      )}
+      <p>{item.note}</p>
+      <p>Confirm date and requirements directly with the act.</p>
+      <a href={contact(profile.name + " / " + item.format)}>{profile.email}</a>
+      {profile.demo && <p>Illustrative production sheet</p>}
+    </main>
+    <script>
+      const printButton = document.querySelector("button");
+      if (printButton) {
+        printButton.hidden = false;
+        printButton.onclick = () => window.print();
+      }
+    </script>
+  </body>
+</html>

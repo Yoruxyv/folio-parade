@@ -1,0 +1,130 @@
+---
+import { profile } from "../data/profile";
+import "../styles/base.css";
+import "../styles/main.css";
+import { sets, type SetInfo } from "../data/sets";
+import { page, root, asset, contact } from "../site";
+import Clip from "./Clip.astro";
+interface Props {
+  item: SetInfo;
+}
+const { item } = Astro.props;
+const title = item.format + " · " + item.duration;
+const words = profile.name.trim().split(/\s+/);
+const ticket = contact(
+  profile.name + " / " + item.format,
+  "I would like to enquire about " +
+    title +
+    ".\nDate and time: \nVenue and city: \nCapacity: ",
+);
+const art = asset(profile.art);
+const photo = asset(item.image?.file);
+---
+
+<!doctype html>
+<html lang={profile.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · {profile.name}</title>
+    <meta name="description" content={profile.bio + " · " + title} />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <a class="skip" href="#work">
+      Skip to content
+    </a>
+
+    <header>
+      <span class="label">
+        <b>{profile.stamp}</b>
+        {profile.bio}
+      </span>
+      <span>{profile.city}</span>
+      <a href={ticket}>Bookings ↗</a>
+    </header>
+    <main id="work">
+      <section class:list={["poster", { plain: !art }]} aria-label="Act">
+        <h1 aria-label={profile.name}>
+          {words.map((w) => (
+            <span
+              style={
+                "--em:" +
+                Math.min(38, (/^[A-Za-z]+$/.test(w) ? 106 : 62) / w.length) +
+                "cqw"
+              }
+            >
+              {w}
+            </span>
+          ))}
+        </h1>
+        {art && <img src={art} class="cut" width="400" height="660" alt="" />}
+      </section>
+      <section class="booking">
+        <div class="eyebrow">
+          <span>Live formats</span>
+          <span>{profile.season}</span>
+        </div>
+        {sets.length > 1 ? (
+          <nav aria-label="Format">
+            {sets.map((f) => (
+              <a
+                href={page(f.slug)}
+                aria-current={f.slug === item.slug ? "page" : undefined}
+              >
+                {f.format}
+              </a>
+            ))}
+          </nav>
+        ) : (
+          <h2>{item.format}</h2>
+        )}
+        <div class="bill">
+          <p>{item.occasion}</p>
+          <div class="runtime">
+            <strong>{item.duration}</strong>
+            <span>
+              {String(item.lineup.length).padStart(2, "0")}{" "}
+              {item.lineup.length === 1 ? "player" : "players"}
+            </span>
+          </div>
+          <ul>
+            {item.lineup.map((x) => (
+              <li>{x}</li>
+            ))}
+          </ul>
+        </div>
+        {item.performance && <Clip take={item.performance} />}
+        <div class="links">
+          <a class="ask" href={ticket}>
+            Enquire about {item.format.toLowerCase()} <span>↗</span>
+          </a>
+          <a href={root + "advance/" + item.slug + "/"}>
+            Advance sheet <span>→</span>
+          </a>
+        </div>
+        <p class="address">
+          <a href={"mailto:" + profile.email}>{profile.email}</a>
+        </p>
+      </section>
+    </main>
+    <footer>
+      {item.needs.length > 0 && <strong>On stage</strong>}
+      <span>{item.needs[0]}</span>
+      <span>{item.note}</span>
+    </footer>
+    {photo && (
+      <img class="show" src={photo} alt={item.image?.alt} loading="lazy" />
+    )}
+    {profile.demo && (
+      <p class="notice">
+        Fictional act · Original generated instrumental examples. Dates are
+        illustrative.
+      </p>
+    )}
+
+    <script>
+      import "../scripts/listen";
+    </script>
+  </body>
+</html>

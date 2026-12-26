@@ -1,0 +1,31 @@
+---
+import { asset } from "../site";
+import type { Look } from "../data/looks";
+interface Props {
+  look: Look;
+  feature: Look["features"][number];
+  code: string;
+}
+const { look, feature: f, code } = Astro.props;
+const detail = asset(f.detail?.file);
+---
+
+<article id={f.slug}>
+  <h3>
+    <small>{code}</small>
+    {f.name}
+  </h3>
+  {detail && (
+    <a href={detail} target="_blank" rel="noopener">
+      <img loading="lazy" src={detail} alt={f.detail?.alt} />
+    </a>
+  )}
+  <strong>
+    {look.material} · {look.role}
+  </strong>
+  <p>{f.method}</p>
+  <p>{f.reason}</p>
+  <a class="return" href="#silhouette">
+    ↑ Silhouette
+  </a>
+</article>

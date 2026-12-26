@@ -1,0 +1,50 @@
+body {
+  max-width: 48rem;
+  margin: 4vw auto;
+  padding: 1.5rem;
+}
+nav {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 4px solid;
+  padding-bottom: 1rem;
+}
+button {
+  background: black;
+  color: white;
+  padding: 10px;
+}
+h1 {
+  font:
+    400 clamp(32px, 6vw, 68px)/1.2 Display,
+    sans-serif;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+p,
+section {
+  margin: 1.4em 0;
+}
+ul {
+  padding-left: 20px;
+}
+section {
+  border-top: 1px solid;
+  padding-top: 12px;
+}
+a {
+  font-weight: bold;
+}
+@media print {
+  body {
+    padding: 0;
+    margin: 0;
+    font-size: 11pt;
+  }
+  nav {
+    display: none;
+  }
+  h1 {
+    font-size: 28pt;
+  }
+}
