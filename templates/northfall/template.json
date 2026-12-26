@@ -1,0 +1,17 @@
+{
+  "name": "Northfall",
+  "number": 5,
+  "category": "Photography",
+  "description": "Sequence photographs as full prints. Visitors can inspect detail when the original has enough resolution, then open the complete image.",
+  "focus": "Photo sequences",
+  "title": "Photography portfolio and full-frame gallery",
+  "audience": "Photographers and artists showing a sequence of images",
+  "needs": "At least one photograph, a caption and descriptive alt text.",
+  "file": "frames.ts",
+  "example": "Start with a landscape and a portrait from the same series. Order the records as you would a print wall. Missing files drop out of the sequence. With no photographs the profile remains, so check filenames before sharing.",
+  "mobile": "The whole image stays in frame. On smaller screens, use the thumbnails to change prints. Magnification is available only when the source has extra detail.",
+  "related": [
+    "sill",
+    "jam-parade"
+  ]
+}

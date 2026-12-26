@@ -1,0 +1,198 @@
+---
+import Page from "../layouts/Page.astro";
+import { profile } from "../data/profile";
+import { artworks } from "../data/artworks";
+
+const initials = profile.name
+  .split(/\s+/)
+  .map((part) => part[0])
+  .join("");
+const categories = [...new Set(artworks.map((work) => work.category))];
+import { asset } from "../asset";
+const email = (title: string, medium: string) =>
+  "mailto:" +
+  profile.email +
+  "?subject=" +
+  encodeURIComponent("Commission enquiry • " + title) +
+  "&body=" +
+  encodeURIComponent("I liked " + title + " (" + medium + ").\n\nIntended use: \nDeadline: \nBudget: ");
+---
+
+<Page>
+  <header>
+    <a class="mark" href="#top">
+      <svg aria-hidden="true" fill="currentColor" height="40" viewBox="0 0 48 48" width="40">
+        <ellipse cx="24" cy="13" rx="4" ry="11" transform="rotate(0.0 24 24)"></ellipse>
+        <ellipse cx="24" cy="13" rx="4" ry="11" transform="rotate(51.42857142857143 24 24)"></ellipse>
+        <ellipse cx="24" cy="13" rx="4" ry="11" transform="rotate(102.85714285714286 24 24)"></ellipse>
+        <ellipse cx="24" cy="13" rx="4" ry="11" transform="rotate(154.28571428571428 24 24)"></ellipse>
+        <ellipse cx="24" cy="13" rx="4" ry="11" transform="rotate(205.71428571428572 24 24)"></ellipse>
+        <ellipse cx="24" cy="13" rx="4" ry="11" transform="rotate(257.14285714285717 24 24)"></ellipse>
+        <ellipse cx="24" cy="13" rx="4" ry="11" transform="rotate(308.57142857142856 24 24)"></ellipse>
+      </svg>
+      {initials}
+    </a>
+    <nav>
+      <a href="#art">My work</a>
+      <a href="#bio">About</a>
+      <a href={"mailto:" + profile.email}>Say hi! ↗</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section
+      id="art"
+      class:list={{ solo: artworks.length === 1, untrimmed: profile.showAwning === false }}
+      aria-label="Portfolio"
+    >
+      <div class="cover">
+        <div class="hello">
+          <span class="speed" aria-hidden="true">
+            ✦
+          </span>
+          <h1
+            class:list={{
+              lengthy:
+                profile.name.length > 14 || profile.name.split(/\s+/).some((word) => word.length > 6),
+            }}
+          >
+            {profile.name}
+            {profile.name.length <= 14 && <span>!</span>}
+          </h1>
+          {profile.showMascot && (
+            <div class="rink" aria-hidden="true">
+              {profile.mascot ? (
+                asset(profile.mascot) && <img class="pip custom" alt="" src={asset(profile.mascot)} />
+              ) : (
+                <svg
+                  class="pip"
+                  viewBox="0 0 200 155"
+                  fill="#241c17"
+                  stroke="#241c17"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="3"
+                >
+                  <ellipse cx="109" cy="147" rx="77" ry="3" stroke="none" opacity=".23" />
+                  <g class="bounce">
+                    <g class="push">
+                      <path d="M93 86Q73 123 37 99" fill="none" stroke-width="14" />
+                      <g transform="translate(26,105) rotate(34)">
+                        <path d="M-14 -8H4V0Q24 -5 21 8H-14Z" fill="#fc4930" />
+                        <path d="M-3 -2l3 4m3 -4 3 4" stroke="white" />
+                        <circle class="wheel" cx="-6" cy="14" r="6" fill="#ffd739" />
+                        <circle class="wheel" cx="13" cy="14" r="6" fill="#ffd739" />
+                      </g>
+                    </g>
+                    <path d="M94 92Q81 112 131 120M121 68Q143 89 158 71" stroke-width="14" fill="none" />
+                    <ellipse cx="158" cy="67" rx="10" ry="10" />
+                    <path d="M80 90C105 77 118 49 127 57C144 71 117 100 92 102Q76 100 80 90Z" />
+                    <path class="tail" d="M85 91Q60 93 63 71Q66 65 71 72Q69 82 85 86" />
+                    <path d="M109 78Q100 103 80 105" stroke="#fff6dc" fill="none" stroke-width="3" />
+                    <g class="scarf">
+                      <path
+                        d="M123 58Q96 39 36 67Q53 68 55 77Q87 53 110 64Q71 63 56 84L72 81Q87 65 116 69Z"
+                        fill="#fd4728"
+                      />
+                      <path
+                        d="M55 63L97 54M72 74L108 64"
+                        stroke="#fff8dc"
+                        stroke-width="4"
+                        stroke-dasharray=".5 10"
+                      />
+                    </g>
+                    <g class="head">
+                      <path
+                        class="ear"
+                        d="M121 32C96 -6 39 21 57 35Q64 42 83 31Q101 19 121 39M118 35C73 16 54 46 67 51Q75 57 92 43Q103 36 120 41"
+                      />
+                      <path d="M117 62C93 33 128 9 148 31Q151 36 169 28Q189 42 160 54Q166 77 149 65Q135 58 135 52Q135 64 123 68Z" />
+                      <path
+                        d="M138 44Q151 55 169 45M152 34Q148 23 138 22"
+                        fill="none"
+                        stroke="#fff7e3"
+                      />
+                      <path d="M153 50Q152 75 164 76Q176 75 167 47Z" fill="#ff8299" />
+                      <path d="M161 51l1 10" />
+                      <ellipse cx="174" cy="28" rx="9" ry="7" />
+                      <ellipse cx="172" cy="26" rx="3" ry="1.6" fill="white" stroke="none" />
+                      <ellipse cx="138" cy="35" rx="5" ry="7" fill="#fff5e4" />
+                      <circle cx="140" cy="36" r="2" stroke="none" />
+                    </g>
+                    <path d="M109 56Q123 64 132 73L128 79Q119 68 101 67Z" fill="#fc4930" />
+                  </g>
+                  <path d="M119 111L137 115L136 120Q159 113 158 131H117Z" fill="#fc4930" />
+                  <path d="M131 121l4 4m3 -5 4 4" stroke="white" />
+                  {[125, 149].map((x) => (
+                    <g class="wheel">
+                      <circle cx={x} cy="139" r="7" fill="#ffd639" />
+                      <path d={"M" + x + " 136v3"} />
+                    </g>
+                  ))}
+                  <path d="M31 47l-14 3m38 2 -45 9m24 10 -24 4m76 57 -13 1m33 5 -48 1" fill="none" />
+                </svg>
+              )}
+            </div>
+          )}
+        </div>
+        <p class="intro">{profile.intro}</p>
+
+        {categories.length > 1 && (
+          <div class="filters" hidden role="group" aria-label="Filter work">
+            <button aria-pressed="true">Everything</button>
+            {categories.map((category) => (
+              <button data-filter={category} aria-pressed="false">
+                {category}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <div class="tiles" aria-live="polite">
+        {artworks.map((work, i) => (
+          <article data-kind={work.category}>
+            <div class="print">
+              <div class="piece" data-detail={"art-" + i}>
+                {asset(work.image) && <img src={asset(work.image)} alt={work.alt} />}
+                <i aria-hidden="true"></i>
+                <span>{work.title}</span>
+                <small>{work.medium}</small>
+                {!asset(work.image) && <small class="brief">{work.brief}</small>}
+              </div>
+              <div class="byline">
+                {asset(work.image) && <div>{work.brief}</div>}
+                <a href={email(work.title, work.medium)}>Enquire about this piece ↗</a>
+              </div>
+              <p>
+                <b>{String(i + 1).padStart(2, "0")}</b>
+                {work.category}
+              </p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+    <section id="bio">
+      <h2>Hi, I’m {profile.name.split(" ")[0]}.</h2>
+      <p>{profile.bio}</p>
+      <p>{profile.booking}</p>
+      <a href={"mailto:" + profile.email}>{profile.email}</a>
+    </section>
+  </main>
+  <footer>
+    © {profile.name} <a href="#top">Back to the top ↑</a>
+  </footer>
+  {artworks.map((work, i) => (
+    <dialog id={"art-" + i} aria-label={work.title}>
+      <button data-close>Close ×</button>
+      {asset(work.image) && <img src={asset(work.image)} alt={work.alt} />}
+      <h2>{work.title}</h2>
+      <b>{work.medium}</b>
+      <p>{work.brief}</p>
+      <a class="commission" href={email(work.title, work.medium)}>
+        Commission a similar piece ↗
+      </a>
+    </dialog>
+  ))}
+
+  <script src="../scripts/main.js"></script>
+</Page>

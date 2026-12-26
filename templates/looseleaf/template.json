@@ -1,0 +1,17 @@
+{
+  "name": "Looseleaf",
+  "number": 1,
+  "category": "Students & early careers",
+  "description": "Turn a few projects, skills and optional campus activities into a notebook that opens into a printable résumé.",
+  "focus": "Projects + résumé",
+  "title": "Student developer portfolio and printable résumé",
+  "audience": "Students, recent graduates and early-career developers",
+  "needs": "One project, your role and skills. No photograph required.",
+  "file": "projects.ts",
+  "example": "For a class booking app, explain what you built and how you prevented double bookings. Add a source link if the code is public. Clear the campus list to remove the extra leaf. The résumé uses the same entries, so a single edit updates both views.",
+  "mobile": "The desktop spread becomes a single page on a phone. Switch tabs or turn the corner when there is a second page. Check the résumé in print preview before sending it.",
+  "related": [
+    "bitfield",
+    "noctilume"
+  ]
+}

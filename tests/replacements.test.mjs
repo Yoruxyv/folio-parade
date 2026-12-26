@@ -1,0 +1,445 @@
+import assert from "node:assert/strict";
+import { test, before, after } from "node:test";
+import { execFileSync } from "node:child_process";
+import {
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  existsSync,
+} from "node:fs";
+import { dirname, resolve, sep, join } from "node:path";
+import { tmpdir } from "node:os";
+import { chromium } from "playwright";
+import { unzipSync } from "fflate";
+import { cases, replaceContent, name, openSentence, paperURL, status } from "./replacements.mjs";
+
+let browser;
+before(async () => {
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+});
+after(async () => {
+  await browser?.close();
+});
+
+// Rebuild from the actual downloadable starter. Reuse its npm ci dependencies for CI speed.
+async function build(t, slug, paired, customize) {
+  const tmp = mkdtempSync(join(tmpdir(), "astro-portfolio-"));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+  const dir = join(tmp, slug);
+  const files = unzipSync(readFileSync("showcase/dist/downloads/" + slug + ".zip"));
+  for (const [name, contents] of Object.entries(files)) {
+    const dest = resolve(tmp, name);
+    assert.ok(dest.startsWith(dir + sep));
+    mkdirSync(dirname(dest), { recursive: true });
+    writeFileSync(dest, contents);
+  }
+  symlinkSync(resolve("templates", slug, "node_modules"), join(dir, "node_modules"), "junction");
+  await replaceContent(dir, slug, paired);
+  await customize?.(dir);
+  execFileSync(process.execPath, ["node_modules/astro/bin/astro.mjs", "build"], {
+    cwd: dir,
+    env: { ...process.env, ASTRO_BASE: "/", ASTRO_TELEMETRY_DISABLED: "1" },
+  });
+  return join(dir, "dist");
+}
+
+async function visit(t, dist) {
+  const page = await browser.newPage({
+    reducedMotion: "reduce",
+    permissions: ["clipboard-read", "clipboard-write"],
+  });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  t.after(async () => {
+    await page.close();
+    assert.deepEqual(errors, []);
+  });
+  page.setDefaultTimeout(4000);
+  await page.route("**/*", (r) => {
+    const url = new URL(r.request().url());
+    const file = resolve(
+      dist,
+      "." + decodeURIComponent(url.pathname) + (url.pathname.endsWith("/") ? "index.html" : ""),
+    );
+    if (url.origin !== "http://localhost" || !file.startsWith(dist + sep) || !existsSync(file)) {
+      errors.push(url.href);
+      return r.abort();
+    }
+    return r.fulfill({ path: file });
+  });
+  await page.goto("http://localhost/");
+  return page;
+}
+
+async function layout(page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      Array.from(document.images, (img) => {
+        img.loading = "eager";
+        return img.decode();
+      }),
+    );
+  });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  assert.equal(await page.locator("h1").count(), 1);
+}
+
+const absent = {
+  looseleaf: "#campus,[aria-controls=campus],.record nav",
+  daymark: "[data-select],.meadow,.local,.cover,#about",
+  estuary: "#field, .lagoon, .tide, a[href='#field'], figure",
+  bitfield: "#history, a[href='#history']",
+  northfall: ".stage,dialog,.rail",
+  sill: ".entries button,.mount, .draft,.atelier,#pavilion",
+  "jam-parade": ".filters, article img,dialog img,.rink,.pip",
+  "second-edition": "#more,.lead,#author img",
+  overprint: ".print,#work button",
+  noctilume: "nav button",
+};
+
+for (const slug of Object.keys(cases)) {
+  test(slug + " accepts one record, a long name and absent optional content", async (t) => {
+    const page = await visit(t, await build(t, slug, false));
+    assert.ok((await page.title()).includes(name));
+    for (const width of [1440, 320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await layout(page);
+    }
+    assert.equal(await page.locator(absent[slug]).count(), 0);
+    if (slug !== "northfall")
+      assert.ok(
+        (await page.locator("main").innerText())
+          .replace(/\s+/g, " ")
+          .toLowerCase()
+          .includes(cases[slug][2].title.toLowerCase()),
+      );
+    if (["daymark", "noctilume", "jam-parade"].includes(slug)) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      if (slug === "daymark") {
+        assert.equal(await page.locator("#work .bar").count(), 0);
+        assert.ok((await page.locator("#work .open").boundingBox()).width > 1150);
+      }
+      if (slug === "noctilume") {
+        assert.equal(await page.locator(".rail").count(), 0);
+        assert.ok((await page.locator(".stage").boundingBox()).width > 1150);
+      }
+      if (slug === "jam-parade") assert.ok((await page.locator("#art").boundingBox()).height < 810);
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
+    switch (slug) {
+      case "looseleaf": {
+        await page.locator("#resume").press("Enter");
+        assert.equal(await page.locator(".record section:visible").count(), 1);
+        assert.equal(await page.locator("#turn").count(), 0);
+        const gap = await page.evaluate(() => {
+          const bottom = (s) => document.querySelector(s).getBoundingClientRect().bottom;
+          return bottom(".folder") - bottom("#projects");
+        });
+        assert.ok(gap >= 0 && gap < 80, "single entry should not force a full sheet on screen");
+        await layout(page);
+        await page.emulateMedia({ media: "print" });
+        assert.equal(await page.locator("#projects:visible article").count(), 1);
+        assert.equal(await page.locator("#projects a:visible").count(), 1);
+        const pdf = await page.pdf({ preferCSSPageSize: true });
+        assert.equal(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length, 1);
+        assert.ok(pdf.includes(Buffer.from("https://example.org/club")));
+        break;
+      }
+      case "bitfield": {
+        const summary = page.locator("summary");
+        assert.ok((await summary.boundingBox()).y < (await page.locator("canvas").boundingBox()).y);
+        await summary.press("Enter");
+        assert.match(await page.locator("details[open]").innerText(), /receipt ID/);
+        assert.equal(await page.locator("#insight").isVisible(), false);
+        await page.locator("details[open] .inspect").press("Enter");
+        const outcome = page.locator("#layers button").last();
+        await outcome.waitFor({ state: "visible" });
+        assert.equal(await page.locator("#project").textContent(), cases.bitfield[2].title);
+        await outcome.press("Enter");
+        assert.equal(await outcome.getAttribute("aria-pressed"), "true");
+        assert.match(await page.locator("#reading").innerText(), /receipt ID/);
+        assert.equal(await page.locator("#interrupt").isVisible(), false);
+        assert.equal(await page.locator("#next").count(), 0);
+        await layout(page);
+        break;
+      }
+      case "daymark": {
+        const open = page.locator(".open");
+        assert.ok((await open.innerText()).includes(status));
+        await open.press("Enter");
+        assert.ok((await page.locator("dialog[open]").innerText()).includes(status));
+        await page.locator(".permalink").click();
+        await page.waitForURL("**/work/delivery/");
+        assert.ok((await page.locator("main").innerText()).includes(status));
+        assert.equal(await page.locator(".frame").count(), 0);
+        await layout(page);
+        break;
+      }
+      case "estuary": {
+        assert.ok(await page.locator("#papers details").evaluate((detail) => detail.open));
+        await page.locator("summary").press("Enter");
+        assert.ok(await page.locator(".copy").isHidden());
+        await page.locator("summary").press("Enter");
+        await page.locator(".copy").press("Enter");
+        await page.locator('[role="status"]:not(:empty)').waitFor();
+        const copied = await page.evaluate(() => navigator.clipboard.readText());
+        assert.equal(copied, (await page.locator("blockquote").textContent()).trim());
+        assert.ok(copied.endsWith(" " + paperURL), copied);
+        assert.equal(copied.split(paperURL).length, 2);
+        break;
+      }
+      case "jam-parade": {
+        const opener = page.locator(".tiles button");
+        await opener.press("Enter");
+        const mail = new URL(await page.locator("dialog[open] a").getAttribute("href"));
+        assert.ok(mail.searchParams.get("subject").includes(cases[slug][2].title));
+        assert.match(mail.searchParams.get("body"), /Deadline/);
+        await page.keyboard.press("Escape");
+        assert.ok(await opener.evaluate((el) => document.activeElement === el));
+        break;
+      }
+      case "second-edition": {
+        assert.equal((await page.locator(".excerpt").textContent()).trim(), openSentence);
+        await page.locator("#feature a").press("Enter");
+        await page.locator(".permalink").click();
+        await page.waitForURL("**/essays/waiting/");
+        assert.match(await page.locator("article").innerText(), /walked home/);
+        await page.locator(".size").press("Enter");
+        await layout(page);
+        break;
+      }
+      case "noctilume": {
+        const lamp = page.frameLocator("iframe").getByRole("checkbox");
+        await lamp.check();
+        assert.ok(await lamp.isChecked());
+        assert.equal(
+          await page.locator(".actions a").last().getAttribute("href"),
+          "https://example.org/station",
+        );
+        break;
+      }
+    }
+  });
+}
+
+const images = {
+  daymark: ".stage .frame",
+  northfall: ".mount img",
+  sill: ".mount img",
+  "jam-parade": ".tiles img",
+  overprint: ".print a:first-of-type img",
+};
+for (const [slug, selector] of Object.entries(images)) {
+  test(slug + " preserves portrait and landscape work in its primary view", async (t) => {
+    const page = await visit(t, await build(t, slug, true));
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await layout(page);
+      for (let i = 0; i < 2; i++) {
+        const pick = { daymark: "[data-select]", northfall: ".thumbs button", sill: ".entries button" }[
+          slug
+        ];
+        if (pick) await page.locator(pick).nth(i).press("Enter");
+        const img = page.locator(selector).nth(i);
+        await img.waitFor();
+        const shape = await img.evaluate((el) => [
+          el.naturalWidth < el.naturalHeight,
+          getComputedStyle(el).objectFit,
+          el.clientWidth > 0 && el.clientHeight > 0,
+        ]);
+        assert.deepEqual(shape, [i === 0, "contain", true]);
+        if (slug === "daymark") {
+          const [size, ratio] = await img.evaluate((el) => [
+            Math.min(el.clientWidth, el.clientHeight),
+            (el.clientWidth * el.naturalHeight) / (el.clientHeight * el.naturalWidth),
+          ]);
+          assert.ok(size > 75, "The image must have visible content inside its frame");
+          assert.ok(Math.abs(1 - ratio) < 0.03, "The frame should follow the source aspect ratio");
+        }
+        if (slug === "jam-parade" && i === 0 && width <= 390) {
+          const painted = await img.evaluate((el) =>
+            Math.min(el.clientWidth, (el.clientHeight * el.naturalWidth) / el.naturalHeight),
+          );
+          assert.ok(painted > width * 0.45);
+        }
+        if (slug === "sill" || slug === "overprint")
+          assert.ok(await img.evaluate((el) => el.closest("a").href === el.src));
+      }
+    }
+  });
+}
+
+test("noctilume supports an external experiment without loading an embedded study", async (t) => {
+  const url = "https://example.org/experiment";
+  const dist = await build(t, "noctilume", false, (dir) => {
+    const study = { ...cases.noctilume[2], year: "2026", file: "", source: "", demo: url };
+    writeFileSync(join(dir, "src/data/studies.ts"), "export const studies = " + JSON.stringify([study]));
+  });
+  const page = await visit(t, dist);
+  assert.equal(await page.locator("iframe, .surface, nav button").count(), 0);
+  assert.equal(await page.locator(".actions a").getAttribute("href"), url);
+  await layout(page);
+});
+
+function updateRows(dir, name, change) {
+  const file = join(dir, "src/data/" + name + ".ts");
+  const data = JSON.parse(readFileSync(file, "utf8").split(" = ")[1]);
+  writeFileSync(file, "export const " + name + " = " + JSON.stringify(change(data)));
+}
+test("An explicitly enabled ink proof is reversible and preserves its source", async (t) => {
+  const p = await visit(
+    t,
+    await build(t, "overprint", true, (dir) =>
+      updateRows(dir, "projects", (rows) => {
+        rows[0].experimentalInk = true;
+        return rows;
+      }),
+    ),
+  );
+  assert.equal(await p.locator(".pull").count(), 1);
+  const plate = p.locator(".print").first(),
+    pull = plate.locator(".pull"),
+    range = plate.locator("input"),
+    href = () => plate.locator("a").first().getAttribute("href");
+  const before = await href();
+  await pull.press("Enter");
+  assert.equal(await range.inputValue(), "100");
+  await pull.press("Enter");
+  assert.equal(await range.inputValue(), "0");
+  await range.press("ArrowRight");
+  assert.equal(await range.inputValue(), "1");
+  assert.equal(await href(), before);
+});
+
+test("Second Edition limits a 24-piece archive to four readers and sorts the remaining titles", async (t) => {
+  const page = await visit(
+    t,
+    await build(t, "second-edition", false, (dir) =>
+      updateRows(dir, "essays", ([lead]) =>
+        Array.from({ length: 24 }, (_, i) => ({
+          ...lead,
+          title: "Essay " + (i + 1),
+          date: "July " + (1990 + i),
+          slug: "work-" + i,
+        })),
+      ),
+    ),
+  );
+  assert.equal(await page.locator(".shelves a").count(), 3);
+  assert.equal(await page.locator("dialog").count(), 4);
+  assert.equal(await page.locator(".backlist a").count(), 20);
+  assert.equal(await page.locator(".backlist .piece").first().innerText(), "Essay 24");
+  await page.setViewportSize({ width: 320, height: 750 });
+  await layout(page);
+  await page.locator(".backlist a").first().press("Enter");
+  await page.waitForURL("**/essays/work-23/");
+  assert.equal(await page.locator("h1").innerText(), "Essay 24");
+});
+test("A drawing and contribution work without enabling the Sill demo pavilion", async (t) => {
+  const page = await visit(
+    t,
+    await build(t, "sill", true, (dir) => {
+      updateRows(dir, "profile", (p) => ({ ...p, showModel: "sample" }));
+      updateRows(dir, "spaces", ([a, b]) => [
+        {
+          ...a,
+          drawing: { image: b.image, alt: "Drawing fixture", caption: "Section B" },
+          role: "Measured survey",
+        },
+      ]);
+    }),
+  );
+  assert.equal(await page.locator(".atelier").count(), 0);
+  assert.match(await page.locator(".role").innerText(), /Measured survey/);
+  for (const n of [1, 0, 1]) {
+    await page.locator(".sheets button").nth(n).press("Enter");
+    assert.equal(
+      await page.locator(".mount:visible").getAttribute("data-plate"),
+      n ? "Drawing" : "Photograph",
+    );
+    assert.ok(
+      await page.locator(".mount:visible img").evaluate((el) => el.src === el.closest("a").href),
+    );
+    await layout(page);
+  }
+});
+test("A custom mascot stays static when the awning is off", async (t) => {
+  const page = await visit(
+    t,
+    await build(t, "jam-parade", true, (dir) =>
+      updateRows(dir, "profile", (p) => ({
+        ...p,
+        showMascot: true,
+        showAwning: false,
+        mascot: "bitfield-mobile.webp",
+      })),
+    ),
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.locator(".filters button").last().click();
+  assert.equal(await page.locator(".custom").evaluate((i) => i.getAnimations().length), 0);
+  assert.equal(await page.locator("svg.pip").count(), 0);
+  assert.equal(
+    await page.locator("#art").evaluate((el) => getComputedStyle(el).backgroundImage),
+    "none",
+  );
+});
+test("Estuary separates a DOI from its publisher and skips unavailable destinations", async (t) => {
+  const p = await visit(
+    t,
+    await build(t, "estuary", false, (dir) =>
+      updateRows(dir, "papers", ([a]) =>
+        Array.from({ length: 6 }, (_, i) => ({
+          ...a,
+          slug: "rain-" + i,
+          year: String(2026 - (i % 3)),
+          doi: "https://doi.org/10.0000/test-fixture",
+          code: "https://example.org/code",
+          dataset: "https://example.org/data",
+          bibliography: "https://example.org/reference.bib",
+          url: i ? "  " : a.url,
+        })),
+      ),
+    ),
+  );
+  assert.equal(await p.locator(".register a").count(), 3);
+  assert.equal(await p.locator(".resources a").count(), 25);
+  assert.equal(
+    await p.locator("#paper-rain-0 .resources a").first().getAttribute("href"),
+    "https://doi.org/10.0000/test-fixture",
+  );
+  await p.locator(".register a").last().press("Enter");
+  assert.ok(p.url().endsWith("#paper-rain-2"));
+  await p.locator("#paper-rain-2 summary").press("Enter");
+  await p.locator("#paper-rain-2 .copy").press("Enter");
+  await p.locator("#paper-rain-2 [role=status]:not(:empty)").waitFor();
+  const copied = await p.evaluate(() => navigator.clipboard.readText());
+  assert.equal(copied.split("https://doi.org/").length, 2);
+  assert.ok(copied.endsWith("https://doi.org/10.0000/test-fixture"));
+});
+test("Replacing Relaybox keeps the evidence links and drops its example even if its tag remains", async (t) => {
+  const p = await visit(
+    t,
+    await build(t, "bitfield", false, (dir) =>
+      updateRows(dir, "projects", ([a]) => [
+        {
+          ...a,
+          example: "receipt-queue",
+          source: "https://example.org/src",
+          demo: "https://example.org/demo",
+        },
+      ]),
+    ),
+  );
+  await p.locator("#explore").press("Enter");
+  assert.equal(await p.locator("#sample:visible").count(), 0);
+  assert.deepEqual(await p.locator(".references a").evaluateAll((nodes) => nodes.map((a) => a.href)), [
+    "https://example.org/src",
+    "https://example.org/demo",
+  ]);
+  await layout(p);
+});

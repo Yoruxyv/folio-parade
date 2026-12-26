@@ -1,0 +1,180 @@
+[![Folio Parade. Ten free Astro portfolio templates with a notebook, a print rack, an engineering model, an essay archive and a photo viewer.](showcase/public/folio-parade.jpg)](https://templates.yoruxyv.dev/)
+
+# Folio Parade · Astro portfolio templates
+
+**Ten independent portfolios.** Pick one for the work you make, download its source and edit two data files. Each builds to a static site with local fonts. No account required.
+
+[**Try all ten**](https://templates.yoruxyv.dev/) · [Run one locally](#run-one-portfolio) · [Every layout](#desktop-and-phone) · [License](#license-and-example-content)
+
+## Which template should I choose?
+
+| I have… | Try | Files |
+| --- | --- | --- |
+| A few projects and a résumé to print | [Looseleaf](https://templates.yoruxyv.dev/portfolios/looseleaf/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/looseleaf.zip) |
+| A technical problem, a decision and the result | [Bitfield](https://templates.yoruxyv.dev/portfolios/bitfield/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/bitfield.zip) |
+| A sketch people can play with | [Noctilume](https://templates.yoruxyv.dev/portfolios/noctilume/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/noctilume.zip) |
+| A product change to explain step by step | [Daymark](https://templates.yoruxyv.dev/portfolios/daymark/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/daymark.zip) |
+| An identity to show across applications | [Overprint](https://templates.yoruxyv.dev/portfolios/overprint/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/overprint.zip) |
+| Prints to browse or commission | [Jam Parade](https://templates.yoruxyv.dev/portfolios/jam-parade/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/jam-parade.zip) |
+| Photographs that belong in sequence | [Northfall](https://templates.yoruxyv.dev/portfolios/northfall/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/northfall.zip) |
+| Built spaces, plans and project notes | [Sill](https://templates.yoruxyv.dev/portfolios/sill/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/sill.zip) |
+| Essays to read from start to finish | [Second Edition](https://templates.yoruxyv.dev/portfolios/second-edition/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/second-edition.zip) |
+| Papers to find, cite and share | [Estuary](https://templates.yoruxyv.dev/portfolios/estuary/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/estuary.zip) |
+
+<a href="https://templates.yoruxyv.dev/templates/looseleaf/"><img src="docs/motion/looseleaf.webp" width="49%" alt="Looseleaf opens the notebook into a printable résumé"></a>
+<a href="https://templates.yoruxyv.dev/templates/jam-parade/"><img src="docs/motion/jam-parade.webp" width="49%" alt="Pippa skates across the Jam Parade print rack as the selection changes"></a>
+
+Try [opening the résumé](https://templates.yoruxyv.dev/templates/looseleaf/), [sending Pippa skating](https://templates.yoruxyv.dev/templates/jam-parade/), [taking apart a project](https://templates.yoruxyv.dev/templates/bitfield/) or [opening a book](https://templates.yoruxyv.dev/templates/second-edition/).
+
+## Run one portfolio
+
+Install Node.js 24 LTS. Extract a ZIP and open the folder with `package.json` in a terminal. From a clone of this repository, start in a folder such as `templates/looseleaf/`.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local address Astro prints. Edit `src/data/profile.ts`, then the work file in that same folder. Keep one example as a guide, remove unused entries and replace any media under `public/assets/`. Each starter’s README lists optional fields and a quick check for its main interaction.
+
+### What happens with just one project?
+
+In [Looseleaf’s project file](templates/looseleaf/src/data/projects.ts), replace the first entry with your own and remove the others. Set `campus: []` in [the profile](templates/looseleaf/src/data/profile.ts) to hide the extra page. The résumé uses the same entry.
+
+```ts
+export const projects = [
+  {
+    meta: "Club project",
+    title: "Borrowing equipment from the robotics club",
+    description: "I built a checkout log for our club. A database constraint stops two members booking the same board at once.",
+    stack: "TypeScript, SQL",
+    source: "",
+    demo: "",
+  },
+];
+```
+
+<img src="docs/looseleaf-example.webp" loading="lazy" width="49%" alt="One project, a long name and no campus activities in Looseleaf">
+<img src="docs/bitfield-example.webp" loading="lazy" width="49%" alt="One engineering write-up about retrying uploads in Bitfield">
+
+These are real builds with [replacement data](tests/replacements.mjs). In [Bitfield](templates/bitfield/src/data/projects.ts), a reader can inspect a failed invoice upload and its fix through ordinary text. The interactive model is optional.
+
+### Deploy
+
+Run `npm run build` and `npm run preview`. Upload the generated `dist/` folder to a static host. For Git-based builds, set the starter folder as the project root, use `npm run build` and publish `dist`. For a subdirectory, set `ASTRO_BASE` to the path, such as `/my-work/`, before building and previewing. Check the links, images, email and titles on the final URL.
+
+## Desktop and phone
+
+### Looseleaf · Students & early careers
+
+Turn a few projects, skills and optional campus activities into a notebook that opens into a printable résumé. One project, your role and skills. No photograph required.
+
+<a href="https://templates.yoruxyv.dev/templates/looseleaf/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/looseleaf-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/looseleaf-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/looseleaf-1792.avif"><img src="showcase/public/previews/looseleaf.jpg" loading="lazy" width="76%" alt="Looseleaf desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/looseleaf-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/looseleaf-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/looseleaf-mobile-780.avif"><img src="showcase/public/previews/looseleaf-mobile.webp" loading="lazy" width="22%" alt="Looseleaf on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/looseleaf/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/looseleaf.zip) · [Editing guide](templates/looseleaf) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/looseleaf/)
+
+### Jam Parade · Illustration
+
+Hang prints by category and let clients start an email about a specific piece. Pippa skates across the sign when visitors change filters. One piece, its medium, category and brief. Add the artwork and alt text.
+
+<a href="https://templates.yoruxyv.dev/templates/jam-parade/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/jam-parade-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/jam-parade-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/jam-parade-1792.avif"><img src="showcase/public/previews/jam-parade.jpg" loading="lazy" width="76%" alt="Jam Parade desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/jam-parade-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/jam-parade-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/jam-parade-mobile-780.avif"><img src="showcase/public/previews/jam-parade-mobile.webp" loading="lazy" width="22%" alt="Jam Parade on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/jam-parade/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/jam-parade.zip) · [Editing guide](templates/jam-parade) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/jam-parade/)
+
+### Bitfield · Software engineering
+
+Explain a constraint, your technical decision and its outcome. Visitors can read the project list or explore the same work through an interactive model. One build, the stack, a problem and an observed outcome. No 3D files.
+
+<a href="https://templates.yoruxyv.dev/templates/bitfield/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/bitfield-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/bitfield-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/bitfield-1792.avif"><img src="showcase/public/previews/bitfield.jpg" loading="lazy" width="76%" alt="Bitfield desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/bitfield-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/bitfield-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/bitfield-mobile-780.avif"><img src="showcase/public/previews/bitfield-mobile.webp" loading="lazy" width="22%" alt="Bitfield on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/bitfield/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/bitfield.zip) · [Editing guide](templates/bitfield) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/bitfield/)
+
+### Second Edition · Writing & essays
+
+Publish complete essays with book covers, adjustable type and permanent reading links. The first story leads the issue. One finished piece with a title, date and paragraphs. Cover art is optional.
+
+<a href="https://templates.yoruxyv.dev/templates/second-edition/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/second-edition-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/second-edition-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/second-edition-1792.avif"><img src="showcase/public/previews/second-edition.jpg" loading="lazy" width="76%" alt="Second Edition desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/second-edition-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/second-edition-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/second-edition-mobile-780.avif"><img src="showcase/public/previews/second-edition-mobile.webp" loading="lazy" width="22%" alt="Second Edition on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/second-edition/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/second-edition.zip) · [Editing guide](templates/second-edition) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/second-edition/)
+
+### Northfall · Photography
+
+Sequence photographs as full prints. Visitors can inspect detail when the original has enough resolution, then open the complete image. At least one photograph, a caption and descriptive alt text.
+
+<a href="https://templates.yoruxyv.dev/templates/northfall/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/northfall-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/northfall-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/northfall-1792.avif"><img src="showcase/public/previews/northfall.jpg" loading="lazy" width="76%" alt="Northfall desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/northfall-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/northfall-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/northfall-mobile-780.avif"><img src="showcase/public/previews/northfall-mobile.webp" loading="lazy" width="22%" alt="Northfall on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/northfall/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/northfall.zip) · [Editing guide](templates/northfall) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/northfall/)
+
+### Sill · Architecture & interiors
+
+Pair a photograph with a drawing from the same project. The register keeps the location, brief and your contribution together. One space, its brief and project details. Add a photo or a paired drawing if available.
+
+<a href="https://templates.yoruxyv.dev/templates/sill/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/sill-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/sill-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/sill-1792.avif"><img src="showcase/public/previews/sill.jpg" loading="lazy" width="76%" alt="Sill desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/sill-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/sill-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/sill-mobile-780.avif"><img src="showcase/public/previews/sill-mobile.webp" loading="lazy" width="22%" alt="Sill on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/sill/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/sill.zip) · [Editing guide](templates/sill) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/sill/)
+
+### Daymark · Product & UX design
+
+Show how a design changed. Visitors can flip through the problem, decision and status, then share the full case study. One case, your role, a decision and its status. Screenshots are optional.
+
+<a href="https://templates.yoruxyv.dev/templates/daymark/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/daymark-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/daymark-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/daymark-1792.avif"><img src="showcase/public/previews/daymark.jpg" loading="lazy" width="76%" alt="Daymark desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/daymark-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/daymark-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/daymark-mobile-780.avif"><img src="showcase/public/previews/daymark-mobile.webp" loading="lazy" width="22%" alt="Daymark on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/daymark/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/daymark.zip) · [Editing guide](templates/daymark) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/daymark/)
+
+### Overprint · Brand & graphic design
+
+Show an identity on a real application. Swap between the original and a second supplied image, or scan the credits in a compact list. One project, service, year and brief. A second image enables the swap.
+
+<a href="https://templates.yoruxyv.dev/templates/overprint/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/overprint-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/overprint-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/overprint-1792.avif"><img src="showcase/public/previews/overprint.jpg" loading="lazy" width="76%" alt="Overprint desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/overprint-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/overprint-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/overprint-mobile-780.avif"><img src="showcase/public/previews/overprint-mobile.webp" loading="lazy" width="22%" alt="Overprint on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/overprint/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/overprint.zip) · [Editing guide](templates/overprint) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/overprint/)
+
+### Noctilume · Creative coding
+
+Let visitors run an experiment beside your notes. One sketch plays at a time, with room to explain its controls. One self-contained HTML sketch or an HTTPS demo link, plus instructions.
+
+<a href="https://templates.yoruxyv.dev/templates/noctilume/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/noctilume-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/noctilume-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/noctilume-1792.avif"><img src="showcase/public/previews/noctilume.jpg" loading="lazy" width="76%" alt="Noctilume desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/noctilume-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/noctilume-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/noctilume-mobile-780.avif"><img src="showcase/public/previews/noctilume-mobile.webp" loading="lazy" width="22%" alt="Noctilume on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/noctilume/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/noctilume.zip) · [Editing guide](templates/noctilume) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/noctilume/)
+
+### Estuary · Research & academia
+
+Give each publication a stable link, expandable abstract and copyable citation. Keep the paper, DOI and publisher destinations distinct. One paper with authors, title, year, venue and a checked reference.
+
+<a href="https://templates.yoruxyv.dev/templates/estuary/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/estuary-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/estuary-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/estuary-1792.avif"><img src="showcase/public/previews/estuary.jpg" loading="lazy" width="76%" alt="Estuary desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/estuary-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/estuary-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/estuary-mobile-780.avif"><img src="showcase/public/previews/estuary-mobile.webp" loading="lazy" width="22%" alt="Estuary on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/estuary/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/estuary.zip) · [Editing guide](templates/estuary) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/estuary/)
+
+
+If you’d like to come back when your next project is ready, star the repository.
+
+## Preview the collection
+
+Use a Git clone for the gallery. It uses Git’s tracked files to make the individual ZIPs. GitHub’s **Download ZIP** works for running one template and omits the Git metadata needed for this step.
+
+```sh
+npm ci
+npm run setup
+npm run build
+npm run preview
+```
+
+Publish `showcase/dist/` at a domain root. Set `SITE_URL` to the final HTTPS origin before building. An unset origin keeps the local gallery out of search and its sitemap empty. Set `PUBLIC_REPOSITORY_URL` to the public GitHub repository URL to enable source links pinned to the build commit. Leave it unset until that repository exists. If you change the host, update the absolute links in this README and the starter guides too.
+
+The gallery reads `templates/*/template.json`. Keep corresponding 1440 × 900 and 390 × 844 screenshots and 640 px thumbnails under `showcase/public/previews/`. Stage new source and assets before rebuilding. Keep private files out of `public/` because Astro copies its entire contents.
+
+To verify changes, run `npx playwright install chromium` and `npm test` after the collection build. Checks include navigation, keyboard controls, permanent pages, print styles, content replacement and ZIP contents. Read the [design notes](docs/design-research.md) or [interaction decisions](docs/field-review.md) for context.
+
+## License and example content
+
+The [MIT license](LICENSE) covers the template code. See the [asset register](docs/asset-register.md) for artwork, fonts and package scope. Local fonts retain their individual SIL Open Font License notices under `public/assets/`. The sample identities, roles, research, results and clients are fictional. Demonstration artwork includes images generated for these examples. Replace it with your own work before using a portfolio professionally.

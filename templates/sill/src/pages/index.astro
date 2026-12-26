@@ -1,0 +1,237 @@
+---
+import Page from "../layouts/Page.astro";
+import { profile } from "../data/profile";
+import { asset } from "../asset";
+import { spaces as records } from "../data/spaces";
+type Plate = (typeof records)[number] & {
+  role?: string;
+  drawing?: { image: string; alt: string; caption?: string };
+};
+const spaces: Plate[] = records;
+const showModel =
+  profile.showModel === true ||
+  (profile.showModel === "sample" &&
+    spaces.some((s) => s.title === "Harbor House" && s.image === "harbor.webp"));
+---
+
+<Page>
+  <main id="main">
+    <div class="directory">
+      <header>
+        <svg aria-hidden="true" fill="currentColor" height="48" viewBox="0 0 48 48" width="48">
+          <path d="M3 43V14l19-10v39h-4V11L7 17v26zm23 0V4l19 10v29h-4V17L30 11v32z"></path>
+        </svg>
+        <div>
+          <h1
+            class:list={{
+              lengthy:
+                profile.name.length > 16 || profile.name.split(/\s+/).some((word) => word.length > 10),
+            }}
+          >
+            {profile.name}
+          </h1>
+          <p>
+            {profile.role} &nbsp; / &nbsp; {profile.city}
+          </p>
+        </div>
+      </header>
+      <section>
+        {spaces.length > 1 && (
+          <>
+            <h2>Selected spaces</h2>
+            <div class="entries">
+              {spaces.map((space, i) => (
+                <a href={"#space-" + (i + 1)}>
+                  <span>{String(i + 1).padStart(2, "0")}</span>
+                  <span>{space.title}</span>
+                  <small>{space.year}</small>
+                </a>
+              ))}
+            </div>
+          </>
+        )}
+        {spaces.length === 1 && profile.bio && <p class="practice">{profile.bio}</p>}
+      </section>
+      {showModel && (
+        <div class="atelier" hidden>
+          <button class="study" data-open="pavilion" aria-haspopup="dialog">
+            <span class="study-head">
+              <span>Independent demo study</span>
+              <span>Elevation / 01</span>
+            </span>
+            <svg
+              viewBox="0 0 480 140"
+              fill="none"
+              stroke="currentColor"
+              stroke-width=".62"
+              aria-hidden="true"
+            >
+              <circle cx="339" cy="47" r="32" fill="#b9491a" stroke="none" />
+              <path
+                d="M10 120H470M36 125H444M90 14V132M386 14V132M64 43H408"
+                stroke-dasharray="3 3"
+                opacity=".6"
+              />
+              <path d="M74 103h327v16H74zM90 40h296v7H90zM101 47h274v56H101z" fill="#f6f1e5" />
+              <path d="M108 39h133v-5H108zM95 47h286v4H95zM98 99h280v4H98z" fill="currentColor" />
+              {Array.from({ length: 13 }, (_, i) => (
+                <path d={"M" + (110 + i * 10.4) + " 33v-4h3v4"} />
+              ))}
+              {Array.from({ length: 17 }, (_, i) => (
+                <path d={"M" + (105 + i * 3.6) + " 51v48M" + (317 + i * 3.3) + " 51v48"} />
+              ))}
+              {Array.from({ length: 6 }, (_, i) => (
+                <path d={"M" + (165 + i * 30) + " 51v48h1.7V51"} />
+              ))}
+              <path d="M174 82h49v17h-49zM229 87h45v12h-45zM238 83l21-21m-16 21 26-26M282 83l21-21m-16 21 26-26M209 104v14h92v-14M209 107h92m-92 4h92m-92 4h92" />
+              <path d="m74 120 33-17h69l-31 17m115 0 41-17h100v17" fill="#503c2322" stroke="none" />
+              <path d="M36 117V44m-3 3 3-3 3 3M425 119V41m-4 0h8m-8 78h8M400 25H75" stroke="#a14723" />
+            </svg>
+            <span class="caption">
+              <span>Courtyard pavilion</span>
+              <span>Open model ↗</span>
+            </span>
+          </button>
+          <dialog id="pavilion" aria-labelledby="studyTitle">
+            <div class="study-head">
+              <span>Independent demo study</span>
+              <button data-close>Close ×</button>
+            </div>
+            <h2 id="studyTitle">Courtyard pavilion</h2>
+            <div class="model">
+              <canvas aria-label="Axonometric pavilion study with a slatted roof" role="img"></canvas>
+              <span class="cross" aria-hidden="true">
+                +
+              </span>
+              <span class="cross" aria-hidden="true">
+                +
+              </span>
+              <span class="cross" aria-hidden="true">
+                +
+              </span>
+              <span class="cross" aria-hidden="true">
+                +
+              </span>
+            </div>
+            <div class="bench">
+              <div>
+                <span class="layers">Assembled</span>
+              </div>
+              <label>
+                Rotate <input type="range" min="0" max="100" value="34" aria-label="Rotate pavilion" />
+              </label>
+              <button class="lift" aria-pressed="false">
+                Lift roof ↑
+              </button>
+            </div>
+
+            <p>
+              This sample is separate from the project register. Drag to turn it or lift the roof to see
+              the rafters above the glazed room.
+            </p>
+          </dialog>
+        </div>
+      )}
+      <nav>
+        <a href="#about-practice" class="practice-link">
+          Practice ↓
+        </a>
+        <button hidden data-open="practice">
+          Practice ＋
+        </button>
+        <a href={"mailto:" + profile.email}>Contact ↗</a>
+      </nav>
+    </div>
+    <div aria-live="polite" class="plates">
+      {spaces.map((space, i) => (
+        <figure id={"space-" + (i + 1)}>
+          <div class="scale">
+            <span>Selected space</span>
+            <b>A / {String(i + 1).padStart(2, "0")}</b>
+          </div>
+          {asset(space.image) && (
+            <div class="mount" data-plate="Photograph">
+              <a
+                href={asset(space.image)}
+                target="_blank"
+                rel="noopener"
+                aria-label={"Open the full plate for " + space.title}
+              >
+                <svg
+                  class="expand"
+                  viewBox="0 0 20 20"
+                  width="26"
+                  height="26"
+                  aria-hidden="true"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-width="1.6"
+                >
+                  <path d="M4 16 16 4M5 4h11v11" />
+                </svg>
+                <img loading={i === 0 ? "eager" : "lazy"} src={asset(space.image)} alt={space.alt} />
+              </a>
+            </div>
+          )}
+          {space.drawing && asset(space.drawing.image) && (
+            <>
+              <div class="mount" data-plate="Drawing">
+                <a
+                  href={asset(space.drawing.image)}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={"Open drawing for " + space.title}
+                >
+                  <img loading="lazy" src={asset(space.drawing.image)} alt={space.drawing.alt} />
+                </a>
+                {space.drawing.caption && <p class="sheet-note">{space.drawing.caption}</p>}
+              </div>
+              {asset(space.image) && (
+                <div class="sheets" role="group" aria-label={"Views of " + space.title} hidden>
+                  <button aria-pressed="true">Photograph</button>
+                  <button aria-pressed="false">Drawing</button>
+                </div>
+              )}
+            </>
+          )}
+          <figcaption>
+            <div>
+              <small>Project</small>
+              <h2>{space.title}</h2>
+            </div>
+            <div>
+              <small>Location / year</small>
+              {space.location}
+              <br />
+              {space.year}
+            </div>
+            <div>
+              <small>{space.area ? "Program / area" : "Program"}</small>
+              {[space.type, space.area].filter(Boolean).join(" · ")}
+            </div>
+          </figcaption>
+          {space.role?.trim() && (
+            <p class="role">
+              <small>Contribution</small> {space.role}
+            </p>
+          )}
+          <p>{space.description}</p>
+        </figure>
+      ))}
+    </div>
+  </main>
+  <section id="about-practice">
+    <h2>Practice</h2>
+    <p>{profile.bio}</p>
+    <p>{profile.booking}</p>
+    <a href={"mailto:" + profile.email}>{profile.email}</a>
+  </section>
+  <dialog aria-label="Practice" id="practice">
+    <button data-close>Close ×</button>
+    <h2>{profile.name}</h2>
+    <p>{profile.bio}</p>
+    <p>{profile.booking}</p>
+    <a href={"mailto:" + profile.email}>{profile.email}</a>
+  </dialog>
+  <script src="../scripts/main.js"></script>
+</Page>

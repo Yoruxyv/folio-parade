@@ -1,0 +1,243 @@
+---
+import PreviewImage from "../PreviewImage.astro";
+import Layout from "../Layout.astro";
+import { catalog } from "../catalog";
+const pad = (n: number) => String(n).padStart(2, "0");
+const first = catalog[0].slug;
+---
+<Layout title="10 free Astro portfolio templates | Folio Parade"
+  description="Choose a free Astro portfolio by the work you want to show. Try ten live demos, compare desktop and phone layouts and download one independent starter.">
+  <div class="intro">
+    <h1>Ten free Astro <em>portfolios.</em></h1>
+    <p>Pick one for the work you make. <br/>Edit two data files. Publish a static site.</p>
+  </div>
+  <div hidden class="collection">
+    <div class="index" role="group" aria-label="Choose a template">
+      {catalog.map((item, i) => (
+        <button class="entry" data-template={item.slug} aria-controls={item.slug}
+          aria-pressed={i === 0 ? "true" : "false"}>
+          <small>{pad(item.number)}</small>
+          <strong>{item.name}</strong>
+          <span>{item.focus}</span>
+        </button>
+      ))}
+    </div>
+    <div class="stage">
+      <div class="toolbar">
+        <a class="info" href={"/portfolios/" + first + "/"}>Template guide ↗</a>
+        <div hidden class="controls" role="group" aria-label="Screenshot size">
+          <button data-view="desktop" aria-pressed="true">
+            <svg
+              aria-hidden="true"
+              width="17"
+              height="17"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+            >
+              <rect x="1" y="2" width="18" height="12" rx="2" />
+              <path d="M10 14v4m-5 0h10" />
+            </svg>
+            Desktop
+          </button>
+          <button data-view="mobile" aria-pressed="false">
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="17"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+            >
+              <rect x="5" y="1" width="10" height="18" rx="2" />
+              <path d="M9 16h2" />
+            </svg>
+            Mobile
+          </button>
+        </div>
+        <div class="actions">
+          <a class="launch pill" href={"/templates/" + first + "/"}>Live preview <span aria-hidden="true">↗</span></a>
+          <a class="zip pill outline" download href={"/downloads/" + first + ".zip"}>Download ZIP ↓</a>
+        </div>
+      </div>
+      <div aria-live="polite">
+        {catalog.map((item, i) => (
+          <article id={item.slug} hidden={i !== 0}>
+            <a class="cover" href={"/templates/" + item.slug + "/"} aria-label={"Open live preview of " + item.name}>
+              <PreviewImage
+                slug={item.slug}
+                alt={item.name + " desktop portfolio screenshot"}
+                sizes="(max-width: 500px) calc(100vw - 40px), (max-width: 860px) 92vw, (max-width: 1000px) calc(60.64vw - 16px), (max-width: 1143px) calc(88vw - 350px), min(58.08vw, 884px)"
+                eager={i === 0}
+                priority={i === 0}
+              />
+              <PreviewImage
+                phone
+                slug={item.slug}
+                alt={item.name + " phone portfolio screenshot"}
+                sizes="(max-width: 430px) calc(100vw - 40px), 390px"
+              />
+            </a>
+            <div class="summary">
+              <h2>{item.name}</h2>
+              <p>{item.description}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+  <section id="choose">
+    <h2>Which one fits <em>your work?</em></h2>
+    <p>Open a guide for examples, phone layouts and the files you’ll edit.</p>
+    <ul class="choices">
+      {catalog.map(item => (
+        <li>
+          <a class="detail" href={"/portfolios/" + item.slug + "/"}>
+            <strong>{item.name} ↗</strong>
+            <span>{item.category}</span>
+          </a>
+          <p><b>{item.focus}.</b> {item.needs}</p>
+          <div>
+            <a href={"/templates/" + item.slug + "/"} aria-label={"Preview " + item.name}>Preview</a>
+            <a download href={"/downloads/" + item.slug + ".zip"} aria-label={"Download " + item.name + " ZIP"}>ZIP ↓</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section id="start">
+    <div>
+      <h2>Make it <em>yours.</em></h2>
+      <p>Install Node.js 24 LTS. Extract one ZIP, then open a terminal in the folder containing <code>package.json</code>.</p>
+    </div>
+    <pre>npm ci<br/>npm run dev</pre>
+    <p>Open the local URL. Replace the profile and one work entry under <code>src/data/</code>. Each starter’s README explains its optional fields.</p>
+    <p>Run <code>npm run build</code> and upload <code>dist/</code> to a static host. Keep the MIT and font notices. Replace the sample work with your own.</p>
+  </section>
+    <script>
+      const entries = [...document.querySelectorAll<HTMLButtonElement>(".entry")];
+      const controls = document.querySelectorAll<HTMLButtonElement>("[data-view]");
+      const zip = document.querySelector<HTMLAnchorElement>(".zip")!;
+      function select(current: HTMLButtonElement) {
+        entries.forEach((entry) => {
+          const active = entry === current;
+          entry.setAttribute("aria-pressed", String(active));
+          document.getElementById(entry.dataset.template!)!.hidden = !active;
+        });
+        zip.href = "/downloads/" + current.dataset.template + ".zip";
+        const slug = current.dataset.template!;
+        document.querySelector<HTMLAnchorElement>(".info")!.href = "/portfolios/" + slug + "/";
+        document.querySelector<HTMLAnchorElement>(".launch")!.href = "/templates/" + slug + "/";
+      }
+      entries.forEach((entry, i) => {
+        entry.addEventListener("click", () => select(entry));
+        entry.addEventListener("keydown", (event) => {
+          const dir = ["ArrowUp", "ArrowLeft"].includes(event.key)
+            ? -1
+            : ["ArrowDown", "ArrowRight"].includes(event.key)
+              ? 1
+              : 0;
+          if (!dir) return;
+          event.preventDefault();
+          const next = entries[(i + dir + entries.length) % entries.length];
+          next.focus({ preventScroll: true });
+          select(next);
+        });
+      });
+      controls.forEach(
+        (button) =>
+          (button.onclick = () => {
+            const mobile = button.dataset.view === "mobile";
+            document.querySelector(".collection")!.classList.toggle("mobile", mobile);
+            controls.forEach((el) => el.setAttribute("aria-pressed", String(button === el)));
+          }),
+      );
+      document.querySelector<HTMLElement>(".collection")!.hidden = false;
+      document.querySelector<HTMLElement>(".controls")!.hidden = false;
+
+    </script>
+
+</Layout>
+<style>
+.intro,.toolbar,.controls,.entry{display:flex;align-items:center}
+.intro,.toolbar{justify-content:space-between;gap:14px}
+.intro{padding-block:clamp(20px,min(3vw,2.9svh),46px);flex-wrap:wrap}
+.intro p,#choose>p,#start p{color:var(--muted);font-size:clamp(16px,1.25vw,19px)}
+.collection{display:grid;grid-template-columns:minmax(350px,34fr) minmax(0,66fr);gap:4vw;align-items:start}
+.index{border-bottom:1px solid var(--rule)}
+.entry{width:100%;border-top:1px solid var(--rule);gap:14px;padding:0 12px;min-height:clamp(48px,min(4.8vw,7svh),72px)}
+.entry strong{font-size:clamp(17px,1.44vw,22px);letter-spacing:-.04em}
+.entry small,.entry span{color:var(--muted)}
+.entry span{font-size:clamp(13px,1vw,15px);margin-left:auto;text-align:right}
+.entry:hover{background:#eeece4}
+.entry[aria-pressed=true]{background:var(--ink);color:white;border-radius:6px;border-color:transparent}
+.entry[aria-pressed=true] small{color:#ff8b67}
+.entry[aria-pressed=true] span{color:#efede6}
+.stage{container-type:inline-size}
+.toolbar{margin:0 0 14px;flex-wrap:wrap}
+.toolbar .pill{padding-inline:16px;gap:8px}
+@container (max-width: 700px){
+ .actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
+}
+.info{font-weight:bold;font-size:15px}
+.controls{gap:2px;padding:3px;background:#eae9e1;border-radius:40px}
+.controls button{display:flex;gap:6px;align-items:center;border-radius:40px;padding:7px 13px;font-size:14px}
+.controls [aria-pressed=true]{background:white;box-shadow:0 1px 3px #29211a25;font-weight:bold}
+.cover{display:grid;place-items:center;aspect-ratio:1.6;border-radius:8px;background:#e9e7df;box-shadow:0 2px 5px #2121180a,0 0 0 1px #25251e25;overflow:clip}
+/* Both states live in this component. Never stretch a phone capture past its CSS viewport. */
+.collection:not(.mobile) .cover :global([data-preview=mobile]),
+.collection.mobile .cover :global([data-preview=desktop]){display:none}
+.cover :global(img){width:100%;height:auto}
+.mobile .cover{aspect-ratio:auto;grid-template-columns:minmax(0,1fr);padding-block:16px}
+.mobile .cover :global(img){max-width:390px;border-radius:8px;box-shadow:0 6px 16px #231e171b}
+.summary{display:block;text-align:left;margin-top:19px}
+.summary h2{font-size:clamp(26px,2.2vw,37px)}
+.summary p{margin-top:9px;color:var(--muted);max-width:65ch}
+@media(max-width:1080px){.intro{gap:12px}.intro p{font-size:15px}}
+#choose,#start{padding-block:clamp(44px,6vw,98px)}
+#choose>p,#start h2{margin-block:10px 18px}
+.choices{padding:0;margin:28px 0 0}
+.choices li{display:grid;align-items:center;grid-template-columns:25% 1fr auto;gap:4vw;border-top:1px solid var(--rule);padding:20px 0}
+.choices li:last-child{border-bottom:1px solid var(--rule)}
+.detail{text-decoration:none;display:grid;gap:2px}
+.detail strong{font-size:21px;letter-spacing:-.04em}
+.detail span{color:var(--muted);font-size:15px}
+.choices p{max-width:52ch}
+.choices li div{display:flex;gap:20px}
+#start{display:grid;grid-template-columns:1fr 1fr;gap:24px 6vw;padding-top:0;align-items:center}
+@media(max-width:1000px) and (min-width:861px){
+ .collection{gap:24px;grid-template-columns:30fr 58fr}
+ .entry{display:grid;grid-template-columns:auto 1fr;gap:0 10px;padding:6px 10px;text-align:left}
+ .entry small{grid-row:span 2}.entry span{margin:0;text-align:left}
+}
+@media(max-width:860px){
+ .collection{display:block}
+ .intro h1{font-size:clamp(44px,8vw,68px)}
+ .intro p br{display:none}
+ .index{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-bottom:14px}
+ .entry{display:grid;grid-template-columns:auto 1fr;gap:0 9px;text-align:left;padding:7px 8px;line-height:1.26}
+ .entry small{grid-row:span 2}.entry span{margin:0;text-align:left}
+ .choices li{grid-template-columns:1fr auto;gap:10px}
+ .choices p{grid-column:span 2}.choices li div{grid-row:1;grid-column:2}
+ #start{display:block}pre{margin-block:18px}#start>p+p{margin-top:12px}
+}
+@media(max-width:520px){
+ .intro{padding:22px 0 20px;gap:10px}.intro h1{font-size:clamp(40px,11.9vw,62px)}
+ .intro p{font-size:15px}.intro p br{display:initial}
+ .entry{min-height:53px;padding:7px 6px}.entry small{display:none}.entry span,.entry strong{grid-column:1/-1}
+ .entry strong{font-size:16px}.entry span{font-size:12px}
+ .controls button{padding:7px 10px;font-size:13px}.toolbar{gap:5px}.info{font-size:14px}
+ .toolbar{row-gap:10px}
+ .toolbar .pill{font-size:14px;padding-inline:6px;gap:6px}
+ .choices li div{font-size:14px;gap:12px}
+}
+@media(max-width:430px){.mobile .cover{padding-block:0}}
+@media(max-width:370px){.controls svg{display:none}.entry span{font-size:11px}.entry strong{font-size:15px}.intro h1{font-size:10vw}}
+@media(pointer: coarse){
+ .info,.choices li div a{display:inline-flex;align-items:center;min-height:44px}
+ .controls button{min-height:40px}
+}
+</style>

@@ -1,0 +1,55 @@
+.find-work,
+.traveller {
+  display: none;
+}
+@media screen {
+  .book .paper-links {
+    display: flex;
+    gap: 4px 14px;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .book .paper-links > * {
+    max-width: 100%;
+  }
+  .book .find-work {
+    display: inline-flex;
+    color: var(--blue);
+    font-weight: 700;
+    min-height: 38px;
+    align-items: center;
+    padding: 0 2px;
+    border-bottom: 1px solid;
+  }
+  .book .find-work:hover {
+    text-decoration: underline;
+  }
+  #projects {
+    scroll-margin-top: clamp(68px, 15vh, 160px);
+  }
+  #projects:focus {
+    outline-offset: -4px;
+  }
+  .book.traveller {
+    position: fixed;
+    inset: 0;
+    display: block;
+    z-index: 1000;
+    overflow: clip;
+    pointer-events: none;
+    background: transparent;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .book.traveller .pencil {
+    position: absolute;
+    display: block;
+    inset: 0 auto auto 0;
+    margin: 0;
+    transform-origin: left center;
+    will-change: transform;
+  }
+}

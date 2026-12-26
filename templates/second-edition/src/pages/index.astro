@@ -1,0 +1,208 @@
+---
+import Jacket from "../components/Jacket.astro";
+import Page from "../layouts/Page.astro";
+import { profile } from "../data/profile";
+import { essays } from "../data/essays";
+import Essay from "../components/Essay.astro";
+
+// File order curates the cover and the three jackets. Only the backlist is chronological.
+const [lead, ...archive] = essays.slice(0, 4);
+function issued(date: string) {
+  const value = Date.parse(date);
+  return Number.isFinite(value) ? value : -Infinity;
+}
+const backlist = essays.slice(4).sort((a, b) => issued(b.date) - issued(a.date));
+const words = lead.title.trim().split(/\s+/);
+const lastWord = words.pop();
+const url = (slug: string) => import.meta.env.BASE_URL + "essays/" + slug + "/";
+import { asset } from "../asset";
+const opening = lead.paragraphs[0]?.trim() || "";
+// Prefer the author's deck. A long first paragraph should not eclipse the reading link.
+const end = opening.search(/[.!?…](?:\s|$)/);
+const excerpt =
+  opening.length <= 190
+    ? opening
+    : end >= 0 && end < 190
+      ? opening.slice(0, end + 1)
+      : opening.slice(0, 185).replace(/\s+\S*$/, "") + "…";
+---
+
+<Page>
+  <header>
+    <div class="line">
+      <span>{profile.heading}</span>
+      <span class="count">
+        {essays.length} {essays.length === 1 ? "piece" : "pieces"} · {lead.date}
+      </span>
+      <a href="#author">About the author</a>
+    </div>
+    <h1
+      class:list={{
+        lengthy: profile.name.length > 16 || profile.name.split(/\s+/).some((word) => word.length > 10),
+      }}
+    >
+      {profile.name}
+    </h1>
+    <nav>
+      <a href="#feature">Featured</a>
+      {archive.length > 0 && (
+        <>
+          <span>
+            <svg
+              aria-hidden="true"
+              height="15"
+              style="display: inline-block; vertical-align: middle"
+              viewBox="0 0 20 20"
+              width="15"
+            >
+              <path
+                d="M10 0v20M0 10h20M3 3l14 14M3 17 17 3"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+              ></path>
+            </svg>
+          </span>
+          <a href="#more">Archive</a>
+        </>
+      )}
+      <span>
+        <svg
+          aria-hidden="true"
+          height="15"
+          style="display: inline-block; vertical-align: middle"
+          viewBox="0 0 20 20"
+          width="15"
+        >
+          <path
+            d="M10 0v20M0 10h20M3 3l14 14M3 17 17 3"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+          ></path>
+        </svg>
+      </span>
+      <a href={"mailto:" + profile.email}>Letters ↗</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="front">
+      <section id="feature">
+        <div class="cap">
+          Featured {lead.category} &nbsp; · &nbsp; {lead.date}
+        </div>
+        <h2>
+          {words.join(" ")} <i>{lastWord}</i>
+        </h2>
+        <div class="excerpt">{lead.summary?.trim() || excerpt}</div>
+        <a data-open={"read-" + lead.slug} href={url(lead.slug)}>
+          Continue reading &nbsp; →
+        </a>
+      </section>
+      {asset(profile.cover?.image) && (
+        <img class="lead" src={asset(profile.cover.image)} alt={profile.cover.alt} />
+      )}
+      {!asset(profile.cover?.image) && !archive.length && (
+        <div class="volume lone" aria-hidden="true">
+          <Jacket essay={lead} i={0} />
+        </div>
+      )}
+      {archive.length > 0 && (
+        <section id="more" aria-labelledby="library-title">
+          <h2 class="cap" id="library-title">
+            {backlist.length ? "Selected volumes" : "The archive"}{" "}
+            <span>
+              {String(archive.length).padStart(2, "0")} {archive.length === 1 ? "volume" : "volumes"}
+            </span>
+          </h2>
+          <div class="shelves">
+            {archive.map((essay, i) => (
+              <div class="volume">
+                <a
+                  data-open={"read-" + essay.slug}
+                  href={url(essay.slug)}
+                  aria-label={"Read " + essay.title + ", " + essay.date}
+                >
+                  <Jacket essay={essay} i={i + 1} />
+                  <span class="ticket">{essay.date}</span>
+                </a>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+    {backlist.length > 0 && (
+      <section class="backlist" aria-labelledby="back-heading">
+        <h2 class="cap" id="back-heading">
+          Earlier writing{" "}
+          <span>
+            {backlist.length} {backlist.length === 1 ? "piece" : "pieces"}
+          </span>
+        </h2>
+        <ol>
+          {backlist.map((essay) => (
+            <li>
+              <a href={url(essay.slug)}>
+                <span class="date">{essay.date}</span>
+                <span class="piece">{essay.title}</span>
+                <span class="kind">{essay.category}</span>
+                <svg
+                  aria-hidden="true"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <path d="M2 13L13 2M3 2h10v10" />
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+    <section id="author">
+      {asset(profile.authorArt?.image) && (
+        <img
+          width="621"
+          height="621"
+          loading="lazy"
+          src={asset(profile.authorArt.image)}
+          alt={profile.authorArt.alt}
+        />
+      )}
+      <div>
+        <h2 class="cap">About the author</h2>
+        <p>{profile.bio}</p>
+        <p>
+          {profile.about?.start} {profile.about?.publication && <i>{profile.about.publication}</i>}{" "}
+          {profile.about?.end}
+        </p>
+        <a href={"mailto:" + profile.email}>{profile.email}</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    © {profile.name} <a href="#top">Return to masthead ↑</a>
+  </footer>
+  {[lead, ...archive].map((essay) => (
+    <dialog id={"read-" + essay.slug} aria-label={essay.title}>
+      <div class="tools">
+        <i class="progress" aria-hidden="true"></i>
+        <button hidden class="size" aria-pressed="false">
+          Larger text
+        </button>
+        <button data-close>Close ×</button>
+      </div>
+      <Essay essay={essay} />
+      <a class="permalink" href={url(essay.slug)}>
+        Open permanent essay page ↗
+      </a>
+    </dialog>
+  ))}
+
+  <script src="../scripts/main.js"></script>
+</Page>

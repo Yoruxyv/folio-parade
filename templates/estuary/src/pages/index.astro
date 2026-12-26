@@ -1,0 +1,203 @@
+---
+import Page from "../layouts/Page.astro";
+import { profile } from "../data/profile";
+import { papers } from "../data/papers";
+
+const initials = profile.name
+  .replace(/^Dr\.\s+/, "")
+  .split(/\s+/)
+  .map((part) => part[0])
+  .join("");
+import { asset } from "../asset";
+const { illustration, fieldwork } = profile;
+function link(url?: string) {
+  const value = url?.trim();
+  return value && /^https?:\/\/\S+$/i.test(value) && URL.canParse(value) ? value : undefined;
+}
+function doiLink(input?: string) {
+  const doi = input?.trim().replace(/^(https?:\/\/(dx\.)?doi\.org\/|doi:\s*)/i, "");
+  return doi && /^10\.\d{4,9}\/\S+$/i.test(doi)
+    ? "https://doi.org/" + doi.replaceAll("#", "%23").replaceAll("?", "%3F")
+    : undefined;
+}
+const ids = new Set<string>();
+const byYear = new Map<string, string>();
+const records = papers.map((paper) => {
+  const doi = doiLink(paper.doi);
+  const publisher = link(paper.url);
+  const seed =
+    (paper.slug?.trim() || paper.title)
+      .normalize("NFKC")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, "-")
+      .replace(/^-|-$/g, "") || paper.year;
+  const base = "paper-" + seed;
+  let id = base,
+    count = 1;
+  while (ids.has(id)) id = base + "-" + ++count;
+  ids.add(id);
+  if (!byYear.has(paper.year)) byYear.set(paper.year, id);
+  const resources = [
+    ["DOI", doi],
+    ["Publisher", publisher === doi ? undefined : publisher],
+    ["Dataset", link(paper.dataset)],
+    ["Code", link(paper.code)],
+    ["Bibliography", link(paper.bibliography)],
+  ].filter((r) => r[1]);
+  const period = (s: string) => (/[.?!。]$/.test(s.trim()) ? s.trim() : s.trim() + ".");
+  const citation =
+    paper.citation?.trim() ||
+    [
+      paper.authors.trim(),
+      "(" + paper.year + ").",
+      period(paper.title),
+      period(paper.venue),
+      doi || publisher,
+    ]
+      .filter(Boolean)
+      .join(" ");
+  return { paper, id, resources, citation };
+});
+const label = profile.researchLabel?.trim() || "Current research";
+const showField = Boolean(fieldwork?.title?.trim());
+---
+
+<Page>
+  <header>
+    <div>
+      {profile.showTide && (
+        <svg aria-hidden="true" fill="currentColor" height="40" viewBox="0 0 48 48" width="40">
+          <path
+            d="M2 16q11-12 22 0t22 0M2 24q11-12 22 0t22 0M2 32q11-12 22 0t22 0"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+          ></path>
+        </svg>
+      )}
+      <b>{initials}</b>
+    </div>
+    <nav>
+      <a href="#papers">Publications</a>
+      {showField && <a href="#field">Research</a>}
+      <a href={"mailto:" + profile.email}>Email ↗</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="guide">
+      <section class="intro">
+        <div>
+          <div class="eyebrow">{[profile.field, profile.location].filter(Boolean).join(" / ")}</div>
+          <h1
+            class:list={{
+              lengthy:
+                profile.name.length > 16 || profile.name.split(/\s+/).some((word) => word.length > 10),
+            }}
+          >
+            {profile.name}
+          </h1>
+          <p class="question">
+            {profile.question} <i>{profile.emphasis}</i>
+          </p>
+          <p data-bio="">{profile.bio}</p>
+          {byYear.size > 1 && papers.length > 3 && (
+            <div class="register">
+              <span class="eyebrow">Publications by year</span>
+              <div>
+                {Array.from(byYear, ([year, id]) => (
+                  <a href={"#" + id}>
+                    {year}{" "}
+                    <svg
+                      aria-hidden="true"
+                      width="14"
+                      height="14"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    >
+                      <path d="M2 2l11 11M13 3v10H3" />
+                    </svg>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+        {profile.showTide && (
+          <div class="lagoon" hidden>
+            <canvas
+              width="1200"
+              height="540"
+              role="img"
+              aria-label="Illustration of water around mangrove roots at sunset"
+            ></canvas>
+          </div>
+        )}
+        {profile.showTide && asset(illustration?.image) && (
+          <figure>
+            <img src={asset(illustration.image)} alt={illustration.alt} />
+            <figcaption>Fig. 01 &nbsp; · &nbsp; {profile.caption}</figcaption>
+          </figure>
+        )}
+      </section>
+      <div class="index">
+        <section id="papers">
+          <div class="eyebrow">01 / Research index</div>
+          <h2>Selected publications</h2>
+          {records.map(({ paper, id, resources, citation }) => (
+            <article id={id}>
+              <span class="year">{paper.year}</span>
+              <div>
+                <h3>
+                  <a class="permalink" href={"#" + id}>
+                    {paper.title}
+                  </a>
+                </h3>
+                <p>
+                  {paper.authors} · <i>{paper.venue}</i>
+                </p>
+                {paper.finding?.trim() && <p class="finding">{paper.finding}</p>}
+                {resources.length > 0 && (
+                  <div class="resources">
+                    {resources.map(([name, url]) => (
+                      <a href={url}>{name} ↗</a>
+                    ))}
+                  </div>
+                )}
+                <details open={records.length === 1}>
+                  <summary>{paper.abstract?.trim() ? "Abstract & citation" : "Citation"}</summary>
+                  {paper.abstract && <p>{paper.abstract}</p>}
+                  <blockquote>{citation}</blockquote>
+                  <button hidden class="copy">
+                    Copy reference
+                  </button>
+                  <span role="status"></span>
+                </details>
+              </div>
+            </article>
+          ))}
+        </section>
+        {showField && (
+          <section id="field">
+            {(profile.showTide || !fieldwork.tideIllustration) && asset(fieldwork.image) && (
+              <img src={asset(fieldwork.image)} alt={fieldwork.alt} />
+            )}
+            <div>
+              <p class="eyebrow">02 / {label}</p>
+              <h2>{fieldwork.title}</h2>
+              {fieldwork.paragraphs?.map((p) => (
+                <p>{p}</p>
+              ))}
+              <a href={"mailto:" + profile.email}>{profile.email}</a>
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  </main>
+  <footer>
+    {profile.institution} <a href="#top">Back to top ↑</a>
+  </footer>
+  <script src="../scripts/main.js"></script>
+</Page>

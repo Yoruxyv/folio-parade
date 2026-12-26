@@ -1,0 +1,33 @@
+---
+interface Props {
+  slug: string;
+  alt: string;
+  sizes: string;
+  phone?: boolean;
+  eager?: boolean;
+  priority?: boolean;
+}
+const { slug, alt, sizes, phone = false, eager = false, priority = false } = Astro.props;
+const stem = "/previews/" + slug + (phone ? "-mobile" : "");
+const widths = phone ? [260, 520, 780, 1170] : [480, 768, 1152, 1792, 2880];
+const candidates = widths.map(width => stem + "-" + width + ".avif " + width + "w");
+const fallback = stem + (phone ? ".webp" : ".jpg");
+const small = stem + "-small.webp";
+---
+<picture data-preview={phone ? "mobile" : "desktop"}>
+  <source type="image/avif" srcset={candidates.join(", ")} sizes={sizes} />
+  <img
+    src={fallback}
+    srcset={small + (phone ? " 390w, " : " 1152w, ") + fallback + (phone ? " 780w" : " 1728w")}
+    sizes={sizes}
+    alt={alt}
+    width={phone ? 390 : 1440}
+    height={phone ? 844 : 900}
+    loading={eager ? "eager" : "lazy"}
+    decoding="async"
+    fetchpriority={priority ? "high" : "auto"}
+  />
+</picture>
+<style>
+  picture { display: contents }
+</style>

@@ -1,0 +1,147 @@
+---
+import Page from "../layouts/Page.astro";
+import { profile } from "../data/profile";
+import { projects } from "../data/projects";
+
+import { asset } from "../asset";
+const hasPosters = projects.some((p) => asset(p.image));
+---
+
+<Page>
+  <header>
+    <div class="band">
+      <span>{profile.headline}</span>
+      <nav>
+        <a href="#work">Index ↓</a>
+        <a href={"mailto:" + profile.email}>Get in touch ↗</a>
+      </nav>
+    </div>
+    <div class="word">
+      <h1
+        class:list={{
+          lengthy:
+            profile.name.length > 16 || profile.name.split(/\s+/).some((word) => word.length > 10),
+        }}
+      >
+        {profile.name}
+      </h1>
+      <svg aria-hidden="true" fill="currentColor" height="190" viewBox="0 0 48 48" width="190">
+        <rect height="46.6" transform="rotate(0.0 24 24)" width="6" x="21" y=".7"></rect>
+        <rect height="46.6" transform="rotate(22.5 24 24)" width="6" x="21" y=".7"></rect>
+        <rect height="46.6" transform="rotate(45.0 24 24)" width="6" x="21" y=".7"></rect>
+        <rect height="46.6" transform="rotate(67.5 24 24)" width="6" x="21" y=".7"></rect>
+        <rect height="46.6" transform="rotate(90.0 24 24)" width="6" x="21" y=".7"></rect>
+        <rect height="46.6" transform="rotate(112.5 24 24)" width="6" x="21" y=".7"></rect>
+        <rect height="46.6" transform="rotate(135.0 24 24)" width="6" x="21" y=".7"></rect>
+        <rect height="46.6" transform="rotate(157.5 24 24)" width="6" x="21" y=".7"></rect>
+      </svg>
+    </div>
+    <div class="sub">
+      <span>{profile.location}</span>
+      <p>{profile.bio}</p>
+    </div>
+  </header>
+  <main id="main">
+    <div id="work">
+      <b>Selected projects ({projects.length})</b>
+      {hasPosters && (
+        <div hidden>
+          <button aria-pressed="true" id="posters">
+            Posters
+          </button>
+          <button aria-pressed="false" id="list">
+            List
+          </button>
+        </div>
+      )}
+    </div>
+    <div id="editions" class:list={{ compact: !hasPosters }}>
+      {projects.map((project, i) => (
+        <article class:list={{ textOnly: !asset(project.image) }}>
+          {asset(project.image) && (
+            <div class="print">
+              {project.experimentalInk && !asset(project.inset?.image) && (
+                <div class="press" hidden>
+                  <button class="pull" aria-pressed="false">
+                    Pull proof
+                  </button>
+                  <input
+                    type="range"
+                    aria-label={"Ink coverage for " + project.title}
+                    min="0"
+                    max="100"
+                    value="0"
+                  />
+                </div>
+              )}
+              <div class="bed">
+                <a
+                  href={asset(project.image)}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={"View full artwork for " + project.title}
+                >
+                  <img
+                    src={asset(project.image)}
+                    alt={project.alt}
+                    loading={i === 0 ? "eager" : "lazy"}
+                  />
+                </a>
+                {project.experimentalInk && !asset(project.inset?.image) && (
+                  <>
+                    <canvas aria-hidden="true" hidden></canvas>
+                    <div class="rail" aria-hidden="true">
+                      <i></i>
+                    </div>
+                  </>
+                )}
+              </div>
+              {asset(project.inset?.image) && (
+                <div class="legend" aria-live="polite">
+                  {project.caption || project.alt || project.title}
+                </div>
+              )}
+            </div>
+          )}
+          <div class="copy">
+            <span class="number">
+              Plate &nbsp;
+              {String(i + 1).padStart(2, "0")} / {project.year}
+            </span>
+            <h2 class:list={{ lengthy: project.title.length > 12 }}>{project.title}</h2>
+            <p class="service">{project.service}</p>
+            <p>{project.description}</p>
+            {project.inset && asset(project.inset.image) && (
+              <a href={asset(project.inset.image)} class="inset" target="_blank" rel="noopener">
+                <img src={asset(project.inset.image)} alt={project.inset.alt} />
+                <span>{project.inset.caption || project.inset.alt || "Application"}</span>
+              </a>
+            )}
+            <div class="originals">
+              {asset(project.image) && (
+                <a href={asset(project.image)} target="_blank" rel="noopener">
+                  Original ↗
+                </a>
+              )}
+              {asset(project.inset?.image) && (
+                <a href={asset(project.inset?.image)} target="_blank" rel="noopener">
+                  Application ↗
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </main>
+  <footer>
+    <div>
+      <strong>Work with me</strong>
+      <p>{profile.availability}</p>
+    </div>
+    <a class:list={{ "long-address": profile.email.length > 22 }} href={"mailto:" + profile.email}>
+      {profile.email} ↗
+    </a>
+  </footer>
+  <script src="../scripts/main.js"></script>
+</Page>

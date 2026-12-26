@@ -1,0 +1,36 @@
+# Bitfield
+
+**Software, systems and infrastructure engineers.** Explain a constraint, your technical decision and its outcome. Visitors can read the project list or explore the same work through an interactive model.
+
+**Start with** one build, the stack, a problem and an observed outcome. No 3D files.
+
+[Live preview](https://templates.yoruxyv.dev/templates/bitfield/) · [Download ZIP](https://templates.yoruxyv.dev/downloads/bitfield.zip) · [Desktop and phone guide](https://templates.yoruxyv.dev/portfolios/bitfield/)
+
+## Run locally
+
+Use Node.js 24 LTS and npm. Run these commands inside this folder. You can copy the whole folder out of the collection first.
+
+```sh
+npm ci
+npm run dev
+```
+
+## Make it yours
+
+1. Edit [profile.ts](src/data/profile.ts). Set `lang` for the page language and replace the name, role, email, bio and remaining personal details. This also updates the page metadata.
+2. Edit [projects.ts](src/data/projects.ts). Keep one build. Use one sentence for `summary`, an actual constraint for `problem` and how you checked the result for `outcome`. Delete the optional `example: "receipt-queue"` line when replacing Relaybox. That one example adds a local link failure and replay. Every project has a model without it. Empty `source` and `demo` strings hide those links. Clear `experience` with `[]` to hide the history and its menu item.
+3. Remove unused example records. Keep at least one record. Expand the first build by keyboard. With a single project on a phone, the project precedes the model. Change shape while paused to check the still view.
+
+You can do all three steps without touching an Astro component. Colors and typography are in `src/styles/main.css`. Keep fonts with their OFL notices. Replace sample work and any demo artwork with your own before using the portfolio professionally.
+
+## Try the model
+
+Expand any project in **Selected builds** to read its brief, constraint, outcome and links in place. The model is optional. Choose **Explore build** or **Inspect layers** to use it. Select a ring or its label to separate the layers and read the brief, constraint and outcome. Drag horizontally or use the two rotation buttons. **Pause** stops automatic motion. Reassemble to change the shape. The geometry is a reading aid and represents no measurements.
+
+Full HTTP or HTTPS `source` and `demo` links appear both in the log and in the selected build. With scripts disabled the native disclosures still work. Only the starter project titled Relaybox with `example: "receipt-queue"` has the local receipt simulation. Remove this line when replacing it. No other project requires simulation code.
+
+## Publish
+
+Run `npm run build` followed by `npm run preview`. Upload `dist/` to a static host. For a subdirectory, set the environment variable `ASTRO_BASE` to your path (e.g. `/portfolio/`) at build and preview time. The default is `/`.
+
+The code is MIT licensed. See [LICENSE](LICENSE) for the scope and asset terms.

@@ -1,0 +1,146 @@
+---
+import Page from "../layouts/Page.astro";
+import { profile } from "../data/profile";
+import { studies } from "../data/studies";
+import { asset } from "../asset";
+const number = (i: number) => String(i + 1).padStart(2, "0");
+function web(value?: string) {
+  if (value && /^https?:\/\/\S+$/i.test(value.trim()) && URL.canParse(value.trim())) return value.trim();
+}
+function localStudy(file = "") {
+  const [name, fragment] = file.trim().split("#");
+  const src = asset(name);
+  if (!src || !/\.html?$/i.test(name)) return;
+  return fragment ? src + "#" + encodeURIComponent(fragment) : src;
+}
+---
+
+<Page>
+  <header>
+    <h1 class:list={{ lengthy: profile.name.length > 18 }}>
+      <svg width="40" height="40" viewBox="-22 -22 44 44" aria-hidden="true">
+        {Array.from({ length: 10 }, (_, i) => (
+          <ellipse
+            rx="20"
+            ry="7"
+            fill="none"
+            stroke="currentColor"
+            transform={"rotate(" + i * 18 + ")"}
+          />
+        ))}
+      </svg>
+      {profile.name}
+    </h1>
+    <p>{profile.headline}</p>
+    <button hidden data-open="studio">
+      Studio info ＋
+    </button>
+  </header>
+  <main id="main">
+    {studies.length > 1 && (
+      <div class="rail" hidden>
+        <div class="counter">
+          Light studies{" "}
+          <span>
+            {studies.length} {studies.length === 1 ? "entry" : "entries"}
+          </span>
+        </div>
+        <nav aria-label="Select a study">
+          {studies.map((s, i) => (
+            <button aria-pressed={i === 0 ? "true" : "false"} aria-controls={"study-" + i}>
+              <span>{number(i)}</span>
+              <span class="motif" aria-hidden="true">
+                <svg width="44" height="34" viewBox="-24 -18 48 36">
+                  {Array.from({ length: 11 }, (_, j) => (
+                    <ellipse
+                      cx={i % 3 === 2 ? (j - 5) * 2 : 0}
+                      cy="0"
+                      rx={i % 3 === 1 ? 18 - j : 12}
+                      ry={i % 3 === 0 ? 7 : 12}
+                      stroke="currentColor"
+                      stroke-width=".75"
+                      fill="none"
+                      transform={"rotate(" + (i % 3 === 0 ? j * 14 : i % 3 === 1 ? j * 15 : 0) + ")"}
+                    />
+                  ))}
+                </svg>
+              </span>
+              {s.title}
+              <span aria-hidden="true">↗</span>
+            </button>
+          ))}
+        </nav>
+        {studies.some((s) => localStudy(s.file)) && (
+          <p class="reset">Switching studies restarts the sketch.</p>
+        )}
+      </div>
+    )}
+    <div class="stage directory">
+      {studies.map((s, i) => {
+        const src = localStudy(s.file);
+        return (
+          <article class:list={{ standalone: !src }} id={"study-" + i}>
+            <div class="stripe">
+              <span>
+                {s.medium} · {s.year}
+              </span>
+              <span class="ticks"></span>
+              <span>N° {number(i)}</span>
+            </div>
+            <h2 class:list={{ long: s.title.length > 10 }}>{s.title}</h2>
+            <div class="project">
+              {src && (
+                <div class="surface" hidden>
+                  <iframe
+                    sandbox="allow-scripts"
+                    title={s.title + " interactive sketch"}
+                    data-src={src}
+                  ></iframe>
+                </div>
+              )}
+              <section class="notes">
+                <h3>{s.brief}</h3>
+                <p>{s.note}</p>
+                {s.instruction && <p class="cue">{s.instruction}</p>}
+                <div class="actions">
+                  {src && (
+                    <a href={src} target="_blank" rel="noopener">
+                      Open sketch ↗
+                    </a>
+                  )}
+                  {web(s.demo) && (
+                    <a href={s.demo} target="_blank" rel="noopener">
+                      Launch demo ↗
+                    </a>
+                  )}
+                  {web(s.source) && (
+                    <a href={s.source} target="_blank" rel="noopener">
+                      Source ↗
+                    </a>
+                  )}
+                </div>
+              </section>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </main>
+  <section class="about">
+    <h2>Studio info</h2>
+    <p>{profile.bio}</p>
+    <p>{profile.brief}</p>
+  </section>
+  <footer>
+    <span>{profile.role}</span>
+    <a href={"mailto:" + profile.email}>{profile.email} ↗</a>
+  </footer>
+  <dialog id="studio" aria-label="Studio info">
+    <button data-close>Close ×</button>
+    <h2>{profile.name}</h2>
+    <p>{profile.bio}</p>
+    <p>{profile.brief}</p>
+    <a href={"mailto:" + profile.email}>Discuss a commission ↗</a>
+  </dialog>
+  <script src="../scripts/main.js"></script>
+</Page>

@@ -1,0 +1,72 @@
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { zipSync } from "fflate";
+
+const folders = readdirSync("templates", { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+  .map((entry) => entry.name);
+
+function npm(cwd, args, base = "/") {
+  execFileSync(process.execPath, [process.env.npm_execpath, ...args], {
+    cwd,
+    stdio: "inherit",
+    env: { ...process.env, ASTRO_BASE: base },
+  });
+}
+
+// Only package tracked source files. Keep local secrets, build output and tooling out of downloads.
+function archive(folder, slug) {
+  const files = execFileSync(
+    "git",
+    [
+      "ls-files",
+      "-z",
+      "--",
+      "public",
+      "src",
+      "package.json",
+      "package-lock.json",
+      "astro.config.mjs",
+      "tsconfig.json",
+      "LICENSE",
+      "README.md",
+      "template.json",
+      ".gitignore",
+    ],
+    { cwd: folder, encoding: "utf8" },
+  )
+    .split("\0")
+    .filter(Boolean);
+  if (!files.includes("src/pages/index.astro"))
+    throw Error("Track the template files before building " + slug);
+  const entries = Object.fromEntries(
+    files.map((file) => [slug + "/" + file, readFileSync(folder + "/" + file)]),
+  );
+  writeFileSync("showcase/dist/downloads/" + slug + ".zip", zipSync(entries, { level: 6 }));
+}
+
+if (process.argv[2] === "install") {
+  for (const folder of ["showcase", ...folders.map((name) => "templates/" + name)]) {
+    npm(folder, ["ci", "--prefer-offline", "--no-audit", "--no-fund"]);
+  }
+} else if (process.argv[2] === "build") {
+  process.env.PUBLIC_SOURCE_REF ||= execFileSync("git", ["rev-parse", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
+  npm("showcase", ["run", "build"]);
+  mkdirSync("showcase/dist/downloads", { recursive: true });
+  for (const slug of folders) {
+    const folder = "templates/" + slug;
+    npm(folder, ["run", "build"], "/demos/" + slug + "/");
+    const demo = "showcase/dist/demos/" + slug;
+    cpSync(folder + "/dist", demo, { recursive: true });
+    // Only the hosted examples are duplicates. Keep the owner's own build indexable.
+    for (const name of readdirSync(demo, { recursive: true })) {
+      if (!name.endsWith(".html")) continue;
+      const file = demo + "/" + name;
+      const html = readFileSync(file, "utf8");
+      writeFileSync(file, html.replace(/<head>/i, '$&<meta name="robots" content="noindex">'));
+    }
+    archive(folder, slug);
+  }
+} else throw Error("Run npm run setup or npm run build from the root.");

@@ -1,0 +1,111 @@
+---
+import PreviewImage from "../../PreviewImage.astro";
+import Layout from "../../Layout.astro";
+import { catalog, repository } from "../../catalog";
+export function getStaticPaths() {
+  return catalog.map(item => ({ params: { slug: item.slug }, props: { item } }));
+}
+const { item } = Astro.props;
+const { name, slug } = item;
+const source = repository && repository + "/tree/" + (import.meta.env.PUBLIC_SOURCE_REF || "main") + "/templates/" + slug;
+const alternatives = item.related.map((key: string) => catalog.find(d => d.slug === key)!);
+---
+<Layout title={name + " | " + item.title + " for Astro"}
+  description={item.description + " Free Astro template."} item={item}>
+  <nav class="trail" aria-label="Breadcrumb"><a href="/">Folio Parade</a> / <span aria-current="page">{name}</span></nav>
+  <div class="lead">
+    <section>
+      <small>Free Astro template · {String(item.number).padStart(2, "0")} / 10</small>
+      <h1>{name}</h1>
+      <p class="who">{item.audience}.</p>
+      <p>{item.description}</p>
+      <div class="actions">
+        <a class="pill" href={"/templates/" + slug + "/"}>Live preview ↗</a>
+        <a class="pill outline" href={"/downloads/" + slug + ".zip"} download>Download ZIP ↓</a>
+      </div>
+      {source ? <a class="source" href={source}>Source on GitHub ↗</a> : <p class="source">Full source included · MIT code</p>}
+    </section>
+    <figure>
+      <a href={"/templates/" + slug + "/"} class="pair" aria-label={"Try " + name + " at different screen sizes"}>
+        <PreviewImage
+          slug={slug} alt={name + " on desktop"} eager priority
+          sizes="(max-width: 500px) calc(89vw - 35.6px), (max-width: 870px) min(82vw, 597px), min(47.24vw, 720px)"
+        />
+        <PreviewImage
+          slug={slug} alt={name + " on a phone"} phone eager
+          sizes="(max-width: 500px) calc(25vw - 18px), (max-width: 870px) min(23vw - 8px, 160px), min(13.27vw - 8px, 196px)"
+        />
+      </a>
+      <figcaption>
+        <a href={"/previews/" + slug + "-2880.avif"}>Desktop screenshot</a>
+        <a href={"/previews/" + slug + "-mobile-1170.avif"}>Phone screenshot</a>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="steps">
+    <section>
+      <h2>Start with <em>one piece.</em></h2>
+      <p><b>{item.needs}</b></p>
+      <p>{item.example}</p>
+      <h3>On a phone</h3><p>{item.mobile}</p>
+    </section>
+    <section>
+      <h2>Set up <em>{name}.</em></h2>
+      <p>Install Node.js 24 LTS. Unzip {slug}.zip and open the folder containing <code>package.json</code> in your terminal.</p>
+      <pre>npm ci<br/>npm run dev</pre>
+      <p>Edit <code>src/data/profile.ts</code> and <code>{"src/data/" + item.file}</code>. Put any new media in <code>public/assets/</code>. The README lists the optional fields.</p>
+      <p>Run <code>npm run build</code> and upload <code>dist/</code> to your static host. For a subfolder, set <code>ASTRO_BASE</code> to its path before building.</p>
+    </section>
+  </div>
+  <section class="related">
+    <h2>Compare with</h2>
+    {alternatives.map(other => (
+      <a href={"/portfolios/" + other.slug + "/"}>
+        <PreviewImage
+          slug={other.slug} alt=""
+          sizes="(max-width: 870px) 28vw, min(13.1vw, 196px)"
+        />
+        <span><strong>{other.name} ↗</strong>{other.description}</span>
+      </a>
+    ))}
+  </section>
+</Layout>
+<style>
+.trail{display:flex;gap:12px;font-size:14px;margin-top:24px}
+.lead,.steps,.related{display:grid;align-items:center;gap:5vw;padding-block:clamp(42px,5.5vw,85px)}
+.lead{grid-template-columns:39fr 61fr;padding-top:clamp(26px,3vw,50px)}
+h1{font-size:clamp(64px,7.2vw,108px);margin:12px 0 20px}
+.who{font-size:clamp(20px,1.7vw,26px);font-weight:700;letter-spacing:-.035em;line-height:1.2}
+.lead p+p{margin-top:12px;max-width:52ch;font-size:17px;color:var(--muted)}
+small{color:var(--red)}
+.actions{margin-block:23px 12px}
+.source,figcaption{color:var(--muted);font-size:14px}
+.pair{display:block;position:relative;padding:6% 11% 9% 0}
+.pair :global(img){box-shadow:0 14px 32px #27221117,0 1px 3px #27221126;border-radius:6px}
+.pair :global([data-preview=mobile] img){position:absolute;bottom:3%;right:0;width:25%;border:4px solid var(--ink);border-radius:14px}
+figcaption{display:flex;gap:16px;margin-top:6px}
+.steps,.related{border-top:1px solid var(--rule);align-items:start;grid-template-columns:1fr 1fr}
+.steps{gap:8vw}
+.steps p{margin-block:16px;max-width:58ch}
+h3{font-size:23px;margin-top:30px}
+.related h2{grid-column:1/-1}
+.related{row-gap:28px}
+.related a{display:grid;grid-template-columns:30% 1fr;align-items:start;text-decoration:none;font-size:15px;gap:20px}
+.related :global(img){border-radius:4px}
+.related strong{display:block;font-size:22px;letter-spacing:-.04em;margin-bottom:4px}
+@media(max-width:870px){
+ .lead,.steps,.related{grid-template-columns:1fr;gap:26px}
+ .pair{max-width:670px}
+ h1{font-size:clamp(52px,13vw,80px)}
+ .lead .pill{padding-inline:13px}
+ .steps p{margin-block:15px}
+}
+@media(max-width:370px){.lead .pill{font-size:13px;padding-inline:10px}}
+@media(pointer:coarse){
+ .trail{margin-top:12px;align-items:center}
+ .trail a,figcaption a,a.source{display:inline-flex;align-items:center;min-height:44px}
+ .lead{padding-top:16px}
+ .actions{margin-bottom:0}
+ figcaption{margin-top:0}
+}
+</style>

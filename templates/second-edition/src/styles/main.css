@@ -1,0 +1,72 @@
+@import "./publication.css";
+@import "./library.css";
+
+[hidden] {
+  display: none !important;
+}
+.backlist {
+  border-block: 1px solid currentColor;
+  margin-block: clamp(24px, 4vw, 56px);
+  padding: 18px 0;
+}
+.backlist h2,
+.backlist li a {
+  display: grid;
+  align-items: baseline;
+  gap: 12px;
+}
+.backlist h2 {
+  grid-template-columns: 1fr auto;
+  padding-bottom: 14px;
+}
+.backlist ol {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.backlist li a {
+  grid-template-columns: 18% minmax(0, 1fr) 16% auto;
+  border-top: 1px solid #31271944;
+  padding: 14px 0;
+  text-decoration: none;
+}
+.backlist .piece {
+  font:
+    500 clamp(20px, 2vw, 33px)/1.25 lora,
+    serif;
+  letter-spacing: -0.03em;
+}
+.backlist .date,
+.backlist .kind {
+  font: 13px/1.5 sans-serif;
+  letter-spacing: 0.05em;
+}
+.backlist li a:hover,
+.backlist a:focus-visible {
+  color: #922116;
+}
+.backlist li a:hover .piece {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 680px) {
+  .backlist li a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 14px;
+  }
+  .backlist .kind {
+    grid-area: 1/2;
+  }
+  .backlist .piece {
+    grid-area: 2/1;
+  }
+}
+
+.backlist li svg {
+  align-self: center;
+}
+@media (max-width: 680px) {
+  .backlist li svg {
+    justify-self: end;
+  }
+}

@@ -1,0 +1,231 @@
+---
+import { catalog, repository } from "../../catalog";
+export function getStaticPaths() {
+  return catalog.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+}
+const { item } = Astro.props;
+const demo = "/demos/" + item.slug + "/";
+const source =
+  repository + "/tree/" + (import.meta.env.PUBLIC_SOURCE_REF || "main") + "/templates/" + item.slug;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{item.name} · Live preview · Folio Parade</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Collection">
+        <a href="/">← All ten</a>
+        <select hidden aria-label="Choose a portfolio">
+          {catalog.map((entry) => (
+            <option selected={entry.slug === item.slug} value={"/templates/" + entry.slug + "/"}>
+              {entry.name}
+            </option>
+          ))}
+        </select>
+        <a class="guide" href={"/portfolios/" + item.slug + "/"}>Guide</a>
+      </nav>
+      <div hidden role="group" aria-label="Preview width">
+        <button data-width="0" aria-pressed="true">
+          Fit
+        </button>
+        <button data-width="1440" aria-pressed="false">
+          Desktop
+        </button>
+        <button data-width="768" aria-pressed="false">
+          Tablet
+        </button>
+        <button data-width="390" aria-pressed="false">
+          Mobile
+        </button>
+      </div>
+      <nav aria-label="Template">
+        <a href={demo} target="_blank" rel="noopener">
+          Full view{" "}
+          <svg width="0.8em" height="0.8em" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2 14 14 2M3 2h11v11" stroke="currentColor" stroke-width="1.8" fill="none" />
+          </svg>
+        </a>
+        {repository && (
+            <a href={source} target="_blank" rel="noopener">
+              Source{" "}
+              <svg width="0.8em" height="0.8em" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M2 14 14 2M3 2h11v11" stroke="currentColor" stroke-width="1.8" fill="none" />
+              </svg>
+            </a>
+        )}
+        <a class="download" href={"/downloads/" + item.slug + ".zip"} download>
+          Download ZIP ↓
+        </a>
+      </nav>
+    </header>
+    <main>
+      <h1>{item.name} portfolio preview</h1>
+      <iframe title={item.name + " portfolio"} src={demo}></iframe>
+    </main>
+    <script>
+      const picker = document.querySelector("select")!;
+      picker.onchange = () => location.assign(picker.value);
+      const container = document.querySelector("main")!;
+      const frame = document.querySelector("iframe")!;
+      const buttons = document.querySelectorAll<HTMLButtonElement>("button[data-width]");
+      let target = 0;
+      function resize() {
+        // Keep the actual layout viewport at the selected width on smaller screens.
+        const width = target || container.clientWidth;
+        const scale = Math.min(1, container.clientWidth / width);
+        frame.style.width = width + "px";
+        frame.style.height = container.clientHeight / scale + "px";
+        frame.style.transform = "scale(" + scale + ")";
+      }
+      buttons.forEach(
+        (button) =>
+          (button.onclick = () => {
+            target = Number(button.dataset.width);
+            buttons.forEach((el) => el.setAttribute("aria-pressed", String(button === el)));
+            resize();
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+              frame.animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 250 });
+          }),
+      );
+      new ResizeObserver(resize).observe(container);
+      picker.hidden = false;
+      document.querySelector<HTMLElement>('[aria-label="Preview width"]')!.hidden = false;
+      // Some browsers restore the last selected option on history navigation.
+      window.addEventListener("pageshow", () => {
+        picker.value = picker.querySelector<HTMLOptionElement>("option[selected]")!.value;
+      });
+      resize();
+    </script>
+  </body>
+</html>
+<style>
+  [hidden] {
+    display: none !important;
+  }
+  h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    background:
+      radial-gradient(#cbc9d6 1px, transparent 1px) 0 0/16px 16px,
+      #efedf5;
+    color: #151914;
+    font:
+      14px/1.25 Arial,
+      sans-serif;
+  }
+  header,
+  nav,
+  div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header {
+    background: #fafaf9;
+    padding: 12px 2vw;
+    border-bottom: 1px solid #c2c5bc;
+    flex-wrap: wrap;
+  }
+  div {
+    gap: 2px;
+    border-radius: 5px;
+    background: #eaeaec;
+    padding: 3px;
+  }
+  select,
+  button,
+  .download {
+    font: inherit;
+    cursor: pointer;
+    color: inherit;
+    border: none;
+    background: none;
+    padding: 10px;
+    border-radius: 4px;
+  }
+  select {
+    font-weight: bold;
+    max-width: min(42vw, 190px);
+    border: 1px solid #c2c5bc;
+  }
+  button[aria-pressed="true"],
+  .download {
+    background: #22231e;
+    color: #fff;
+  }
+  a {
+    text-decoration: none;
+    color: inherit;
+    padding: 10px 0;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  :focus-visible {
+    outline: 3px solid #2673c3;
+    outline-offset: 1px;
+  }
+  main {
+    display: flex;
+    justify-content: center;
+    /* Anchor focus must scroll only the child document. A clipped grid
+       item still needs a zero minimum when its unscaled iframe is wider. */
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: clip;
+  }
+  iframe {
+    display: block;
+    background: white;
+    border: 0;
+    flex: none;
+    transform-origin: top center;
+    width: 100%;
+    height: 100%;
+  }
+  @media (max-width: 920px) {
+    header {
+      gap: 6px;
+      padding: 8px 3vw;
+    }
+    div {
+      order: 1;
+      justify-content: center;
+      width: 100%;
+    }
+    button {
+      flex: 1;
+      padding: 9px 3px;
+    }
+  }
+  @media (max-width: 590px) {
+    nav {
+      width: 100%;
+    }
+    body {
+      font-size: 13px;
+    }
+  }
+</style>

@@ -1,0 +1,194 @@
+/* The résumé and print share the same underlying flow and type scale. */
+@media screen {
+  .resume-view .folder {
+    max-width: 794px;
+    min-height: 1000px;
+    margin: 0 auto;
+    background: white;
+    box-shadow:
+      0 1px 3px #23375940,
+      0 16px 45px -8px #24345230;
+    padding: clamp(22px, 5vw, 62px);
+    font-size: 14px;
+    line-height: 1.46;
+  }
+  .resume-view .folder:has(.record.single):not(:has(section + section)) {
+    min-height: 0;
+  }
+  .resume-view h1 {
+    font-size: clamp(31px, 5vw, 45px);
+  }
+}
+:is(main, div) {
+  &.resume-view {
+    .note {
+      display: none;
+    }
+    .degree {
+      font-size: 1.25em;
+    }
+    .paper {
+      border-top: 5px solid var(--blue);
+      padding-top: 1.25em;
+    }
+    .paper p {
+      margin-top: 0.5em;
+    }
+    .paper a {
+      display: inline-block;
+      margin-top: 0.5em;
+    }
+    .skills {
+      margin-top: 1em;
+    }
+    .skills h2,
+    .skills p {
+      display: inline;
+      font-size: 1em;
+      letter-spacing: 0;
+    }
+    .skills h2 {
+      margin-right: 0.6em;
+    }
+    section h2 {
+      font-size: 1.36em;
+      letter-spacing: -0.03em;
+      color: var(--blue);
+      padding-bottom: 0.35em;
+      border-bottom: 1px solid #b1c0da;
+      margin-top: 1.3em;
+      break-after: avoid;
+    }
+    article {
+      margin-top: 0.9em;
+    }
+    .meta {
+      font-size: 0.85em;
+      float: right;
+      max-width: 46%;
+      text-align: right;
+      margin: 0 0 0.3em 0.7em;
+    }
+    h3 {
+      font-size: 1.19em;
+      letter-spacing: -0.02em;
+    }
+    article p {
+      clear: both;
+      margin: 0.35em 0;
+    }
+  }
+}
+@media screen and (pointer: coarse) {
+  .seal {
+    min-width: 40px;
+    min-height: 44px;
+  }
+  .book .paper .paper-links a {
+    padding-block: 15px 5px;
+    margin-top: 7px;
+  }
+  .resume-view .paper .paper-links a {
+    padding-block: 12px;
+    margin-block: 0 -8px;
+  }
+}
+@page {
+  size: A4;
+  margin: 15mm;
+}
+@media print {
+  html,
+  body {
+    background: white;
+    min-height: 0;
+    font-size: 10pt;
+    line-height: 1.36;
+    print-color-adjust: exact;
+  }
+  main {
+    width: 100%;
+  }
+  header,
+  footer,
+  .skip,
+  #leaf,
+  .note,
+  .replica {
+    display: none !important;
+  }
+  .folder {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  section[hidden] {
+    display: block !important;
+  }
+  h1 {
+    font-size: 28pt;
+  }
+}
+
+.replica {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+@media (max-width: 550px) {
+  .resume-view .meta {
+    max-width: none;
+    text-align: left;
+    float: none;
+  }
+}
+
+.turn {
+  touch-action: none;
+  cursor: grab;
+}
+#turn:active {
+  cursor: grabbing;
+}
+
+nav a,
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+@media (pointer: coarse) {
+  nav a,
+  footer a,
+  header button {
+    min-height: 44px;
+  }
+}
+
+@media print {
+  .folder,
+  .record,
+  main {
+    height: auto !important;
+    overflow: visible !important;
+    min-height: 0 !important;
+  }
+  .find-work,
+  .traveller {
+    display: none !important;
+  }
+  .record h3,
+  .meta {
+    break-after: avoid;
+  }
+  .record p {
+    orphans: 3;
+    widows: 3;
+  }
+  .record article {
+    break-inside: avoid-page;
+  }
+}

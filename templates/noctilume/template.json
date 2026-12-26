@@ -1,0 +1,17 @@
+{
+  "name": "Noctilume",
+  "number": 4,
+  "category": "Creative coding",
+  "description": "Let visitors run an experiment beside your notes. One sketch plays at a time, with room to explain its controls.",
+  "focus": "Playable sketches",
+  "title": "Creative coding and generative art portfolio",
+  "audience": "Creative developers, generative artists and interaction designers",
+  "needs": "One self-contained HTML sketch or an HTTPS demo link, plus instructions.",
+  "file": "studies.ts",
+  "example": "Save a browser drawing as loom.html in public/assets. Set file to that name and describe what a drag or keypress changes. For work that depends on a server or storage, leave file blank and link to a hosted demo. Your sketch owns its pause, keyboard and motion controls.",
+  "mobile": "The study selector moves above the artwork at narrow widths. Make your sketch resize with its frame and check touch controls. Visitors can also open the work separately.",
+  "related": [
+    "bitfield",
+    "jam-parade"
+  ]
+}

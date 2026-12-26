@@ -1,0 +1,17 @@
+{
+  "name": "Daymark",
+  "number": 2,
+  "category": "Product & UX design",
+  "description": "Show how a design changed. Visitors can flip through the problem, decision and status, then share the full case study.",
+  "focus": "Case studies",
+  "title": "UX and product design case study portfolio",
+  "audience": "Product designers, UX practitioners and teams explaining a decision",
+  "needs": "One case, your role, a decision and its status. Screenshots are optional.",
+  "file": "projects.ts",
+  "example": "Try a checkout redesign. Put the abandoned step in the problem, the change you tested in the decision and the current evidence in the summary. If the work is in progress, say so. Give it a stable slug so the case URL survives later edits.",
+  "mobile": "Portrait and landscape screens keep their proportions. Phone readers can go straight to the permanent case page. A missing screenshot leaves a typographic cover.",
+  "related": [
+    "overprint",
+    "bitfield"
+  ]
+}

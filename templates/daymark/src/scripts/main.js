@@ -1,0 +1,136 @@
+document.querySelectorAll("[data-open]").forEach((trigger) => {
+  const panel = document.getElementById(trigger.dataset.open);
+  if (!panel?.showModal) return;
+  trigger.querySelector(".read").hidden = false;
+  trigger.setAttribute("aria-label", "Preview " + panel.getAttribute("aria-label"));
+  trigger.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !panel?.showModal) return;
+    event.preventDefault();
+    panel.showModal();
+    panel.scrollTop = 0;
+  });
+});
+document.querySelectorAll("dialog").forEach((panel) => {
+  panel.querySelector("[data-close]").addEventListener("click", () => panel.close());
+  panel.addEventListener("click", (event) => {
+    const b = panel.getBoundingClientRect();
+    if (
+      event.target === panel &&
+      (event.clientX < b.left ||
+        event.clientX > b.right ||
+        event.clientY < b.top ||
+        event.clientY > b.bottom)
+    )
+      panel.close();
+  });
+});
+
+const selectors = document.querySelectorAll("[data-select]");
+const studies = document.querySelectorAll(".stage article");
+selectors.forEach((button, index) => {
+  button.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    selectors.forEach((entry, i) => entry.setAttribute("aria-current", String(i === index)));
+    studies.forEach((study, i) => (study.hidden = i !== index));
+    if (innerWidth <= 820) {
+      const heading = studies[index];
+      if (heading.getBoundingClientRect().top > innerHeight * 0.62)
+        heading.scrollIntoView({ block: "start" });
+    }
+  });
+});
+
+// Use a separate pose per piece of evidence. All case text also lives on
+// the permanent page. A rapid choice starts from the current CSS pose.
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+studies.forEach((study, i) => {
+  const field = study.querySelector(".vision"),
+    controls = field.querySelector(".sequence"),
+    memo = [...field.querySelectorAll(".memo")];
+  const options = [...controls.children];
+  const facts = study.querySelector(".facts");
+  const image = field.querySelector("img.cover");
+  if (image) {
+    const frame = () =>
+      image.classList.add(image.naturalHeight > image.naturalWidth * 1.24 ? "portrait" : "wide");
+    if (image.complete) frame();
+    else image.addEventListener("load", frame, { once: true });
+  }
+  function focusMemo() {
+    for (const el of memo) {
+      const para = el.querySelector("p");
+      para.tabIndex = !el.inert && para.scrollHeight > para.clientHeight + 1 ? 0 : -1;
+    }
+  }
+  new ResizeObserver(focusMemo).observe(field);
+  // Keep Tab order identical to the visual order at both breakpoints.
+  const compact = matchMedia("(max-width:820px)");
+  const place = () => {
+    const focused = field.contains(document.activeElement) && document.activeElement;
+    if (compact.matches) study.append(field);
+    else study.prepend(field);
+    if (focused) focused.focus({ preventScroll: true });
+  };
+  if (compact.matches) place();
+  compact.addEventListener("change", place);
+  field.classList.toggle("printed", !!field.querySelector(".local"));
+  function choose(n) {
+    study.dataset.page = n;
+    options.forEach((b, k) => b.setAttribute("aria-pressed", String(k === n)));
+    memo.forEach((el, k) => {
+      el.setAttribute("aria-hidden", String(k + 1 !== n));
+      el.inert = k + 1 !== n;
+    });
+    facts.hidden = true;
+    focusMemo();
+    if (!calm.matches) {
+      const sun = field.querySelector(".sun");
+      sun.getAnimations().forEach((a) => a.cancel());
+      sun.animate(
+        [
+          { rotate: "-12deg", scale: ".96" },
+          { rotate: "0deg", scale: "1" },
+        ],
+        { duration: 950, easing: "cubic-bezier(.19,.7,.21,1)" },
+      );
+    }
+  }
+  options.forEach((button, n) => {
+    button.onclick = () => {
+      if (+study.dataset.page !== n) choose(n);
+    };
+    button.onkeydown = (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      const next = options[(n + (e.key === "ArrowRight" ? 1 : -1) + options.length) % options.length];
+      next.focus();
+      next.click();
+    };
+  });
+  controls.hidden = options.length < 2;
+  choose(0);
+  selectors[i]?.addEventListener("click", () => {
+    if (calm.matches) return;
+    const objects = study.querySelector(".objects");
+    objects.getAnimations().forEach((a) => a.cancel());
+    objects.animate(
+      [
+        { transform: "translateY(6%) rotateY(28deg) rotateZ(5deg) scale(.84)", opacity: 0 },
+        { transform: "rotateY(-4deg) scale(1.03)", offset: 0.76 },
+        { transform: "none", opacity: 1 },
+      ],
+      { duration: 800, easing: "cubic-bezier(.18,.7,.23,1)" },
+    );
+  });
+  field.onpointermove = (e) => {
+    if (calm.matches || e.pointerType === "touch") return;
+    const b = field.getBoundingClientRect();
+    field.style.setProperty("--dy", 4 - (8 * (e.clientY - b.top)) / b.height + "deg");
+    field.style.setProperty("--dx", (12 * (e.clientX - b.left)) / b.width - 6 + "deg");
+  };
+  field.onpointerleave = () => {
+    field.style.removeProperty("--dx");
+    field.style.removeProperty("--dy");
+  };
+});
