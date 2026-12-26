@@ -495,6 +495,36 @@ test("Looseleaf can be printed or interrupted mid-release without losing either 
   assert.equal(await p.locator("#projects:visible").count(), 0);
 });
 
+test("Looseleaf transfers the returned pixel buffer back to its inline worker", async (t) => {
+  const page = await visit(t, "/demos/looseleaf/");
+  // Start in reduced motion so the worker cannot warm up before the probe is installed.
+  await page.evaluate(() => {
+    const send = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (message, transfer) {
+      const buffer = message.buffer;
+      const bytes = buffer?.byteLength;
+      send.call(this, message, transfer);
+      if (message.method === "render" && bytes) window.pixelBufferDetached = buffer.byteLength === 0;
+    };
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.locator("#resume").click();
+  await page.waitForFunction(() => window.pixelBufferDetached !== undefined);
+  assert.equal(await page.evaluate(() => window.pixelBufferDetached), true);
+  await page.locator(".replica").waitFor({ state: "detached" });
+  assert.equal(await page.locator(".record section:visible").count(), 2);
+});
+
+test("Looseleaf still draws and finishes a page turn without Worker", async (t) => {
+  const page = await visit(t, "/demos/looseleaf/");
+  await page.evaluate(() => { window.Worker = undefined; });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.locator("#turn").press("Enter");
+  await page.locator("#leaf:visible").waitFor();
+  await page.locator("#leaf").waitFor({ state: "hidden" });
+  assert.ok(await page.locator("#campus").isVisible());
+});
+
 test("Looseleaf dog-ear springs back on a short pull and commits on a full one", async (t) => {
   const p = await visit(t, "/demos/looseleaf/", 1280, "no-preference");
   await p.evaluate(() => document.fonts.ready);
@@ -778,6 +808,24 @@ test("Second Edition gives each cover a reader and suppresses the flying jacket 
     assert.ok(await book.evaluate((b) => document.activeElement === b));
   }
 });
+test("Second Edition keeps the chosen text size across the permanent essay and history", async (t) => {
+  const page = await visit(t, "/demos/second-edition/", 390);
+  const book = page.locator(".shelves a").first();
+  const path = await book.getAttribute("href");
+  await book.press("Enter");
+  await page.locator("dialog[open] .size").click();
+  await page.locator("dialog[open] .permalink").click();
+  await page.waitForURL(server.origin + path);
+  await page.locator(".reader article.large").waitFor();
+  await page.locator(".reader .size").click();
+  await page.goBack();
+  await book.press("Enter");
+  assert.equal(await page.locator("dialog[open] .size").getAttribute("aria-pressed"), "false");
+  await page.goForward();
+  await page.locator(".reader .size:visible").waitFor();
+  assert.equal(await page.locator(".reader .size").getAttribute("aria-pressed"), "false");
+});
+
 test("Estuary shows a still plate and keeps each exact citation accessible", async (t) => {
   const p = await visit(t, "/demos/estuary/", 390);
   assert.equal(await p.locator("input[type=range],.register").count(), 0);
@@ -797,6 +845,21 @@ test("Estuary shows a still plate and keeps each exact citation accessible", asy
   assert.ok(await cite.isVisible());
   assert.equal(await cite.textContent(), text);
 });
+
+test("Estuary selects the citation for manual copying if clipboard access fails", async (t) => {
+  const page = await visit(t, "/demos/estuary/", 390);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: () => Promise.reject(new DOMException("Denied", "NotAllowedError")) },
+    });
+  });
+  const paper = page.locator("#papers article").first();
+  await paper.locator("summary").press("Enter");
+  await paper.locator(".copy").click();
+  assert.equal(await page.evaluate(() => getSelection().toString()), await paper.locator("blockquote").innerText());
+  assert.match(await paper.locator('[role="status"]').innerText(), /Selected/);
+});
+
 test("Overprint swaps real originals and retains both links in list mode", async (t) => {
   const p = await visit(t, "/demos/overprint/");
   assert.equal(await p.locator(".pull,canvas").count(), 0);
