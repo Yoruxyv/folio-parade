@@ -8,7 +8,7 @@
   "audience": "Furniture workshops, joiners and independent makers",
   "needs": "One piece, its material, verified dimensions and one named finish.",
   "file": "pieces.ts",
-  "example": "Show a table in its natural finish with a caption that identifies the pictured size. Add an extended length only if measured. Each supported combination gets a link and a printable specification.",
+  "example": "Start with one captioned photo. Add matched shots to individual finishes and optional extended views as you have them. Each size and finish has a link and a printable specification.",
   "mobile": "The piece comes first. Compare both lengths below the finish choices, then print the dimensions or prepare an email.",
   "related": [
     "sill",

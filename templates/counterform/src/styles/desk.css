@@ -460,3 +460,20 @@ h1 {
     margin-top: 18px;
   }
 }
+
+.entry label .short {
+  display: none;
+}
+.modes {
+  min-width: 0;
+}
+.modes button {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  .entry label .short {
+    display: inline;
+  }
+}

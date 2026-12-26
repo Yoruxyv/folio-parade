@@ -30,7 +30,15 @@ export const families: Family[] = [{
 - Copy your WOFF2 and optional local `terms` file into `public/assets/`. Confirm that your licence permits web embedding and redistribution of the actual files. Credit the designer and give a valid contact. Keep the required notices.
 - Leave `axis` out for a static face. A file with a real wght axis can use `axis: { min: 200, max: 800 }` with an initial `weight` in range. Inspect the file metadata when changing it. Only the weight axis is exposed. The supplied fonts cover a Latin subset. Missing scripts depend on system fonts.
 - Use a short sample for the opening panel. Test a long word, a word with diacritics and a script outside the subset. Visitor input stays in the document. It is never appended to links, sent to a service or written to storage. Reset clears it and page exit restores the sample. No account or save function exists.
-- With scripts off, three printed examples remain visible. A failed font request exposes a fallback message when the browser supports the font loading API. The sign, menu and receipt are illustrative compositions. Change their incidental Italian wording in `src/components/Applications.astro` if desired.
+- With scripts off, three printed examples remain visible. A failed font request exposes a fallback message when the browser supports the font loading API.
+
+## Replace the example business
+
+Edit `business` in `src/data/profile.ts`. Replace the two sides of the sign, tagline, place, menu heading, edition and subtitle. Put one street or city line in each entry of `receipt.address`. Replace the table reference, time, total label and closing message. The page language and interface labels are in `profile.lang` and `profile.text`. Set `business.locale` separately for the printed material.
+
+Enter prices once in major currency units. With `locale: "id-ID"` and `currency: "IDR"`, one possible entry is `{ name: "Kopi susu gula aren", price: 24000, receipt: "Kopi susu" }`. A receipt label adds one line to the bill. Omit it for a menu-only item. Use `hideOnMenu: true` for a bill-only charge. The total follows the listed receipt items. The example supports a simple item sum without taxes or quantities.
+
+At least one visible menu item and one receipt item are required. For a tidy print start with three to five dishes and a short address. Inspect the sign, menu and receipt at phone width after changing languages or fonts. Long lists make the paper taller. All edits use the two data files and your assets.
 
 ## Build and check
 

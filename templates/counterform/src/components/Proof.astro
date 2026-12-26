@@ -13,10 +13,11 @@ const range = face.axis
   ? face.axis.min + " " + face.axis.max
   : String(face.weight);
 const src = asset(face.font);
+const { text } = profile;
 const controls = [
-  ["far", "Street sign"],
-  ["near", "Menu"],
-  ["fine", "Receipt"],
+  ["far", text.sign],
+  ["near", text.menu],
+  ["fine", text.receipt],
 ];
 ---
 
@@ -51,7 +52,7 @@ const controls = [
   </head>
   <body>
     <a class="skip" href="#license">
-      Skip to licence
+      {text.skip}
     </a>
     <header>
       <div class="identity">
@@ -68,11 +69,11 @@ const controls = [
         <span>{profile.name}</span>
       </div>
       <span class="tag">{profile.bio}</span>
-      <nav aria-label="Foundry">
+      <nav aria-label={text.nav}>
         {families.length > 1 && (
           <details>
             <summary>
-              Typefaces <span>↓</span>
+              {text.faces} <span>↓</span>
             </summary>
             <div class="picker">
               {families.map((f) => (
@@ -87,7 +88,7 @@ const controls = [
           </details>
         )}
         <a href="#license">
-          Licence{" "}
+          {text.licence}{" "}
           <svg
             aria-hidden="true"
             style="vertical-align:-.08em;flex:none"
@@ -109,14 +110,15 @@ const controls = [
         <h1>{face.title}</h1>
         <span class="kind">
           {face.axis
-            ? "Variable · " + face.axis.min + "–" + face.axis.max
-            : "Static · " + face.weight}
+            ? text.variable + " · " + face.axis.min + "–" + face.axis.max
+            : text.regular + " · " + face.weight}
         </span>
       </div>
       <div class="edit" hidden>
         <div class="entry">
           <label for="word">
-            <span>Your </span>word
+            <span>{text.word}</span>
+            <span class="short">{text.shortWord}</span>
           </label>
           <input
             id="word"
@@ -128,11 +130,11 @@ const controls = [
             value={face.sample}
             aria-describedby="private"
           />
-          <button id="reset" aria-label="Reset word and weight">
+          <button id="reset" aria-label={text.reset}>
             ↺
           </button>
         </div>
-        <div class="modes" role="group" aria-label="Enlarge an application">
+        <div class="modes" role="group" aria-label={text.enlarge}>
           {controls.map(([value, name]) => (
             <button
               type="button"
@@ -146,7 +148,7 @@ const controls = [
         </div>
         {face.axis && (
           <label class="weight">
-            Weight
+            {text.weight}
             <input
               type="range"
               min={face.axis.min}
@@ -160,21 +162,23 @@ const controls = [
         )}
       </div>
       <p role="alert" hidden id="fallback">
-        This font could not load. These applications are using a system font.
+        {text.error}
       </p>
       <Applications word={face.sample} />
       <span id="measure" aria-hidden="true"></span>
       <div class="notes">
-        <span id="private">Your text stays in this tab.</span>
-        <span>{face.coverage} Unsupported glyphs use a fallback font.</span>
+        <span id="private">{text.privacy}</span>
+        <span>
+          {face.coverage} {text.fallback}
+        </span>
       </div>
       <section id="license" tabindex="-1">
         <div>
-          <p class="over">About the face</p>
+          <p class="over">{text.about}</p>
           <p class="about">{face.about}</p>
         </div>
         <div class="rights">
-          <h2>Licence &amp; credits</h2>
+          <h2>{text.credits}</h2>
           <p>{face.designer}</p>
           <p>
             {face.terms ? (
@@ -204,11 +208,11 @@ const controls = [
               profile.email +
               "?subject=" +
               encodeURIComponent(
-                face.title + " / " + profile.name + " · licence enquiry",
+                face.title + " / " + profile.name + " · " + text.subject,
               )
             }
           >
-            Enquire about {face.title}{" "}
+            {text.enquire} {face.title}{" "}
             <svg
               aria-hidden="true"
               style="vertical-align:-.08em;flex:none"
@@ -223,12 +227,7 @@ const controls = [
               <path d="M4 3h11v11" />
             </svg>
           </a>
-          {profile.demo && (
-            <p class="example">
-              Illustrative specimen site. The typefaces belong to their credited
-              designers.
-            </p>
-          )}
+          {profile.demo && <p class="example">{text.notice}</p>}
         </div>
       </section>
     </main>

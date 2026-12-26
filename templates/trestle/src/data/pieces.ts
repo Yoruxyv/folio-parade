@@ -1,4 +1,14 @@
+export interface Photo {
+  file: string;
+  fit?: "cover" | "contain";
+  small?: string;
+  alt: string;
+  caption: string;
+}
+
 interface Finish {
+  image?: Photo;
+  extendedImage?: Photo;
   id: string;
   name: string;
   colour?: string;
@@ -20,11 +30,40 @@ export interface Piece {
   title: string;
   material: string;
   description: string;
-  image?: { file: string; small?: string; alt: string; caption: string };
+  image?: Photo;
   variants: Variant[];
 }
-const oil = { id: "oil", name: "Natural oil", colour: "#955736" };
+const oil = { id: "oil", name: "Natural oil", colour: "#916148" };
 const smoke = { id: "smoke", name: "Smoked", colour: "#4e3325" };
+// Only this demonstration uses a set of matched views. For one photograph,
+// keep the image on the piece, and use plain finish records as in the bench.
+function field(length: number, extended: number, depth: number): Variant {
+  const finishes = [oil, smoke].map((finish) => {
+    function view(open: boolean): Photo {
+      const stem = `field-` + length + "-" + finish.id + (open ? "-open" : "");
+      const size =
+        (open ? extended : length) + " cm " + (open ? "extended" : "closed");
+      return {
+        file: stem + ".webp",
+        small: stem + "-small.webp",
+        alt: `Walnut dining table, ${size}, ${finish.name.toLowerCase()}, on two splayed timber frames`,
+        caption: `${size} · ${finish.name} · Studio render`,
+      };
+    }
+    return { ...finish, image: view(false), extendedImage: view(true) };
+  });
+  return {
+    id: String(length),
+    title: length + " cm",
+    unit: "cm",
+    length,
+    depth,
+    height: 74,
+    extended,
+    finishes,
+  };
+}
+
 export const pieces: Piece[] = [
   {
     id: "field",
@@ -32,34 +71,7 @@ export const pieces: Piece[] = [
     material: "Solid walnut",
     description:
       "Two splayed frames carry a divided top. The low rail leaves the long edges clear for knees, chairs and one more place at dinner.",
-    image: {
-      file: "field.webp",
-      small: "field-small.webp",
-      alt: "A closed walnut dining table with two splayed trestles and a shallow bowl",
-      caption: "160 cm closed, natural oil · Studio render",
-    },
-    variants: [
-      {
-        id: "160",
-        title: "160 cm",
-        unit: "cm",
-        length: 160,
-        depth: 88,
-        height: 74,
-        extended: 220,
-        finishes: [oil, smoke],
-      },
-      {
-        id: "190",
-        title: "190 cm",
-        unit: "cm",
-        length: 190,
-        depth: 95,
-        height: 74,
-        extended: 270,
-        finishes: [oil, smoke],
-      },
-    ],
+    variants: [field(160, 220, 88), field(190, 270, 95)],
   },
   {
     id: "beam",

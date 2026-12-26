@@ -2,9 +2,11 @@
 import { pieces } from "../data/pieces";
 import { profile } from "../data/profile";
 import { url, type Selection } from "../catalogue";
+import ProductImage from "./ProductImage.astro";
 import Drawing from "./Drawing.astro";
 import "../styles/workshop.css";
 import "../styles/plan.css";
+import "../styles/photo.css";
 interface Props {
   selected: Selection;
 }
@@ -78,18 +80,10 @@ const { piece, size, image, finish, summary, mail } = Astro.props.selected;
         <p class="description">{piece.description}</p>
       </div>
       {image && (
-        <figure>
-          <picture>
-            {image.thumbnail && (
-              <source
-                media="(max-width: 750px) and (max-resolution: 2dppx)"
-                srcset={image.thumbnail}
-              />
-            )}
-            <img src={image.src} alt={image.alt} fetchpriority="high" />
-          </picture>
-          <figcaption>{image.caption}</figcaption>
-        </figure>
+        <ProductImage
+          image={image}
+          openImage={Astro.props.selected.openImage}
+        />
       )}
       <div class="options" id="dimensions" tabindex="-1">
         <div class="choices">
@@ -103,6 +97,7 @@ const { piece, size, image, finish, summary, mail } = Astro.props.selected;
                     v,
                     v.finishes.find((f) => f.id === finish.id),
                   )}
+                  data-extendable={v.extended ? "" : undefined}
                   aria-current={v === size ? "page" : undefined}
                 >
                   {v.title}
@@ -117,6 +112,9 @@ const { piece, size, image, finish, summary, mail } = Astro.props.selected;
               return (
                 <Tag
                   class="finish"
+                  data-extendable={
+                    size.extended && Tag === "a" ? "" : undefined
+                  }
                   href={Tag === "a" ? url(piece, size, f) : undefined}
                   aria-current={
                     Tag === "a" && finish === f ? "page" : undefined

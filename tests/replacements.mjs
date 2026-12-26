@@ -16,7 +16,16 @@ export const cases = {
         {title:"Sourdough with roast tomatoes, local herbs and whipped butter on the side",price:27000}
       ]}]}]
   }],
-  counterform: ["families", {}, {
+  counterform: ["families", { business:{
+    locale:"fr-FR",currency:"EUR",
+    sign:{left:"Pains",right:"Douceurs",tagline:"Boulangerie du quartier",place:"Saint-Étienne"},
+    menu:{heading:"Petit déjeuner",edition:"Juin",subtitle:"Le choix de la maison"},
+    items:[
+      {name:"Tartine à la crème de noisettes et fleur de sel",price:6.1,receipt:"Tartine"},
+      {name:"Chocolat à l’ancienne",price:4.2,receipt:"Chocolat"}
+    ],
+    receipt:{address:["82 rue des Tisserands","42000 Saint-Étienne"],reference:"Sur place",time:"09:41",total:"À payer",thanks:"À bientôt !"}
+  }}, {
     title:"Young Serif",slug:"letters",axis:undefined,weight:400,coverage:undefined,
     font:"young-serif.woff2",terms:"young-serif-OFL.txt",designer:"Young Serif Project Authors",sample:"Médan"
   }],

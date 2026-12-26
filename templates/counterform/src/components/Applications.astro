@@ -1,24 +1,28 @@
 ---
+import { profile } from "../data/profile";
+import { print } from "../business";
 import Flower from "./Flower.astro";
 interface Props {
   word: string;
 }
+const { text, business } = profile;
+const { sign, menu, receipt } = business;
 const { word } = Astro.props;
 ---
 
-<div class="proofs" id="proofs" data-mode="far">
+<div class="proofs" id="proofs" lang={business.locale} data-mode="far">
   <div class="tint gold" aria-hidden="true"></div>
   <div class="tint grey" aria-hidden="true"></div>
-  <section class="street" aria-label="Street sign">
+  <section class="street" aria-label={text.sign}>
     <div class="plate">
       <i />
       <i />
       <i />
       <i />
       <div class="flag">
-        <span>Bar</span>
+        <span dir="auto">{sign.left}</span>
         <Flower />
-        <span>Vino</span>
+        <span dir="auto">{sign.right}</span>
       </div>
       <div class="line">
         <b dir="auto" data-proof>
@@ -26,49 +30,37 @@ const { word } = Astro.props;
         </b>
       </div>
       <div class="base">
-        <span>Piatti piccoli</span>
-        <span>Milano</span>
+        <span dir="auto">{sign.tagline}</span>
+        <span dir="auto">{sign.place}</span>
       </div>
     </div>
   </section>
-  <section class="table" aria-label="Printed menu">
+  <section class="table" aria-label={text.menu}>
     <div class="bill">
       <div class="headnote">
-        <span>La carta</span>
-        <span>01</span>
+        <span dir="auto">{menu.heading}</span>
+        <span dir="auto">{menu.edition}</span>
       </div>
       <div class="line">
         <b data-proof dir="auto">
           {word}
         </b>
       </div>
-      <div class="tiny">Cucina di quartiere</div>
+      <div class="tiny" dir="auto">
+        {menu.subtitle}
+      </div>
       <div class="courses">
-        <p>
-          <span>Olive verdi</span>
-          <span>4</span>
-        </p>
-        <p>
-          <span>Focaccia</span>
-          <span>5</span>
-        </p>
-        <p>
-          <span>Insalata</span>
-          <span>8</span>
-        </p>
-        <p>
-          <span>Rigatoni</span>
-          <span>14</span>
-        </p>
-        <p>
-          <span>Affogato</span>
-          <span>6</span>
-        </p>
+        {print.menu.map((row) => (
+          <p>
+            <span dir="auto">{row.name}</span>
+            <span>{row.value}</span>
+          </p>
+        ))}
       </div>
       <Flower />
     </div>
   </section>
-  <section class="slip" aria-label="Printed receipt">
+  <section class="slip" aria-label={text.receipt}>
     <div class="paper">
       <Flower />
       <div class="line">
@@ -77,29 +69,30 @@ const { word } = Astro.props;
         </b>
       </div>
       <p class="tiny">
-        Via Roma 25
-        <br />
-        Milano
+        {receipt.address.map((line) => (
+          <span dir="auto">{line}</span>
+        ))}
       </p>
       <div class="ledger">
         <p>
-          Table 04 <span>13:26</span>
+          <span dir="auto">{receipt.reference}</span>
+          <span>{receipt.time}</span>
         </p>
+        {print.rows.map((row) => (
+          <p>
+            <span dir="auto">{row.name}</span>
+            <span>{row.value}</span>
+          </p>
+        ))}
         <p>
-          Olive <span>4,00</span>
-        </p>
-        <p>
-          Rigatoni <span>14,00</span>
-        </p>
-        <p>
-          Caffè <span>2,00</span>
-        </p>
-        <p>
-          Total <span>€20,00</span>
+          <span dir="auto">{receipt.total}</span>
+          <span>{print.total}</span>
         </p>
       </div>
       <div class="barcode"></div>
-      <p class="thanks">Grazie!</p>
+      <p class="thanks" dir="auto">
+        {receipt.thanks}
+      </p>
     </div>
   </section>
 </div>

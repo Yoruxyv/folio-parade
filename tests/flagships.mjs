@@ -159,7 +159,7 @@ export function registerFlagships(visit, checkPage, makePage) {
       "Lima",
     ]);
   });
-  test("Trestle keeps scale, stable centre, still image, finish and enquiry in sync", async (t) => {
+  test("Trestle keeps scale, stable centre, stable photo frame, finish and enquiry in sync", async (t) => {
     const p = await visit(t, "/demos/trestle/");
     for (const [length, extended, depth] of [
       [160, 220, 88],
@@ -202,6 +202,7 @@ export function registerFlagships(visit, checkPage, makePage) {
           "Closed " + length + " cm, extended " + extended + " cm",
         ),
       );
+      await p.locator("[data-view=closed]").press("Enter");
     }
     await p.emulateMedia({ media: "print" });
     assert.equal(await p.locator("a.finish:visible").count(), 1);
@@ -219,5 +220,174 @@ export function registerFlagships(visit, checkPage, makePage) {
       /Length 126 cm, depth 39 cm, height 45 cm/,
     );
     await checkPage(p);
+  });
+  test("Half Past delivers new details before a slow supper photo and survives a reversal", async (t) => {
+    const p = await makePage();
+    t.after(() => p.close());
+    let release;
+    const wait = new Promise((r) => {
+      release = r;
+    });
+    let requested = 0;
+    await p.route("**/evening*.webp", async (route) => {
+      requested++;
+      await wait;
+      await route.continue();
+    });
+    await p.goto("/demos/half-past/");
+    const service = p.locator(".service a");
+    try {
+      assert.equal(requested, 0);
+      const intent = p.waitForRequest("**/evening*.webp");
+      await service.last().focus();
+      await intent;
+      await service.last().press("Enter");
+      assert.equal(await p.locator(".dish dd").first().innerText(), "€14.00");
+      assert.match(await p.locator(".hours").innerText(), /6 pm/);
+      await service.first().press("Enter");
+    } finally {
+      release();
+    }
+    await p.waitForFunction(() => !document.querySelector(".leaving"));
+    assert.equal(await p.locator(".dish dd").first().innerText(), "€3.50");
+    assert.equal(await p.locator("figcaption").isVisible(), true);
+    await p.locator("summary").click();
+    await p.locator(".options a").last().press("Enter");
+    assert.ok(
+      await p
+        .locator("summary")
+        .evaluate((el) => el === document.activeElement),
+    );
+    assert.equal(await p.locator(".dish dd").first().innerText(), "€3.00");
+    assert.equal(
+      await p.locator(".brand").evaluate((el) => el.getAnimations().length),
+      0,
+    );
+    await checkPage(p);
+  });
+  test("Half Past reduced motion changes service and focus without a departing layer", async (t) => {
+    const p = await visit(t, "/demos/half-past/", 320);
+    await p.locator(".service a").last().press("Enter");
+    assert.equal(await p.locator(".leaving").count(), 0);
+    assert.equal(await p.evaluate(() => document.getAnimations().length), 0);
+    assert.equal(
+      await p
+        .locator(".service [aria-current]")
+        .evaluate((el) => el === document.activeElement),
+      true,
+    );
+    await checkPage(p);
+  });
+  test("Trestle shows the correct photograph, full image and caption across all eight states", async (t) => {
+    const p = await visit(t, "/demos/trestle/", 390);
+    const files = new Set();
+    for (const size of [160, 190])
+      for (const finish of ["oil", "smoke"]) {
+        await p.goto(
+          new URL(
+            "/demos/trestle/pieces/field/" + size + "/" + finish + "/",
+            p.url(),
+          ).href,
+        );
+        for (const open of [false, true]) {
+          const length = open ? (size === 160 ? 220 : 270) : size;
+          const stem = "field-" + size + "-" + finish + (open ? "-open" : "");
+          await p
+            .locator("[data-view=" + (open ? "extended" : "closed") + "]")
+            .click();
+          const hero = p.locator("figure img");
+          await p.waitForFunction(
+            (stem) =>
+              document
+                .querySelector("figure img")
+                .currentSrc.endsWith(stem + "-small.webp"),
+            stem,
+          );
+          assert.ok((await hero.getAttribute("src")).endsWith(stem + ".webp"));
+          const caption = await p.locator("figcaption span").innerText();
+          assert.match(
+            caption,
+            new RegExp(length + " cm " + (open ? "extended" : "closed")),
+          );
+          assert.ok(
+            caption.includes(finish === "oil" ? "Natural oil" : "Smoked"),
+          );
+          assert.equal(
+            new URL(p.url()).searchParams.get("view"),
+            open ? "extended" : null,
+          );
+          assert.equal(
+            await hero.evaluate((el) => el.getAnimations().length),
+            0,
+          );
+          await p.locator(".inspect").press("Enter");
+          const full = p.locator("dialog[open] img");
+          await full.evaluate((el) => el.decode());
+          const source = await full.getAttribute("src");
+          assert.ok(source.endsWith(stem + ".webp"));
+          files.add(source);
+          await p.locator(".zoom").click();
+          assert.equal(
+            await p.locator(".zoom").getAttribute("aria-pressed"),
+            "true",
+          );
+          await p.keyboard.press("Escape");
+          assert.equal(await p.locator("dialog[open]").count(), 0);
+          assert.ok(
+            await p
+              .locator(".inspect")
+              .evaluate((el) => el === document.activeElement),
+          );
+          await checkPage(p);
+        }
+      }
+    assert.equal(files.size, 8);
+  });
+  test("Trestle carries an open table through finish, size, refresh and Back", async (t) => {
+    const p = await visit(t, "/demos/trestle/?view=extended");
+    await p.locator(".finish").last().click();
+    await p.locator(".sizes a").last().click();
+    await p.reload();
+    assert.match(p.url(), /190\/smoke\/\?view=extended$/);
+    assert.equal(
+      await p.locator(".drawing").getAttribute("data-state"),
+      "extended",
+    );
+    await p.locator('figure img[src$="190-smoke-open.webp"]').waitFor();
+    await p.goBack();
+    await p.locator('figure img[src$="160-smoke-open.webp"]').waitFor();
+    await p.locator("[data-view=closed]").click();
+    await p.locator('figure img[src$="160-smoke.webp"]').waitFor();
+    await checkPage(p);
+  });
+  test("Trestle ignores an extended image that arrives after the user closes the plan", async (t) => {
+    const p = await makePage();
+    t.after(() => p.close());
+    let release;
+    const wait = new Promise((r) => (release = r));
+    await p.route("**/*-open.webp", async (route) => {
+      await wait;
+      await route.continue();
+    });
+    await p.goto("/demos/trestle/");
+    const arrives = p.waitForResponse("**/*-open.webp");
+    await p.click("[data-view=extended]");
+    await p.click("[data-view=closed]");
+    release();
+    await (await arrives).finished();
+    await p.evaluate(async () => {
+      await document.images[0].decode();
+      await new Promise((r) =>
+        requestAnimationFrame(() => requestAnimationFrame(r)),
+      );
+    });
+    assert.match(
+      await p.locator("figcaption span").innerText(),
+      /160 cm closed/,
+    );
+    assert.match(
+      await p.locator("figure img").getAttribute("src"),
+      /160-oil.webp$/,
+    );
   });
 }

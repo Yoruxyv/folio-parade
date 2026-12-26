@@ -139,7 +139,12 @@ const title = [profile.name, b.title, s.label].join(" · ");
             srcset={photo.thumbnail}
           />
         )}
-        <img src={photo.src} alt={photo.alt} fetchpriority="high" />
+        <img
+          src={photo.src}
+          alt={photo.alt}
+          decoding="async"
+          fetchpriority="high"
+        />
       </picture>
     ) : (
       <div class="letterpress">

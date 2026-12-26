@@ -1,3 +1,4 @@
+import { photography } from "./photo";
 const frame = document.querySelector<HTMLElement>(".drawing");
 const switches = document.querySelector<HTMLElement>(".states");
 const printButton = document.querySelector<HTMLButtonElement>("[data-print]");
@@ -6,14 +7,39 @@ if (printButton) {
   printButton.hidden = false;
   printButton.addEventListener("click", () => window.print());
 }
+const setPhoto = photography();
 if (frame && switches) {
   const views = switches.querySelectorAll<HTMLButtonElement>("[data-view]");
+  const links =
+    document.querySelectorAll<HTMLAnchorElement>("a[data-extendable]");
+  const web = /^https?:$/.test(location.protocol);
+  const update = (open: boolean) => {
+    const state = open ? "extended" : "closed";
+    frame.dataset.state = state;
+    for (const item of views)
+      item.setAttribute("aria-pressed", String(item.dataset.view === state));
+    for (const link of links) {
+      const base = link.getAttribute("href")?.split("?")[0];
+      if (base)
+        link.setAttribute("href", base + (open ? "?view=extended" : ""));
+    }
+    setPhoto?.(open);
+  };
+  const read = () =>
+    update(new URLSearchParams(location.search).get("view") === "extended");
   switches.hidden = false;
+  read();
+  addEventListener("popstate", read);
   for (const target of views)
     target.addEventListener("click", () => {
-      frame.dataset.state = target.dataset.view;
-      for (const item of views)
-        item.setAttribute("aria-pressed", String(item === target));
+      const open = target.dataset.view === "extended";
+      if (web) {
+        const url = new URL(location.href);
+        if (open) url.searchParams.set("view", "extended");
+        else url.searchParams.delete("view");
+        history.replaceState(history.state, "", url);
+      }
+      update(open);
     });
 }
 document.addEventListener("click", (e) => {

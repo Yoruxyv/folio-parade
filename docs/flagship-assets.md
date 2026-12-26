@@ -16,7 +16,7 @@ Bundled fonts use the [SIL Open Font License 1.1](https://openfontlicense.org/op
 
 ## 11 · Counterform
 
-- `src/components/Applications.astro`, `Flower.astro`, `Proof.astro` and `src/styles/objects.css` hold the original printed layouts, mark, rosette, screws, paper edges and decorative barcode. These are MIT-licensed markup and styles. Edit the live specimen through `families.ts`. No raster assets are needed.
+- `src/components/Applications.astro`, `Flower.astro`, `Proof.astro` and `src/styles/objects.css` hold the original printed layouts, mark, rosette, screws, paper edges and decorative barcode. These are MIT-licensed markup and styles. Edit the live specimen in `families.ts` and the business in `profile.ts`. No raster assets are needed.
 
 Bundled fonts use the [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/). The files are unmodified Fontsource 6.0.0 Latin subsets, renamed locally. Redistribution with the site or starter is permitted with copyright and licence notices. Retain each matching text file. Do not sell a font by itself. Check reserved names before distributing changes. When substituting a font, replace its file and notice, check the supported ranges, then verify coverage and line breaks.
 
@@ -27,8 +27,8 @@ Bundled fonts use the [SIL Open Font License 1.1](https://openfontlicense.org/op
 
 ## 19 · Trestle
 
-- `public/assets/field.webp` and `field-small.webp` show the closed table. `bench.webp` and `bench-small.webp` show the fixed bench. Original 3D models, materials, camera and lighting were composed for this project in Blender, rendered with Cycles and denoised with Open Image Denoise. These are illustrative renders, with no manufacturing or photographic claim. Project-authored work is covered by the included MIT licence.
-- The wood diffuse texture is [Wood Table 001](https://polyhaven.com/a/wood_table_001), photographed by Dimitrios Savva and processed by Rico Cilliers. [Poly Haven asset licence](https://polyhaven.com/license). [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) permits modification and redistribution without mandatory attribution. The original texture is not bundled. Change the still, alt text and identifying caption together.
+- The eight `public/assets/field-{160,190}-{oil,smoke}[-open].webp` views each have a `-small.webp` companion. Each pair depicts one measured footprint, finish and extension state. `bench.webp` and `bench-small.webp` show the fixed bench. Original 3D models, materials, camera and lighting were composed for this project in Blender, rendered with Cycles and denoised with Open Image Denoise. These are illustrative renders, with no manufacturing or photographic claim. Project-authored work is covered by the included MIT licence.
+- The wood diffuse texture is [Wood Table 001](https://polyhaven.com/a/wood_table_001), photographed by Dimitrios Savva and processed by Rico Cilliers. [Poly Haven asset licence](https://polyhaven.com/license). [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) permits modification and redistribution without mandatory attribution. The starter contains the finished views only. Change the still, alt text and identifying caption together.
 - `src/components/Drawing.astro` and `ObjectPage.astro` contain the original MIT plan, leaders and joinery mark. Edit measurements in `pieces.ts`. Chips are CSS colour suggestions, never scanned finish samples.
 
 Bundled fonts use the [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/). The files are unmodified Fontsource 6.0.0 Latin subsets, renamed locally. Redistribution with the site or starter is permitted with copyright and licence notices. Retain each matching text file. Do not sell a font by itself. Check reserved names before distributing changes. When substituting a font, replace its file and notice, check the supported ranges, then verify coverage and line breaks.

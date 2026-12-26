@@ -1,4 +1,4 @@
-import { pieces, type Piece, type Variant } from "./data/pieces";
+import { pieces, type Piece, type Variant, type Photo } from "./data/pieces";
 import { profile } from "./data/profile";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -18,6 +18,11 @@ function photo(name?: string) {
     ? base + "assets/" + name
     : undefined;
 }
+function resolvePhoto(pic?: Photo) {
+  const src = photo(pic?.file);
+  if (!pic || !src || !pic.caption.trim() || !pic.alt.trim()) return;
+  return { ...pic, src, thumbnail: photo(pic.small) };
+}
 export const key = (p: Piece, v: Variant = p.variants[0], f = v.finishes[0]) =>
   [p.id, v.id, f.id].join("/");
 export const url = (...args: Parameters<typeof key>) =>
@@ -28,11 +33,6 @@ export const options = pieces.flatMap((piece) => {
   validate(piece.variants, piece.title);
   if (!piece.title.trim() || !piece.material.trim())
     throw Error("Supply a title and material for " + piece.id);
-  const pic = piece.image;
-  const image =
-    pic && photo(pic.file) && pic.caption.trim() && pic.alt.trim()
-      ? { ...pic, src: photo(pic.file), thumbnail: photo(pic.small) }
-      : undefined;
   return piece.variants.flatMap((size) => {
     const { length, depth, height, extended, unit } = size;
     const dims = [length, depth, height, extended ?? length];
@@ -96,7 +96,11 @@ export const options = pieces.flatMap((piece) => {
         ) +
         "&body=" +
         encodeURIComponent(question);
-      return { piece, image, size, finish, spec, summary, mail };
+      const image = resolvePhoto(finish.image) ?? resolvePhoto(piece.image);
+      const openImage = extended
+        ? resolvePhoto(finish.extendedImage)
+        : undefined;
+      return { piece, image, openImage, size, finish, spec, summary, mail };
     });
   });
 });

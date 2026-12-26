@@ -8,7 +8,7 @@
   "audience": "Type designers, lettering students and small foundries",
   "needs": "One licensed webfont, a sample word, credits and licence details.",
   "file": "families.ts",
-  "example": "Use one static regular cut for a student study. Credit its designer and identify the writing systems you actually tested. Add a weight range only for a variable file that supports it.",
+  "example": "Use profile.ts for the sign, prices, receipt and page labels. Choose a licensed static or variable typeface in families.ts. Check that it covers your languages.",
   "mobile": "The selected specimen moves above the other two. The word stays editable while the layout changes.",
   "related": [
     "overprint",

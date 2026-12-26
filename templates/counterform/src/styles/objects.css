@@ -64,8 +64,7 @@
   inset: 0;
   pointer-events: none;
   z-index: 2;
-  opacity: 0.19;
-  background-image: radial-gradient(#25120028 0.5px, transparent 0.7px);
+  background-image: radial-gradient(#25120008 0.5px, transparent 0.7px);
   background-size: 3px 3px;
 }
 .tint {
@@ -448,5 +447,70 @@
   }
   .base {
     font-size: 8px;
+  }
+}
+
+/* Secondary applications can be narrow. Keep prices intact and wrap their labels first. */
+.paper .tiny span {
+  display: block;
+}
+.flag span,
+.base span,
+.headnote span,
+.ledger span,
+.courses span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.courses p,
+.ledger p,
+.headnote,
+.base {
+  text-align: start;
+  align-items: baseline;
+  column-gap: 0.5em;
+}
+.courses p span:last-child,
+.ledger p span:last-child,
+.base span:last-child,
+.headnote span:last-child {
+  text-align: end;
+}
+.ledger p span:last-child,
+.courses p span:last-child {
+  flex-shrink: 0;
+  max-width: 55%;
+  font-variant-numeric: tabular-nums;
+}
+.ledger p,
+.courses p {
+  line-height: 1.32;
+}
+.ledger p + p {
+  margin-top: 0.18em;
+}
+.courses p + p {
+  margin-top: 0.63em;
+}
+.courses {
+  padding-block: calc(4.5cqi + 0.315em);
+}
+.proofs .flower {
+  flex: none;
+}
+.proofs .paper,
+.proofs .bill {
+  overflow-wrap: anywhere;
+}
+@container (max-width: 200px) {
+  .courses p,
+  .ledger p {
+    flex-wrap: wrap;
+    row-gap: 0.1em;
+  }
+  .courses p span:last-child,
+  .ledger p span:last-child {
+    margin-inline-start: auto;
+    max-width: 100%;
   }
 }

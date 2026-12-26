@@ -1,3 +1,4 @@
+import { shift, sourceOf } from "./motion";
 const root = document.querySelector<HTMLElement>("#window");
 const first = root?.querySelector<HTMLElement>("main");
 const notice = document.querySelector<HTMLElement>("[role=status]");
@@ -19,93 +20,61 @@ function connect(host: HTMLElement, initial: HTMLElement) {
     if (control) control.hidden = false;
   }
   enhance(shown);
-  function change(key: string, focus: boolean) {
+  // Start just the requested local photo on intent. Never warm every branch.
+  let warm: HTMLImageElement | undefined;
+  function prepare(e: Event) {
+    if (!(e.target instanceof Element)) return;
+    const key =
+      e.target.closest<HTMLAnchorElement>("a[data-switch]")?.dataset.switch;
+    const img = key ? pages.get(key)?.querySelector("picture img") : null;
+    if (!(img instanceof HTMLImageElement)) return;
+    const src = sourceOf(img),
+      current = shown.querySelector<HTMLImageElement>("picture img");
+    if (
+      !src ||
+      src === warm?.getAttribute("src") ||
+      (current && src === sourceOf(current))
+    )
+      return;
+    warm = new Image();
+    warm.decoding = "async";
+    warm.src = src;
+    warm.decode?.().catch(() => {
+      warm = undefined;
+    });
+  }
+  host.addEventListener("pointerover", prepare, { passive: true });
+  host.addEventListener("focusin", prepare);
+  host.addEventListener("pointerdown", prepare, { passive: true });
+  function change(key: string, focus: "service" | "branch" | null) {
     const next = pages.get(key);
     if (!next) return;
     const previous = shown;
     previous.querySelector("details")?.removeAttribute("open");
     if (previous !== next) {
-      for (const animation of previous.getAnimations?.({ subtree: true }) ?? [])
-        animation.cancel();
-      previous.querySelectorAll(".leaving").forEach((el) => el.remove());
-      const target = next.querySelector<HTMLImageElement>("img");
-      const old = previous.querySelector<HTMLImageElement>("img");
-      // Switch copy and price in one DOM operation. Only the non-informational light and framing animate.
+      const old = previous.querySelector<HTMLImageElement>("picture img");
+      const outgoing =
+        old?.complete && old.naturalWidth
+          ? (sourceOf(old) ?? undefined)
+          : undefined;
+      previous.querySelector(".leaving")?.remove();
+      const caption = previous.querySelector("figcaption");
+      if (caption) caption.hidden = false;
+      // Replace copy, hours and prices atomically. No animation owns application state.
       enhance(next);
       shown = next;
       host.replaceChildren(next);
       document.title = next.dataset.name ?? document.title;
       if (notice) notice.textContent = document.title;
-      if (
-        !matchMedia("(prefers-reduced-motion: reduce)").matches &&
-        typeof next.animate === "function"
-      ) {
-        const ease = "cubic-bezier(.19,.81,.19,1)";
-        next
-          .querySelector(".awning")
-          ?.animate(
-            [
-              { transform: "translateY(-54%)" },
-              { transform: "translateY(5%)", offset: 0.72 },
-              { transform: "translateY(0)" },
-            ],
-            { duration: 430, easing: ease },
-          );
-        next
-          .querySelector(".seal")
-          ?.animate(
-            [
-              { transform: "rotate(-36deg)" },
-              { transform: "rotate(14deg)", offset: 0.72 },
-              { transform: "rotate(9deg)" },
-            ],
-            { duration: 560, easing: "ease-out" },
-          );
-        next
-          .querySelector(".brand")
-          ?.animate(
-            [
-              { transform: "translateY(-9px) rotate(-1.5deg)" },
-              { transform: "none" },
-            ],
-            { duration: 360, easing: ease },
-          );
-        if (
-          old?.complete &&
-          old.naturalWidth &&
-          target &&
-          target.getAttribute("src") !== old.getAttribute("src")
-        ) {
-          const backdrop = old.cloneNode();
-          if (backdrop instanceof HTMLImageElement) {
-            backdrop.src = old.currentSrc || old.src;
-            backdrop.alt = "";
-            backdrop.className = "leaving";
-            target.closest("picture")?.after(backdrop);
-            const wipe = backdrop.animate(
-              [
-                { transform: "translateY(0)" },
-                { transform: "translateY(-101%)" },
-              ],
-              { duration: 440, easing: ease },
-            );
-            wipe.onfinish = wipe.oncancel = () => backdrop.remove();
-            // The visible photo may still be decoding on a cold load.
-            if (!target.complete && typeof target.decode === "function") {
-              wipe.pause();
-              const resume = () => {
-                if (wipe.playState === "paused") wipe.play();
-              };
-              target.decode().then(resume, resume);
-              window.setTimeout(resume, 500);
-            }
-          }
-        }
-      }
+      shift(previous, next, outgoing);
     }
     if (focus)
       next
-        .querySelector<HTMLElement>(".service [aria-current],.service.solo")
+        .querySelector<HTMLElement>(
+          focus === "branch"
+            ? ".place summary"
+            : ".service [aria-current],.service.solo",
+        )
         ?.focus({ preventScroll: true });
   }
   host.addEventListener("click", (event) => {
@@ -126,12 +95,12 @@ function connect(host: HTMLElement, initial: HTMLElement) {
     if (web && a.pathname !== location.pathname)
       history.pushState(null, "", a.href);
     event.preventDefault();
-    change(a.dataset.switch, true);
+    change(a.dataset.switch, a.closest(".place") ? "branch" : "service");
   });
   addEventListener("popstate", () =>
     change(
       location.pathname.slice(base.length).replace(/\/$/, "") || start,
-      false,
+      null,
     ),
   );
   document.addEventListener("click", (e) => {
