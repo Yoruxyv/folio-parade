@@ -61,7 +61,22 @@ const title = [profile.name, b.title, s.label].join(" · ");
       )}
     </div>
     <nav aria-label="Visit">
-      <a href="#visit">Find us ↗</a>
+      <a href="#visit">
+        Find us{" "}
+        <svg
+          aria-hidden="true"
+          style="vertical-align:-.08em;flex:none"
+          width="0.88em"
+          height="0.88em"
+          viewBox="0 0 18 18"
+          stroke="currentColor"
+          stroke-width="1.8"
+          fill="none"
+        >
+          <path d="M9 2v14" />
+          <path d="m3 10 6 6 6-6" />
+        </svg>
+      </a>
       <button data-print hidden>
         Print menu
       </button>
@@ -176,12 +191,38 @@ const title = [profile.name, b.title, s.label].join(" · ");
     <nav aria-label="Contact">
       {b.directions && (
         <a href={b.directions} target="_blank" rel="noopener">
-          Directions ↗
+          Directions{" "}
+          <svg
+            aria-hidden="true"
+            style="vertical-align:-.08em;flex:none"
+            width="0.88em"
+            height="0.88em"
+            viewBox="0 0 18 18"
+            stroke="currentColor"
+            stroke-width="1.8"
+            fill="none"
+          >
+            <path d="M3 15 15 3" />
+            <path d="M4 3h11v11" />
+          </svg>
         </a>
       )}
       {s.destination && (
         <a href={s.destination.url} rel="noopener">
-          {s.destination.label} ↗
+          {s.destination.label}{" "}
+          <svg
+            aria-hidden="true"
+            style="vertical-align:-.08em;flex:none"
+            width="0.88em"
+            height="0.88em"
+            viewBox="0 0 18 18"
+            stroke="currentColor"
+            stroke-width="1.8"
+            fill="none"
+          >
+            <path d="M3 15 15 3" />
+            <path d="M4 3h11v11" />
+          </svg>
         </a>
       )}
       <a href={"mailto:" + profile.email}>{profile.email}</a>

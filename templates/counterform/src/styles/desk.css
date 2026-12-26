@@ -388,11 +388,18 @@ h1 {
     gap: 6px;
     font-size: 11px;
   }
+  .entry {
+    min-width: 0;
+  }
   .entry label {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    overflow: hidden;
+    font-size: 11px;
+    text-transform: capitalize;
+  }
+  .entry label span {
+    display: none;
+  }
+  .entry input {
+    border-bottom: 1px solid var(--ink);
   }
   .weight input {
     width: 16vw;

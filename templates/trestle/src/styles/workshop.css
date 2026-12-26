@@ -288,9 +288,6 @@ h2 {
   font-weight: 650;
   transition: background 0.22s;
 }
-.cta span {
-  font-size: 1.3em;
-}
 .cta:hover {
   background: var(--rust);
   color: white;

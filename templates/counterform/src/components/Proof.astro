@@ -86,7 +86,22 @@ const controls = [
             </div>
           </details>
         )}
-        <a href="#license">Licence ↘</a>
+        <a href="#license">
+          Licence{" "}
+          <svg
+            aria-hidden="true"
+            style="vertical-align:-.08em;flex:none"
+            width="0.88em"
+            height="0.88em"
+            viewBox="0 0 18 18"
+            stroke="currentColor"
+            stroke-width="1.8"
+            fill="none"
+          >
+            <path d="M3 3 15 15" />
+            <path d="M4 15h11V4" />
+          </svg>
+        </a>
       </nav>
     </header>
     <main style={"--weight:" + face.weight}>
@@ -100,7 +115,9 @@ const controls = [
       </div>
       <div class="edit" hidden>
         <div class="entry">
-          <label for="word">Your word</label>
+          <label for="word">
+            <span>Your </span>word
+          </label>
           <input
             id="word"
             dir="auto"
@@ -161,7 +178,22 @@ const controls = [
           <p>{face.designer}</p>
           <p>
             {face.terms ? (
-              <a href={asset(face.terms)}>{face.license} ↗</a>
+              <a href={asset(face.terms)}>
+                {face.license}{" "}
+                <svg
+                  aria-hidden="true"
+                  style="vertical-align:-.08em;flex:none"
+                  width="0.88em"
+                  height="0.88em"
+                  viewBox="0 0 18 18"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  fill="none"
+                >
+                  <path d="M3 15 15 3" />
+                  <path d="M4 3h11v11" />
+                </svg>
+              </a>
             ) : (
               face.license
             )}
@@ -176,7 +208,20 @@ const controls = [
               )
             }
           >
-            Enquire about {face.title} ↗
+            Enquire about {face.title}{" "}
+            <svg
+              aria-hidden="true"
+              style="vertical-align:-.08em;flex:none"
+              width="0.88em"
+              height="0.88em"
+              viewBox="0 0 18 18"
+              stroke="currentColor"
+              stroke-width="1.8"
+              fill="none"
+            >
+              <path d="M3 15 15 3" />
+              <path d="M4 3h11v11" />
+            </svg>
           </a>
           {profile.demo && (
             <p class="example">

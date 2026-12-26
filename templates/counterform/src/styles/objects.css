@@ -65,7 +65,7 @@
   pointer-events: none;
   z-index: 2;
   opacity: 0.19;
-  background-image: radial-gradient(#25120028 .5px, transparent .7px);
+  background-image: radial-gradient(#25120028 0.5px, transparent 0.7px);
   background-size: 3px 3px;
 }
 .tint {

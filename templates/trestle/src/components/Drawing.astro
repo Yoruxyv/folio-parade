@@ -94,7 +94,16 @@ const top = 48,
       />
       {extended && (
         <path
-          d={"M0 " + top + "v" + d}
+          d={
+            "M0 " +
+            top +
+            "v" +
+            Math.max(0, d / 2 - 32) +
+            " M0 " +
+            bottom +
+            "v" +
+            Math.min(0, 32 - d / 2)
+          }
           stroke="currentColor"
           stroke-dasharray="6 6"
         />
