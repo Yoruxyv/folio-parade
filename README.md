@@ -31,7 +31,7 @@
 | Furniture & fit | [Trestle](https://templates.yoruxyv.dev/portfolios/trestle/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/trestle.zip) |
 | A band to book in different lineups | [Load-in](https://templates.yoruxyv.dev/portfolios/load-in/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/load-in.zip) |
 
-Entries 01 through 20 form the complete catalogue in this checkout. Each starter from 11 through 20 includes `npm run check` for strict Astro and TypeScript diagnostics.
+All 20 starters use strict TypeScript for site data and browser interactions. Run `npm run check` inside a starter to check its TypeScript and Astro components.
 
 <a href="https://templates.yoruxyv.dev/templates/looseleaf/"><img src="docs/motion/looseleaf.webp" width="49%" alt="Looseleaf opens the notebook into a printable résumé"></a>
 <a href="https://templates.yoruxyv.dev/templates/jam-parade/"><img src="docs/motion/jam-parade.webp" width="49%" alt="Pippa skates across the Jam Parade print rack as the selection changes"></a>
@@ -48,6 +48,8 @@ npm run dev
 ```
 
 Open the local address Astro prints. Edit `src/data/profile.ts`, then the content file in that same folder. Keep one example as a guide, remove unused entries and replace any media under `public/assets/`. Each starter’s README lists optional fields and a quick check for its main interaction.
+
+Keep the field names and value types in the example. After editing, run `npm run check` before building. Preview the result to check your links, images and text length.
 
 ### What happens with just one project?
 
@@ -269,9 +271,14 @@ git clone https://github.com/Yoruxyv/folio-parade.git
 cd folio-parade
 npm ci
 npm run setup
+npm run check
 npm run build
 npm run preview
 ```
+
+The root check runs each starter’s own `astro check` and stops on the first failure. Keep browser code in `src/` as TypeScript. Noctilume’s example sketch in `public/assets/light-study.html` includes its own JavaScript so you can replace the whole document. Astro configuration, collection tooling and tests use Node.js modules.
+
+Keep each starter self-contained. Declare its dependencies in its own `package.json` and commit the matching lockfile. Stage new source files before building the collection, then extract the starter from `showcase/dist/downloads/` outside the clone and run `npm ci`, `npm run check` and `npm run build` there.
 
 The default build leaves the sitemap empty and requests no indexing when `SITE_URL` is unset. To check changes, run `npx playwright install chromium` and `npm test` after `npm run build`. Checks include navigation, keyboard controls, permanent pages, print styles, content replacement and ZIP contents. See the [design notes](docs/design-research.md) and [interaction decisions](docs/field-review.md).
 
