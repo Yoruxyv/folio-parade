@@ -1,10 +1,23 @@
+export type TextureKey = "projects" | "campus" | "verso" | "cv";
+interface Texture {
+  width: number;
+  height: number;
+  profileEnd: number;
+  colors: Uint32Array<ArrayBuffer>;
+}
+
+export type Pose = [
+  x: number, y: number, width: number, height: number, turn: number,
+  transfer: boolean, lift: number, progress?: number,
+];
+
 // A two-sided mesh with a continuous depth buffer. Sharing vertices and using
 // pixel centres for both half-open edges prevents slits along the folds.
 const cols = 42,
   rows = 20,
   { sin, cos, PI, min, max, ceil } = Math;
 export function createSheet() {
-  const textures = new Map();
+  const textures = new Map<TextureKey, Texture>();
   const points = Array.from({ length: (cols + 1) * (rows + 1) }, (_, i) => ({
     u: (i % (cols + 1)) / cols,
     v: Math.floor(i / (cols + 1)) / rows,
@@ -15,17 +28,26 @@ export function createSheet() {
     sx: 0,
     sy: 0,
   }));
+  type Vertex = (typeof points)[number];
   const maskPath = new Float32Array((rows + 1) * 4);
-  let W, H, ratio, pixels, depth, front, back, print, press, ink, mask;
-  function upload(key, tex, profileEnd = 0) {
-    const { width, height } = tex;
-    const bytes = tex;
-    textures.set(key, { width, height, profileEnd, colors: new Uint32Array(bytes.data.buffer) });
+  let W: number, H: number, ratio: number, pixels: Uint32Array<ArrayBuffer>, depth: Float32Array;
+  let front: Texture, back: Texture, print: Texture, press: boolean, ink: number, mask: number;
+  function upload(key: TextureKey, tex: ImageData, profileEnd = 0) {
+    const { width, height, data } = tex;
+    textures.set(key, { width, height, profileEnd, colors: new Uint32Array(data.buffer) });
   }
-  function bind(a, b, c, innerWidth, innerHeight, devicePixelRatio) {
-    front = textures.get(a);
-    back = textures.get(b);
-    print = textures.get(c);
+  function texture(key: TextureKey) {
+    const value = textures.get(key);
+    if (!value) throw new Error("Missing sheet texture: " + key);
+    return value;
+  }
+  function bind(
+    a: TextureKey, b: TextureKey, c: TextureKey,
+    innerWidth: number, innerHeight: number, devicePixelRatio: number,
+  ) {
+    front = texture(a);
+    back = texture(b);
+    print = texture(c);
     ratio = min(devicePixelRatio, 1.33, 1060 / innerWidth, 800 / innerHeight);
     const w = ceil(innerWidth * ratio),
       h = ceil(innerHeight * ratio);
@@ -36,7 +58,7 @@ export function createSheet() {
   }
   // An affine UV approximation per small triangle, with smooth vertex lighting.
   // The reverse has its own opaque ink and paper. Never blend through the leaf.
-  function triangle(a, b, c) {
+  function triangle(a: Vertex, b: Vertex, c: Vertex) {
     const area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
     if (Math.abs(area) < 0.001) return;
     const verso = area < 0;
@@ -109,7 +131,7 @@ export function createSheet() {
       }
     }
   }
-  function render(buffer, [x, y, w, h, t, transfer, lift, progress = 0]) {
+  function render(buffer: ArrayBuffer | null, [x, y, w, h, t, transfer, lift, progress = 0]: Pose) {
     if (buffer?.byteLength === W * H * 4) pixels = new Uint32Array(buffer);
     if (!pixels || pixels.length !== W * H) pixels = new Uint32Array(W * H);
     mask = print.profileEnd * Math.max(0, Math.min(1, (0.769 - progress) * 15));
@@ -188,3 +210,6 @@ export function createSheet() {
   }
   return { upload, bind, render };
 }
+
+export type Sheet = ReturnType<typeof createSheet>;
+export type Frame = ReturnType<Sheet["render"]>;

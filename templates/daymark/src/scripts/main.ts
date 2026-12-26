@@ -1,17 +1,23 @@
-document.querySelectorAll("[data-open]").forEach((trigger) => {
-  const panel = document.getElementById(trigger.dataset.open);
-  if (!panel?.showModal) return;
-  trigger.querySelector(".read").hidden = false;
+export {};
+
+document.querySelectorAll<HTMLAnchorElement>("[data-open]").forEach((trigger) => {
+  const id = trigger.dataset.open;
+  if (!id || typeof HTMLDialogElement === "undefined") return;
+  const panel = document.getElementById(id);
+  if (!(panel instanceof HTMLDialogElement) || typeof panel.showModal !== "function") return;
+  const read = trigger.querySelector<HTMLElement>(".read");
+  if (read) read.hidden = false;
   trigger.setAttribute("aria-label", "Preview " + panel.getAttribute("aria-label"));
   trigger.addEventListener("click", (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !panel?.showModal) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (typeof panel.showModal !== "function") return;
     event.preventDefault();
     panel.showModal();
     panel.scrollTop = 0;
   });
 });
 document.querySelectorAll("dialog").forEach((panel) => {
-  panel.querySelector("[data-close]").addEventListener("click", () => panel.close());
+  panel.querySelector("[data-close]")?.addEventListener("click", () => panel.close());
   panel.addEventListener("click", (event) => {
     const b = panel.getBoundingClientRect();
     if (
@@ -25,11 +31,11 @@ document.querySelectorAll("dialog").forEach((panel) => {
   });
 });
 
-const selectors = document.querySelectorAll("[data-select]");
-const studies = document.querySelectorAll(".stage article");
+const selectors = document.querySelectorAll<HTMLAnchorElement>("[data-select]");
+const studies = document.querySelectorAll<HTMLElement>(".stage article");
 selectors.forEach((button, index) => {
   button.addEventListener("click", (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!studies[index] || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     selectors.forEach((entry, i) => entry.setAttribute("aria-current", String(i === index)));
     studies.forEach((study, i) => (study.hidden = i !== index));
@@ -45,12 +51,13 @@ selectors.forEach((button, index) => {
 // the permanent page. A rapid choice starts from the current CSS pose.
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 studies.forEach((study, i) => {
-  const field = study.querySelector(".vision"),
-    controls = field.querySelector(".sequence"),
-    memo = [...field.querySelectorAll(".memo")];
-  const options = [...controls.children];
-  const facts = study.querySelector(".facts");
-  const image = field.querySelector("img.cover");
+  const field = study.querySelector<HTMLElement>(".vision");
+  const controls = field?.querySelector<HTMLElement>(".sequence");
+  const facts = study.querySelector<HTMLElement>(".facts");
+  if (!field || !controls || !facts) return;
+  const memo = [...field.querySelectorAll<HTMLElement>(".memo")];
+  const options = [...controls.querySelectorAll("button")];
+  const image = field.querySelector<HTMLImageElement>("img.cover");
   if (image) {
     const frame = () =>
       image.classList.add(image.naturalHeight > image.naturalWidth * 1.24 ? "portrait" : "wide");
@@ -60,6 +67,7 @@ studies.forEach((study, i) => {
   function focusMemo() {
     for (const el of memo) {
       const para = el.querySelector("p");
+      if (!para) continue;
       para.tabIndex = !el.inert && para.scrollHeight > para.clientHeight + 1 ? 0 : -1;
     }
   }
@@ -70,13 +78,13 @@ studies.forEach((study, i) => {
     const focused = field.contains(document.activeElement) && document.activeElement;
     if (compact.matches) study.append(field);
     else study.prepend(field);
-    if (focused) focused.focus({ preventScroll: true });
+    if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
   };
   if (compact.matches) place();
   compact.addEventListener("change", place);
   field.classList.toggle("printed", !!field.querySelector(".local"));
-  function choose(n) {
-    study.dataset.page = n;
+  const choose = (n: number) => {
+    study.dataset.page = String(n);
     options.forEach((b, k) => b.setAttribute("aria-pressed", String(k === n)));
     memo.forEach((el, k) => {
       el.setAttribute("aria-hidden", String(k + 1 !== n));
@@ -86,6 +94,7 @@ studies.forEach((study, i) => {
     focusMemo();
     if (!calm.matches) {
       const sun = field.querySelector(".sun");
+      if (!sun) return;
       sun.getAnimations().forEach((a) => a.cancel());
       sun.animate(
         [
@@ -95,10 +104,10 @@ studies.forEach((study, i) => {
         { duration: 950, easing: "cubic-bezier(.19,.7,.21,1)" },
       );
     }
-  }
+  };
   options.forEach((button, n) => {
     button.onclick = () => {
-      if (+study.dataset.page !== n) choose(n);
+      if (Number(study.dataset.page) !== n) choose(n);
     };
     button.onkeydown = (e) => {
       if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -113,6 +122,7 @@ studies.forEach((study, i) => {
   selectors[i]?.addEventListener("click", () => {
     if (calm.matches) return;
     const objects = study.querySelector(".objects");
+    if (!objects) return;
     objects.getAnimations().forEach((a) => a.cancel());
     objects.animate(
       [

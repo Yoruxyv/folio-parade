@@ -1,22 +1,27 @@
-import { pencil } from "./pencil.js";
-import { renderer } from "./renderer.js";
-const select = (s) => document.querySelector(s);
+import { pencil } from "./pencil";
+import { renderer } from "./renderer";
+
+function select<T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = document) {
+  const el = root.querySelector<T>(selector);
+  if (!el) throw new Error("Missing notebook element: " + selector);
+  return el;
+}
 const folder = select(".folder");
 const mainSheet = select(".record");
 const views = select("#views");
-const tabs = [...mainSheet.querySelectorAll("nav button")];
-const leaf = select("#leaf");
+const tabs = [...mainSheet.querySelectorAll<HTMLButtonElement>("nav button")];
+const leaf = select<HTMLCanvasElement>("#leaf");
 const main = select("main");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-const mix = (a, b, t) => a + (b - a) * t;
-const ramp = (v, a, b) => {
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const ramp = (v: number, a: number, b: number) => {
   const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
-const rect = (el) => el.getBoundingClientRect();
+const rect = (el: Element) => el.getBoundingClientRect();
 let page = 0,
   notebook = true;
-const turn = select("#turn");
+const turn = document.querySelector<HTMLButtonElement>("#turn");
 const sections = [...mainSheet.querySelectorAll("section")];
 
 function layout() {
@@ -35,7 +40,7 @@ function layout() {
 
 // Rasterize only text runs in the viewport and its overscan. Links, focus,
 // screen readers and the PDF always use the single real HTML document.
-function capture(node, kind) {
+function capture(node: HTMLElement, kind: "sheet" | "cv" | "back") {
   const { x, y, width: w, height } = rect(node);
   const h = Math.min(height, innerHeight * 1.55);
   const density = Math.min(1.65, Math.max(devicePixelRatio, 1.25), 1900 / Math.max(w, h));
@@ -43,6 +48,7 @@ function capture(node, kind) {
   texture.width = Math.ceil(w * density);
   texture.height = Math.ceil(h * density);
   const pen = texture.getContext("2d", { willReadFrequently: true });
+  if (!pen) return null;
   pen.scale(density, density);
   const ruled = kind === "sheet",
     cv = kind === "cv";
@@ -56,7 +62,7 @@ function capture(node, kind) {
     pen.fillRect(margin, 0, 1, h);
   }
   if (cv) {
-    const top = rect(node.querySelector(".paper"));
+    const top = rect(select(".paper", node));
     pen.fillStyle = "#1c42b3";
     pen.fillRect(top.x - x, top.y - y, top.width, 5);
     pen.fillStyle = "#bac4d8";
@@ -67,10 +73,11 @@ function capture(node, kind) {
   }
   const text = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
-  let part;
+  let part: Node | null;
   while ((part = text.nextNode())) {
-    if (!part.data.trim()) continue;
+    if (!(part instanceof Text) || !part.data.trim()) continue;
     const parent = part.parentElement;
+    if (!parent) continue;
     const box = rect(parent);
     if (!box.height || box.top - y > h || parent.closest("svg")) continue;
     const css = getComputedStyle(parent);
@@ -78,7 +85,7 @@ function capture(node, kind) {
     pen.font = css.fontWeight + " " + css.fontSize + " " + css.fontFamily;
     pen.letterSpacing = css.letterSpacing === "normal" ? "0px" : css.letterSpacing;
     pen.textBaseline = "middle";
-    let line;
+    let line: { text: string; x: number; y: number } | undefined;
     const flush = () => {
       if (line) pen.fillText(line.text, line.x, line.y);
     };
@@ -99,8 +106,9 @@ function capture(node, kind) {
     flush();
   }
 
-  if (ruled && node.querySelector(".ink")) {
-    const r = rect(node.querySelector(".ink"));
+  const ink = ruled && node.querySelector(".ink");
+  if (ink) {
+    const r = rect(ink);
     pen.strokeStyle = "#1c42b3";
     pen.lineWidth = 2;
     pen.beginPath();
@@ -111,25 +119,41 @@ function capture(node, kind) {
     pen.lineTo(left + r.width * 0.35, top + 10);
     pen.stroke();
   }
-  return texture;
+  return pen.getImageData(0, 0, texture.width, texture.height);
 }
 
-let sheet,
-  prepared = false,
-  prime,
-  drag = null,
-  copy = null,
+type Renderer = NonNullable<ReturnType<typeof renderer>>;
+interface Drag {
+  x: number;
+  at: number;
+  dx: number;
+  t: number;
+  v: number;
+  pose?: (progress: number) => void;
+  scheduled?: boolean;
+}
+interface Dimensions {
+  cv: { dx: number; dy: number; w: number; h: number };
+  paper?: { x: number; y: number };
+  skills?: { x: number; y: number };
+}
+
+let sheet: Renderer | null = null,
+  dimensions: Dimensions | null = null,
+  prime = 0,
+  drag: Drag | null = null,
+  activeCopy: HTMLDivElement | null = null,
   playing = false,
   queued = false;
 let staticOnly = false;
 const { stop: putAway, underline } = pencil(main, reduce);
 const mobile = () => innerWidth <= 760;
-const dimensions = {};
+const cards = ["paper", "skills"] as const;
 const prepare = () => {
-  if (staticOnly || prepared || reduce.matches || playing || document.hidden) return;
+  if (staticOnly || dimensions || reduce.matches || playing || document.hidden) return;
   sheet ??= renderer(leaf, () => {
     staticOnly = true;
-    prepared = false;
+    dimensions = null;
     finish();
     sheet = null;
   });
@@ -146,10 +170,10 @@ const prepare = () => {
     "px;pointer-events:none";
   document.body.append(mock);
   try {
-    const f = mock.firstElementChild,
-      record = f.querySelector(".record"),
+    const f = select(".folder", mock),
+      record = select(".record", f),
       pages = [...record.querySelectorAll("section")];
-    const show = (i) => pages.forEach((n, j) => (n.hidden = j !== i));
+    const show = (i: number) => pages.forEach((n, j) => (n.hidden = j !== i));
     mock.className = "book";
     f.style.removeProperty("--height");
     show(0);
@@ -158,40 +182,49 @@ const prepare = () => {
       f.style.setProperty("--height", height + "px");
       folder.style.setProperty("--height", height + "px");
     } else folder.style.removeProperty("--height");
-    sheet.upload("projects", capture(pages[0], "sheet"));
+    const projects = capture(pages[0], "sheet");
+    if (!projects) return;
+    sheet.upload("projects", projects);
     if (pages.length > 1) {
       show(1);
       mock.classList.add("verso");
-      sheet.upload("campus", capture(pages[1], "sheet"));
-      sheet.upload("verso", capture(f.querySelector("aside"), "back"));
+      const campus = capture(pages[1], "sheet");
+      if (!campus) return;
+      sheet.upload("campus", campus);
+      const verso = capture(select("aside", f), "back");
+      if (!verso) return;
+      sheet.upload("verso", verso);
     }
     pages.forEach((n) => (n.hidden = false));
     mock.className = "resume-view";
     const cvTexture = capture(f, "cv");
+    if (!cvTexture) return;
     // The flying cards carry this ink until they make contact with the page.
     const profileEnd =
-      (rect(f.querySelector(".record")).top - rect(f).top) /
+      (rect(record).top - rect(f).top) /
       Math.min(innerHeight * 1.55, rect(f).height);
     sheet.upload("cv", cvTexture, profileEnd);
     const paper = rect(f);
-    dimensions.cv = {
-      dx: paper.left,
-      dy: paper.top,
-      w: paper.width,
-      h: Math.min(innerHeight * 1.55, paper.height),
+    const measured: Dimensions = {
+      cv: {
+        dx: paper.left,
+        dy: paper.top,
+        w: paper.width,
+        h: Math.min(innerHeight * 1.55, paper.height),
+      },
     };
-    for (const name of ["paper", "skills"]) {
+    for (const name of cards) {
       const el = f.querySelector("." + name);
       if (!el) continue;
       const r = rect(el);
-      dimensions[name] = { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+      measured[name] = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     }
     sheet.bind("projects", "projects", "cv");
     // Exercise the sampler before a real click, on a smaller patch
     // while the leaf is still invisible.
     sheet.render(0, 0, Math.min(450, innerWidth), 480, 0.4, true, 0.65);
 
-    prepared = true;
+    dimensions = measured;
   } finally {
     mock.remove();
   }
@@ -206,7 +239,7 @@ function replicate() {
   return holder;
 }
 function warm() {
-  if (reduce.matches || prepared || queued) return;
+  if (reduce.matches || dimensions || queued) return;
   queued = true;
   document.fonts.ready.then(() =>
     requestAnimationFrame(() => {
@@ -216,10 +249,10 @@ function warm() {
   );
 }
 warm();
-function canMove() {
-  if (reduce.matches) return false;
-  if (!prepared) prepare();
-  return prepared;
+function motion() {
+  if (reduce.matches) return null;
+  if (!dimensions) prepare();
+  return dimensions && sheet ? { dimensions, sheet } : null;
 }
 function finish() {
   putAway();
@@ -227,10 +260,10 @@ function finish() {
   playing = false;
   drag = null;
   sheet?.cancel();
-  if (copy) {
+  if (activeCopy) {
     document.body.append(leaf);
-    copy.remove();
-    copy = null;
+    activeCopy.remove();
+    activeCopy = null;
   }
   main.style.removeProperty("visibility");
   leaf.style.removeProperty("z-index");
@@ -238,11 +271,11 @@ function finish() {
   leaf.hidden = true;
   layout();
 }
-function run(duration, paint) {
+function run(duration: number, paint: (progress: number, time: number) => void) {
   cancelAnimationFrame(prime);
   playing = true;
-  let start;
-  function tick(time) {
+  let start: number | undefined;
+  function tick(time: number) {
     start ??= time;
     const t = Math.max(0, Math.min(1, (time - start) / duration));
     if (t >= 1) {
@@ -259,7 +292,7 @@ function run(duration, paint) {
   }
   prime = requestAnimationFrame(tick);
 }
-function startTurn() {
+function startTurn(sheet: Renderer) {
   const { x, y, width: w, height: h } = rect(mainSheet);
   sheet.bind("projects", "verso", "cv", () => {
     // Under the leaf, the inside cover is always left and campus is right.
@@ -269,65 +302,69 @@ function startTurn() {
     leaf.hidden = false;
   });
   playing = true;
-  return (q) => {
+  return (q: number) => {
     leaf.style.zIndex = q > 0.31 && q < 0.73 ? "8" : "5";
     sheet.render(x, y, w, Math.min(h, innerHeight * 1.55), q, false, Math.sin(PI * q));
   };
 }
 const PI = Math.PI;
-function easeTurn(t) {
+function easeTurn(t: number) {
   return 0.5 - 0.5 * Math.cos(PI * t);
 }
-function changeTab(next) {
+function changeTab(next: number) {
   if (next === page || !notebook) return;
   finish();
-  if (!canMove()) {
+  const active = motion();
+  if (!active) {
     page = next;
     layout();
     return;
   }
-  const pose = startTurn();
+  const pose = startTurn(active.sheet);
   page = next;
   run(1080, (t) => {
     const q = easeTurn(t);
     pose(next ? q : 1 - q);
   });
 }
-function transfer(toBook) {
+function transfer(toBook: boolean) {
   if (toBook === notebook) return;
   finish();
-  if (scrollY > 70 || !canMove()) {
+  const active = scrollY > 70 ? null : motion();
+  if (!active) {
     notebook = toBook;
     layout();
     return;
   }
+  const { dimensions, sheet } = active;
   const base = rect(main);
-  copy = replicate();
+  const copy = replicate();
+  activeCopy = copy;
   copy.style.cssText = "width:" + base.width + "px;left:" + base.x + "px;top:" + base.y + "px";
   copy.style.visibility = "hidden";
   document.body.append(copy);
   copy.append(leaf);
   const sheets = copy.querySelectorAll("section");
   sheets.forEach((s, i) => (s.hidden = i !== page));
-  const start = rect(copy.querySelector(".record"));
+  const start = rect(select(".record", copy));
   const cv = dimensions.cv,
     endX = base.left + cv.dx,
     endY = base.top + cv.dy;
   const duration = mobile() ? 1510 : 1800;
-  const tracks = [];
-  const animate = (el, keys) => {
+  const tracks: Animation[] = [];
+  const animate = (el: Element | null, keys: (Keyframe & { offset: number })[]) => {
     if (!el) return;
     const end = keys.at(-1);
-    if (end.offset < 1) keys.push({ ...end, offset: 1 });
+    if (end && end.offset < 1) keys.push({ ...end, offset: 1 });
     // Hand transforms to the document timeline. The mesh shares its
     // first frame with the stationery, including for the return journey.
     tracks.push(el.animate(keys, { duration, fill: "both", direction: toBook ? "reverse" : "normal" }));
   };
-  const part = (sel) => copy.querySelector(sel);
+  const part = (sel: string) => copy.querySelector(sel);
   if (page && !mobile()) {
     const reverse = document.createElement("div");
     reverse.className = "backing";
-    part("aside").prepend(reverse);
+    select("aside", copy).prepend(reverse);
     animate(reverse, [
       { offset: 0.09, transform: "none" },
       { offset: 0.38, transform: "perspective(1180px) translateX(-13%) rotateY(-18deg) rotate(-6deg)" },
@@ -349,7 +386,7 @@ function transfer(toBook) {
     { opacity: 1, offset: 0.22 },
     { opacity: 0, transform: "translateY(30px)", offset: 0.39 },
   ]);
-  copy.querySelectorAll(".cover i").forEach((board, i) => {
+  copy.querySelectorAll<HTMLElement>(".cover i").forEach((board, i) => {
     const sign = i ? 1 : -1;
     board.style.transformOrigin = i ? "left center" : "right center";
     animate(board, [
@@ -389,15 +426,15 @@ function transfer(toBook) {
       { offset: 0.175, transform: "translate(13px,-35px) rotate(-18deg) scale(1.18)", opacity: 1 },
       { offset: 0.28, transform: "translate(84px,-115px) rotate(-30deg)", opacity: 0 },
     ]);
-  for (const name of ["paper", "skills"]) {
+  for (const name of cards) {
     const el = part("." + name);
-    if (!el) continue;
+    const dest = dimensions[name];
+    if (!el || !dest) continue;
     const r = rect(el),
-      dest = dimensions[name],
       sticky = name === "skills";
     const dx = base.left + dest.x - r.left - r.width / 2,
       dy = base.top + dest.y - r.top - r.height / 2;
-    const move = (t, arc, angle, scale) =>
+    const move = (t: number, arc: number, angle: number, scale: number) =>
       "perspective(1100px) translate3d(" +
       dx * t +
       "px," +
@@ -474,17 +511,17 @@ if (turn) {
     pulled = false;
     if (e.button !== 0 || !e.isPrimary) return;
     finish();
-    if (!canMove()) return;
+    if (!motion()) return;
     turn.setPointerCapture(e.pointerId);
     drag = { x: e.clientX, at: e.timeStamp, dx: 0, t: 0, v: 0 };
   };
   turn.onpointermove = (e) => {
-    if (!drag || !turn.hasPointerCapture(e.pointerId)) return;
+    if (!drag || !sheet || !turn.hasPointerCapture(e.pointerId)) return;
     const dx = drag.x - e.clientX;
     if (!pulled && dx < 5) return;
     if (!pulled) {
       pulled = true;
-      drag.pose = startTurn();
+      drag.pose = startTurn(sheet);
     }
     const w = mainSheet.clientWidth;
     drag.v = (dx - drag.dx) / Math.max(8, e.timeStamp - drag.at) / w;
@@ -496,7 +533,7 @@ if (turn) {
       prime = requestAnimationFrame(() => {
         if (!drag) return;
         drag.scheduled = false;
-        drag.pose(page ? 1 - drag.t : drag.t);
+        drag.pose?.(page ? 1 - drag.t : drag.t);
       });
     }
   };
@@ -513,7 +550,7 @@ if (turn) {
 }
 select("#book").onclick = () => transfer(true);
 select("#resume").onclick = () => transfer(false);
-const shortcut = main.querySelector(".find-work");
+const shortcut = select(".find-work", main);
 shortcut.onclick = () => {
   finish();
   page = 0;
@@ -531,7 +568,7 @@ select("#print").onclick = () => {
 };
 window.addEventListener("resize", () => {
   finish();
-  prepared = false;
+  dimensions = null;
   warm();
 });
 window.addEventListener(

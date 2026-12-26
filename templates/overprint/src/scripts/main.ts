@@ -1,11 +1,13 @@
-const layouts = document.querySelectorAll("#work button");
+export {};
+
+const layouts = document.querySelectorAll<HTMLButtonElement>("#work button");
 const editions = document.querySelector("#editions");
-const jobs = [...editions.querySelectorAll("article")];
+const jobs = [...(editions?.querySelectorAll("article") ?? [])];
 const bar = document.querySelector("#work");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 for (const button of layouts) {
   button.addEventListener("click", () => {
-    if (button.getAttribute("aria-pressed") === "true") return;
+    if (!editions || !bar || button.getAttribute("aria-pressed") === "true") return;
     for (const job of jobs) for (const animation of job.getAnimations()) animation.cancel();
     const line = bar.getBoundingClientRect().bottom;
     const visible = jobs.find((job) => job.getBoundingClientRect().bottom > line + 12);
@@ -31,22 +33,24 @@ for (const button of layouts) {
   });
 }
 
-if (layouts.length) layouts[0].parentElement.hidden = false;
+const controls = layouts[0]?.parentElement;
+if (controls) controls.hidden = false;
 for (const job of jobs) {
   const detail = job.querySelector(".inset");
-  const main = job.querySelector(".bed a");
+  const main = job.querySelector<HTMLAnchorElement>(".bed a");
   if (!detail || !main) continue;
   const front = main.querySelector("img"),
     back = detail.querySelector("img");
   const caption = job.querySelector(".legend"),
     next = detail.querySelector("span");
+  if (!front || !back || !caption || !next) continue;
   const switcher = document.createElement("button");
   switcher.className = "inset";
   switcher.append(back, next);
-  function label() {
+  const label = () => {
     switcher.setAttribute("aria-label", "Show " + next.textContent + " as main artwork");
     main.setAttribute("aria-label", "Open " + caption.textContent);
-  }
+  };
   switcher.addEventListener("click", () => {
     [front.src, back.src] = [back.src, front.src];
     [front.alt, back.alt] = [back.alt, front.alt];
@@ -71,14 +75,14 @@ for (const job of jobs) {
   const place = () => {
     const focused = document.activeElement === switcher;
     if (mobile.matches) caption.after(switcher);
-    else job.querySelector(".originals").before(switcher);
+    else job.querySelector(".originals")?.before(switcher);
     if (focused) switcher.focus({ preventScroll: true });
   };
   if (mobile.matches) place();
   mobile.addEventListener("change", place);
 }
 // Sample the actual file once. Two rotated dot screens are multiplied over warm stock.
-function separate(img, canvas) {
+function separate(img: HTMLImageElement, canvas: HTMLCanvasElement): boolean {
   const scale = 144 / Math.max(img.naturalWidth, img.naturalHeight);
   const w = Math.max(1, Math.round(img.naturalWidth * scale)),
     h = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -87,7 +91,7 @@ function separate(img, canvas) {
   const c = canvas.getContext("2d");
   if (!c) return false;
   c.drawImage(img, 0, 0, w, h);
-  let pixels;
+  let pixels: ImageData["data"];
   try {
     pixels = c.getImageData(0, 0, w, h).data;
   } catch {
@@ -108,7 +112,7 @@ function separate(img, canvas) {
   }
   const a = Math.cos(0.28),
     b = Math.sin(0.28);
-  function coverage(x, y, amount) {
+  function coverage(x: number, y: number, amount: number) {
     const u = x * a - y * b,
       v = x * b + y * a;
     const dx = u - Math.round(u),
@@ -140,13 +144,15 @@ function separate(img, canvas) {
   c.putImageData(film, 0, 0);
   return true;
 }
-for (const plate of editions.querySelectorAll(".print")) {
-  const button = plate.querySelector(".pull"),
-    range = plate.querySelector("input"),
-    roller = plate.querySelector(".rail i");
-  const img = plate.querySelector(".bed img"),
+for (const plate of editions?.querySelectorAll(".print") ?? []) {
+  const press = plate.querySelector<HTMLElement>(".press");
+  if (!press) continue;
+  const button = press.querySelector<HTMLButtonElement>(".pull"),
+    range = press.querySelector("input"),
+    roller = plate.querySelector<HTMLElement>(".rail i");
+  const img = plate.querySelector<HTMLImageElement>(".bed img"),
     canvas = plate.querySelector("canvas");
-  if (!button) continue;
+  if (!button || !range || !roller || !img || !canvas) continue;
   let bedWidth = 0;
   new ResizeObserver(([entry]) => {
     bedWidth = entry.contentRect.width;
@@ -154,24 +160,23 @@ for (const plate of editions.querySelectorAll(".print")) {
   }).observe(img);
   let frame = 0,
     target = 0;
-  function enable() {
-    const press = plate.querySelector(".press");
-    press.hidden = false;
-    press.addEventListener("pointerenter", ready, { once: true });
-    press.addEventListener("focusin", ready, { once: true });
-  }
-  if (img.naturalWidth) enable();
-  else img.addEventListener("load", enable, { once: true });
-  function ready() {
+  const ready = () => {
     if (!canvas.hidden) return true;
     if (!separate(img, canvas)) {
-      plate.querySelector(".press").hidden = true;
+      press.hidden = true;
       return false;
     }
     canvas.hidden = false;
     return true;
-  }
-  function move(value) {
+  };
+  const enable = () => {
+    press.hidden = false;
+    press.addEventListener("pointerenter", ready, { once: true });
+    press.addEventListener("focusin", ready, { once: true });
+  };
+  if (img.naturalWidth) enable();
+  else img.addEventListener("load", enable, { once: true });
+  const move = (value: number) => {
     const v = Math.round(value);
     if (+range.value !== v) range.value = String(v);
     canvas.style.setProperty("--amount", value + "%");
@@ -182,7 +187,7 @@ for (const plate of editions.querySelectorAll(".print")) {
       button.textContent = undo ? "Original" : "Pull proof";
       button.setAttribute("aria-pressed", String(undo));
     }
-  }
+  };
   range.oninput = () => {
     cancelAnimationFrame(frame);
     target = +range.value;
@@ -199,7 +204,7 @@ for (const plate of editions.querySelectorAll(".print")) {
       move(end);
       return;
     }
-    function crank(t) {
+    function crank(t: number) {
       let q = Math.max(0, Math.min(1, (t - begin) / (350 + Math.abs(end - start) * 10)));
       move(start + (end - start) * q * q * (3 - 2 * q));
       if (q < 1) frame = requestAnimationFrame(crank);

@@ -1,28 +1,35 @@
 // A single independent study for the studio, separate from the project plates.
 // Pneumatic lift is only a viewing aid. Coordinates are in model units.
-export function pavilion(reduce) {
-  const holder = document.querySelector("#pavilion"),
+type Point = [x: number, y: number, z: number];
+type Finish = [top: string, side: string, front: string];
+
+export function pavilion(reduce: MediaQueryList) {
+  const holder = document.querySelector<HTMLDialogElement>("#pavilion");
+  if (!holder) return;
+  const atelier = holder.closest<HTMLElement>(".atelier"),
     canvas = holder.querySelector("canvas"),
-    ctx = canvas.getContext("2d");
+    angle = holder.querySelector("input"),
+    lift = holder.querySelector<HTMLButtonElement>(".lift"),
+    layers = holder.querySelector(".layers");
+  if (!atelier || !canvas || !angle || !lift || !layers) return;
+  const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  holder.closest(".atelier").hidden = false;
-  const angle = holder.querySelector("input"),
-    lift = holder.querySelector(".lift");
+  atelier.hidden = false;
   let tilt = 34,
     target = 0,
     split = 0,
     velocity = 0,
     drawId = 0,
     prev = 0;
-  const { cos, sin, min, max, PI } = Math;
-  const dots = [];
+  const { cos, sin, min, PI } = Math;
+  const dots: [...Point, color: string, radius: number][] = [];
   let seed = 41;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   };
   // Branch clusters are a stable cloud in model space, never screen noise.
-  const crowns = [
+  const crowns: [...Point, radius: number][] = [
     [0.27, 0.17, 1.69, 0.45],
     [-0.14, -0.15, 1.32, 0.52],
     [0.03, -0.28, 1.81, 0.34],
@@ -43,7 +50,7 @@ export function pavilion(reduce) {
       ]);
     }
   dots.sort((a, b) => a[2] - b[2]);
-  function draw() {
+  const draw = () => {
     const W = canvas.width,
       H = canvas.height,
       k = min(W / 8.9, H / (5.65 + split * 1.08));
@@ -51,13 +58,13 @@ export function pavilion(reduce) {
       ct = cos(t),
       st = sin(t),
       v = 0.425 + split * 0.065;
-    const X = (x, y) => x * ct - y * st,
-      Y = (x, y, z) => (x * st + y * ct) * v - z * 0.89;
+    const X = (x: number, y: number) => x * ct - y * st,
+      Y = (x: number, y: number, z: number) => (x * st + y * ct) * v - z * 0.89;
     ctx.resetTransform();
     ctx.clearRect(0, 0, W, H);
     ctx.translate(W / 2, H * 0.5 + (1.01 + split * 0.46) * k);
     ctx.scale(k, k);
-    function plane(points, fill, stroke = "#3b27192b", weight = 0.008) {
+    const plane = (points: Point[], fill: string, stroke = "#3b27192b", weight = 0.008) => {
       ctx.beginPath();
       for (const [x, y, z] of points) ctx.lineTo(X(x, y), Y(x, y, z));
       ctx.closePath();
@@ -66,8 +73,8 @@ export function pavilion(reduce) {
       ctx.strokeStyle = stroke;
       ctx.lineWidth = weight;
       ctx.stroke();
-    }
-    const top = (x, y, z, w, h, fill) =>
+    };
+    const top = (x: number, y: number, z: number, w: number, h: number, fill: string) =>
       plane(
         [
           [x, y, z],
@@ -77,15 +84,19 @@ export function pavilion(reduce) {
         ],
         fill,
       );
-    function segment(x, y, z, u, v, w, color, r = 0.012) {
+    const segment = (
+      x: number, y: number, z: number,
+      u: number, v: number, w: number,
+      color: string, r = 0.012,
+    ) => {
       ctx.strokeStyle = color;
       ctx.lineWidth = r;
       ctx.beginPath();
       ctx.moveTo(X(x, y), Y(x, y, z));
       ctx.lineTo(X(u, v), Y(u, v, w));
       ctx.stroke();
-    }
-    function box(x, y, z, w, h, d, p) {
+    };
+    function box(x: number, y: number, z: number, w: number, h: number, d: number, p: Finish) {
       const a = x + w,
         b = y + h,
         c = z + d;
@@ -109,10 +120,10 @@ export function pavilion(reduce) {
       );
       top(x, y, c, w, h, p[0]);
     }
-    const plaster = ["#fbf6e6", "#a19781", "#d8c9ae"],
-      cedar = ["#ecc795", "#825332", "#bc8251"],
-      iron = ["#756b57", "#433c30", "#574831"],
-      glass = ["#c2d7d7", "#5685886b", "#77959540"];
+    const plaster: Finish = ["#fbf6e6", "#a19781", "#d8c9ae"],
+      cedar: Finish = ["#ecc795", "#825332", "#bc8251"],
+      iron: Finish = ["#756b57", "#433c30", "#574831"],
+      glass: Finish = ["#c2d7d7", "#5685886b", "#77959540"];
     const shadow = ctx.createRadialGradient(0.3, 0.1, 0.05, 0.3, 0.1, 4.26);
     shadow.addColorStop(0, "#4630145e");
     shadow.addColorStop(0.69, "#835c2d32");
@@ -206,27 +217,28 @@ export function pavilion(reduce) {
       ctx.fillStyle = color;
       ctx.fillRect(X(tx + a, ty + b), Y(tx + a, ty + b, c), r * 1.8, r);
     }
-  }
-  function tick(now) {
+  };
+  const tick = (now: number) => {
     drawId = 0;
     if (!holder.open || document.hidden) return;
     const dt = prev ? min(35, now - prev) : 17;
     prev = now;
-    tilt += (+angle.value - tilt) * (1 - Math.exp(-dt / 85));
+    const requestedTilt = angle.valueAsNumber;
+    tilt += (requestedTilt - tilt) * (1 - Math.exp(-dt / 85));
     velocity = (velocity + (target - split) * 0.000175 * dt) * Math.exp(-dt / 63);
     split += velocity * dt;
     if (
       reduce.matches ||
-      (Math.abs(tilt - angle.value) < 0.04 &&
+      (Math.abs(tilt - requestedTilt) < 0.04 &&
         Math.abs(target - split) < 0.001 &&
         Math.abs(velocity) < 0.0001)
     ) {
-      tilt = +angle.value;
+      tilt = requestedTilt;
       split = target;
       velocity = 0;
     } else schedule();
     draw();
-  }
+  };
   function schedule() {
     if (!drawId) drawId = requestAnimationFrame(tick);
   }
@@ -249,13 +261,13 @@ export function pavilion(reduce) {
   });
   lift.onclick = () => {
     target = 1 - target;
-    holder.querySelector(".layers").textContent = target ? "Roof · Rafters · Room" : "Assembled";
+    layers.textContent = target ? "Roof · Rafters · Room" : "Assembled";
     lift.textContent = target ? "Set roof ↓" : "Lift roof ↑";
     lift.setAttribute("aria-pressed", String(!!target));
     schedule();
   };
   angle.oninput = schedule;
-  let origin, start;
+  let origin: number, start: number;
   canvas.onpointerdown = (e) => {
     canvas.setPointerCapture(e.pointerId);
     origin = e.clientX;
@@ -263,7 +275,7 @@ export function pavilion(reduce) {
   };
   canvas.onpointermove = (e) => {
     if (canvas.hasPointerCapture(e.pointerId)) {
-      angle.value = start + ((e.clientX - origin) * 150) / canvas.clientWidth;
+      angle.value = String(start + ((e.clientX - origin) * 150) / canvas.clientWidth);
       schedule();
     }
   };

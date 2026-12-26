@@ -6,6 +6,7 @@ const destination = (url?: string) =>
   url && URL.canParse(url.trim()) && /^https?:\/\/[^\s]+$/i.test(url.trim()) ? url.trim() : undefined;
 import PointCloud from "../components/PointCloud.astro";
 
+const experience: { position: string; description: string; dates: string }[] = profile.experience;
 const initials = profile.name
   .split(/\s+/)
   .map((part) => part[0])
@@ -22,7 +23,7 @@ const initials = profile.name
     </a>
     <nav>
       <a href="#builds">Builds</a>
-      {profile.experience.length > 0 && <a href="#history">Experience</a>}
+      {experience.length > 0 && <a href="#history">Experience</a>}
       <a href={"mailto:" + profile.email}>Contact ↗</a>
     </nav>
   </header>
@@ -110,10 +111,10 @@ const initials = profile.name
       </section>
       <PointCloud />
     </div>
-    {profile.experience.length > 0 && (
+    {experience.length > 0 && (
       <section id="history">
         <h2>Experience</h2>
-        {profile.experience.map((job) => (
+        {experience.map((job) => (
           <div>
             <p>
               <b>{job.position}</b>

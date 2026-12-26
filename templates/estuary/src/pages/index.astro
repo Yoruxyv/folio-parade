@@ -9,7 +9,17 @@ const initials = profile.name
   .map((part) => part[0])
   .join("");
 import { asset } from "../asset";
-const { illustration, fieldwork } = profile;
+type Fieldwork = {
+  title: string;
+  paragraphs?: string[];
+  image?: string;
+  alt?: string;
+  tideIllustration?: boolean;
+};
+const { illustration } = profile;
+function currentResearch(fieldwork: Fieldwork | null) {
+  return fieldwork?.title?.trim() ? fieldwork : null;
+}
 function link(url?: string) {
   const value = url?.trim();
   return value && /^https?:\/\/\S+$/i.test(value) && URL.canParse(value) ? value : undefined;
@@ -59,7 +69,7 @@ const records = papers.map((paper) => {
   return { paper, id, resources, citation };
 });
 const label = profile.researchLabel?.trim() || "Current research";
-const showField = Boolean(fieldwork?.title?.trim());
+const fieldwork = currentResearch(profile.fieldwork);
 ---
 
 <Page>
@@ -79,7 +89,7 @@ const showField = Boolean(fieldwork?.title?.trim());
     </div>
     <nav>
       <a href="#papers">Publications</a>
-      {showField && <a href="#field">Research</a>}
+      {fieldwork && <a href="#field">Research</a>}
       <a href={"mailto:" + profile.email}>Email ↗</a>
     </nav>
   </header>
@@ -178,7 +188,7 @@ const showField = Boolean(fieldwork?.title?.trim());
             </article>
           ))}
         </section>
-        {showField && (
+        {fieldwork && (
           <section id="field">
             {(profile.showTide || !fieldwork.tideIllustration) && asset(fieldwork.image) && (
               <img src={asset(fieldwork.image)} alt={fieldwork.alt} />
@@ -199,5 +209,5 @@ const showField = Boolean(fieldwork?.title?.trim());
   <footer>
     {profile.institution} <a href="#top">Back to top ↑</a>
   </footer>
-  <script src="../scripts/main.js"></script>
+  <script src="../scripts/main.ts"></script>
 </Page>

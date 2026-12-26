@@ -1,10 +1,21 @@
-import { createModel } from "./geometry.js";
-const find = (s) => document.querySelector(s);
-const canvas = find("canvas");
-const ctx = canvas.getContext("2d");
+import { createModel, type ModelView } from "./geometry";
+
+interface Drag {
+  stamp: number;
+  prev: number;
+  x: number;
+  y: number;
+  phase: number;
+  tilt: number;
+  moved: boolean;
+}
+
+const find = (selector: string) => document.querySelector<HTMLElement>(selector);
+const ctx = document.querySelector("canvas")?.getContext("2d");
 if (ctx) start(ctx);
 
-function start(ctx) {
+function start(ctx: CanvasRenderingContext2D) {
+  const canvas = ctx.canvas;
   let compact = innerWidth <= 780;
   let model = createModel(ctx, compact);
   const instrument = find("#instrument");
@@ -12,19 +23,35 @@ function start(ctx) {
     explore = find("#explore"),
     change = find("#change");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const records = [...document.querySelectorAll("#builds details")];
-  const buttons = [...document.querySelectorAll("#layers button")];
+  const records = [...document.querySelectorAll<HTMLDetailsElement>("#builds details")];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>("#layers button")];
   const sample = find("#sample"),
     interrupt = find("#interrupt"),
     trace = find("#trace");
-  find(".brand").dataset.short = find(".brand").textContent.trim();
+  const brand = find(".brand"),
+    source = find("h1"),
+    actions = find(".actions"),
+    nextButton = find("#next");
   const stage = find(".console"),
     identity = find(".identity"),
     story = find("#insight");
   const title = find("#project"),
     reading = find("#reading"),
     field = find("#field");
-  const view = {
+  const number = find("#number"),
+    year = find("#year"),
+    stack = find(".stack"),
+    references = find(".references");
+  const layers = find("#layers"),
+    mode = find("#mode"),
+    mark = find(".mark span:last-child");
+  // Keep the native project log usable if the interactive markup is incomplete.
+  if (!records.length || buttons.length !== 3 || !instrument || !spin || !explore || !change) return;
+  if (!sample || !interrupt || !trace || !brand || !source || !actions || !stage) return;
+  if (!identity || !story || !title || !reading || !field || !layers || !mode || !mark) return;
+  if (!number || !year || !stack || !references) return;
+  brand.dataset.short = brand.textContent.trim();
+  const view: ModelView = {
     phase: 0,
     tilt: 0.345,
     shape: 0,
@@ -45,7 +72,7 @@ function start(ctx) {
   let spinSpeed = 0;
   let previous = 0,
     frame = 0,
-    drag = null;
+    drag: Drag | null = null;
   let startShape = 0,
     startExplode = 0,
     elapsed = 0;
@@ -53,7 +80,7 @@ function start(ctx) {
   function draw() {
     model(view);
   }
-  const enter = (node, frames, ms, lag = 0) => {
+  const enter = (node: Element | null, frames: Keyframe[], ms: number, lag = 0) => {
     if (motion.matches || paused || !node) return;
     node.getAnimations().forEach((a) => a.cancel());
     node.animate(frames, {
@@ -77,7 +104,7 @@ function start(ctx) {
   function schedule() {
     if (!frame && visible && !paused && !document.hidden) frame = requestAnimationFrame(tick);
   }
-  function tick(now) {
+  const tick = (now: number) => {
     frame = 0;
     const dt = previous ? Math.min(52, now - previous) : 16.67;
     if (!visible || paused || document.hidden) return;
@@ -105,7 +132,7 @@ function start(ctx) {
     }
     draw();
     schedule();
-  }
+  };
   function transition() {
     startShape = view.shape;
     startExplode = view.explode;
@@ -113,14 +140,12 @@ function start(ctx) {
     if (paused) settle();
     else schedule();
   }
-  function playback() {
+  const playback = () => {
     spin.textContent = paused ? "Play" : "Pause";
     spin.hidden = false;
     if (paused) {
       stage.getAnimations({ subtree: true }).forEach((a) => a.cancel());
-      find(".brand")
-        .getAnimations()
-        .forEach((a) => a.cancel());
+      brand.getAnimations().forEach((a) => a.cancel());
       cancelAnimationFrame(frame);
       frame = 0;
       if (view.queue && !view.queue.stalled && view.queue.progress < 1)
@@ -132,7 +157,7 @@ function start(ctx) {
       elapsed = 1310;
       schedule();
     }
-  }
+  };
   spin.onclick = () => {
     paused = !paused;
     playback();
@@ -141,14 +166,15 @@ function start(ctx) {
     paused = motion.matches;
     playback();
   });
-  function layer(i, redraw = true) {
+  const layer = (i: number, redraw = true) => {
+    if (i !== 0 && i !== 1 && i !== 2) return;
+    const record = records[index];
+    const insight = record?.querySelectorAll("p")[i]?.cloneNode(true);
+    if (!(insight instanceof HTMLParagraphElement)) return;
     view.active = i;
     if (paused) view.lenses.forEach((_, k) => (view.lenses[k] = Number(k === i)));
-    const record = records[index];
-    const insight = record.querySelectorAll("p")[i].cloneNode(true);
     insight.querySelector("small")?.remove();
     buttons.forEach((btn, j) => btn.setAttribute("aria-pressed", String(i === j)));
-    const title = record.querySelector("h3").textContent.trim();
     field.textContent = "0" + (i + 1) + " / " + ["Brief", "Constraint", "Outcome"][i];
     enter(
       reading,
@@ -166,20 +192,19 @@ function start(ctx) {
       ],
       580,
     );
-    find("#reading").textContent = insight.textContent.trim();
+    reading.textContent = insight.textContent.trim();
     canvas.setAttribute(
       "aria-label",
-      title + ", three illustrative layers. Selected " + ["brief", "constraint", "outcome"][i] + ".",
+      title.textContent + ", three illustrative layers. Selected " + ["brief", "constraint", "outcome"][i] + ".",
     );
     if (redraw && paused) draw();
-  }
+  };
   // Carry the identity up into the masthead as the project takes its place.
   // The transient lettering is inert. The single HTML heading stays intact.
-  function liftName(y) {
+  const liftName = (y: number) => {
     if (paused || motion.matches || y < 0) return;
-    const source = find("h1"),
-      r = source.getBoundingClientRect(),
-      target = find(".brand").getBoundingClientRect();
+    const r = source.getBoundingClientRect(),
+      target = brand.getBoundingClientRect();
     const font = getComputedStyle(source);
     const ghost = document.createElement("div");
     ghost.className = "outgoing";
@@ -205,8 +230,8 @@ function start(ctx) {
       { duration: 485, easing: "cubic-bezier(.24,.68,.28,1)" },
     );
     flight.onfinish = flight.oncancel = () => ghost.remove();
-  }
-  function select(next) {
+  };
+  const select = (next: number) => {
     if (index === next) return;
     const opening = index < 0;
     index = next;
@@ -214,35 +239,33 @@ function start(ctx) {
     const record = records[index];
     exchange = !opening && open;
     if (opening) liftName(stage.getBoundingClientRect().top);
-    const nextButton = find("#next");
     if (nextButton) nextButton.hidden = !open;
-    const name = find("h1").textContent.trim();
-    const brand = find(".brand");
+    const name = source.textContent.trim();
     brand.textContent = open ? name : "" + brand.dataset.short;
     stage.classList.toggle("open", open);
     identity.hidden = open;
-    story.hidden = find("#layers").hidden = !open;
+    story.hidden = layers.hidden = !open;
     explore.innerHTML = open
       ? 'Reassemble <span aria-hidden="true">↙</span>'
       : 'Explore build <span aria-hidden="true">↗</span>';
     explore.setAttribute("aria-expanded", String(open));
     change.hidden = open;
     if (open) {
-      const projectTitle = record.querySelector("h3").textContent.trim();
+      const projectTitle = record.querySelector("h3")?.textContent.trim() ?? "";
       title.textContent = projectTitle;
       title.classList.toggle(
         "long",
         projectTitle.length > 15 || projectTitle.split(/\s+/).some((word) => word.length > 10),
       );
-      find("#number").textContent = "Build " + String(index + 1).padStart(2, "0");
-      find("#year").textContent = " / " + record.querySelector("summary span:last-child").textContent;
-      find(".stack").textContent = record.querySelector("summary span:nth-of-type(2)").textContent;
-      find(".references").replaceChildren(
+      number.textContent = "Build " + String(index + 1).padStart(2, "0");
+      year.textContent = " / " + (record.querySelector("summary span:last-child")?.textContent ?? "");
+      stack.textContent = record.querySelector("summary span:nth-of-type(2)")?.textContent ?? "";
+      references.replaceChildren(
         ...[...record.querySelectorAll("a:not(.inspect)")].map((a) => a.cloneNode(true)),
       );
     }
     if (opening) enter(story, [{ opacity: 0 }, { opacity: 1 }], 260, 125);
-    const incoming = open ? title : find("h1");
+    const incoming = open ? title : source;
     enter(
       incoming,
       [
@@ -253,7 +276,7 @@ function start(ctx) {
       opening ? 145 : 20,
     );
     enter(
-      open ? find(".stack") : find(".bio"),
+      open ? stack : find(".bio"),
       [
         { opacity: 0, transform: "translateY(17px)" },
         { opacity: 1, transform: "none" },
@@ -292,8 +315,8 @@ function start(ctx) {
         ),
       );
     }
-    find(".mark span:last-child").textContent = open ? "Tap a ring · drag to rotate" : "Drag to rotate";
-    find("#mode").textContent = open
+    mark.textContent = open ? "Tap a ring · drag to rotate" : "Drag to rotate";
+    mode.textContent = open
       ? "BUILD / " + String(index + 1).padStart(2, "0")
       : wave
         ? "02 / WAVE"
@@ -306,8 +329,8 @@ function start(ctx) {
       trace.textContent = "Sample queue · 3 acknowledged";
     }
     if (open) {
-      const seed = record.querySelector("summary").textContent.trim();
-      view.project = [...seed].reduce((v, ch) => (v * 31 + ch.codePointAt(0)) % 997, 0);
+      const seed = record.querySelector("summary")?.textContent.trim() ?? "";
+      view.project = [...seed].reduce((v, ch) => (v * 31 + (ch.codePointAt(0) ?? 0)) % 997, 0);
       layer(0, false);
     } else {
       canvas.setAttribute(
@@ -316,13 +339,13 @@ function start(ctx) {
       );
     }
     enter(
-      find(".actions"),
+      actions,
       [{ transform: "translateY(" + (open ? 33 : -33) + "px)" }, { transform: "none" }],
       780,
     );
     transition();
-  }
-  function openBuild(i, inspect = false) {
+  };
+  const openBuild = (i: number, inspect = false) => {
     const needsScroll = stage.getBoundingClientRect().top < -30 || (i >= 0 && compact && scrollY > 4);
     records.forEach((el, n) => {
       el.open = i === n;
@@ -333,11 +356,12 @@ function start(ctx) {
     if (inspect) title.focus({ preventScroll: true });
     if (inspect || needsScroll)
       stage.scrollIntoView({ block: "start", behavior: paused ? "instant" : "smooth" });
-  }
+  };
   // The native project log is a complete reading path. Opening a
   // disclosure must never move the reader or swap out the introduction.
   records.forEach((record, i) => {
-    const link = record.querySelector(".inspect");
+    const link = record.querySelector<HTMLAnchorElement>(".inspect");
+    if (!link) return;
     link.hidden = false;
     link.onclick = (event) => {
       event.preventDefault();
@@ -345,7 +369,7 @@ function start(ctx) {
     };
   });
   explore.onclick = () => openBuild(index < 0 ? 0 : -1);
-  if (find("#next")) find("#next").onclick = () => openBuild((index + 1) % records.length);
+  if (nextButton) nextButton.onclick = () => openBuild((index + 1) % records.length);
   buttons.forEach((button, i) => (button.onclick = () => layer(i)));
   interrupt.onclick = () => {
     const stalled = !view.queue?.stalled;
@@ -360,14 +384,14 @@ function start(ctx) {
   };
   change.onclick = () => {
     wave = !wave;
-    find("#mode").textContent = wave ? "02 / WAVE" : "01 / KNOT";
+    mode.textContent = wave ? "02 / WAVE" : "01 / KNOT";
     canvas.setAttribute(
       "aria-label",
       wave ? "Three ribbed arcs forming a wave" : "Three ribbed arcs forming a knot",
     );
     transition();
   };
-  document.querySelectorAll(".tilt button").forEach((b, i) => {
+  document.querySelectorAll<HTMLButtonElement>(".tilt button").forEach((b, i) => {
     b.onclick = () => {
       view.phase += i ? 0.53 : -0.53;
       draw();
@@ -384,6 +408,7 @@ function start(ctx) {
       y: e.clientY,
       phase: view.phase,
       tilt: view.tilt,
+      moved: false,
     };
   };
   canvas.onpointermove = (e) => {
@@ -408,7 +433,7 @@ function start(ctx) {
     if (part >= 0) layer(part);
   };
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && index >= 0 && !find("#builds").contains(e.target)) {
+    if (e.key === "Escape" && index >= 0 && e.target instanceof Node && !find("#builds")?.contains(e.target)) {
       openBuild(-1);
       explore.focus({ preventScroll: true });
     }
@@ -416,7 +441,7 @@ function start(ctx) {
   canvas.onlostpointercapture = () => (drag = null);
   new ResizeObserver(() => {
     if (!canvas.clientWidth || !canvas.clientHeight) return;
-    if (compact !== innerWidth <= 780) {
+    if (compact !== (innerWidth <= 780)) {
       compact = innerWidth <= 780;
       model = createModel(ctx, compact);
     }
@@ -441,6 +466,6 @@ function start(ctx) {
     schedule();
   });
   instrument.hidden = false;
-  find(".actions").hidden = false;
+  actions.hidden = false;
   playback();
 }

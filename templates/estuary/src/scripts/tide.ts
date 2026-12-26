@@ -1,21 +1,23 @@
 // A two-plate illustration. The detailed canopy and roots are drawn only once.
-export function illustrate(plate) {
+export function illustrate(plate: HTMLElement) {
   const canvas = plate.querySelector("canvas");
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas?.getContext("2d");
   if (!ctx) return;
   const land = document.createElement("canvas");
   land.width = 1200;
   land.height = 540;
-  let c = land.getContext("2d"),
-    seed = 813;
+  const background = land.getContext("2d");
+  if (!background) return;
+  let c: CanvasRenderingContext2D = background;
+  let seed = 813;
   const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  const leaf = (x, y, r, t, a, fill) => {
+  const leaf = (x: number, y: number, r: number, t: number, a: number, fill: string) => {
     c.beginPath();
     c.ellipse(x, y, r, t, a, 0, Math.PI * 2);
     c.fillStyle = fill;
     c.fill();
   };
-  const twig = (path, w, color) => {
+  const twig = (path: string, w: number, color: string) => {
     c.lineWidth = w;
     c.strokeStyle = color;
     c.stroke(new Path2D(path));
@@ -45,7 +47,7 @@ export function illustrate(plate) {
       y = 50 + Math.sin(i * 0.74) * 9 - rnd() * 7;
     twig(`M` + x + " " + y + "q4 -1 6 4q2 -6 7 -6", 1.2, "#224735");
   }
-  function tree(x, y, k) {
+  function tree(x: number, y: number, k: number) {
     c.save();
     c.translate(x, y);
     c.scale(k, Math.abs(k));
@@ -73,8 +75,8 @@ export function illustrate(plate) {
       twig(path, 1 + rnd() * 5, dark);
       if (i % 4 === 0) twig(path, 0.8, light);
     }
-    const crown = [];
-    function split(x, y, d, a, n) {
+    const crown: [number, number][] = [];
+    function split(x: number, y: number, d: number, a: number, n: number): void {
       let X = x + Math.sin(a) * d,
         Y = y - Math.cos(a) * d;
       let path =
@@ -125,7 +127,7 @@ export function illustrate(plate) {
   reflectedSun.addColorStop(0, "#ffea9000");
   reflectedSun.addColorStop(0.5, "#ffe59247");
   reflectedSun.addColorStop(1, "#ffea9000");
-  function draw(level, phase) {
+  function draw(level: number, phase: number) {
     const h = 211 - level * 0.92;
     c.drawImage(land, 0, 0, 600, 270);
     c.fillStyle = water;
