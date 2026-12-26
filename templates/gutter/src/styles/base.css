@@ -1,0 +1,109 @@
+@font-face {
+  font-family: Display;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/display.woff2") format("woff2");
+}
+@font-face {
+  font-family: Text;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/text.woff2") format("woff2");
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-block: 1rem;
+}
+body {
+  margin: 0;
+  font:
+    400 1rem/1.5 Text,
+    Arial,
+    sans-serif;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+}
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+h1,
+h2,
+h3,
+p,
+figure,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+img,
+video,
+svg {
+  display: block;
+  max-width: 100%;
+}
+img,
+video {
+  height: auto;
+}
+[hidden] {
+  display: none !important;
+}
+.skip {
+  position: fixed;
+  inset: 0 auto auto 8px;
+  background: #fff;
+  color: #111;
+  padding: 14px;
+  transform: translateY(-150%);
+  z-index: 100;
+}
+.skip:focus {
+  transform: none;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media print {
+  .skip,
+  button,
+  audio,
+  video {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #111;
+  }
+}

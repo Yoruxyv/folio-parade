@@ -1,0 +1,245 @@
+:root {
+  --night: #0c1623;
+  --bone: #fbedd2;
+  --ochre: #efb740;
+  --line: #485362;
+}
+body {
+  background: var(--night);
+  color: var(--bone);
+  max-width: 112rem;
+  margin: auto;
+  padding: 0 4vw;
+}
+a:hover,
+button:hover {
+  color: var(--ochre);
+}
+header,
+footer,
+nav,
+.tools div,
+figcaption {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  flex-wrap: wrap;
+}
+header,
+footer {
+  padding: 1.2rem 0;
+}
+header a,
+footer a {
+  margin-left: auto;
+}
+header span,
+footer,
+figcaption,
+details {
+  color: #c5cbd2;
+}
+h1 {
+  font: 400 clamp(1.6rem, 2.4vw, 3.5rem)/1.16 Display;
+  letter-spacing: -0.045em;
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(10.8rem, 14vw) 1fr;
+  align-items: start;
+  gap: 2vw;
+  padding: 2.5vh 0;
+}
+.rail {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100svh - 2rem);
+  overflow-y: auto;
+}
+.rail p {
+  font-size: 1rem;
+  color: var(--ochre);
+}
+.folio {
+  margin: 1.2rem 0;
+}
+.folio b {
+  display: block;
+  font: 400 clamp(3rem, 6vw, 6.5rem)/1.2 Display;
+  letter-spacing: -0.05em;
+}
+small {
+  font-size: 0.9rem;
+}
+nav {
+  gap: 0.5rem;
+}
+nav a {
+  padding: 0.55rem 0.65rem;
+  min-width: 2.6rem;
+  text-align: center;
+  text-decoration: none;
+  border: 1px solid var(--line);
+}
+nav [aria-current="page"] {
+  color: var(--night);
+  background: var(--ochre);
+  border-color: var(--ochre);
+  outline-color: var(--bone);
+}
+.tools {
+  margin-top: 1.25rem;
+}
+.tools a,
+.tools button {
+  padding: 0.6rem 0;
+  font-weight: 600;
+}
+.tools button {
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+  text-align: left;
+}
+.book {
+  display: grid;
+  justify-content: center;
+  gap: 2.8rem;
+  min-width: 0;
+}
+figure {
+  width: min(48rem, 66vw);
+  max-width: 100%;
+}
+figure img {
+  width: 100%;
+  background: var(--bone);
+  object-fit: contain;
+}
+.facing {
+  display: flex;
+  gap: min(1.1vw, 0.95rem);
+  align-items: start;
+}
+.reverse .facing {
+  flex-direction: row-reverse;
+}
+.facing figure {
+  width: min(50%, 50svh);
+  min-width: 0;
+}
+.facing .spread {
+  width: min(100%, 100svh);
+}
+.absent {
+  padding: 2rem;
+  background: var(--bone);
+  color: var(--night);
+}
+figcaption {
+  font-size: 0.88rem;
+  justify-content: space-between;
+  margin: 0.6rem 0;
+  gap: 0.6rem;
+}
+.return {
+  display: none;
+}
+summary {
+  padding: 0.45rem 0;
+}
+details p {
+  line-height: 1.7;
+  white-space: pre-line;
+}
+footer {
+  font-size: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+body > nav {
+  padding-bottom: 2rem;
+}
+@media (max-width: 849px) {
+  body {
+    padding: 0 3vw;
+  }
+  header,
+  footer {
+    gap: 0.5rem;
+  }
+  header p {
+    order: 3;
+    width: 100%;
+    font-size: 0.9rem;
+  }
+  main {
+    display: block;
+    padding: 0.8rem 0;
+  }
+  .rail {
+    position: static;
+    max-height: none;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding-bottom: 1rem;
+  }
+  .folio {
+    margin: 0 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .folio b {
+    font-size: 1.55rem;
+  }
+  .rail nav {
+    width: 100%;
+    gap: 0.43rem;
+  }
+  .rail nav a {
+    font-size: 0.93rem;
+    min-width: 2.48rem;
+    padding: 0.56rem 0.49rem;
+  }
+  .tools {
+    display: none;
+  }
+  .return {
+    display: inline;
+  }
+  .book {
+    display: block;
+  }
+  figure {
+    width: 100%;
+    margin-bottom: 2rem;
+  }
+  footer a {
+    margin-left: 0;
+  }
+}
+@media print {
+  .rail,
+  figcaption a,
+  .return {
+    display: none;
+  }
+  body {
+    background: white;
+    color: black;
+  }
+  .book,
+  .facing,
+  main {
+    display: block;
+  }
+  figure[hidden],
+  figure {
+    display: block !important;
+    break-after: page;
+  }
+}

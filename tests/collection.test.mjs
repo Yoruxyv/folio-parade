@@ -5,6 +5,7 @@ import { projects } from "../templates/bitfield/src/data/projects.ts";
 import { test, before, after } from "node:test";
 import { chromium } from "playwright";
 import { unzipSync } from "fflate";
+import { registerTwenty } from "./twenty.mjs";
 import { registerFlagships } from "./flagships.mjs";
 import { serve } from "../showcase/preview.mjs";
 
@@ -905,6 +906,13 @@ test("Every static portfolio has real work and destinations with scripting disab
   t.after(() => p.close());
   p.setDefaultTimeout(3000);
   const checks = {
+    "load-in": { "nav a": 2, ".links a": 2 },
+    switchback: { "article .entry": 3, ".pin": 3 },
+    selvedge: { ".features a": 3, "article": 3 },
+    footfall: { "article": 2, ".source a": 2 },
+    dailies: { "article": 2, "header a": 2 },
+    "witness-mark": { ".row": 2, "figure": 2 },
+    gutter: { "figure": 6, "summary": 6 },
     "half-past": { ".dish": 7, "#visit": 1, ".service a": 2 },
     counterform: { "[data-proof]": 3, "#license": 1 },
     trestle: { "svg#plan": 1, ".finish": 2, ".summary": 1 },
@@ -1103,3 +1111,5 @@ test("the sitemap excludes preview tools and hosted demonstration copies", () =>
 });
 
 registerFlagships(visit, checkPage, () => browser.newPage({ baseURL: server.origin }));
+
+registerTwenty(visit, checkPage);

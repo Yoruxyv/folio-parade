@@ -17,9 +17,11 @@ The WebP files in the first ten starters below were generated with OpenAI image 
 | [Second Edition](../templates/second-edition/public/assets) | `harbour.webp`, `pass.webp` | `dm-sans-OFL.txt`, `lora-OFL.txt`, `playfair-display-OFL.txt` |
 | [Sill](../templates/sill/public/assets) | `court.webp`, `harbor.webp`, `hut.webp`, `reading.webp` | `cormorant-garamond-OFL.txt`, `jost-OFL.txt` |
 
-The [responsive previews](../showcase/public/previews) come from twenty-six browser captures of this collection. Phone captures use a 390 × 844 CSS viewport at 3× density. Desktop captures use 1440 × 900 at 2×. The gallery serves AVIF with WebP and JPEG fallbacks. The skate, notebook, model, drawing and print interactions are implemented in the starter source. Noctilume’s [three light studies](../templates/noctilume/public/assets/light-study.html) are original canvas code. No marketplace artwork or third-party animation library is required.
+The [responsive previews](../showcase/public/previews) come from forty browser captures of this collection. Phone captures use a 390 × 844 CSS viewport at 3× density. Desktop captures use 1440 × 900 at 2×. The gallery serves AVIF with WebP and JPEG fallbacks. The skate, notebook, model, drawing and print interactions are implemented in the starter source. Noctilume’s [three light studies](../templates/noctilume/public/assets/light-study.html) are original canvas code. No marketplace artwork or third-party animation library is required.
 
 See [the three additional starters](flagship-assets.md) for the CC0 photographs and wood texture, original renders, local font files, credits and replacement guidance.
+
+The [media register for the other seven](studio-assets.md) documents the remaining artwork, garments, sound, film and type.
 
 ## Fonts
 

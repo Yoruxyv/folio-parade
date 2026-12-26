@@ -1,0 +1,15 @@
+---
+import Site from "../components/Site.astro";
+import { sequences, type Sequence } from "../data/sequences";
+export function getStaticPaths() {
+  return sequences.map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+interface Props {
+  item: Sequence;
+}
+---
+
+<Site item={Astro.props.item} />

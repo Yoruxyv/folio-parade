@@ -2,9 +2,9 @@
 
 # Folio Parade · Free Astro website templates
 
-**Thirteen free Astro websites for creatives, professionals and independent businesses.** Pick a template, download its source and edit two data files. Each builds to a static site with local fonts. No account required.
+**Twenty free Astro websites for creatives, professionals and independent businesses.** Pick a template, download its source and edit two data files. Each builds to a static site with local fonts. No account required.
 
-[**Try all thirteen**](https://templates.yoruxyv.dev/) · [Run one locally](#run-one-template) · [Every layout](#desktop-and-phone) · [License](#license-and-example-content)
+[**Try all twenty**](https://templates.yoruxyv.dev/) · [Run one locally](#run-one-template) · [Every layout](#desktop-and-phone) · [License](#license-and-example-content)
 
 ## Which template should I choose?
 
@@ -21,10 +21,17 @@
 | Essays to read from start to finish | [Second Edition](https://templates.yoruxyv.dev/portfolios/second-edition/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/second-edition.zip) |
 | Papers to find, cite and share | [Estuary](https://templates.yoruxyv.dev/portfolios/estuary/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/estuary.zip) |
 | Live type proofs | [Counterform](https://templates.yoruxyv.dev/portfolios/counterform/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/counterform.zip) |
+| A level that changed after playtesting | [Switchback](https://templates.yoruxyv.dev/portfolios/switchback/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/switchback.zip) |
+| Sound effects that change with the game | [Footfall](https://templates.yoruxyv.dev/portfolios/footfall/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/footfall.zip) |
+| A reel with individual shot credits | [Dailies](https://templates.yoruxyv.dev/portfolios/dailies/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/dailies.zip) |
+| A hardware test and a design revision | [Witness Mark](https://templates.yoruxyv.dev/portfolios/witness-mark/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/witness-mark.zip) |
+| Garments to inspect inside and out | [Selvedge](https://templates.yoruxyv.dev/portfolios/selvedge/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/selvedge.zip) |
 | Menus by service | [Half Past](https://templates.yoruxyv.dev/portfolios/half-past/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/half-past.zip) |
+| A comic or manga sequence | [Gutter](https://templates.yoruxyv.dev/portfolios/gutter/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/gutter.zip) |
 | Furniture & fit | [Trestle](https://templates.yoruxyv.dev/portfolios/trestle/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/trestle.zip) |
+| A band to book in different lineups | [Load-in](https://templates.yoruxyv.dev/portfolios/load-in/) | [↓ ZIP](https://templates.yoruxyv.dev/downloads/load-in.zip) |
 
-Catalogue numbers are permanent. The available entries continue with 11, 17 and 19. Each of these three starters includes `npm run check` for strict Astro and TypeScript diagnostics.
+Entries 01 through 20 form the complete catalogue in this checkout. Each starter from 11 through 20 includes `npm run check` for strict Astro and TypeScript diagnostics.
 
 <a href="https://templates.yoruxyv.dev/templates/looseleaf/"><img src="docs/motion/looseleaf.webp" width="49%" alt="Looseleaf opens the notebook into a printable résumé"></a>
 <a href="https://templates.yoruxyv.dev/templates/jam-parade/"><img src="docs/motion/jam-parade.webp" width="49%" alt="Pippa skates across the Jam Parade print rack as the selection changes"></a>
@@ -170,6 +177,51 @@ Set a visitor’s word on a street sign, menu and receipt. Try a different weigh
 
 [**Live preview**](https://templates.yoruxyv.dev/templates/counterform/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/counterform.zip) · [Editing guide](templates/counterform) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/counterform/)
 
+### Switchback · Level design
+
+Follow a route through a playable space. Compare the blockout with its revision and see what testers missed. A level objective, your role, an observation and a design change.
+
+<a href="https://templates.yoruxyv.dev/templates/switchback/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/switchback-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/switchback-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/switchback-1792.avif"><img src="showcase/public/previews/switchback.jpg" loading="lazy" width="76%" alt="Switchback desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/switchback-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/switchback-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/switchback-mobile-780.avif"><img src="showcase/public/previews/switchback-mobile.webp" loading="lazy" width="22%" alt="Switchback on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/switchback/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/switchback.zip) · [Editing guide](templates/switchback) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/switchback/)
+
+### Footfall · Game audio
+
+Listen to one game action on different surfaces and read what triggers each sound. A cleared short clip, a listening note and the event that triggers it.
+
+<a href="https://templates.yoruxyv.dev/templates/footfall/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/footfall-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/footfall-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/footfall-1792.avif"><img src="showcase/public/previews/footfall.jpg" loading="lazy" width="76%" alt="Footfall desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/footfall-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/footfall-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/footfall-mobile-780.avif"><img src="showcase/public/previews/footfall-mobile.webp" loading="lazy" width="22%" alt="Footfall on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/footfall/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/footfall.zip) · [Editing guide](templates/footfall) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/footfall/)
+
+### Dailies · Visual effects
+
+Scrub a reel and see who made each shot. Give reviewers a printable breakdown with plates, tasks and collaborators. A cleared reel or still, your role and a shot credit.
+
+<a href="https://templates.yoruxyv.dev/templates/dailies/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/dailies-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/dailies-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/dailies-1792.avif"><img src="showcase/public/previews/dailies.jpg" loading="lazy" width="76%" alt="Dailies desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/dailies-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/dailies-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/dailies-mobile-780.avif"><img src="showcase/public/previews/dailies-mobile.webp" loading="lazy" width="22%" alt="Dailies on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/dailies/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/dailies.zip) · [Editing guide](templates/dailies) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/dailies/)
+
+### Witness Mark · Prototyping
+
+Follow a part from first trial to retest. Compare compatible readings and see the test method, design change and remaining doubt. One part, test question, observed outcome and next action.
+
+<a href="https://templates.yoruxyv.dev/templates/witness-mark/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/witness-mark-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/witness-mark-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/witness-mark-1792.avif"><img src="showcase/public/previews/witness-mark.jpg" loading="lazy" width="76%" alt="Witness Mark desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/witness-mark-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/witness-mark-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/witness-mark-mobile-780.avif"><img src="showcase/public/previews/witness-mark-mobile.webp" loading="lazy" width="22%" alt="Witness Mark on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/witness-mark/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/witness-mark.zip) · [Editing guide](templates/witness-mark) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/witness-mark/)
+
+### Selvedge · Garments & construction
+
+Study a garment at full length, then follow a seam into a construction note, detail photograph or technical flat. One look or drawing with a material, role and a feature worth explaining.
+
+<a href="https://templates.yoruxyv.dev/templates/selvedge/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/selvedge-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/selvedge-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/selvedge-1792.avif"><img src="showcase/public/previews/selvedge.jpg" loading="lazy" width="76%" alt="Selvedge desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/selvedge-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/selvedge-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/selvedge-mobile-780.avif"><img src="showcase/public/previews/selvedge-mobile.webp" loading="lazy" width="22%" alt="Selvedge on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/selvedge/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/selvedge.zip) · [Editing guide](templates/selvedge) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/selvedge/)
+
 ### Half Past · Cafés & restaurants
 
 Turn a morning bakery into an evening kitchen. Each branch has its own menu, hours, prices and printable page. A location, opening hours, currency and one menu. Food photography is optional.
@@ -179,6 +231,15 @@ Turn a morning bakery into an evening kitchen. Each branch has its own menu, hou
 
 [**Live preview**](https://templates.yoruxyv.dev/templates/half-past/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/half-past.zip) · [Editing guide](templates/half-past) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/half-past/)
 
+### Gutter · Comics
+
+Read sequential pages in the intended order. Move between facing pages and a continuous strip, with a transcript for each folio. A titled sequence, page images and transcripts in story order.
+
+<a href="https://templates.yoruxyv.dev/templates/gutter/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/gutter-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/gutter-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/gutter-1792.avif"><img src="showcase/public/previews/gutter.jpg" loading="lazy" width="76%" alt="Gutter desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/gutter-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/gutter-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/gutter-mobile-780.avif"><img src="showcase/public/previews/gutter-mobile.webp" loading="lazy" width="22%" alt="Gutter on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/gutter/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/gutter.zip) · [Editing guide](templates/gutter) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/gutter/)
+
 ### Trestle · Furniture & objects
 
 Compare a table’s closed and extended footprint on one scale. Carry the chosen size, material and finish into an enquiry. One piece, its material, verified dimensions and one named finish.
@@ -187,6 +248,15 @@ Compare a table’s closed and extended footprint on one scale. Carry the chosen
 <a href="https://templates.yoruxyv.dev/previews/trestle-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/trestle-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/trestle-mobile-780.avif"><img src="showcase/public/previews/trestle-mobile.webp" loading="lazy" width="22%" alt="Trestle on a phone"></picture></a>
 
 [**Live preview**](https://templates.yoruxyv.dev/templates/trestle/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/trestle.zip) · [Editing guide](templates/trestle) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/trestle/)
+
+### Load-in · Concerts & bookings
+
+Hear the lineup you want to book. Compare set lengths, check stage needs and send the right advance sheet to a venue. An act, one bookable format, a contact and stage requirements.
+
+<a href="https://templates.yoruxyv.dev/templates/load-in/"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/load-in-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="showcase/public/previews/load-in-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/load-in-1792.avif"><img src="showcase/public/previews/load-in.jpg" loading="lazy" width="76%" alt="Load-in desktop layout"></picture></a>
+<a href="https://templates.yoruxyv.dev/previews/load-in-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="showcase/public/previews/load-in-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="showcase/public/previews/load-in-mobile-780.avif"><img src="showcase/public/previews/load-in-mobile.webp" loading="lazy" width="22%" alt="Load-in on a phone"></picture></a>
+
+[**Live preview**](https://templates.yoruxyv.dev/templates/load-in/) · [Download ZIP ↓](https://templates.yoruxyv.dev/downloads/load-in.zip) · [Editing guide](templates/load-in) · [Compare alternatives](https://templates.yoruxyv.dev/portfolios/load-in/)
 
 If you’d like to come back when your next project is ready, star the repository.
 

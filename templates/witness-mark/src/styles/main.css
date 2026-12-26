@@ -1,0 +1,269 @@
+:root {
+  --blue: #1039c5;
+  --ink: #131b25;
+  --line: #bdc5cf;
+}
+body {
+  max-width: 116rem;
+  padding: 0 4.3vw;
+  margin: auto;
+  color: var(--ink);
+  background: #f9faf9;
+  font-variant-numeric: tabular-nums;
+}
+header,
+.mast,
+header b,
+.scale p,
+figcaption,
+nav {
+  display: flex;
+  gap: 1.2rem;
+  align-items: center;
+}
+header {
+  padding: 1.35rem 0;
+  border-bottom: 2px solid var(--ink);
+}
+header b {
+  font: 700 1.37rem Display;
+  gap: 0.6rem;
+  letter-spacing: -0.05em;
+}
+header i {
+  width: 1.3rem;
+  height: 1.3rem;
+  background: var(--blue);
+  clip-path: polygon(
+    0 36%,
+    36% 36%,
+    36% 0,
+    64% 0,
+    64% 36%,
+    100% 36%,
+    100% 64%,
+    64% 64%,
+    64% 100%,
+    36% 100%,
+    36% 64%,
+    0 64%
+  );
+}
+header a,
+.mast strong {
+  margin-left: auto;
+}
+.mast {
+  margin: 2rem 0;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+h1 {
+  font: 600 clamp(2.35rem, 5vw, 6rem)/1 Display;
+  letter-spacing: -0.063em;
+}
+a,
+.current,
+summary {
+  color: var(--blue);
+}
+.mast strong,
+h2,
+figcaption {
+  font: 600 0.85rem/1.35 Display;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+strong {
+  color: #93351c;
+}
+.bench {
+  display: grid;
+  grid-template-columns: 41% 54%;
+  justify-content: space-between;
+}
+.question {
+  font: 500 clamp(1.35rem, 2.14vw, 2.8rem)/1.2 Display;
+  max-width: 30ch;
+  letter-spacing: -0.035em;
+  margin-bottom: 1.4rem;
+}
+.row {
+  display: grid;
+  grid-template-columns: 43% 55%;
+  justify-content: space-between;
+  gap: 0.55rem 0;
+  border-top: 1px solid var(--line);
+  padding: 0.8rem 0;
+  font-size: 0.9rem;
+}
+.row a,
+nav a {
+  font-size: 1.06rem;
+  display: inline-block;
+  padding: 0.36rem 0;
+  font-weight: 650;
+}
+[aria-current="true"]:before {
+  content: "";
+  display: inline-block;
+  background: #b63512;
+  width: 0.62rem;
+  height: 0.62rem;
+  margin-right: 0.4rem;
+}
+.value {
+  font: 550 clamp(2.6rem, 5.7vw, 7rem)/1.1 Display;
+  letter-spacing: -0.07em;
+  text-align: right;
+  align-self: center;
+}
+.value small {
+  font-size: 0.38em;
+  letter-spacing: -0.04em;
+}
+.row > p:last-child {
+  grid-column: 1/-1;
+  font-size: 1rem;
+}
+.rule {
+  position: relative;
+  border-bottom: 1px solid;
+  margin: 1.5rem 0 0.75rem;
+}
+.rule svg {
+  height: 1.2rem;
+  width: 100%;
+}
+.rule i {
+  position: absolute;
+  top: -0.53rem;
+  bottom: -0.28rem;
+  width: 3px;
+  background: #be3516;
+  transform: translateX(-50%);
+  transition: left 0.18s ease-out;
+}
+.scale p,
+figcaption {
+  justify-content: space-between;
+  font-size: 0.86rem;
+}
+figure {
+  margin-bottom: 0.75rem;
+}
+figure img {
+  width: 100%;
+  aspect-ratio: 1450/1044;
+  object-fit: contain;
+  background: #edf0f4;
+}
+figcaption {
+  padding: 0.87rem 0;
+  color: #394553;
+}
+.empty {
+  padding: 3vw;
+  background: repeating-linear-gradient(0deg, #e6ebee 0 1px, #f2f6f8 1px 25px);
+  min-height: 20rem;
+}
+.empty h2 {
+  text-transform: none;
+  font: 550 clamp(2rem, 5vw, 5rem)/1 Display;
+  letter-spacing: -0.052em;
+  color: var(--blue);
+  margin-bottom: 1rem;
+}
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+  margin-top: 1.7rem;
+  border-top: 2px solid var(--ink);
+  padding: 1.5rem 0;
+}
+.notes > div {
+  flex: 1 1 13rem;
+}
+.notes h2 {
+  color: var(--blue);
+  margin-bottom: 0.6rem;
+}
+details,
+footer,
+nav {
+  border-top: 1px solid var(--line);
+  padding: 1.1rem 0;
+}
+summary {
+  font-weight: 600;
+  min-height: 2rem;
+}
+details p {
+  margin: 1rem 0;
+  max-width: 72ch;
+}
+nav {
+  flex-wrap: wrap;
+}
+@media (max-width: 900px) {
+  .bench {
+    grid-template-columns: 1fr;
+    gap: 1.7rem;
+  }
+  header,
+  .mast {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  header span {
+    order: 3;
+    width: 100%;
+  }
+  .mast > * {
+    width: 100%;
+  }
+  .mast {
+    margin: 1.5rem 0;
+  }
+  .value {
+    font-size: clamp(2.6rem, 10vw, 4.2rem);
+  }
+  .row {
+    font-size: 0.83rem;
+  }
+  .scale p,
+  figcaption {
+    font-size: 0.76rem;
+    gap: 0.4rem;
+  }
+  .empty {
+    min-height: 12rem;
+    padding: 1.25rem;
+  }
+  .notes {
+    margin-top: 0.5rem;
+  }
+  .row a {
+    font-size: 0.96rem;
+  }
+}
+@media print {
+  figure[hidden],
+  details > p {
+    display: block !important;
+  }
+  figure {
+    break-inside: avoid;
+  }
+  .bench {
+    display: block;
+  }
+  figure img {
+    max-width: 24rem;
+  }
+}
+
+.row {
+  scroll-margin-top: 65svh;
+}

@@ -1,0 +1,128 @@
+---
+import { profile } from "../data/profile";
+import "../styles/base.css";
+import "../styles/main.css";
+import { cues, type Cue } from "../data/cues";
+import { asset, page, contact } from "../site";
+interface Props {
+  item: Cue;
+}
+const { item } = Astro.props;
+const title = item.action;
+const initial = item.variants[0]!;
+const num = (n: number) => String(n + 1).padStart(2, "0");
+---
+
+<!doctype html>
+<html lang={profile.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · {profile.name}</title>
+    <meta name="description" content={profile.bio + " · " + title} />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <a class="skip" href="#work">
+      Skip to content
+    </a>
+
+    <header>
+      <b>
+        <i aria-hidden="true"></i>
+        {profile.name}
+      </b>
+      <span>{profile.bio}</span>
+      <a href={contact(title)}>Contact ↗</a>
+    </header>
+    <main id="work">
+      <section>
+        <small>Action {num(cues.indexOf(item))}</small>
+        <h1 class:list={{ long: title.length > 5 }}>
+          {title}
+          <em>.</em>
+        </h1>
+        <p>{item.role}</p>
+        {cues.length > 1 && (
+          <nav aria-label="Actions">
+            {cues.map((c, i) => (
+              <a
+                href={page(c.slug)}
+                aria-current={c === item ? "page" : undefined}
+              >
+                {num(i)} &nbsp; {c.action}
+              </a>
+            ))}
+          </nav>
+        )}
+      </section>
+      <div class="stage">
+        <div class="texture">
+          {item.variants.map(
+            (v) =>
+              asset(v.image) && (
+                <img
+                  src={asset(v.image)}
+                  alt=""
+                  width="1200"
+                  height="400"
+                  loading={v === initial ? "eager" : "lazy"}
+                  hidden={v !== initial}
+                  data-material={v.slug}
+                />
+              ),
+          )}
+        </div>
+        <div class="head">
+          <small>Listening notes</small>
+          <span role="status"></span>
+        </div>
+        {item.variants.map((v, i) => (
+          <article
+            id={"take-" + v.slug}
+            data-id={v.slug}
+            data-active={v === initial ? "yes" : "no"}
+          >
+            <div class="line">
+              <span>{num(i)}</span>
+              <h2>
+                <a href={"#take-" + v.slug}>{v.label}</a>
+              </h2>
+              {asset(v.file) && (
+                <button type="button" hidden aria-label={"Play " + v.label}>
+                  Play
+                </button>
+              )}
+            </div>
+            <div class="notes">
+              <p>{v.description}</p>
+              <p>
+                <strong>Event</strong> {v.rule}
+              </p>
+            </div>
+            <div class="source">
+              {v.credit}
+              {asset(v.file) && <a href={asset(v.file)}>Audio file ↗</a>}
+            </div>
+          </article>
+        ))}
+        {item.variants.some((v) => asset(v.file)) && (
+          <audio
+            controls
+            preload="none"
+            hidden
+            aria-label="Selected take"
+          ></audio>
+        )}
+      </div>
+    </main>
+    <footer>
+      <a href={contact(title)}>{profile.email}</a>
+      {profile.demo && <span>Example cues · simulated game events</span>}
+    </footer>
+
+    <script>
+      import "../scripts/listen";
+    </script>
+  </body>
+</html>
