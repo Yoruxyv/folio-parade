@@ -22,7 +22,7 @@ after(async () => {
   await server?.close();
 });
 
-async function visit(t, path, width = 1280, reducedMotion = "reduce") {
+async function visit(t, path, width = 1280, reducedMotion = "reduce", initScript) {
   const page = await browser.newPage({ viewport: { width, height: 850 }, reducedMotion });
   page.setDefaultTimeout(6000);
   const errors = [];
@@ -37,6 +37,7 @@ async function visit(t, path, width = 1280, reducedMotion = "reduce") {
     await page.close();
     assert.deepEqual(errors, []);
   });
+  if (initScript) await page.addInitScript(initScript);
   await page.goto(server.origin + path);
   return page;
 }
@@ -496,9 +497,8 @@ test("Looseleaf can be printed or interrupted mid-release without losing either 
 });
 
 test("Looseleaf transfers the returned pixel buffer back to its inline worker", async (t) => {
-  const page = await visit(t, "/demos/looseleaf/");
-  // Start in reduced motion so the worker cannot warm up before the probe is installed.
-  await page.evaluate(() => {
+  // Install the probe before warm-up. Changing motion preferences cancels a live turn.
+  const page = await visit(t, "/demos/looseleaf/", 1280, "no-preference", () => {
     const returned = new WeakSet();
     window.Worker = class extends Worker {
       constructor(...args) {
@@ -515,7 +515,7 @@ test("Looseleaf transfers the returned pixel buffer back to its inline worker", 
       }
     };
   });
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.evaluate(() => document.fonts.ready);
   await page.locator("#resume").click();
   await page.waitForFunction(() => window.pixelBufferReused !== undefined);
   assert.equal(await page.evaluate(() => window.pixelBufferReused), true);
@@ -524,9 +524,10 @@ test("Looseleaf transfers the returned pixel buffer back to its inline worker", 
 });
 
 test("Looseleaf still draws and finishes a page turn without Worker", async (t) => {
-  const page = await visit(t, "/demos/looseleaf/");
-  await page.evaluate(() => { window.Worker = undefined; });
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const page = await visit(t, "/demos/looseleaf/", 1280, "no-preference", () => {
+    window.Worker = undefined;
+  });
+  await page.evaluate(() => document.fonts.ready);
   await page.locator("#turn").press("Enter");
   await page.locator("#leaf:visible").waitFor();
   await page.locator("#leaf").waitFor({ state: "hidden" });
