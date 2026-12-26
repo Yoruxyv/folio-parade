@@ -499,18 +499,26 @@ test("Looseleaf transfers the returned pixel buffer back to its inline worker", 
   const page = await visit(t, "/demos/looseleaf/");
   // Start in reduced motion so the worker cannot warm up before the probe is installed.
   await page.evaluate(() => {
-    const send = Worker.prototype.postMessage;
-    Worker.prototype.postMessage = function (message, transfer) {
-      const buffer = message.buffer;
-      const bytes = buffer?.byteLength;
-      send.call(this, message, transfer);
-      if (message.method === "render" && bytes) window.pixelBufferDetached = buffer.byteLength === 0;
+    const returned = new WeakSet();
+    window.Worker = class extends Worker {
+      constructor(...args) {
+        super(...args);
+        // The renderer can transfer a reply again inside its own message handler.
+        this.addEventListener("message", ({ data }) => returned.add(data.buffer));
+      }
+      postMessage(message, ...args) {
+        const { buffer } = message;
+        const bytes = buffer?.byteLength;
+        super.postMessage(message, ...args);
+        if (message.method === "render" && bytes)
+          window.pixelBufferReused ??= returned.has(buffer) && buffer.byteLength === 0;
+      }
     };
   });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.locator("#resume").click();
-  await page.waitForFunction(() => window.pixelBufferDetached !== undefined);
-  assert.equal(await page.evaluate(() => window.pixelBufferDetached), true);
+  await page.waitForFunction(() => window.pixelBufferReused !== undefined);
+  assert.equal(await page.evaluate(() => window.pixelBufferReused), true);
   await page.locator(".replica").waitFor({ state: "detached" });
   assert.equal(await page.locator(".record section:visible").count(), 2);
 });
@@ -856,7 +864,10 @@ test("Estuary selects the citation for manual copying if clipboard access fails"
   const paper = page.locator("#papers article").first();
   await paper.locator("summary").press("Enter");
   await paper.locator(".copy").click();
-  assert.equal(await page.evaluate(() => getSelection().toString()), await paper.locator("blockquote").innerText());
+  assert.equal(
+    await page.evaluate(() => getSelection().toString()),
+    await paper.locator("blockquote").innerText(),
+  );
   assert.match(await paper.locator('[role="status"]').innerText(), /Selected/);
 });
 
