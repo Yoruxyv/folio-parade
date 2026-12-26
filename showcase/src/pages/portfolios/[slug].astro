@@ -15,7 +15,7 @@ const alternatives = item.related.map((key: string) => catalog.find(d => d.slug 
   <nav class="trail" aria-label="Breadcrumb"><a href="/">Folio Parade</a> / <span aria-current="page">{name}</span></nav>
   <div class="lead">
     <section>
-      <small>Free Astro template · {String(item.number).padStart(2, "0")} / 10</small>
+      <small>Free Astro template · No. {String(item.number).padStart(2, "0")}</small>
       <h1>{name}</h1>
       <p class="who">{item.audience}.</p>
       <p>{item.description}</p>
@@ -44,7 +44,7 @@ const alternatives = item.related.map((key: string) => catalog.find(d => d.slug 
   </div>
   <div class="steps">
     <section>
-      <h2>Start with <em>one piece.</em></h2>
+      <h2>What <em>you need.</em></h2>
       <p><b>{item.needs}</b></p>
       <p>{item.example}</p>
       <h3>On a phone</h3><p>{item.mobile}</p>

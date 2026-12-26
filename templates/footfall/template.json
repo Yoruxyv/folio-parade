@@ -1,0 +1,17 @@
+{
+  "name": "Footfall",
+  "number": 13,
+  "category": "Game audio",
+  "description": "Listen to one game action on different surfaces and read what triggers each sound.",
+  "focus": "Sound design",
+  "title": "Game sound portfolio",
+  "audience": "Game sound designers and Foley artists",
+  "needs": "A cleared short clip, a listening note and the event that triggers it.",
+  "file": "cues.ts",
+  "example": "Pair two footsteps with a description of how each is selected.",
+  "mobile": "Each row has a play button. Compare without headphones using the written cues.",
+  "related": [
+    "switchback",
+    "load-in"
+  ]
+}

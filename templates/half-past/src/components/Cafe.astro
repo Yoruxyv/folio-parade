@@ -1,0 +1,56 @@
+---
+import { profile } from "../data/profile";
+import { scenes, type Scene, base } from "../menu";
+import Menu from "./Menu.astro";
+import "../styles/cafe.css";
+interface Props {
+  current: Scene;
+}
+const { current } = Astro.props;
+---
+
+<!doctype html>
+<html lang={profile.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>{profile.name} · {current.b.title} · {current.s.label}</title>
+    <meta
+      name="description"
+      content={
+        profile.bio +
+        " · " +
+        current.b.title +
+        " · " +
+        current.s.label +
+        " · " +
+        current.s.hours
+      }
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+      href={base + "assets/fraunces.woff2"}
+    />
+  </head>
+  <body>
+    <a class="skip" href="#dishes">
+      Skip to dishes
+    </a>
+    <div id="window" data-root={base}>
+      <Menu scene={current} />
+    </div>
+    {scenes
+      .filter((x) => x.key !== current.key)
+      .map((scene) => (
+        <template data-key={scene.key}>
+          <Menu scene={scene} />
+        </template>
+      ))}
+    <p class="sr" role="status"></p>
+    <script src="../scripts/service.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "Witness Mark",
+  "number": 15,
+  "category": "Prototyping",
+  "description": "Follow a part from first trial to retest. Compare compatible readings and see the test method, design change and remaining doubt.",
+  "focus": "Engineering",
+  "title": "Hardware engineering portfolio",
+  "audience": "Hardware engineers and robotics students",
+  "needs": "One part, test question, observed outcome and next action.",
+  "file": "trials.ts",
+  "example": "Start with a single failure. Add another run when you have a repeatable method.",
+  "mobile": "Compare stacked observations without rotating the device. Open the evidence image separately.",
+  "related": [
+    "switchback",
+    "trestle"
+  ]
+}

@@ -1,0 +1,15 @@
+---
+import ObjectPage from "../../components/ObjectPage.astro";
+import { key, options, type Selection } from "../../catalogue";
+export function getStaticPaths() {
+  return options.map((selected) => ({
+    params: { id: key(selected.piece, selected.size, selected.finish) },
+    props: { selected },
+  }));
+}
+interface Props {
+  selected: Selection;
+}
+---
+
+<ObjectPage selected={Astro.props.selected} />

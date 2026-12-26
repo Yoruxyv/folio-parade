@@ -5,6 +5,8 @@ import { projects } from "../templates/bitfield/src/data/projects.ts";
 import { test, before, after } from "node:test";
 import { chromium } from "playwright";
 import { unzipSync } from "fflate";
+import { registerTwenty } from "./twenty.mjs";
+import { registerFlagships } from "./flagships.mjs";
 import { serve } from "../showcase/preview.mjs";
 
 const slugs = readdirSync("templates", { withFileTypes: true })
@@ -365,9 +367,11 @@ test("following anchors never scrolls or widens the scaled preview host", async 
   const page = await visit(t, "/templates/daymark/", 1080);
   async function check(frame, link, keyboard) {
     await frame.evaluate(() => scrollTo(0, 0));
+    // The current spread or garment label may replace the clicked link.
+    const hash = await link.getAttribute("href");
     if (keyboard) await link.press("Enter");
     else await link.click();
-    const hash = await link.getAttribute("href");
+    await frame.locator(hash).waitFor({ state: "visible" });
     const target = await frame.locator(hash).boundingBox();
     const pos = await page.evaluate(() => {
       const box = document.querySelector("main"),
@@ -398,9 +402,17 @@ test("following anchors never scrolls or widens the scaled preview host", async 
     await page.locator('[data-width="1440"]').click();
     const frame = page.frameLocator("iframe");
     await frame.locator("main").waitFor();
-    for (const link of await frame.locator('a[href^="#"]:not(.skip):not([href="#top"]):visible').all()) {
-      const child = await (await page.locator("iframe").elementHandle()).contentFrame();
-      await check(child, link, false);
+    const child = await (await page.locator("iframe").elementHandle()).contentFrame();
+    const destinations = await frame
+      .locator('a[href^="#"]:not(.skip):not([href="#top"]):visible')
+      .evaluateAll(links => links.map(link => link.hash));
+    const seen = new Map();
+    for (const hash of destinations) {
+      const links = frame.locator('a[href="' + hash + '"]:not(.skip):visible');
+      const index = seen.get(hash) ?? 0;
+      seen.set(hash, index + 1);
+      // If a duplicate disappeared, verify its destination using the remaining link.
+      await check(child, links.nth(Math.min(index, (await links.count()) - 1)), false);
     }
     if (slug === "bitfield") {
       await page.locator('[data-width="390"]').click();
@@ -904,6 +916,16 @@ test("Every static portfolio has real work and destinations with scripting disab
   t.after(() => p.close());
   p.setDefaultTimeout(3000);
   const checks = {
+    "load-in": { "nav a": 2, ".links a": 2 },
+    switchback: { "article .entry": 3, ".pin": 3 },
+    selvedge: { ".features a": 3, "article": 3 },
+    footfall: { "article": 2, ".source a": 2 },
+    dailies: { "article": 2, "header a": 2 },
+    "witness-mark": { ".row": 2, "figure": 2 },
+    gutter: { "figure": 6, "summary": 6 },
+    "half-past": { ".dish": 7, "#visit": 1, ".service a": 2 },
+    counterform: { "[data-proof]": 3, "#license": 1 },
+    trestle: { "svg#plan": 1, ".finish": 2, ".summary": 1 },
     northfall: { ".original": 3, "#photographer a": 1 },
     sill: { ".entries a": 4, "figure a": 4, "#about-practice": 1 },
     looseleaf: { "#projects h3": 3, "#campus": 1 },
@@ -1052,7 +1074,7 @@ test("keyboard inspection keeps the focused project in view during smooth naviga
   }
 });
 
-test("the ten guides and their download paths work without JavaScript", async (t) => {
+test("all template guides and their download paths work without JavaScript", async (t) => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 780 } });
   t.after(() => page.close());
   await page.goto(server.origin);
@@ -1097,3 +1119,7 @@ test("the sitemap excludes preview tools and hosted demonstration copies", () =>
     }
   }
 });
+
+registerFlagships(visit, checkPage, () => browser.newPage({ baseURL: server.origin }));
+
+registerTwenty(visit, checkPage);

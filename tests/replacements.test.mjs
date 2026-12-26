@@ -89,6 +89,9 @@ async function layout(page) {
 }
 
 const absent = {
+  "half-past": ".service a, .place summary, .pastry img",
+  counterform: "#weight, details, img",
+  trestle: "figure, .states, .sizes, a.finish, details",
   looseleaf: "#campus,[aria-controls=campus],.record nav",
   daymark: "[data-select],.meadow,.local,.cover,#about",
   estuary: "#field, .lagoon, .tide, a[href='#field'], figure",
@@ -131,6 +134,28 @@ for (const slug of Object.keys(cases)) {
       await page.setViewportSize({ width: 390, height: 844 });
     }
     switch (slug) {
+      case "half-past": {
+        const price = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR" }).format(27000);
+        assert.equal((await page.locator(".dish dd").first().textContent()).trim(), price);
+        assert.match(await page.locator(".letterpress").innerText(), /Sourdough/i);
+        break;
+      }
+      case "counterform": {
+        assert.equal(await page.locator("#word").inputValue(), "Médan");
+        assert.equal(await page.locator("#proofs").getAttribute("lang"), "fr-FR");
+        const sample = await page.locator("#proofs").textContent();
+        assert.doesNotMatch(sample,/Milano|Roma 25|Rigatoni|Grazie|Affogato/);
+        assert.match(sample,/Tisserands/);
+        assert.match(sample,/Tartine à la crème/);
+        assert.match(sample,/10,30\s*€/);
+        assert.ok(await page.locator(".courses p, .ledger p").evaluateAll(rows=>rows.length>=6&&rows.every(row=>row.scrollWidth<=row.clientWidth+1)));
+        assert.equal(await page.locator("[data-proof]").count(), 3);
+        break;
+      }
+      case "trestle": {
+        assert.match(await page.locator(".summary").innerText(), /Length 900 mm, depth 330 mm, height 410 mm/);
+        break;
+      }
       case "looseleaf": {
         await page.locator("#resume").press("Enter");
         assert.equal(await page.locator(".record section:visible").count(), 1);
@@ -441,5 +466,23 @@ test("Replacing Relaybox keeps the evidence links and drops its example even if 
     "https://example.org/src",
     "https://example.org/demo",
   ]);
+  await layout(p);
+});
+
+test("Trestle falls back to one reference photo for missing size and extension images",async t=>{
+  const dist=await build(t,"trestle",false,dir=>{
+    writeFileSync(join(dir,"src/data/pieces.ts"),"export const pieces="+JSON.stringify([{
+      id:"elm",title:"Elm desk",material:"Elm",description:"A narrow writing desk",
+      image:{file:"bench.webp",alt:"Example reference",caption:"Reference only"},
+      variants:[{id:"a",title:"Compact",unit:"cm",length:120,extended:150,depth:80,height:70,
+        finishes:[{id:"oil",name:"Oil"},{id:"wax",name:"Wax",image:{file:"absent.jpg",alt:"Wax",caption:"Missing"},extendedImage:{file:"none.jpg",alt:"Open",caption:"Missing"}}]}]
+    }]));
+  });
+  const p=await visit(t,dist);
+  await p.locator(".finish").last().click();
+  await p.locator("[data-view=extended]").click();
+  assert.match(await p.locator(".summary").innerText(),/Wax.*150/);
+  assert.equal(await p.locator("figcaption span").innerText(),"Reference only");
+  assert.match(await p.locator(".inspect").getAttribute("href"),/bench.webp$/);
   await layout(p);
 });

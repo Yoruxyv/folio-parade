@@ -1,0 +1,191 @@
+---
+import { profile } from "../data/profile";
+import "../styles/base.css";
+import "../styles/main.css";
+import { trials, type Trial } from "../data/trials";
+import { page, contact, asset } from "../site";
+import { comparison } from "../compare";
+interface Props {
+  item: Trial;
+}
+const { item } = Astro.props;
+const { title, runs } = item;
+const pair = comparison(item);
+---
+
+<!doctype html>
+<html lang={profile.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · {profile.name}</title>
+    <meta name="description" content={profile.bio + " · " + title} />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <a class="skip" href="#work">
+      Skip to content
+    </a>
+
+    <header>
+      <b>
+        <i aria-hidden="true"></i>
+        {profile.name}
+      </b>
+      <span>{profile.bio}</span>
+      <a href={contact(title)}>Contact ↗</a>
+    </header>
+    <main id="work">
+      <div class="mast">
+        <h1>{title}</h1>
+        <span>{item.role}</span>
+        {profile.demo && <strong>Illustrative test · fictional data</strong>}
+      </div>
+      <div class="bench">
+        <section aria-label="Measurements">
+          <p class="question">{item.question}</p>
+          {runs.map((r, i) => (
+            <div
+              class="row"
+              id={"run-" + r.slug}
+              data-run={"run-" + r.slug}
+              data-position={pair?.positions[i]}
+            >
+              <div>
+                {runs.length > 1 ? (
+                  <a
+                    href={"#run-" + r.slug}
+                    aria-current={i === 0 ? "true" : "false"}
+                  >
+                    {r.label}
+                  </a>
+                ) : (
+                  <b>{r.label}</b>
+                )}
+                <p>{r.metric}</p>
+                <p>{r.condition}</p>
+              </div>
+              {r.reading && (
+                <p class="value">
+                  {r.reading} <small>{r.unit}</small>
+                </p>
+              )}
+              <p>{r.observation}</p>
+            </div>
+          ))}
+          {pair ? (
+            <div class="scale">
+              <div class="rule">
+                <svg
+                  viewBox="0 0 300 18"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  {Array.from({ length: 61 }, (_, i) => (
+                    <path
+                      stroke="currentColor"
+                      stroke-width=".65"
+                      d={"M" + 5 * i + " 18v-" + (i % 10 ? 6 : 17)}
+                    />
+                  ))}
+                </svg>
+                <i hidden style={"left:" + pair.positions[0] + "%"}></i>
+              </div>
+              <p>
+                <span>
+                  {pair.lo} {pair.unit}
+                </span>
+                <b>
+                  Change {pair.delta} {pair.unit}
+                </b>
+                <span>
+                  {pair.hi} {pair.unit}
+                </span>
+              </p>
+            </div>
+          ) : (
+            runs.length > 1 && (
+              <p class="warning">
+                Read separately. These runs have no verified common scale.
+              </p>
+            )
+          )}
+        </section>
+        <aside aria-label="Test evidence">
+          {runs.map((r) => (
+            <figure data-view={"run-" + r.slug}>
+              {r.photo && asset(r.photo.file) ? (
+                <>
+                  <a href={asset(r.photo.file)}>
+                    <img
+                      src={asset(r.photo.file)}
+                      width="1450"
+                      height="1044"
+                      alt={r.photo.alt}
+                    />
+                  </a>
+                  <figcaption>
+                    {r.photo.caption}
+                    <a href={asset(r.photo.file)}>Full image ↗</a>
+                  </figcaption>
+                </>
+              ) : (
+                <div class="empty">
+                  <h2>{item.part}</h2>
+                  <p>{item.question}</p>
+                </div>
+              )}
+            </figure>
+          ))}
+        </aside>
+      </div>
+      <div class="notes">
+        {item.change && (
+          <div>
+            <h2>Revision</h2>
+            <p>{item.change}</p>
+          </div>
+        )}
+        <div>
+          <h2>Uncertainty</h2>
+          <p>{item.uncertainty}</p>
+        </div>
+        {item.next && (
+          <div>
+            <h2>Next test</h2>
+            <p>{item.next}</p>
+          </div>
+        )}
+      </div>
+      <details>
+        <summary>Test method</summary>
+        <p>{item.method}</p>
+        {runs.map((r) => (
+          <p data-method={"run-" + r.slug}>
+            <b>{r.label}</b> ·{" "}
+            {[r.method, r.condition, r.instrument].filter(Boolean).join(" / ")}
+          </p>
+        ))}
+      </details>
+      {trials.length > 1 && (
+        <nav aria-label="Projects">
+          {trials.map((tr) => (
+            <a
+              href={page(tr.slug)}
+              aria-current={tr === item ? "page" : undefined}
+            >
+              {tr.title}
+            </a>
+          ))}
+        </nav>
+      )}
+    </main>
+    <footer>
+      <a href={contact(title)}>{profile.email}</a>
+    </footer>
+
+    <script>
+      import "../scripts/run";
+    </script>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+---
+import type { Stop } from "../data/levels";
+interface Props {
+  stops: Stop[];
+}
+const { stops } = Astro.props;
+---
+
+<section class="notes" aria-label="Encounter notes">
+  <p class="tag">
+    Route notes{" "}
+    <span>
+      {" "}
+      / {stops.length} {stops.length === 1 ? "stop" : "stops"}
+    </span>
+  </p>
+  {stops.map((x, i) => (
+    <article id={x.slug}>
+      <h2>
+        <a href={"#" + x.slug}>
+          <b>{String(i + 1).padStart(2, "0")}</b>
+          {x.place}
+        </a>
+      </h2>
+      <div class="entry">
+        <p class="who">{x.observedBy}</p>
+        <h3>What players missed</h3>
+        <p>{x.observation}</p>
+        <h3 class="changed">Revision</h3>
+        <p>{x.change}</p>
+        <p class="result">{x.result || "Retest pending"}</p>
+      </div>
+    </article>
+  ))}
+</section>

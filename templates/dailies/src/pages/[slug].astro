@@ -1,0 +1,15 @@
+---
+import Site from "../components/Site.astro";
+import { reels, type Reel } from "../data/reels";
+export function getStaticPaths() {
+  return reels.map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+interface Props {
+  item: Reel;
+}
+---
+
+<Site item={Astro.props.item} />

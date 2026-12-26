@@ -1,0 +1,132 @@
+---
+import { profile } from "../data/profile";
+import "../styles/base.css";
+import "../styles/main.css";
+import { looks, type Look } from "../data/looks";
+import { asset, page, contact, checkIds } from "../site";
+import Label from "./Label.astro";
+interface Props {
+  item: Look;
+}
+const { item } = Astro.props;
+checkIds(item.features);
+const title = item.title,
+  image = asset(item.hero?.file);
+const num = (i: number) => String(i + 1).padStart(2, "0");
+const usable = item.features.find((f) => asset(f.detail?.file));
+---
+
+<!doctype html>
+<html lang={profile.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · {profile.name}</title>
+    <meta name="description" content={profile.bio + " · " + title} />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <a class="skip" href="#work">
+      Skip to content
+    </a>
+
+    <header>
+      <div class="name">{profile.name}</div>
+      <span>{profile.bio}</span>
+      <a href={contact(item.title)}>Contact ↗</a>
+    </header>
+    <main id="work">
+      <div class="page">
+        <section class="index">
+          <p class="collection">{item.collection}</p>
+          <h1
+            style={
+              "--length:" +
+              Math.max(5, ...title.split(" ").map((w) => w.length))
+            }
+          >
+            {title}
+          </h1>
+          <p class="made">{item.maker}</p>
+          <p class="material">{item.material}</p>
+          {looks.length > 1 && (
+            <nav aria-label="Look index">
+              <h2>Looks</h2>
+              {looks.map((x, i) => (
+                <a
+                  href={page(x.slug)}
+                  aria-current={x.slug === item.slug ? "page" : undefined}
+                >
+                  <small>{num(i)}</small>
+                  {x.title}
+                </a>
+              ))}
+            </nav>
+          )}
+        </section>
+        {image ? (
+          <figure id="silhouette">
+            <a href={image} target="_blank" rel="noopener">
+              <img
+                class="silhouette"
+                src={image}
+                alt={item.hero?.alt}
+                fetchpriority="high"
+              />
+            </a>
+            <figcaption>
+              Look {num(looks.findIndex((l) => l.slug === item.slug))}{" "}
+              <span>{item.role}</span>
+            </figcaption>
+          </figure>
+        ) : (
+          <div class="no-image" id="silhouette">
+            {item.role}
+            <strong>{item.material}</strong>
+          </div>
+        )}
+        <section class="inside">
+          <div class="seam" aria-hidden="true"></div>
+          {usable && (
+            <a
+              class="peek"
+              href={"#" + usable.slug}
+              aria-label={"Inspect " + usable.name}
+            >
+              <img src={asset(usable.detail?.file)} alt="" />
+            </a>
+          )}
+          <h2>Inside</h2>
+          <nav class="features" aria-label="Construction notes">
+            {item.features.map((f, i) => (
+              <a href={"#" + f.slug}>
+                <small>{num(i)}</small>
+                {f.name}
+                <span aria-hidden="true">↘</span>
+              </a>
+            ))}
+          </nav>
+          <div class="labels">
+            {item.features.map((f, i) => (
+              <Label feature={f} code={num(i)} look={item} />
+            ))}
+          </div>
+          <p class="by">
+            {item.credit}{" "}
+            {item.reference && <a href={item.reference}>Source ↗</a>}
+          </p>
+        </section>
+      </div>
+      <footer>
+        <a href={"mailto:" + profile.email}>{profile.email}</a>
+        <button hidden class="print">
+          Print making sheet
+        </button>
+        {profile.demo && <span>Example research portfolio</span>}
+      </footer>
+    </main>
+    <script>
+      import "../scripts/labels";
+    </script>
+  </body>
+</html>

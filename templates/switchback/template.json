@@ -1,0 +1,17 @@
+{
+  "name": "Switchback",
+  "number": 12,
+  "category": "Level design",
+  "description": "Follow a route through a playable space. Compare the blockout with its revision and see what testers missed.",
+  "focus": "Level design",
+  "title": "Level designer portfolio",
+  "audience": "Game level designers and encounter designers",
+  "needs": "A level objective, your role, an observation and a design change.",
+  "file": "levels.ts",
+  "example": "Describe one confusing turn. Place numbered encounters on your map when you have one.",
+  "mobile": "Read one decision at a time and open the whole plan separately.",
+  "related": [
+    "witness-mark",
+    "footfall"
+  ]
+}

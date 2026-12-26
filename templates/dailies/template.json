@@ -1,0 +1,17 @@
+{
+  "name": "Dailies",
+  "number": 14,
+  "category": "Visual effects",
+  "description": "Scrub a reel and see who made each shot. Give reviewers a printable breakdown with plates, tasks and collaborators.",
+  "focus": "Visual effects",
+  "title": "VFX reel and breakdown",
+  "audience": "Compositors, motion designers and VFX artists",
+  "needs": "A cleared reel or still, your role and a shot credit.",
+  "file": "reels.ts",
+  "example": "Describe your paint pass on a plate and record who supplied it.",
+  "mobile": "Shot credits follow the player, with a separate transcript for review.",
+  "related": [
+    "selvedge",
+    "gutter"
+  ]
+}

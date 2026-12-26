@@ -1,0 +1,187 @@
+---
+import { pieces } from "../data/pieces";
+import { profile } from "../data/profile";
+import { url, type Selection } from "../catalogue";
+import ProductImage from "./ProductImage.astro";
+import Drawing from "./Drawing.astro";
+import "../styles/workshop.css";
+import "../styles/plan.css";
+import "../styles/photo.css";
+interface Props {
+  selected: Selection;
+}
+const { piece, size, image, finish, summary, mail } = Astro.props.selected;
+---
+
+<!doctype html>
+<html lang={profile.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={summary} />
+    <title>{piece.title} · {size.title} · {finish.name} | {profile.name}</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <a class="skip" href="#dimensions">
+      Skip to dimensions
+    </a>
+    <header>
+      <div class="mark">
+        <svg viewBox="0 0 56 40" width="48" height="38" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M0 3h56v5H0zm9 8h8L8 38H0zm10 0h6l3 10 3-10h6l-9 27zm20 0h8l9 27h-8z"
+          />
+        </svg>
+        <span>{profile.name}</span>
+      </div>
+      <span class="tag">{profile.bio}</span>
+      <nav aria-label="Studio">
+        {pieces.length > 1 && (
+          <details>
+            <summary>
+              Pieces <span aria-hidden="true">+</span>
+            </summary>
+            <div class="index">
+              {pieces.map((p) => (
+                <a
+                  href={url(p)}
+                  aria-current={p === piece ? "page" : undefined}
+                >
+                  {p.title}
+                </a>
+              ))}
+            </div>
+          </details>
+        )}
+        <a href="#enquiry">
+          Enquire{" "}
+          <svg
+            aria-hidden="true"
+            style="vertical-align:-.08em;flex:none"
+            width="0.88em"
+            height="0.88em"
+            viewBox="0 0 18 18"
+            stroke="currentColor"
+            stroke-width="1.8"
+            fill="none"
+          >
+            <path d="M3 3 15 15" />
+            <path d="M4 15h11V4" />
+          </svg>
+        </a>
+      </nav>
+    </header>
+    <main class:list={{ bare: !image }}>
+      <div class="heading">
+        <p class="eyebrow">{piece.material}</p>
+        <h1>{piece.title}</h1>
+        <p class="description">{piece.description}</p>
+      </div>
+      {image && (
+        <ProductImage
+          image={image}
+          openImage={Astro.props.selected.openImage}
+        />
+      )}
+      <div class="options" id="dimensions" tabindex="-1">
+        <div class="choices">
+          {piece.variants.length > 1 && (
+            <nav aria-label="Size" class="sizes">
+              <h2>{size.extended ? "Closed length" : "Size"}</h2>
+              {piece.variants.map((v) => (
+                <a
+                  href={url(
+                    piece,
+                    v,
+                    v.finishes.find((f) => f.id === finish.id),
+                  )}
+                  data-extendable={v.extended ? "" : undefined}
+                  aria-current={v === size ? "page" : undefined}
+                >
+                  {v.title}
+                </a>
+              ))}
+            </nav>
+          )}
+          <div class="finishes">
+            <h2>Finish</h2>
+            {size.finishes.map((f) => {
+              const Tag = size.finishes.length > 1 ? "a" : "span";
+              return (
+                <Tag
+                  class="finish"
+                  data-extendable={
+                    size.extended && Tag === "a" ? "" : undefined
+                  }
+                  href={Tag === "a" ? url(piece, size, f) : undefined}
+                  aria-current={
+                    Tag === "a" && finish === f ? "page" : undefined
+                  }
+                >
+                  {f.colour && <i style={"--colour:" + f.colour}></i>}
+                  {f.name}
+                </Tag>
+              );
+            })}
+          </div>
+        </div>
+        <Drawing size={size} material={piece.material} />
+        <div class="spec">
+          <span>
+            Depth {size.depth} {size.unit}
+          </span>
+          <span>
+            Height {size.height} {size.unit}
+          </span>
+        </div>
+        {(size.price || size.lead) && (
+          <p class="commercial">
+            {[size.price, size.lead].filter(Boolean).join(" · ")}
+          </p>
+        )}
+        <a href={mail} class="cta">
+          Ask about this piece{" "}
+          <svg
+            aria-hidden="true"
+            style="vertical-align:-.08em;flex:none"
+            width="1.15em"
+            height="1.15em"
+            viewBox="0 0 18 18"
+            stroke="currentColor"
+            stroke-width="1.6"
+            fill="none"
+          >
+            <path d="M2 16 16 2" />
+            <path d="M3 2h13v13" />
+          </svg>
+        </a>
+      </div>
+      <section id="enquiry" tabindex="-1">
+        <div>
+          <h2>Enquiry details</h2>
+          <p class="summary">{summary}</p>
+        </div>
+        <div class="contact">
+          <a href={mail}>{profile.email}</a>
+          <button hidden data-print>
+            Print specifications
+          </button>
+        </div>
+      </section>
+    </main>
+    <footer>
+      {profile.demo && (
+        <p>
+          Illustrative collection. Products and specifications are fictional.
+        </p>
+      )}
+      <p>
+        Screen colours are approximate. Confirm dimensions and finishes with the
+        maker.
+      </p>
+    </footer>
+    <script src="../scripts/plan.ts"></script>
+  </body>
+</html>

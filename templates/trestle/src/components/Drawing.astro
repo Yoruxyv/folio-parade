@@ -1,0 +1,172 @@
+---
+import { format } from "../catalogue";
+import type { Variant } from "../data/pieces";
+interface Props {
+  size: Variant;
+  material: string;
+}
+const { size, material } = Astro.props;
+const { length, extended, depth, unit } = size;
+const maximum = extended ?? length;
+// A single conversion factor for both axes. Leave margins for the leaders.
+const scale = Math.min(760 / maximum, 288 / depth);
+const w = length * scale,
+  d = depth * scale,
+  max = maximum * scale;
+const delta = extended ? format(extended - length) : "";
+const sizeOf = (n: number) => n + " " + unit;
+const top = 48,
+  bottom = top + d;
+---
+
+<section class="drawing" aria-label="Dimension drawing" data-state="closed">
+  <div class="panel">
+    <h2>
+      Plan view <span> / Schematic</span>
+    </h2>
+    {extended && (
+      <div class="states" hidden role="group" aria-label="Compare lengths">
+        <button data-view="closed" aria-pressed="true">
+          Closed
+        </button>
+        <button data-view="extended" aria-pressed="false">
+          Extended
+        </button>
+      </div>
+    )}
+  </div>
+  <div class="geometry">
+    <svg
+      id="plan"
+      role="img"
+      viewBox={"-480 0 960 " + (bottom + 24)}
+      aria-label={
+        "Schematic of " +
+        material +
+        ", " +
+        sizeOf(length) +
+        " long by " +
+        sizeOf(depth) +
+        " deep" +
+        (extended ? ", extends to " + sizeOf(extended) : "")
+      }
+      style={
+        "--left:" +
+        -max / 2 +
+        "px;--full:" +
+        max +
+        "px;--shift:" +
+        (max - w) / 2 +
+        "px"
+      }
+    >
+      <defs>
+        <pattern
+          id="hatch"
+          width="10"
+          height="10"
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            d="M-1 1L1 -1M0 10L10 0M9 11L11 9"
+            stroke="currentColor"
+            stroke-width="1.4"
+          />
+        </pattern>
+      </defs>
+      <rect
+        id="footprint"
+        x={-w / 2}
+        y={top}
+        width={w}
+        height={d}
+        fill="url(#hatch)"
+        stroke="currentColor"
+      />
+      <rect
+        x={-w / 2}
+        y={top}
+        width={w}
+        height={d}
+        fill="var(--paper)"
+        stroke="currentColor"
+        class="original"
+      />
+      {extended && (
+        <path
+          d={
+            "M0 " +
+            top +
+            "v" +
+            Math.max(0, d / 2 - 32) +
+            " M0 " +
+            bottom +
+            "v" +
+            Math.min(0, 32 - d / 2)
+          }
+          stroke="currentColor"
+          stroke-dasharray="6 6"
+        />
+      )}
+      <path
+        class="ruler"
+        style={"--fraction:" + w / max}
+        d={"M" + -max / 2 + " 22h" + max}
+        stroke="currentColor"
+      />
+      {[-1, 1].map((side) => (
+        <g class={side === 1 ? "end" : "start"}>
+          <path
+            d={"M" + (side * w) / 2 + " 12v30m-7 -13l14 -14"}
+            stroke="currentColor"
+          />
+        </g>
+      ))}
+      <g class="end">
+        <path
+          d={
+            "M" +
+            (w / 2 + 10) +
+            " " +
+            top +
+            "h30m-10 -7v" +
+            (d + 14) +
+            "m-20 -7h30"
+          }
+          stroke="currentColor"
+          fill="none"
+        />
+        <text
+          x={w / 2 + 44}
+          y={top + d / 2}
+          text-anchor="middle"
+          transform={"rotate(90 " + (w / 2 + 44) + " " + (top + d / 2) + ")"}
+        >
+          {sizeOf(depth)}
+        </text>
+      </g>
+      <text x="0" y={top + d / 2 + 12} text-anchor="middle" class="closed">
+        {sizeOf(length)}
+      </text>
+      {extended && (
+        <text x="0" y={top + d / 2 + 12} text-anchor="middle" class="extended">
+          {sizeOf(extended)}
+        </text>
+      )}
+    </svg>
+  </div>
+  <div class="readout" role="status">
+    <span>
+      {extended ? "Closed " : "Length "}
+      {sizeOf(length)}
+    </span>
+    {extended && (
+      <>
+        <span>Extended {sizeOf(extended)}</span>
+        <strong>
+          +{delta} {unit}
+        </strong>
+      </>
+    )}
+  </div>
+</section>

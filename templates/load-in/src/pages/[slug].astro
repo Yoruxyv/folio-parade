@@ -1,0 +1,12 @@
+---
+import Site from "../components/Site.astro";
+import { sets, type SetInfo } from "../data/sets";
+export function getStaticPaths() {
+  return sets.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+}
+interface Props {
+  item: SetInfo;
+}
+---
+
+<Site item={Astro.props.item} />

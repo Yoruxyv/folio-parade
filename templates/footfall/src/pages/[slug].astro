@@ -1,0 +1,12 @@
+---
+import Site from "../components/Site.astro";
+import { cues, type Cue } from "../data/cues";
+export function getStaticPaths() {
+  return cues.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+}
+interface Props {
+  item: Cue;
+}
+---
+
+<Site item={Astro.props.item} />

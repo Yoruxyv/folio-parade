@@ -1,0 +1,129 @@
+---
+import { profile } from "../data/profile";
+import "../styles/base.css";
+import "../styles/main.css";
+import { type Sequence, sequences } from "../data/sequences";
+import { asset, contact, page, pairs } from "../site";
+interface Props {
+  item: Sequence;
+}
+const { item } = Astro.props;
+const { title, pages } = item;
+const groups = pairs(item);
+const many = pages.length > 1;
+---
+
+<!doctype html>
+<html lang={profile.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · {profile.name}</title>
+    <meta name="description" content={profile.bio + " · " + title} />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <a class="skip" href="#work">
+      Skip to content
+    </a>
+
+    <header>
+      <h1>{title}</h1>
+      <p>
+        {profile.name} <span>/ {item.roles}</span>
+      </p>
+      <a href={contact(title)}>Contact ↗</a>
+    </header>
+    <main id="work" class:list={{ reverse: item.direction === "rtl" }}>
+      <div class="rail" id="jump">
+        <p>{item.direction === "rtl" ? "Right to left" : "Left to right"}</p>
+        <div class="folio">
+          <small>{many ? "Page" : "Excerpt"}</small>
+          <b>{pages[0]!.folio}</b>
+        </div>
+        {many && (
+          <nav aria-label="Go to page">
+            {pages.map((p) => (
+              <a href={"#page-" + p.slug}>{p.folio}</a>
+            ))}
+          </nav>
+        )}
+        {many && (
+          <div class="tools" hidden>
+            <div>
+              <a class="prev">Previous</a>
+              <a class="next">Next</a>
+            </div>
+            <button hidden type="button">
+              Read continuously
+            </button>
+          </div>
+        )}
+      </div>
+      <section class="book" aria-label={title}>
+        {pages.map((p, i) => (
+          <figure
+            id={"page-" + p.slug}
+            data-pair={groups[i]}
+            data-folio={p.folio}
+            class:list={{ spread: p.spread }}
+          >
+            {asset(p.image) ? (
+              <img
+                src={asset(p.image)}
+                alt={p.alt}
+                width={p.width}
+                height={p.height}
+                loading={groups[i] === 1 ? "eager" : "lazy"}
+              />
+            ) : (
+              <p class="absent">Art unavailable. {p.alt}</p>
+            )}
+            <figcaption>
+              <span>{p.folio}</span>
+              {(asset(p.original) || asset(p.image)) && (
+                <a
+                  href={asset(p.original) || asset(p.image)}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Original ↗
+                </a>
+              )}
+              <a class="return" href="#jump">
+                Page index
+              </a>
+            </figcaption>
+            <details>
+              <summary>Transcript</summary>
+              <p>{p.transcript}</p>
+            </details>
+          </figure>
+        ))}
+      </section>
+    </main>
+    <footer>
+      <div>
+        <strong>{profile.name}</strong> / {profile.bio}
+      </div>
+      <p>{item.credits}</p>
+      <a href={contact(title)}>{profile.email}</a>
+    </footer>
+    {sequences.length > 1 && (
+      <nav aria-label="Stories">
+        {sequences.map((book) => (
+          <a
+            href={page(book.slug)}
+            aria-current={item === book ? "page" : undefined}
+          >
+            {book.title}
+          </a>
+        ))}
+      </nav>
+    )}
+
+    <script>
+      import "../scripts/reader";
+    </script>
+  </body>
+</html>

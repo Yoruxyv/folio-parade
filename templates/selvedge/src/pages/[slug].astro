@@ -1,0 +1,15 @@
+---
+import Site from "../components/Site.astro";
+import { looks, type Look } from "../data/looks";
+export function getStaticPaths() {
+  return looks.map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+interface Props {
+  item: Look;
+}
+---
+
+<Site item={Astro.props.item} />

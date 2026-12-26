@@ -1,0 +1,15 @@
+---
+import Site from "../components/Site.astro";
+import { trials, type Trial } from "../data/trials";
+export function getStaticPaths() {
+  return trials.map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+interface Props {
+  item: Trial;
+}
+---
+
+<Site item={Astro.props.item} />

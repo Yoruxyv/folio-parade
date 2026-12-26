@@ -1,0 +1,17 @@
+{
+  "name": "Trestle",
+  "number": 19,
+  "category": "Furniture & objects",
+  "description": "Compare a table’s closed and extended footprint on one scale. Carry the chosen size, material and finish into an enquiry.",
+  "focus": "Furniture & fit",
+  "title": "Furniture workshop website",
+  "audience": "Furniture workshops, joiners and independent makers",
+  "needs": "One piece, its material, verified dimensions and one named finish.",
+  "file": "pieces.ts",
+  "example": "Start with one captioned photo. Add matched shots to individual finishes and optional extended views as you have them. Each size and finish has a link and a printable specification.",
+  "mobile": "The piece comes first. Compare both lengths below the finish choices, then print the dimensions or prepare an email.",
+  "related": [
+    "sill",
+    "half-past"
+  ]
+}

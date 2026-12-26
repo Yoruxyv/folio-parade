@@ -1,0 +1,64 @@
+---
+import type { Selection } from "../catalogue";
+
+interface Props {
+  image: NonNullable<Selection["image"]>;
+  openImage: Selection["openImage"];
+}
+const { image, openImage } = Astro.props;
+---
+
+<figure data-fit={image.fit}>
+  <picture>
+    <source
+      media="(max-width: 750px) and (max-resolution: 2dppx)"
+      srcset={image.thumbnail || image.src}
+    />
+    <img src={image.src} alt={image.alt} fetchpriority="high" />
+  </picture>
+  <figcaption>
+    <span aria-live="polite">{image.caption}</span>
+    <a class="inspect" href={image.src} target="_blank" rel="noopener">
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        aria-hidden="true"
+      >
+        <circle cx="8" cy="8" r="6" />
+        <path d="m12.5 12.5 5 5M5 8h6M8 5v6" />
+      </svg>
+      View larger
+    </a>
+  </figcaption>
+  {openImage && (
+    <template
+      data-expanded
+      data-fit={openImage.fit}
+      data-caption={openImage.caption}
+      data-alt={openImage.alt}
+      data-file={openImage.src}
+      data-small={openImage.thumbnail}
+    />
+  )}
+</figure>
+<dialog id="inspection" aria-label="Product detail">
+  <div class="closer">
+    <span></span>
+    <button type="button" class="zoom" aria-pressed="false">
+      Actual size
+    </button>
+    <form method="dialog">
+      <button>Close</button>
+    </form>
+  </div>
+  <div
+    class="viewport"
+    tabindex="0"
+    role="region"
+    aria-label="Product image"
+  ></div>
+</dialog>

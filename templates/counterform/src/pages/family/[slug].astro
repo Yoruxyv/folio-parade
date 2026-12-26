@@ -1,0 +1,15 @@
+---
+import Proof from "../../components/Proof.astro";
+import { families, type Family } from "../../data/families";
+interface Props {
+  face: Family;
+}
+export function getStaticPaths() {
+  return families.map((face) => ({
+    params: { slug: face.slug },
+    props: { face },
+  }));
+}
+---
+
+<Proof face={Astro.props.face} />
