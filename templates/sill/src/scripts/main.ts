@@ -1,13 +1,18 @@
-import { pavilion } from "./pavilion.js";
-document.querySelectorAll("[data-open]").forEach((trigger) => {
+import { pavilion } from "./pavilion";
+
+const supportsDialog =
+  typeof HTMLDialogElement !== "undefined" && typeof HTMLDialogElement.prototype.showModal === "function";
+document.querySelectorAll<HTMLButtonElement>("[data-open]").forEach((trigger) => {
+  if (!supportsDialog || !trigger.dataset.open) return;
   const panel = document.getElementById(trigger.dataset.open);
+  if (!(panel instanceof HTMLDialogElement)) return;
   trigger.addEventListener("click", () => {
     panel.showModal();
     panel.scrollTop = 0;
   });
 });
 document.querySelectorAll("dialog").forEach((panel) => {
-  panel.querySelector("[data-close]").addEventListener("click", () => panel.close());
+  panel.querySelector("[data-close]")?.addEventListener("click", () => panel.close());
   panel.addEventListener("click", (event) => {
     const b = panel.getBoundingClientRect();
     if (
@@ -29,10 +34,15 @@ const choices = [...document.querySelectorAll(".entries a")].map((link, i) => {
   link.replaceWith(button);
   return button;
 });
-if (typeof HTMLDialogElement !== "undefined" && HTMLDialogElement.prototype.showModal) {
-  document.querySelector(".practice-link").hidden = true;
-  document.querySelector("#about-practice").hidden = true;
-  document.querySelector('[data-open="practice"]').hidden = false;
+if (supportsDialog) {
+  const link = document.querySelector<HTMLAnchorElement>(".practice-link");
+  const about = document.getElementById("about-practice");
+  const trigger = document.querySelector<HTMLButtonElement>('[data-open="practice"]');
+  if (link && about && trigger) {
+    link.hidden = true;
+    about.hidden = true;
+    trigger.hidden = false;
+  }
 }
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -43,10 +53,11 @@ let current = Math.max(
 spaces.forEach((space, i) => {
   space.hidden = i !== current;
   choices[i]?.setAttribute("aria-pressed", String(i === current));
-  const bar = space.querySelector(".sheets");
+  const bar = space.querySelector<HTMLElement>(".sheets");
   if (!bar) return;
-  const plates = space.querySelectorAll(".mount");
+  const plates = space.querySelectorAll<HTMLElement>(".mount");
   const views = bar.querySelectorAll("button");
+  if (plates.length !== 2 || views.length !== 2) return;
   plates[1].hidden = true;
   views.forEach(
     (choice, j) =>
@@ -57,6 +68,7 @@ spaces.forEach((space, i) => {
           views[k].setAttribute("aria-pressed", String(k === j));
         });
         const image = plates[j].querySelector("img");
+        if (!image) return;
         image.getAnimations().forEach((a) => a.cancel());
         if (!reduce.matches)
           image.animate(
@@ -83,7 +95,7 @@ choices.forEach((choice, i) =>
         ],
         { duration: 680, easing: "cubic-bezier(.25,.8,.18,1)" },
       );
-      spaces[i].querySelector("h2").animate(
+      spaces[i].querySelector("h2")?.animate(
         [
           { transform: "translateY(16px)", opacity: 0 },
           { transform: "none", opacity: 1 },
@@ -97,9 +109,4 @@ choices.forEach((choice, i) =>
   }),
 );
 
-if (
-  document.querySelector(".atelier") &&
-  typeof HTMLDialogElement !== "undefined" &&
-  HTMLDialogElement.prototype.showModal
-)
-  pavilion(reduce);
+if (supportsDialog) pavilion(reduce);

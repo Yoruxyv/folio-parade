@@ -1,16 +1,30 @@
 // Three swept sections share a parameterization. Each section is one project
 // field, including in the closed knot. The exploded pieces are reading aids.
+export interface ModelView {
+  phase: number;
+  tilt: number;
+  shape: number;
+  explode: number;
+  clock: number;
+  travel: number;
+  active: 0 | 1 | 2;
+  project: number;
+  lenses: [brief: number, constraint: number, outcome: number];
+  heading: number;
+  queue: { stalled: boolean; progress: number } | null;
+}
+
 const { PI, sin, cos, abs, sqrt, min, max, ceil } = Math,
   tau = PI * 2;
-const mix = (a, b, t) => a + (b - a) * t;
-const ease = (t) => t * t * (3 - 2 * t);
-const clamp = (t) => min(1, max(0, t));
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const ease = (t: number) => t * t * (3 - 2 * t);
+const clamp = (t: number) => min(1, max(0, t));
 // A small reflection atlas sampled by the projected vertex normals. Two
 // long studio lights and a sharp edge light travel over the curved surface.
-function materials(palette) {
+function materials(palette: [red: number, green: number, blue: number][]) {
   // All four finishes share the same reflections. Evaluate each normal once.
   const tables = palette.map(() => new Uint32Array(256 * 256));
-  const bell = (x) => Math.exp(-x * x);
+  const bell = (x: number) => Math.exp(-x * x);
   for (let i = 0; i < 65536; i++) {
     const x = ((i % 256) - 127) / 127,
       y = ((i >> 8) - 127) / 127,
@@ -23,7 +37,7 @@ function materials(palette) {
     const key = bell((v + 0.49 - 0.24 * u) * 18) * 0.76 + bell((u - 0.72) * 11) * 0.48;
     const light = 0.15 + 0.31 * z + 0.56 * band + 0.48 * bounce + 0.31 * edge + 0.12 * max(0, -x);
     const spec = key + 0.55 * edge + 0.12 * band + 0.18 * bell((u + 0.54 - 0.19 * v) * 8);
-    const channel = (c, k) => min(255, max(0, c * light + spec * k)) | 0;
+    const channel = (c: number, k: number) => min(255, max(0, c * light + spec * k)) | 0;
     for (let j = 0; j < palette.length; j++) {
       const rgb = palette[j];
       tables[j][i] =
@@ -48,11 +62,12 @@ for (let row = 0; row < 32; row++) {
     grooves[row * 256 + i] = Math.round(255 * (1 - 0.72 * (1 - grazing) * rim - 0.105 * grazing));
   }
 }
-export function createModel(ctx, compact) {
+export function createModel(ctx: CanvasRenderingContext2D, compact: boolean) {
   const canvas = ctx.canvas,
     steps = compact ? 48 : 66,
     sides = compact ? 12 : 16;
   const vertex = () => ({ x: 0, y: 0, z: 0, nx: 0, ny: 0, u: 0 });
+  type Vertex = ReturnType<typeof vertex>;
   const cross = Array.from({ length: sides + 1 }, (_, i) => {
     const a = cos((i * tau) / sides),
       b = sin((i * tau) / sides);
@@ -64,14 +79,14 @@ export function createModel(ctx, compact) {
   const center = [vertex(), vertex(), vertex()];
   let W = 0,
     H = 0,
-    frame,
-    rgba,
-    depth,
-    ids,
-    part;
+    frame: ImageData,
+    rgba: Uint32Array,
+    depth: Float32Array,
+    ids: Uint8Array,
+    part: number;
   // Adjacent triangles share edges. Resolve occlusion in camera space, including
   // when the three arcs pass one another in the middle of the unfolding pose.
-  function raster(a, b, c, atlas, glints, light) {
+  function raster(a: Vertex, b: Vertex, c: Vertex, atlas: Uint32Array, glints: Uint32Array, light: number) {
     // Cull the inner wall before scan conversion.
     const area = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
     if (area <= 0) return;
@@ -140,11 +155,11 @@ export function createModel(ctx, compact) {
       }
     }
   }
-  function line(ax, ay, bx, by) {
+  function line(ax: number, ay: number, bx: number, by: number) {
     ctx.moveTo(ax, ay);
     ctx.lineTo(bx, by);
   }
-  const model = (view) => {
+  const model = (view: ModelView) => {
     if (!canvas.width || !canvas.height) return;
     if (canvas.width !== W || canvas.height !== H) {
       W = canvas.width;
@@ -199,7 +214,7 @@ export function createModel(ctx, compact) {
         tilt +
         PI * 0.5 * progress +
         0.17 * arc * (1 - k) +
-        (0.145 + 0.117 * (k === 1)) * lens -
+        (0.145 + 0.117 * Number(k === 1)) * lens -
         0.057 * rack * (1 - selected);
       const pc = cos(pitch),
         ps = sin(pitch);
@@ -382,7 +397,7 @@ export function createModel(ctx, compact) {
     const lock = ease(clamp((e - 0.64) / 0.36)) * lenses[selected] * (1 - travel);
     if (lock > 0.01) {
       const anchor = (selected - 1) * (separation - 0.32),
-        ry = 0.33 + 0.16 * (selected === 1);
+        ry = 0.33 + 0.16 * Number(selected === 1);
       const y = cy + anchor * ct * zoom;
       ctx.save();
       ctx.translate(cx, y);
@@ -432,6 +447,7 @@ export function createModel(ctx, compact) {
     ctx.restore();
   };
   // The depth-tested pixel also identifies the frontmost layer under a tap.
-  model.pick = (x, y) => (ids?.[Math.floor(y * H) * W + Math.floor(x * W)] || 0) - 1;
+  model.pick = (x: number, y: number) =>
+    (ids?.[Math.floor(y * H) * W + Math.floor(x * W)] || 0) - 1;
   return model;
 }
