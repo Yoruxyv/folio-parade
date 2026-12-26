@@ -1,10 +1,11 @@
 {
-  "name": "astro-portfolio-templates",
+  "name": "folio-parade",
   "private": true,
   "type": "module",
   "scripts": {
     "setup": "node scripts/collection.mjs install",
     "build": "node scripts/collection.mjs build",
+    "build:production": "node --env-file=production.env scripts/collection.mjs build",
     "preview": "npm --prefix showcase run preview",
     "test": "node --test tests/*.test.mjs"
   },
