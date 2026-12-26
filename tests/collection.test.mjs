@@ -367,9 +367,11 @@ test("following anchors never scrolls or widens the scaled preview host", async 
   const page = await visit(t, "/templates/daymark/", 1080);
   async function check(frame, link, keyboard) {
     await frame.evaluate(() => scrollTo(0, 0));
+    // The current spread or garment label may replace the clicked link.
+    const hash = await link.getAttribute("href");
     if (keyboard) await link.press("Enter");
     else await link.click();
-    const hash = await link.getAttribute("href");
+    await frame.locator(hash).waitFor({ state: "visible" });
     const target = await frame.locator(hash).boundingBox();
     const pos = await page.evaluate(() => {
       const box = document.querySelector("main"),
@@ -400,9 +402,17 @@ test("following anchors never scrolls or widens the scaled preview host", async 
     await page.locator('[data-width="1440"]').click();
     const frame = page.frameLocator("iframe");
     await frame.locator("main").waitFor();
-    for (const link of await frame.locator('a[href^="#"]:not(.skip):not([href="#top"]):visible').all()) {
-      const child = await (await page.locator("iframe").elementHandle()).contentFrame();
-      await check(child, link, false);
+    const child = await (await page.locator("iframe").elementHandle()).contentFrame();
+    const destinations = await frame
+      .locator('a[href^="#"]:not(.skip):not([href="#top"]):visible')
+      .evaluateAll(links => links.map(link => link.hash));
+    const seen = new Map();
+    for (const hash of destinations) {
+      const links = frame.locator('a[href="' + hash + '"]:not(.skip):visible');
+      const index = seen.get(hash) ?? 0;
+      seen.set(hash, index + 1);
+      // If a duplicate disappeared, verify its destination using the remaining link.
+      await check(child, links.nth(Math.min(index, (await links.count()) - 1)), false);
     }
     if (slug === "bitfield") {
       await page.locator('[data-width="390"]').click();
