@@ -31,6 +31,6 @@ The HTML is the résumé. The paper uses that same text for its two temporary su
 
 ## Publish
 
-Run `npm run build` followed by `npm run preview`. Upload `dist/` to a static host. For a subdirectory, set the environment variable `ASTRO_BASE` to your path (e.g. `/portfolio/`) at build and preview time. The default is `/`.
+Run `npm run check` after editing the TypeScript files in `src/data/`. Fix any reported errors, then run `npm run build` followed by `npm run preview`. Upload `dist/` to a static host. For a subdirectory, set the environment variable `ASTRO_BASE` to your path (e.g. `/portfolio/`) at build and preview time. The default is `/`.
 
 The code is MIT licensed. See [LICENSE](LICENSE) for the scope and asset terms.

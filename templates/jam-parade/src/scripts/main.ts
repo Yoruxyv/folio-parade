@@ -1,22 +1,24 @@
-document.querySelectorAll("[data-detail]").forEach((piece) => {
-  const dialog = document.getElementById(piece.dataset.detail);
-  if (typeof dialog?.showModal !== "function") return;
+export {};
+
+document.querySelectorAll<HTMLElement>("[data-detail]").forEach((piece) => {
+  const id = piece.dataset.detail;
+  if (!id || typeof HTMLDialogElement === "undefined") return;
+  const dialog = document.getElementById(id);
+  if (!(dialog instanceof HTMLDialogElement) || typeof dialog.showModal !== "function") return;
   const button = document.createElement("button");
   button.dataset.open = dialog.id;
   button.setAttribute("aria-haspopup", "dialog");
   button.append(...piece.childNodes);
-  piece.nextElementSibling.hidden = true;
+  button.addEventListener("click", () => {
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  });
+  const byline = piece.nextElementSibling;
+  if (byline instanceof HTMLElement) byline.hidden = true;
   piece.replaceWith(button);
 });
-document.querySelectorAll("[data-open]").forEach((trigger) => {
-  const panel = document.getElementById(trigger.dataset.open);
-  trigger.addEventListener("click", () => {
-    panel.showModal();
-    panel.scrollTop = 0;
-  });
-});
 document.querySelectorAll("dialog").forEach((panel) => {
-  panel.querySelector("[data-close]").addEventListener("click", () => panel.close());
+  panel.querySelector("[data-close]")?.addEventListener("click", () => panel.close());
   panel.addEventListener("click", (event) => {
     const b = panel.getBoundingClientRect();
     if (
@@ -31,25 +33,25 @@ document.querySelectorAll("dialog").forEach((panel) => {
 });
 
 // Preserve natural portrait proportions. Square files keep the original two-up rack.
-for (const image of document.querySelectorAll(".tiles img")) {
+for (const image of document.querySelectorAll<HTMLImageElement>(".tiles img")) {
   const size = () =>
-    image.closest("article").classList.toggle("tall", image.naturalHeight > image.naturalWidth * 1.2);
+    image.closest("article")?.classList.toggle("tall", image.naturalHeight > image.naturalWidth * 1.2);
   if (image.complete) size();
   else image.addEventListener("load", size, { once: true });
 }
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-let dog = document.querySelector("svg.pip");
+let dog = document.querySelector<SVGSVGElement>("svg.pip");
 
 function roll() {
-  if (!dog || reduced.matches) return;
+  if (!dog?.parentElement || reduced.matches) return;
 
   // The sign stays put even when another filter interrupts a lap.
   const { left, width } = dog.parentElement.getBoundingClientRect();
   const exit = window.innerWidth - left + width * 0.2;
   const entry = -left - width;
   // Replaying the SVG also restarts the wheels, stride, ears and scarf.
-  const fresh = dog.cloneNode(true);
+  const fresh = document.importNode(dog, true);
   dog.replaceWith(fresh);
   dog = fresh;
   dog.animate(
@@ -69,14 +71,14 @@ reduced.addEventListener("change", () => {
   if (reduced.matches) dog?.getAnimations().forEach((animation) => animation.cancel());
 });
 
-const filters = document.querySelectorAll(".filters button");
+const filters = document.querySelectorAll<HTMLButtonElement>(".filters button");
 filters.forEach(
   (button, i) =>
     (button.onclick = () => {
       if (button.getAttribute("aria-pressed") === "true") return roll();
-      const tiles = [...document.querySelectorAll("[data-kind]")];
+      const tiles = [...document.querySelectorAll<HTMLElement>("[data-kind]")];
       for (const tile of tiles)
-        for (const animation of tile.querySelector(".print").getAnimations()) {
+        for (const animation of tile.querySelector(".print")?.getAnimations() ?? []) {
           if (animation.id === "reorder") animation.cancel();
         }
       const positions = new Map(
@@ -96,7 +98,7 @@ filters.forEach(
             : { translate: "0 24px", rotate: "5deg", opacity: 0 };
           tile
             .querySelector(".print")
-            .animate(
+            ?.animate(
               [
                 from,
                 { transform: "rotateX(-8deg) rotate(2deg)", offset: 0.66 },
@@ -114,4 +116,5 @@ filters.forEach(
     }),
 );
 
-if (filters.length) document.querySelector(".filters").hidden = false;
+const filterBar = document.querySelector<HTMLElement>(".filters");
+if (filters.length && filterBar) filterBar.hidden = false;

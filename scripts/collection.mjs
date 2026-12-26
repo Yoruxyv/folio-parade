@@ -49,6 +49,8 @@ if (process.argv[2] === "install") {
   for (const folder of ["showcase", ...folders.map((name) => "templates/" + name)]) {
     npm(folder, ["ci", "--prefer-offline", "--no-audit", "--no-fund"]);
   }
+} else if (process.argv[2] === "check") {
+  for (const slug of folders) npm("templates/" + slug, ["run", "check"]);
 } else if (process.argv[2] === "build") {
   process.env.PUBLIC_SOURCE_REF ||= execFileSync("git", ["rev-parse", "HEAD"], {
     encoding: "utf8",
@@ -69,4 +71,4 @@ if (process.argv[2] === "install") {
     }
     archive(folder, slug);
   }
-} else throw Error("Run npm run setup or npm run build from the root.");
+} else throw Error("Run npm run setup, npm run check or npm run build from the root.");

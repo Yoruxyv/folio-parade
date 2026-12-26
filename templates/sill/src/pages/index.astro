@@ -9,9 +9,10 @@ type Plate = (typeof records)[number] & {
 };
 const spaces: Plate[] = records;
 const showModel =
-  profile.showModel === true ||
-  (profile.showModel === "sample" &&
-    spaces.some((s) => s.title === "Harbor House" && s.image === "harbor.webp"));
+  typeof profile.showModel === "boolean"
+    ? profile.showModel
+    : profile.showModel === "sample" &&
+      spaces.some((s) => s.title === "Harbor House" && s.image === "harbor.webp");
 ---
 
 <Page>
@@ -233,5 +234,5 @@ const showModel =
     <p>{profile.booking}</p>
     <a href={"mailto:" + profile.email}>{profile.email}</a>
   </dialog>
-  <script src="../scripts/main.js"></script>
+  <script src="../scripts/main.ts"></script>
 </Page>
