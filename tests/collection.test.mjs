@@ -5,6 +5,7 @@ import { projects } from "../templates/bitfield/src/data/projects.ts";
 import { test, before, after } from "node:test";
 import { chromium } from "playwright";
 import { unzipSync } from "fflate";
+import { registerDailies } from "./dailies.mjs";
 import { registerTwenty } from "./twenty.mjs";
 import { registerThirty } from "./thirty.mjs";
 import { registerFlagships } from "./flagships.mjs";
@@ -1419,5 +1420,6 @@ test("the sitemap excludes preview tools and hosted demonstration copies", () =>
 
 registerFlagships(visit, checkPage, () => browser.newPage({ baseURL: server.origin }));
 
+registerDailies(visit, checkPage);
 registerTwenty(visit, checkPage);
 registerThirty(visit, checkPage);

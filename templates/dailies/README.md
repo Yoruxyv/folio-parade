@@ -13,7 +13,11 @@ Install Node.js 24 LTS. In this directory run `npm ci` then `npm run dev`. Open 
 
 ## Dailies workflow
 
-Use ranges in seconds, inclusive start and exclusive end. Keep them ordered, nonoverlapping and within the actual edit. A cue link pauses and seeks. Live time updates can lag the cut. Unassigned time has no credit. Supply a local MP4, optionally a VP9 WebM alternative (offered first to compatible players), a poster and a visual description. For speech or meaningful audio add a local WebVTT captions file and caption language. Scrub on the target host and check byte-range support. Stills and written breakdowns work independently. Add a reel to reveal the programme. Each gets a printable /breakdown/slug/ route.
+Set shot ranges in seconds, inclusive start and exclusive end. Keep them ordered, nonoverlapping and within the actual edit. A cue link pauses and seeks. If the video cannot reach the shot, the player labels the selected credits as text only and links to the corresponding part of the breakdown. Press play or scrub to follow the actual footage again. Live updates can lag the cut. Unassigned time has no credit.
+
+Supply a local MP4 and optionally a VP9 WebM alternative (offered first to compatible players). Serve each format with its correct media type and HTTP byte ranges. On the deployed host, request a small range such as `Range: bytes=0-1` and check for `206 Partial Content` and matching `Content-Range: bytes 0-1/…`. A server returning the entire file with `200 OK` can allow playback but prevent seeking. Test a later shot in a fresh tab before relying on cached playback.
+
+Supply a poster and a written description of the visual action. The bundled reel is silent. For speech or meaningful sound, include a local WebVTT captions file with the correct language and describe important sounds in the text alternative. The printable `/breakdown/slug/` contains the reel description, shot timings where supplied, and credits. It works without video or JavaScript. Add a reel to reveal the programme.
 
 ## Extend it
 
