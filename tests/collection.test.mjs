@@ -156,6 +156,81 @@ test("keyboard filtering keeps the chooser, guides, preview and download togethe
   assert.ok(await p.locator(".info:focus").count());
 });
 
+test("returning from a guide keeps the selected starter, screenshot and real ZIP", async (t) => {
+  const page = await visit(t, "/", 390);
+  const picker = page.locator("#category");
+  await picker.selectOption("software");
+  await page.locator('[data-template="first-run"]').click();
+  await page.locator('[data-view="mobile"]').click();
+  await page.locator(".info").click();
+  assert.equal(new URL(page.url()).pathname, "/portfolios/first-run/");
+  await page.goBack();
+
+  async function checkSelection() {
+    assert.equal(await picker.inputValue(), "software");
+    assert.equal(await page.locator('.entry[aria-pressed="true"]').getAttribute("data-template"), "first-run");
+    assert.equal(await page.locator("article:visible h2").innerText(), "First Run");
+    assert.equal(await page.locator('[data-view][aria-pressed="true"]').getAttribute("data-view"), "mobile");
+    assert.equal(await page.locator(".cover img:visible").getAttribute("src"), "/previews/first-run-mobile.webp");
+    assert.equal(await page.locator(".info").getAttribute("href"), "/portfolios/first-run/");
+    for (const selector of [".launch", "article:visible .cover"]) {
+      assert.equal(await page.locator(selector).getAttribute("href"), "/templates/first-run/");
+    }
+    assert.equal(await page.locator(".zip").getAttribute("href"), "/downloads/first-run.zip");
+  }
+  await checkSelection();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.locator(".zip").click()]);
+  assert.equal(download.suggestedFilename(), "first-run.zip");
+  const files = unzipSync(readFileSync(await download.path()));
+  assert.equal(JSON.parse(Buffer.from(files["first-run/package.json"])).name, "first-run");
+  assert.match(Buffer.from(files["first-run/README.md"]).toString(), /First Run/);
+  await page.goForward();
+  assert.equal(new URL(page.url()).pathname, "/portfolios/first-run/");
+  await page.goBack();
+  await page.reload();
+  await checkSelection();
+  for (const hash of ["choose", "start"]) {
+    // Setup joins the navigation above the narrow-phone breakpoint.
+    if (hash === "start") await page.setViewportSize({ width: 1024, height: 768 });
+    await page.locator(`nav a[href="#${hash}"]`).click();
+    assert.equal(new URL(page.url()).hash, "#" + hash);
+    await checkSelection();
+  }
+});
+
+test("gallery validates shared state and preserves overlapping choices in category history", async (t) => {
+  const p = await visit(t, "/?category=software&template=sidecar&view=mobile&ref=docs");
+  const picker = p.locator("#category");
+  const slug = () => p.locator("article:visible").getAttribute("id");
+  assert.equal(await slug(), "sidecar");
+  assert.ok(await p.locator('[data-preview="mobile"] img:visible').count());
+  await picker.selectOption("developer");
+  assert.equal(await slug(), "sidecar");
+  await p.locator('[data-template="sidecar"]').press("End");
+  await p.locator('[data-view="desktop"]').click();
+  assert.equal(await slug(), "screen-test");
+  assert.equal(new URL(p.url()).searchParams.get("ref"), "docs");
+  await p.goBack();
+  assert.equal(await picker.inputValue(), "software");
+  assert.equal(await slug(), "sidecar");
+  assert.ok(await p.locator('[data-preview="mobile"] img:visible').count());
+  await p.goForward();
+  assert.equal(await slug(), "screen-test");
+  assert.ok(await p.locator('[data-preview="desktop"] img:visible').count());
+
+  const home = new URL("/", p.url());
+  for (const [query, group, selected] of [
+    ["category=local&template=sidecar&view=bogus", "local", "half-past"],
+    ["category=unknown&template=no-such-item", "all", "looseleaf"],
+  ]) {
+    await p.goto(home + "?" + query);
+    assert.equal(await picker.inputValue(), group);
+    assert.equal(await slug(), selected);
+    assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/" + selected + ".zip");
+    assert.ok(await p.locator('[data-preview="desktop"] img:visible').count());
+  }
+});
+
 test("gallery keeps one sharp screenshot in view and leaves unselected images lazy", async (t) => {
   for (const [width, height, deviceScaleFactor] of [[390, 844, 3], [1440, 900, 2]]) {
     const page = await browser.newPage({
