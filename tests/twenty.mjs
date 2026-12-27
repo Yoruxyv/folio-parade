@@ -20,8 +20,11 @@ export function registerTwenty(visit, checkPage) {
   });
   test("Load-in keeps technical requirements and enquiry attached to the selected set", async (t) => {
     const p = await visit(t, "/demos/load-in/", 390);
+    const disclaimer = p.getByRole("contentinfo").getByText(/Fictional act/);
+    assert.ok(await disclaimer.isVisible());
     await p.locator("nav a").last().press("Enter");
     await p.waitForURL("**/quintet/");
+    assert.ok(await disclaimer.isVisible());
     assert.match(
       decodeURIComponent(await p.locator(".ask").getAttribute("href")),
       /Full band/,

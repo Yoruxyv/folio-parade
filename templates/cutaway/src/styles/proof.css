@@ -74,7 +74,7 @@ mark {
 .sample .proof { padding: 1.35rem 0 1rem }
 html[data-ready="initial"] :is(.sample + .sample, .proof) { display: none }
 html:not([data-ready]) .stage { display: none }
-html:not([data-ready]) main { display: block; padding-block: 2rem }
+html:not([data-ready]) .demo { display: block; padding-block: 2rem }
 html:not([data-ready]) .intro { margin-bottom: 3rem }
 html:not([data-ready]) .sample { margin-top: 1rem }
 html:not([data-ready]) .visually-hidden:is(h2) { position: static; clip-path: none; width: auto; height: auto; white-space: normal; padding-block: 1rem }

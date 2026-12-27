@@ -9,7 +9,7 @@
   "needs": "A cleared reel or still, your role and a shot credit.",
   "file": "reels.ts",
   "example": "Describe your paint pass on a plate and record who supplied it.",
-  "mobile": "Shot credits follow the player, with a separate transcript for review.",
+  "mobile": "Shot credits follow the player. Print the reel description and credits from the breakdown.",
   "related": [
     "selvedge",
     "gutter"

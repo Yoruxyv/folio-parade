@@ -2,8 +2,10 @@
 interface Props {
   night: boolean;
   label: string;
+  greeting?: string;
 }
-const { night, label } = Astro.props;
+const { night, label, greeting } = Astro.props;
+const message = greeting?.trim().toUpperCase();
 ---
 
 <svg viewBox="0 0 160 160" class="seal" aria-hidden="true">
@@ -61,7 +63,7 @@ const { night, label } = Astro.props;
       {label.length > 19 ? "✦ ✦ ✦" : label.toUpperCase()}
     </textPath>
     <textPath href="#lower-arc" startOffset="50%">
-      ✦ {night ? "GOOD EVENING" : "GOOD MORNING"} ✦
+      ✦ {message && message.length <= 14 ? message : "✦"} ✦
     </textPath>
   </text>
 </svg>

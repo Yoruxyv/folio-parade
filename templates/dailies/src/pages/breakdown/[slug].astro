@@ -39,7 +39,7 @@ const { item } = Astro.props;
       <p>{item.role}</p>
       <p>{item.description}</p>
       {item.shots.map((shot, i) => (
-        <article>
+        <article id={"shot-" + shot.slug}>
           <h2>
             <a href={page(item.slug) + "#shot-" + shot.slug}>
               {count(i)} / {shot.name}

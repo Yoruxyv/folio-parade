@@ -5,9 +5,9 @@ document.querySelectorAll<HTMLAnchorElement>("[data-open]").forEach((trigger) =>
   if (!id || typeof HTMLDialogElement === "undefined") return;
   const panel = document.getElementById(id);
   if (!(panel instanceof HTMLDialogElement) || typeof panel.showModal !== "function") return;
-  const read = trigger.querySelector<HTMLElement>(".read");
-  if (read) read.hidden = false;
-  trigger.setAttribute("aria-label", "Preview " + panel.getAttribute("aria-label"));
+  // The title links to the case until Quick view can take over its hit area.
+  trigger.closest(".open")?.querySelector(".case-label a")?.removeAttribute("href");
+  trigger.hidden = false;
   trigger.addEventListener("click", (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (typeof panel.showModal !== "function") return;
@@ -34,11 +34,22 @@ document.querySelectorAll("dialog").forEach((panel) => {
 const selectors = document.querySelectorAll<HTMLAnchorElement>("[data-select]");
 const studies = document.querySelectorAll<HTMLElement>(".stage article");
 selectors.forEach((button, index) => {
-  button.addEventListener("click", (event) => {
-    if (!studies[index] || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
+  if (!studies[index]) return;
+  const select = () => {
     selectors.forEach((entry, i) => entry.setAttribute("aria-current", String(i === index)));
     studies.forEach((study, i) => (study.hidden = i !== index));
+  };
+  if (history.state?.daymarkCase === button.pathname) select();
+  button.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    select();
+    // Restore the desk on Back without adding a history entry for each selection.
+    try {
+      history.replaceState({ ...history.state, daymarkCase: button.pathname }, "");
+    } catch {
+      // A restricted embed can still switch projects.
+    }
     if (innerWidth <= 820) {
       const heading = studies[index];
       if (heading.getBoundingClientRect().top > innerHeight * 0.62)

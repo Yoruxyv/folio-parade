@@ -103,6 +103,10 @@ img {
 .description a {
   flex: none;
 }
+[data-breakdown] {
+  display: inline-block;
+  padding-block: 0.65rem;
+}
 section,
 .sheet {
   background: var(--paper);

@@ -5,6 +5,7 @@ import { projects } from "../templates/bitfield/src/data/projects.ts";
 import { test, before, after } from "node:test";
 import { chromium } from "playwright";
 import { unzipSync } from "fflate";
+import { registerDailies } from "./dailies.mjs";
 import { registerTwenty } from "./twenty.mjs";
 import { registerThirty } from "./thirty.mjs";
 import { registerFlagships } from "./flagships.mjs";
@@ -154,6 +155,104 @@ test("keyboard filtering keeps the chooser, guides, preview and download togethe
   assert.equal(await p.locator(".entry:focus").getAttribute("data-template"), "load-in");
   await p.keyboard.press("Tab");
   assert.ok(await p.locator(".info:focus").count());
+});
+
+test("returning from a guide keeps the selected starter, screenshot and real ZIP", async (t) => {
+  const page = await visit(t, "/", 390);
+  const picker = page.locator("#category");
+  await picker.selectOption("software");
+  await page.locator('[data-template="first-run"]').click();
+  await page.locator('[data-view="mobile"]').click();
+  await page.locator(".info").click();
+  assert.equal(new URL(page.url()).pathname, "/portfolios/first-run/");
+  await page.goBack();
+
+  async function checkSelection() {
+    assert.equal(await picker.inputValue(), "software");
+    assert.equal(await page.locator('.entry[aria-pressed="true"]').getAttribute("data-template"), "first-run");
+    assert.equal(await page.locator("article:visible h2").innerText(), "First Run");
+    assert.equal(await page.locator('[data-view][aria-pressed="true"]').getAttribute("data-view"), "mobile");
+    assert.equal(await page.locator(".cover img:visible").getAttribute("src"), "/previews/first-run-mobile.webp");
+    assert.equal(await page.locator(".info").getAttribute("href"), "/portfolios/first-run/");
+    for (const selector of [".launch", "article:visible .cover"]) {
+      assert.equal(await page.locator(selector).getAttribute("href"), "/templates/first-run/");
+    }
+    assert.equal(await page.locator(".zip").getAttribute("href"), "/downloads/first-run.zip");
+  }
+  await checkSelection();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.locator(".zip").click()]);
+  assert.equal(download.suggestedFilename(), "first-run.zip");
+  const files = unzipSync(readFileSync(await download.path()));
+  assert.equal(JSON.parse(Buffer.from(files["first-run/package.json"])).name, "first-run");
+  assert.match(Buffer.from(files["first-run/README.md"]).toString(), /First Run/);
+  await page.goForward();
+  assert.equal(new URL(page.url()).pathname, "/portfolios/first-run/");
+  await page.goBack();
+  await page.reload();
+  await checkSelection();
+  for (const hash of ["choose", "start"]) {
+    // Setup joins the navigation above the narrow-phone breakpoint.
+    if (hash === "start") await page.setViewportSize({ width: 1024, height: 768 });
+    await page.locator(`nav a[href="#${hash}"]`).click();
+    assert.equal(new URL(page.url()).hash, "#" + hash);
+    await checkSelection();
+  }
+});
+
+test("gallery validates shared state and preserves overlapping choices in category history", async (t) => {
+  const p = await visit(t, "/?category=software&template=sidecar&view=mobile&ref=docs");
+  const picker = p.locator("#category");
+  const slug = () => p.locator("article:visible").getAttribute("id");
+  assert.equal(await slug(), "sidecar");
+  assert.ok(await p.locator('[data-preview="mobile"] img:visible').count());
+  await picker.selectOption("developer");
+  assert.equal(await slug(), "sidecar");
+  await p.locator('[data-template="sidecar"]').press("End");
+  await p.locator('[data-view="desktop"]').click();
+  assert.equal(await slug(), "screen-test");
+  assert.equal(new URL(p.url()).searchParams.get("ref"), "docs");
+  await p.goBack();
+  assert.equal(await picker.inputValue(), "software");
+  assert.equal(await slug(), "sidecar");
+  assert.ok(await p.locator('[data-preview="mobile"] img:visible').count());
+  await p.goForward();
+  assert.equal(await slug(), "screen-test");
+  assert.ok(await p.locator('[data-preview="desktop"] img:visible').count());
+
+  const home = new URL("/", p.url());
+  for (const [query, group, selected] of [
+    ["category=local&template=sidecar&view=bogus", "local", "half-past"],
+    ["category=unknown&template=no-such-item", "all", "looseleaf"],
+  ]) {
+    await p.goto(home + "?" + query);
+    assert.equal(await picker.inputValue(), group);
+    assert.equal(await slug(), selected);
+    assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/" + selected + ".zip");
+    assert.ok(await p.locator('[data-preview="desktop"] img:visible').count());
+  }
+});
+
+test("gallery saves the last repeated arrow without intercepting browser shortcuts", async (t) => {
+  const p = await visit(t, "/?category=software&template=first-run");
+  await p.locator('[data-template="first-run"]').focus();
+  const count = await p.evaluate(() => history.length);
+  const selected = () => p.evaluate(() => new URL(location.href).searchParams.get("template"));
+  await p.keyboard.down("ArrowDown");
+  await p.keyboard.down("ArrowDown");
+  await p.keyboard.down("ArrowDown");
+  assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/cutaway.zip");
+  assert.equal(await selected(), "sidecar");
+  await p.keyboard.up("ArrowDown");
+  assert.equal(await selected(), "cutaway");
+  assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/cutaway.zip");
+  assert.equal(await p.evaluate(() => history.length), count);
+  const allowed = await p.evaluate(() =>
+    document.activeElement.dispatchEvent(new KeyboardEvent("keydown", {
+      key: "ArrowLeft", altKey: true, bubbles: true, cancelable: true,
+    })),
+  );
+  assert.ok(allowed);
+  assert.equal(await p.locator(".entry:focus").getAttribute("data-template"), "cutaway");
 });
 
 test("gallery keeps one sharp screenshot in view and leaves unselected images lazy", async (t) => {
@@ -544,14 +643,20 @@ test("Northfall lays the biography beside its label, then below on phones", asyn
 test("switching sketches unloads the old one and discloses the reset", async (t) => {
   const page = await visit(t, "/demos/noctilume/", 390);
   await page.locator(".reset").waitFor();
-  const fold = page.frameLocator("article:visible iframe").locator("#fold");
+  const sketch = page.frameLocator("article:visible iframe");
+  const fold = sketch.locator("#fold");
   await fold.press("End");
   assert.equal(await fold.inputValue(), "100");
-  for (const i of [1, 0]) {
+  for (const i of [1, 2, 0]) {
     await page.locator("nav button").nth(i).press("Enter");
     assert.equal(await page.locator("iframe[src]").count(), 1);
+    await fold.waitFor();
+    const main = sketch.getByRole("main");
+    const name = ["Afterglow", "Undertow", "Halation"][i];
+    assert.equal(await main.getByRole("heading", { level: 1, name }).count(), 1);
+    assert.equal(await main.getByRole("img", { name: [/pleated rose/, /currents/, /lenses/][i] }).count(), 1);
+    assert.equal(await fold.inputValue(), "50");
   }
-  assert.equal(await fold.inputValue(), "50");
 });
 
 test("Looseleaf can be printed or interrupted mid-release without losing either sheet", async (t) => {
@@ -870,14 +975,14 @@ test("Daymark lets readers inspect both owner sections without losing the perman
   const p = await visit(t, "/demos/daymark/", 390);
   const stage = p.locator(".stage article:visible"),
     opts = stage.locator(".sequence button");
-  const url = await stage.locator(".open").getAttribute("href");
+  const url = await stage.locator("[data-open]").getAttribute("href");
   const result = await stage.locator(".takeaway").textContent();
   assert.ok(result.trim());
   assert.equal(await stage.locator(".direct").getAttribute("href"), url);
   for (const i of [1, 2, 0]) {
     await opts.nth(i).press("Enter");
     assert.equal(await stage.locator('.memo[aria-hidden="false"]').count(), Number(i !== 0));
-    assert.equal(await stage.locator(".open").getAttribute("href"), url);
+    assert.equal(await stage.locator("[data-open]").getAttribute("href"), url);
     assert.ok(await stage.locator(".takeaway").isVisible());
     assert.equal(await stage.locator(".takeaway").textContent(), result);
   }
@@ -1174,7 +1279,7 @@ test("Northfall caps magnification at source detail and interrupts a burst of sh
 test("A case preview preserves the decision and leaves the complete account on its own URL", async (t) => {
   const p = await visit(t, "/demos/daymark/", 390);
   assert.ok((await p.locator(".direct").first().boundingBox()).y < 600);
-  await p.locator(".open").first().press("Enter");
+  await p.locator("[data-open]").first().press("Enter");
   const headings = await p.locator("dialog[open] h3").allTextContents();
   assert.equal(headings.length, 2);
   await p.locator("dialog[open] .permalink").click();
@@ -1315,5 +1420,6 @@ test("the sitemap excludes preview tools and hosted demonstration copies", () =>
 
 registerFlagships(visit, checkPage, () => browser.newPage({ baseURL: server.origin }));
 
+registerDailies(visit, checkPage);
 registerTwenty(visit, checkPage);
 registerThirty(visit, checkPage);

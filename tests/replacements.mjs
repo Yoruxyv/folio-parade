@@ -11,7 +11,7 @@ export const cases = {
   "half-past": ["menus", {}, {
     id: "medan", title: "Medan", directions: undefined, opening: "Daily 08.00 to 16.00",
     currency: "IDR", locale: "id-ID", address: "Medan, Indonesia",
-    services: [{id:"day",tone:"day",label:"All day",hours:"08.00 to 16.00",reviewed:"2026-12-21",
+    services: [{id:"day",tone:"day",label:"All day",greeting:"Halo Medan",hours:"08.00 to 16.00",reviewed:"2026-12-21",
       photo:{file:"absent.jpg",alt:"Toast",caption:"Breakfast"},sections:[{title:"Morning favourites",dishes:[
         {title:"Sourdough with roast tomatoes, local herbs and whipped butter on the side",price:27000}
       ]}]}]

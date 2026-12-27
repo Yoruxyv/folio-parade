@@ -138,6 +138,7 @@ for (const slug of Object.keys(cases)) {
         const price = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR" }).format(27000);
         assert.equal((await page.locator(".dish dd").first().textContent()).trim(), price);
         assert.match(await page.locator(".letterpress").innerText(), /Sourdough/i);
+        assert.equal((await page.locator('.seal [href="#lower-arc"]').textContent()).trim(), "✦ HALO MEDAN ✦");
         break;
       }
       case "counterform": {
@@ -195,7 +196,7 @@ for (const slug of Object.keys(cases)) {
       case "daymark": {
         const open = page.locator(".open");
         assert.ok((await open.innerText()).includes(status));
-        await open.press("Enter");
+        await open.locator("[data-open]").press("Enter");
         assert.ok((await page.locator("dialog[open]").innerText()).includes(status));
         await page.locator(".permalink").click();
         await page.waitForURL("**/work/delivery/");

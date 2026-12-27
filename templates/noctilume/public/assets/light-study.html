@@ -23,12 +23,20 @@
       h1 {
         font-size: 1.4em;
       }
-      main {
+      main:not(.interactive) {
         margin: auto;
         max-width: 42ch;
         padding: 1.5rem;
       }
+      .interactive h1 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
       canvas {
+        display: block;
         width: 100%;
         height: 100%;
         cursor: ew-resize;
@@ -84,8 +92,8 @@
         These three interactive drawings use lines of light to form a pleated rose, a pair of currents
         and a field of overlapping lenses. Enable JavaScript and canvas to explore them.
       </p>
+      <canvas hidden role="img"></canvas>
     </main>
-    <canvas hidden role="img" aria-label="Luminous threads folding into overlapping waves"></canvas>
     <footer hidden>
       <button id="play">Play</button><label for="fold">Fold</label
       ><input type="range" id="fold" min="0" max="100" value="50" /><output for="fold">50</output
@@ -99,7 +107,8 @@
       const motion = matchMedia("(prefers-reduced-motion: reduce)");
       const slider = document.querySelector("#fold");
 
-      const index = Math.max(0, ["afterglow", "undertow", "halation"].indexOf(location.hash.slice(1)));
+      const studies = ["Afterglow", "Undertow", "Halation"];
+      const index = Math.max(0, studies.findIndex((name) => name.toLowerCase() === location.hash.slice(1)));
       let phase = 0,
         paused = motion.matches,
         visible = false,
@@ -340,7 +349,10 @@
         slider.dispatchEvent(new Event("input"));
       });
       if (ctx) {
-        document.querySelector("main").hidden = true;
+        document.title = studies[index] + " · Light studies";
+        document.querySelector("h1").textContent = studies[index];
+        document.querySelector("main").classList.add("interactive");
+        document.querySelector("main p").hidden = true;
         canvas.hidden = false;
         document.querySelector("footer").hidden = false;
         setPaused(paused);

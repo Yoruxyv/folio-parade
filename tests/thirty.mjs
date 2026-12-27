@@ -49,6 +49,14 @@ export function registerThirty(visit, checkPage) {
     const p = await visit(t, "/demos/first-run/#v2-duplicate", 390);
     for (const version of [2, 1]) {
       await p.locator('[data-version="v' + version + '"]').press("Enter");
+      const recording = p.locator("article:visible");
+      const title = "Duplicate header · v" + (version === 2 ? "2.1.0" : "1.4.0");
+      assert.equal(await recording.getByRole("heading", { level: 2, name: title }).count(), 1);
+      for (const name of [/sales.csv/, /Command/, /Output/, /Check version/]) {
+        const block = p.getByRole("group", { name });
+        assert.equal(await block.count(), 1);
+        assert.equal(await block.getAttribute("tabindex"), "0");
+      }
       const script = "rowmark-" + version + ".mjs";
       const link = p.locator('a[download$=".mjs"]:visible');
       assert.equal(await link.getAttribute("download"), script);
@@ -142,6 +150,8 @@ export function registerThirty(visit, checkPage) {
 
   test("Cutaway credits both statements in a correction and leaves missing evidence empty", async (t) => {
     const p = await visit(t, "/demos/cutaway/", 390);
+    const disclosure = p.getByRole("main").getByText("Recorded examples only. No live processing.");
+    assert.ok(await disclosure.isVisible());
     await p.locator('#juice [href="#juice.orange"]').press("Enter");
     const proof = p.locator(".proof:visible");
     assert.deepEqual(await proof.locator("mark").allTextContents(), [
@@ -149,6 +159,7 @@ export function registerThirty(visit, checkPage) {
     ]);
     await p.locator('.switcher [href="#cafe"]').press("Enter");
     await p.locator('#cafe [href="#cafe.time"]').press("Enter");
+    assert.ok(await disclosure.isVisible());
     assert.equal(await proof.locator("mark").count(), 0);
     assert.equal(await proof.locator(".missing").textContent(), "No matching phrase");
     await checkPage(p);
