@@ -64,8 +64,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 studies.forEach((study, i) => {
   const field = study.querySelector<HTMLElement>(".vision");
   const controls = field?.querySelector<HTMLElement>(".sequence");
-  const facts = study.querySelector<HTMLElement>(".facts");
-  if (!field || !controls || !facts) return;
+  if (!field || !controls) return;
   const memo = [...field.querySelectorAll<HTMLElement>(".memo")];
   const options = [...controls.querySelectorAll("button")];
   const image = field.querySelector<HTMLImageElement>("img.cover");
@@ -83,16 +82,6 @@ studies.forEach((study, i) => {
     }
   }
   new ResizeObserver(focusMemo).observe(field);
-  // Keep Tab order identical to the visual order at both breakpoints.
-  const compact = matchMedia("(max-width:820px)");
-  const place = () => {
-    const focused = field.contains(document.activeElement) && document.activeElement;
-    if (compact.matches) study.append(field);
-    else study.prepend(field);
-    if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
-  };
-  if (compact.matches) place();
-  compact.addEventListener("change", place);
   field.classList.toggle("printed", !!field.querySelector(".local"));
   const choose = (n: number) => {
     study.dataset.page = String(n);
@@ -101,20 +90,7 @@ studies.forEach((study, i) => {
       el.setAttribute("aria-hidden", String(k + 1 !== n));
       el.inert = k + 1 !== n;
     });
-    facts.hidden = true;
     focusMemo();
-    if (!calm.matches) {
-      const sun = field.querySelector(".sun");
-      if (!sun) return;
-      sun.getAnimations().forEach((a) => a.cancel());
-      sun.animate(
-        [
-          { rotate: "-12deg", scale: ".96" },
-          { rotate: "0deg", scale: "1" },
-        ],
-        { duration: 950, easing: "cubic-bezier(.19,.7,.21,1)" },
-      );
-    }
   };
   options.forEach((button, n) => {
     button.onclick = () => {
@@ -137,21 +113,10 @@ studies.forEach((study, i) => {
     objects.getAnimations().forEach((a) => a.cancel());
     objects.animate(
       [
-        { transform: "translateY(6%) rotateY(28deg) rotateZ(5deg) scale(.84)", opacity: 0 },
-        { transform: "rotateY(-4deg) scale(1.03)", offset: 0.76 },
+        { transform: "translateY(4%) rotateZ(4deg)", opacity: 0.6 },
         { transform: "none", opacity: 1 },
       ],
-      { duration: 800, easing: "cubic-bezier(.18,.7,.23,1)" },
+      { duration: 460, easing: "cubic-bezier(.18,.7,.23,1)" },
     );
   });
-  field.onpointermove = (e) => {
-    if (calm.matches || e.pointerType === "touch") return;
-    const b = field.getBoundingClientRect();
-    field.style.setProperty("--dy", 4 - (8 * (e.clientY - b.top)) / b.height + "deg");
-    field.style.setProperty("--dx", (12 * (e.clientX - b.left)) / b.width - 6 + "deg");
-  };
-  field.onpointerleave = () => {
-    field.style.removeProperty("--dx");
-    field.style.removeProperty("--dy");
-  };
 });

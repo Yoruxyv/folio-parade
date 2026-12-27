@@ -5,22 +5,22 @@ export const projects = [
     year: "2026",
     role: "Product design, research",
     platform: "iOS",
-    summary: "Weekly goals let walkers take a rest day without losing progress.",
+    summary: "Walkers can take a rest day and keep their progress.",
     image: "@meadow",
     status: "Pilot",
     alt: "",
     sections: [
       {
         heading: "What broke",
-        text: "One missed walk erased an entire streak, even on a recovery day.",
+        text: "One missed walk erased an entire streak, even on a recovery day. The same red mark appeared whether someone had planned a break or forgotten a walk.",
       },
       {
         heading: "The decision",
-        text: "I prototyped a weekly view with a flexible goal. We replaced the red missed-day state with a neutral pause, then tested that change with the walking group.",
+        text: "I replaced daily streaks with a weekly goal. I tested a rest button with the walking group and kept the weekly count on the same screen.",
       },
       {
         heading: "In the pilot",
-        text: "Members could record rest days without losing the history of a walk. The pilot shipped with weekly distance and a reschedule action on the same screen.",
+        text: "If someone tapped Rest today after three walks, the count stayed at three of four. The pilot tracked completed walks and left members to choose the days.",
       },
     ],
   },
@@ -37,11 +37,11 @@ export const projects = [
     sections: [
       {
         heading: "What broke",
-        text: "A ticket could disappear when the train lost signal inside a tunnel.",
+        text: "A ticket could disappear when the train lost signal in a tunnel. The app asked the server to validate the pass every time a rider opened it.",
       },
       {
         heading: "The decision",
-        text: "I traced each connection state with two engineers. We pulled the valid ticket out of the account menu and gave it a saved timestamp and a high-contrast code.",
+        text: "I put the last validated pass on the phone. Two engineers and I traced the connection states and put the saved time at the top of the ticket.",
       },
       {
         heading: "In the pilot",
