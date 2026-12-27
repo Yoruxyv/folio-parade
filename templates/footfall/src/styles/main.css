@@ -112,6 +112,12 @@ section p {
   height: 100%;
   object-fit: cover;
 }
+.swatch {
+  width: 100%;
+  height: 3.5rem;
+  object-fit: cover;
+  margin-bottom: 1rem;
+}
 .head {
   padding: 1.1rem 0;
   justify-content: space-between;
@@ -188,6 +194,22 @@ footer {
   color: #c4c1bb;
   flex-wrap: wrap;
 }
+.solo .notes {
+  display: block;
+  max-width: 46ch;
+}
+.solo .notes p:first-child {
+  font-size: clamp(1.3rem, 2.25vw, 2.3rem);
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+  margin-bottom: 0.8em;
+  text-wrap: pretty;
+}
+.solo .source {
+  border-top: 1px solid var(--rule);
+  padding-top: 1rem;
+  margin-top: 1.5rem;
+}
 footer {
   border-top: 1px solid var(--rule);
   padding: 1.2rem 0;
@@ -217,6 +239,9 @@ audio {
   }
   .texture {
     height: 21vw;
+  }
+  .stage:not(:has(.texture)) .head {
+    padding-top: 0;
   }
   header {
     flex-wrap: wrap;

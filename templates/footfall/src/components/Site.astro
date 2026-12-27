@@ -10,6 +10,8 @@ interface Props {
 const { item } = Astro.props;
 const title = item.action;
 const initial = item.variants[0]!;
+const playable = item.variants.some((v) => asset(v.file));
+const illustrated = item.variants.every((v) => asset(v.image));
 const num = (n: number) => String(n + 1).padStart(2, "0");
 ---
 
@@ -56,26 +58,25 @@ const num = (n: number) => String(n + 1).padStart(2, "0");
           </nav>
         )}
       </section>
-      <div class="stage">
-        <div class="texture">
-          {item.variants.map(
-            (v) =>
-              asset(v.image) && (
-                <img
-                  src={asset(v.image)}
-                  alt=""
-                  width="1200"
-                  height="400"
-                  loading={v === initial ? "eager" : "lazy"}
-                  hidden={v !== initial}
-                  data-material={v.slug}
-                />
-              ),
-          )}
-        </div>
+      <div class:list={["stage", { solo: item.variants.length === 1 && !illustrated }]}>
+        {illustrated && (
+          <div class="texture">
+            {item.variants.map((v) => (
+              <img
+                src={asset(v.image)}
+                alt=""
+                width="1200"
+                height="400"
+                loading={v === initial ? "eager" : "lazy"}
+                hidden={v !== initial}
+                data-material={v.slug}
+              />
+            ))}
+          </div>
+        )}
         <div class="head">
-          <small>Listening notes</small>
-          <span role="status"></span>
+          <small>{playable ? "Listening notes" : "Cue notes"}</small>
+          {playable && <span role="status"></span>}
         </div>
         {item.variants.map((v, i) => (
           <article
@@ -83,8 +84,11 @@ const num = (n: number) => String(n + 1).padStart(2, "0");
             data-id={v.slug}
             data-active={v === initial ? "yes" : "no"}
           >
+            {!illustrated && asset(v.image) && (
+              <img class="swatch" src={asset(v.image)} alt="" loading="lazy" />
+            )}
             <div class="line">
-              <span>{num(i)}</span>
+              {item.variants.length > 1 && <span>{num(i)}</span>}
               <h2>
                 <a href={"#take-" + v.slug}>{v.label}</a>
               </h2>
@@ -106,7 +110,7 @@ const num = (n: number) => String(n + 1).padStart(2, "0");
             </div>
           </article>
         ))}
-        {item.variants.some((v) => asset(v.file)) && (
+        {playable && (
           <audio
             controls
             preload="none"

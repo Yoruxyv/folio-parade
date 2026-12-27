@@ -15,6 +15,8 @@ Install Node.js 24 LTS. In this directory run `npm ci` then `npm run dev`. Open 
 
 Each action holds one or more variants. Give each a short unique slug and, when possible, a locally cleared MP3. Use similar listening levels. The current attack starts afresh on Play. Selecting a heading only changes context. Escape stops playback. The written rule describes what would happen in a game. The browser plays an example, with no middleware. Optional surface images are decorative wide crops. The direct links work without scripting.
 
+For one recording, keep one action and one variant. Omit `image` to give the listening note more space. A complete set of images follows the selected take. A partial set appears beside the corresponding notes. Omit `file` if you can share only a written cue. A blank or missing file also removes the playback controls for that take.
+
 ## Extend it
 
 Duplicate a record for a new route. `src/pages/[slug].astro` generates it automatically. Add a standalone page at `src/pages/about.astro` if needed. Import `root` from `../site` there or in `src/components/Site.astro` to link to `root + "about/"`. Add shared fields to the profile interface and project-specific fields to `cues.ts`, then render them in the relevant component. Avoid reusing existing route names. For new type, replace the faces and notices in assets and update `src/styles/base.css`. The composition and colours live in `src/styles/main.css`. The browser interactions live in `src/scripts/`.

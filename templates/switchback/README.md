@@ -15,7 +15,9 @@ Install Node.js 24 LTS. In this directory run `npm ci` then `npm run dev`. Open 
 
 A level has a title, objective, role and one or more observations. In `levels.ts` replace the entire array. Use a short stable slug per stop. Leave `result` out if you have not run a follow-up. The initial diagram is an illustration, and the player counts are fictional. Use consented public summaries.
 
-Omit `map` for a written report. Supply a normal image and alt text to add a plan. The optional `point` contains the left and top percentages of a landmark, e.g. `[35, 52]`. For useful pins, show at most eight well-spaced stops and give all of them a point between 5 and 95 on both axes. Remove a point to use the ordered key alone. Use the same framing and aspect ratio when supplying a before view. State the difference in the notes. Additional levels get routes and an index. An optional external `build` URL can point to your own project page.
+Without a plan, omit `map` and each stop’s `point`. All observations and revisions stay visible in travel order. Put the first place the player reaches first. Name the evidence in `observedBy`, for example “Solo walkthrough” or “Controller test”. Select a place to copy its address from the browser.
+
+Supply a normal image and alt text to add a plan. The optional `point` contains the left and top percentages of a landmark, e.g. `[35, 52]`. For useful pins, show at most eight well-spaced stops and give all of them a point between 5 and 95 on both axes. Remove a point to use the ordered key alone. Use the same framing and aspect ratio when supplying a before view. State the difference in the notes. Additional levels get routes and an index. An optional external `build` URL can point to your own project page.
 
 ## Extend it
 
