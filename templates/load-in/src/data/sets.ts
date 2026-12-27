@@ -11,6 +11,7 @@ export interface SetInfo {
     date: string;
     place: string;
     description: string;
+    credit?: string;
     file?: string;
     href?: string;
   };
@@ -39,6 +40,7 @@ export const sets: SetInfo[] = [
       date: "Oct 2026",
       place: "Room take",
       file: "duo.mp3",
+      credit: "Original generated instrumental example.",
       description:
         "A walking bass sets the pulse. The tenor answers in short, syncopated phrases.",
     },
@@ -64,6 +66,7 @@ export const sets: SetInfo[] = [
       date: "Nov 2026",
       place: "Stage take",
       file: "band.mp3",
+      credit: "Original generated instrumental example.",
       description:
         "Bright horn lines trade places over piano, bass and a swinging ride cymbal.",
     },

@@ -9,8 +9,8 @@ function navigate(initial = false) {
   const issue = target?.closest<HTMLElement>('.issue') ?? (hash ? current : all[0])
   for (const [index,item] of all.entries()) {
     item.hidden = item !== issue
-    if (item === issue) rail[index].setAttribute('aria-current','page')
-    else rail[index].removeAttribute('aria-current')
+    if (item === issue) rail[index]?.setAttribute('aria-current','page')
+    else rail[index]?.removeAttribute('aria-current')
   }
   current = issue
   document.body.classList.toggle('archived',issue.classList.contains('past'))
