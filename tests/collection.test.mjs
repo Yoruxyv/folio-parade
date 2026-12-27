@@ -235,13 +235,14 @@ test("gallery saves the last repeated arrow without intercepting browser shortcu
   const p = await visit(t, "/?category=software&template=first-run");
   await p.locator('[data-template="first-run"]').focus();
   const count = await p.evaluate(() => history.length);
+  const selected = () => p.evaluate(() => new URL(location.href).searchParams.get("template"));
   await p.keyboard.down("ArrowDown");
   await p.keyboard.down("ArrowDown");
   await p.keyboard.down("ArrowDown");
   assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/cutaway.zip");
-  assert.equal(new URL(p.url()).searchParams.get("template"), "sidecar");
+  assert.equal(await selected(), "sidecar");
   await p.keyboard.up("ArrowDown");
-  assert.equal(new URL(p.url()).searchParams.get("template"), "cutaway");
+  assert.equal(await selected(), "cutaway");
   assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/cutaway.zip");
   assert.equal(await p.evaluate(() => history.length), count);
   const allowed = await p.evaluate(() =>
