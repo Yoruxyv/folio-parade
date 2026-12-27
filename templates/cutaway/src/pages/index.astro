@@ -62,34 +62,36 @@ const base = import.meta.env.BASE_URL;
         </nav>
       </header>
       <main id="main" tabindex="-1">
-        <div class="intro">
-          <h1>{profile.headline.map(line => <span>{line}</span>)}</h1>
-          <p>{profile.intro}</p>
+        <div class="demo">
+          <div class="intro">
+            <h1>{profile.headline.map(line => <span>{line}</span>)}</h1>
+            <p>{profile.intro}</p>
+          </div>
+          <div class="stage">
+            <Split illustration={profile.illustration}/>
+            {first && <a class="seal" href={`#${first.id}.${first.results[0].id}`} data-seal>
+              <span>View source</span> <Arrow/>
+            </a>}
+          </div>
+          <div class="choices" id="results">
+            {first ? (
+              <>
+                <div class="switcher">
+                  {samples.length === 1 ? <b class="single-name">{first.name}</b> : <nav aria-label="Recorded examples">
+                    {samples.map(sample => <a data-example href={`#${sample.id}`}>{sample.name}</a>)}
+                  </nav>}
+                  <span class="recorded">Recorded demo</span>
+                </div>
+                {samples.map(sample => <Results sample={sample}/>)}
+              </>
+            ) : <p>No examples published yet.</p>}
+          </div>
         </div>
-        <div class="stage">
-          <Split illustration={profile.illustration}/>
-          {first && <a class="seal" href={`#${first.id}.${first.results[0].id}`} data-seal>
-            <span>View source</span> <Arrow/>
-          </a>}
-        </div>
-        <div class="choices" id="results">
-          {first ? (
-            <>
-              <div class="switcher">
-                {samples.length === 1 ? <b class="single-name">{first.name}</b> : <nav aria-label="Recorded examples">
-                  {samples.map(sample => <a data-example href={`#${sample.id}`}>{sample.name}</a>)}
-                </nav>}
-                <span class="recorded">Recorded demo</span>
-              </div>
-              {samples.map(sample => <Results sample={sample}/>)}
-            </>
-          ) : <p>No examples published yet.</p>}
+        <div class="ledger">
+          <span>{profile.fictional ? "Fictional product" : profile.name}{profile.version && " · v" + profile.version}</span>
+          {first && <span>Recorded examples only. No live processing.</span>}
         </div>
       </main>
-      <div class="ledger">
-        <span>{profile.fictional ? "Fictional product" : profile.name}{profile.version && " · v" + profile.version}</span>
-        {first && <span>Recorded examples only. No live processing.</span>}
-      </div>
     </div>
     {first && <section class="originals" id="transcript" aria-labelledby="text-title">
       <div class="wrap">

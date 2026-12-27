@@ -109,19 +109,21 @@ const photo = asset(item.image?.file);
       </section>
     </main>
     <footer>
-      {item.needs.length > 0 && <strong>On stage</strong>}
-      <span>{item.needs[0]}</span>
-      <span>{item.note}</span>
+      <div class="requirements">
+        {item.needs.length > 0 && <strong>On stage</strong>}
+        <span>{item.needs[0]}</span>
+        <span>{item.note}</span>
+      </div>
+      {photo && (
+        <img class="show" src={photo} alt={item.image?.alt} loading="lazy" />
+      )}
+      {profile.demo && (
+        <p class="notice">
+          Fictional act · Original generated instrumental examples. Dates are
+          illustrative.
+        </p>
+      )}
     </footer>
-    {photo && (
-      <img class="show" src={photo} alt={item.image?.alt} loading="lazy" />
-    )}
-    {profile.demo && (
-      <p class="notice">
-        Fictional act · Original generated instrumental examples. Dates are
-        illustrative.
-      </p>
-    )}
 
     <script>
       import "../scripts/listen";

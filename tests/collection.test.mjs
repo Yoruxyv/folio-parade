@@ -641,14 +641,20 @@ test("Northfall lays the biography beside its label, then below on phones", asyn
 test("switching sketches unloads the old one and discloses the reset", async (t) => {
   const page = await visit(t, "/demos/noctilume/", 390);
   await page.locator(".reset").waitFor();
-  const fold = page.frameLocator("article:visible iframe").locator("#fold");
+  const sketch = page.frameLocator("article:visible iframe");
+  const fold = sketch.locator("#fold");
   await fold.press("End");
   assert.equal(await fold.inputValue(), "100");
-  for (const i of [1, 0]) {
+  for (const i of [1, 2, 0]) {
     await page.locator("nav button").nth(i).press("Enter");
     assert.equal(await page.locator("iframe[src]").count(), 1);
+    await fold.waitFor();
+    const main = sketch.getByRole("main");
+    const name = ["Afterglow", "Undertow", "Halation"][i];
+    assert.equal(await main.getByRole("heading", { level: 1, name }).count(), 1);
+    assert.equal(await main.getByRole("img", { name: [/pleated rose/, /currents/, /lenses/][i] }).count(), 1);
+    assert.equal(await fold.inputValue(), "50");
   }
-  assert.equal(await fold.inputValue(), "50");
 });
 
 test("Looseleaf can be printed or interrupted mid-release without losing either sheet", async (t) => {

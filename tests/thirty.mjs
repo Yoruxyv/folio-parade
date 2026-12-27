@@ -142,6 +142,8 @@ export function registerThirty(visit, checkPage) {
 
   test("Cutaway credits both statements in a correction and leaves missing evidence empty", async (t) => {
     const p = await visit(t, "/demos/cutaway/", 390);
+    const disclosure = p.getByRole("main").getByText("Recorded examples only. No live processing.");
+    assert.ok(await disclosure.isVisible());
     await p.locator('#juice [href="#juice.orange"]').press("Enter");
     const proof = p.locator(".proof:visible");
     assert.deepEqual(await proof.locator("mark").allTextContents(), [
@@ -149,6 +151,7 @@ export function registerThirty(visit, checkPage) {
     ]);
     await p.locator('.switcher [href="#cafe"]').press("Enter");
     await p.locator('#cafe [href="#cafe.time"]').press("Enter");
+    assert.ok(await disclosure.isVisible());
     assert.equal(await proof.locator("mark").count(), 0);
     assert.equal(await proof.locator(".missing").textContent(), "No matching phrase");
     await checkPage(p);

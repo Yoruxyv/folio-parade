@@ -63,7 +63,8 @@ header .arrow { transform: rotate(45deg) }
 }
 .brand svg { flex: none; width: .99em; color: var(--red) }
 .ledger { font-size: clamp(.8rem, .98vw, 1rem); padding-block: .8rem 1.6rem; font-weight: 700 }
-main {
+main { display: flex; flex: auto; flex-direction: column; gap: inherit }
+.demo {
   flex: auto;
   display: grid;
   grid-template-columns: minmax(0, 45%) minmax(0, 53%);
@@ -113,7 +114,7 @@ footer a { display: inline-flex; align-items: center }
   header { padding-block: 1rem; gap: .3rem .8rem }
   header .arrow { display: none }
   header nav { gap: 1.1rem; font-size: .86rem }
-  main { display: block }
+  .demo { display: block }
   .intro { display: flow-root; padding-top: 0 }
   h1 { display: grid; align-content: center; min-height: 44vw; font-size: 10.4vw; line-height: .96; width: 54%; letter-spacing: -.05em }
   .intro p { margin-top: 1.25rem; max-width: 44ch; font-size: clamp(1.02rem, 3vw, 1.65rem) }
@@ -141,6 +142,6 @@ html.still *, html.still *::after, html.still *::before { transition: none !impo
   .opening { gap: .4rem }
   header { padding-block: 1.15rem .15rem }
   .intro p { margin-top: 1.25rem }
-  main { row-gap: 2.3vw }
+  .demo { row-gap: 2.3vw }
   .ledger { padding-block: .7rem 1.1rem }
 }
