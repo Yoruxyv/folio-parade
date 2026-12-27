@@ -11,7 +11,7 @@ body {
 }
 header,
 .label,
-footer,
+.requirements,
 .eyebrow,
 .runtime,
 .take,
@@ -23,7 +23,7 @@ nav,
   gap: 1rem;
 }
 header,
-footer,
+.requirements,
 .eyebrow,
 .take h2,
 .runtime span {
@@ -245,16 +245,16 @@ audio {
   font-size: 15px;
   margin-top: 14px;
 }
-footer {
+.requirements {
   border-top: 4px solid;
   padding-block: 1em;
   justify-content: flex-start;
 }
-footer strong {
+.requirements strong {
   color: var(--blue);
   flex: none;
 }
-footer span:last-child {
+.requirements span:last-child {
   margin-left: auto;
 }
 .notice {
@@ -349,11 +349,11 @@ footer span:last-child {
   .take {
     padding-block: 1em;
   }
-  footer {
+  .requirements {
     margin-top: 18px;
     display: block;
   }
-  footer span {
+  .requirements span {
     display: block;
     margin-block: 6px;
   }

@@ -116,7 +116,17 @@ article:not([data-page="0"]) .vision:before {
   letter-spacing: -0.03em;
 }
 .desk .stage .open {
+  position: relative;
   grid-template-columns: minmax(0, 1fr) auto;
+}
+/* Keep the whole summary clickable without making the copy part of the link name. */
+.open a[href]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.open a:hover {
+  text-decoration: none;
 }
 .desk .stage .open .read {
   color: var(--blue);
@@ -124,7 +134,7 @@ article:not([data-page="0"]) .vision:before {
   background: transparent;
   white-space: nowrap;
 }
-.desk .stage .open:is(:hover, :focus-visible) .read {
+.desk .stage .open .read:is(:hover, :focus-visible) {
   color: white;
   background: var(--blue);
 }

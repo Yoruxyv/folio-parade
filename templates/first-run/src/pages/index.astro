@@ -68,10 +68,10 @@ const first = releases[0].id;
             </div>
             <div class="payload install">
               <div class="caption">
-                <h3>{r.binary?'Check version':'Install'}</h3>
+                <h3 id={r.id+'-install'}>{r.binary?'Check version':'Install'}</h3>
                 <Copy name="setup command"/>
               </div>
-              <pre tabindex="0" dir="ltr" aria-label="Setup command"><code>{r.install}</code></pre>
+              <pre tabindex="0" dir="ltr" role="group" aria-labelledby={r.id+'-install'}><code>{r.install}</code></pre>
               {r.binary && <p>Expected version <b>{r.version}</b></p>}
             </div>
           </section>

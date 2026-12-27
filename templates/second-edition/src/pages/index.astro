@@ -120,11 +120,7 @@ const excerpt =
           <div class="shelves">
             {archive.map((essay, i) => (
               <div class="volume">
-                <a
-                  data-open={"read-" + essay.slug}
-                  href={url(essay.slug)}
-                  aria-label={"Read " + essay.title + ", " + essay.date}
-                >
+                <a data-open={"read-" + essay.slug} href={url(essay.slug)}>
                   <Jacket essay={essay} i={i + 1} />
                   <span class="ticket">{essay.date}</span>
                 </a>

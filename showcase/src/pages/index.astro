@@ -14,7 +14,7 @@ const first = catalog[0].slug;
   <div hidden class="collection">
     <div class="chooser">
       <div class="filter">
-        <select id="category" aria-label="Filter by category" aria-controls="templates guides">
+        <select id="category" autocomplete="off" aria-label="Filter by category" aria-controls="templates guides">
           <option value="all">All categories</option>
           {categories.map(group => <option value={group.id}>{group.label}</option>)}
         </select>
@@ -130,46 +130,82 @@ const first = catalog[0].slug;
       const entries = [...document.querySelectorAll<HTMLButtonElement>(".entry")];
       const controls = document.querySelectorAll<HTMLButtonElement>("[data-view]");
       const zip = document.querySelector<HTMLAnchorElement>(".zip")!;
-      function select(current: HTMLButtonElement) {
-        entries.forEach((entry) => {
-          const active = entry === current;
-          entry.setAttribute("aria-pressed", String(active));
-          entry.tabIndex = active ? 0 : -1;
-          document.getElementById(entry.dataset.template!)!.hidden = !active;
-        });
-        zip.href = "/downloads/" + current.dataset.template + ".zip";
-        const slug = current.dataset.template!;
-        document.querySelector<HTMLAnchorElement>(".info")!.href = "/portfolios/" + slug + "/";
-        document.querySelector<HTMLAnchorElement>(".launch")!.href = "/templates/" + slug + "/";
-      }
       const category = document.querySelector<HTMLSelectElement>("#category")!;
       const results = document.querySelector<HTMLOutputElement>("#results")!;
       const guides = [...document.querySelectorAll<HTMLElement>(".choices li")];
+      const collection = document.querySelector<HTMLElement>(".collection")!;
+      const list = document.getElementById("templates")!;
       let visible = entries;
-      function filter() {
-        const key = new URL(location.href).searchParams.get("category");
+      let pending: URL | undefined;
+
+      // A held arrow can exceed the browser's history write limit in seconds.
+      function saveSelection() {
+        if (pending && pending.href !== location.href) history.replaceState(history.state, "", pending);
+        pending = undefined;
+      }
+
+      // The URL is the complete selection, including when a guide returns without a cached page.
+      function render(url: URL, change?: "category" | "template" | "view" | "repeat") {
+        const params = url.searchParams;
+        const key = params.get("category");
         category.value = [...category.options].find(option => option.value === key)?.value ?? "all";
         for (const row of [...entries, ...guides]) {
           row.hidden = category.value !== "all" && !row.dataset.categories!.split(" ").includes(category.value);
         }
         visible = entries.filter(entry => !entry.hidden);
         results.value = visible.length + (visible.length === 1 ? " template" : " templates");
-        const current = visible.find(entry => entry.getAttribute("aria-pressed") === "true") ?? visible[0];
-        select(current);
-        const list = document.getElementById("templates")!;
-        list.scrollTop = current.offsetTop - list.offsetTop;
+        const requested = params.get("template");
+        const current = visible.find(entry => entry.dataset.template === requested) ?? visible[0];
+        const slug = current.dataset.template!;
+        const mobile = params.get("view") === "mobile";
+        entries.forEach(entry => {
+          const active = entry === current;
+          entry.setAttribute("aria-pressed", String(active));
+          entry.tabIndex = active ? 0 : -1;
+          document.getElementById(entry.dataset.template!)!.hidden = !active;
+        });
+        collection.classList.toggle("mobile", mobile);
+        controls.forEach(button => {
+          button.setAttribute("aria-pressed", String(button.dataset.view === (mobile ? "mobile" : "desktop")));
+        });
+        zip.href = "/downloads/" + slug + ".zip";
+        document.querySelector<HTMLAnchorElement>(".info")!.href = "/portfolios/" + slug + "/";
+        document.querySelector<HTMLAnchorElement>(".launch")!.href = "/templates/" + slug + "/";
+        if (!change || change === "category") list.scrollTop = current.offsetTop - list.offsetTop;
+
+        if (category.value === "all") params.delete("category");
+        else params.set("category", category.value);
+        if (change || requested !== null || category.value !== "all") params.set("template", slug);
+        if (mobile) params.set("view", "mobile");
+        else params.delete("view");
+        // A new category is a history stop. Browsing its items or changing size is not.
+        pending = change === "category" ? undefined : url;
+        if (change === "category") history.pushState(null, "", url);
+        if (change !== "repeat") saveSelection();
       }
-      category.addEventListener("change", () => {
-        const url = new URL(location.href);
-        if (category.value === "all") url.searchParams.delete("category");
-        else url.searchParams.set("category", category.value);
-        history.pushState(null, "", url);
-        filter();
+
+      function update(key: "category" | "template" | "view", value: string, repeated = false) {
+        const url = pending ?? new URL(location.href);
+        url.searchParams.set(key, value);
+        render(url, repeated ? "repeat" : key);
+      }
+      list.addEventListener("keyup", saveSelection);
+      list.addEventListener("focusout", event => {
+        if (!(event.relatedTarget instanceof Node && list.contains(event.relatedTarget))) saveSelection();
       });
-      window.addEventListener("popstate", filter);
+      window.addEventListener("blur", saveSelection);
+      category.addEventListener("change", () => update("category", category.value));
+      controls.forEach(button =>
+        button.addEventListener("click", () => update("view", button.dataset.view!)),
+      );
+      window.addEventListener("popstate", () => render(new URL(location.href)));
+      window.addEventListener("pageshow", event => {
+        if (event.persisted) render(new URL(location.href));
+      });
       entries.forEach(entry => {
-        entry.addEventListener("click", () => select(entry));
+        entry.addEventListener("click", () => update("template", entry.dataset.template!));
         entry.addEventListener("keydown", (event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey) return;
           const dir = ["ArrowUp", "ArrowLeft"].includes(event.key)
             ? -1
             : ["ArrowDown", "ArrowRight"].includes(event.key)
@@ -181,20 +217,12 @@ const first = catalog[0].slug;
           const next = event.key === "Home" ? visible[0] : event.key === "End" ? visible.at(-1)! : visible[index];
           next.focus({ preventScroll: true });
           next.scrollIntoView({block:"nearest"});
-          select(next);
+          update("template", next.dataset.template!, event.repeat);
         });
       });
-      controls.forEach(
-        (button) =>
-          (button.onclick = () => {
-            const mobile = button.dataset.view === "mobile";
-            document.querySelector(".collection")!.classList.toggle("mobile", mobile);
-            controls.forEach((el) => el.setAttribute("aria-pressed", String(button === el)));
-          }),
-      );
-      document.querySelector<HTMLElement>(".collection")!.hidden = false;
+      collection.hidden = false;
       document.querySelector<HTMLElement>(".controls")!.hidden = false;
-      filter();
+      render(new URL(location.href));
     </script>
 
 </Layout>

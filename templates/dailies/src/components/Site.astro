@@ -93,6 +93,9 @@ const captions = asset(item.captions);
             {movie && <a href={movie}>Film file ↗</a>}
           </div>
           <p role="status"></p>
+          <a hidden data-breakdown href={page("breakdown/" + item.slug)}>
+            Read the printable breakdown ↗
+          </a>
         </div>
         <section aria-label="Shot credits">
           {shots.map((shot, i) => (

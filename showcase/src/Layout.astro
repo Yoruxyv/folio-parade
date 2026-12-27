@@ -66,8 +66,8 @@ const structured = origin && {
     <header class="mast">
       <a href="/" class="word"><img src="/fan.svg" width="39" height="32" alt="" />Folio Parade</a>
       <nav aria-label="Collection">
-        <a href="/#choose">{item ? "All templates" : "Which one?"}</a>
-        <a href="/#start">Setup</a>
+        <a href={item ? "/#choose" : "#choose"}>{item ? "All templates" : "Which one?"}</a>
+        <a href={item ? "/#start" : "#start"}>Setup</a>
         {repository && <a href={repository} class="github">GitHub ↗</a>}
       </nav>
     </header>
