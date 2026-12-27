@@ -223,19 +223,21 @@ function develop() {
       select(next);
       return;
     }
-    const previous = optics[index].mount,
-      canvas = document.createElement("canvas");
+    const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
     if (!ctx) {
       select(next);
       return;
     }
-    const W = (canvas.width = previous.offsetWidth),
-      H = (canvas.height = previous.offsetHeight);
     canvas.className = "curtain";
-    previous.append(canvas);
-    const radius = Math.hypot(W, H) * 0.52,
-      step = (2 * Math.PI) / 10;
+    // A portrait and a panorama need different gates to keep the iris round.
+    function cover(mount: HTMLElement) {
+      canvas.width = mount.offsetWidth;
+      canvas.height = mount.offsetHeight;
+      mount.append(canvas);
+    }
+    cover(optics[index].mount);
+    const step = (2 * Math.PI) / 10;
     const begin = performance.now();
     let changed = false,
       id: number;
@@ -243,7 +245,7 @@ function develop() {
       if (changed) return;
       changed = true;
       select(next);
-      optics[next].mount.append(canvas);
+      cover(optics[next].mount);
       frames[next].frame.querySelector(".caption")?.animate(
         [
           { opacity: 0.24, transform: "translateY(5px)" },
@@ -261,6 +263,8 @@ function develop() {
       }
       const u = clamp(t < 0.415 ? 1 - t / 0.415 : (t - 0.445) / 0.555, 0, 1);
       const open = (1 - Math.cos(u * Math.PI)) * 0.5;
+      const { width: W, height: H } = canvas;
+      const radius = Math.hypot(W, H) * 0.52;
       const r = radius * open - 1,
         L = radius * 2;
       ctx.resetTransform();

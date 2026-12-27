@@ -16,7 +16,7 @@ const showModel =
 ---
 
 <Page>
-  <main id="main">
+  <main id="main" class:list={{ single: spaces.length === 1 && !showModel }}>
     <div class="directory">
       <header>
         <svg aria-hidden="true" fill="currentColor" height="48" viewBox="0 0 48 48" width="48">
@@ -196,27 +196,29 @@ const showModel =
             </>
           )}
           <figcaption>
-            <div>
-              <small>Project</small>
-              <h2>{space.title}</h2>
+            <div class="facts">
+              <div>
+                <small>Project</small>
+                <h2>{space.title}</h2>
+              </div>
+              <div>
+                <small>Location / year</small>
+                {space.location}
+                <br />
+                {space.year}
+              </div>
+              <div>
+                <small>{space.area ? "Program / area" : "Program"}</small>
+                {[space.type, space.area].filter(Boolean).join(" · ")}
+              </div>
             </div>
-            <div>
-              <small>Location / year</small>
-              {space.location}
-              <br />
-              {space.year}
-            </div>
-            <div>
-              <small>{space.area ? "Program / area" : "Program"}</small>
-              {[space.type, space.area].filter(Boolean).join(" · ")}
-            </div>
+            {space.role?.trim() && (
+              <p class="role">
+                <small>Contribution</small> {space.role}
+              </p>
+            )}
+            <p>{space.description}</p>
           </figcaption>
-          {space.role?.trim() && (
-            <p class="role">
-              <small>Contribution</small> {space.role}
-            </p>
-          )}
-          <p>{space.description}</p>
         </figure>
       ))}
     </div>

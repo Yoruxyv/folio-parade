@@ -13,8 +13,10 @@ function select() {
   if (current && matchMedia("(max-width:800px)").matches)
     current.scrollIntoView({ block: "start" });
 }
-select();
-window.addEventListener("hashchange", select);
+if (links.length) {
+  select();
+  window.addEventListener("hashchange", select);
+}
 const printSheet = document.querySelector<HTMLButtonElement>(".print");
 if (printSheet) {
   printSheet.hidden = false;

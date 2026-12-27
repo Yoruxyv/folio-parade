@@ -196,6 +196,7 @@ article p,
 }
 .by a,
 .return,
+article h3 a,
 footer a,
 footer button {
   text-decoration: underline;
@@ -240,6 +241,41 @@ footer {
 .no-image strong {
   font-size: 2.5em;
   display: block;
+}
+/* With a single photograph, let its actual proportions set the sheet. */
+@media screen {
+  .study .silhouette {
+    height: auto;
+    max-height: 74svh;
+  }
+  .study h1 {
+    text-wrap: balance;
+    word-spacing: 0.08em;
+    line-height: 1;
+  }
+}
+@media screen and (min-width: 801px) {
+  .study {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 1.8rem 3vw;
+  }
+  .study figure {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .study .index {
+    padding: 0;
+  }
+  .study h1 {
+    font-size: clamp(2.5rem, calc(150cqw / var(--length)), 21cqw);
+  }
+  .study .inside {
+    padding-top: 0;
+  }
+  .study .inside h2 {
+    font-size: 2.1em;
+    margin: 0;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .detail article:not([hidden]) {
