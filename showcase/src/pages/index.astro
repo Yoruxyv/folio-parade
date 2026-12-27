@@ -136,9 +136,16 @@ const first = catalog[0].slug;
       const collection = document.querySelector<HTMLElement>(".collection")!;
       const list = document.getElementById("templates")!;
       let visible = entries;
+      let pending: URL | undefined;
+
+      // A held arrow can exceed the browser's history write limit in seconds.
+      function saveSelection() {
+        if (pending && pending.href !== location.href) history.replaceState(history.state, "", pending);
+        pending = undefined;
+      }
 
       // The URL is the complete selection, including when a guide returns without a cached page.
-      function render(url: URL, change?: "category" | "template" | "view") {
+      function render(url: URL, change?: "category" | "template" | "view" | "repeat") {
         const params = url.searchParams;
         const key = params.get("category");
         category.value = [...category.options].find(option => option.value === key)?.value ?? "all";
@@ -172,15 +179,21 @@ const first = catalog[0].slug;
         if (mobile) params.set("view", "mobile");
         else params.delete("view");
         // A new category is a history stop. Browsing its items or changing size is not.
+        pending = change === "category" ? undefined : url;
         if (change === "category") history.pushState(null, "", url);
-        else if (url.href !== location.href) history.replaceState(history.state, "", url);
+        if (change !== "repeat") saveSelection();
       }
 
-      function update(key: "category" | "template" | "view", value: string) {
-        const url = new URL(location.href);
+      function update(key: "category" | "template" | "view", value: string, repeated = false) {
+        const url = pending ?? new URL(location.href);
         url.searchParams.set(key, value);
-        render(url, key);
+        render(url, repeated ? "repeat" : key);
       }
+      list.addEventListener("keyup", saveSelection);
+      list.addEventListener("focusout", event => {
+        if (!(event.relatedTarget instanceof Node && list.contains(event.relatedTarget))) saveSelection();
+      });
+      window.addEventListener("blur", saveSelection);
       category.addEventListener("change", () => update("category", category.value));
       controls.forEach(button =>
         button.addEventListener("click", () => update("view", button.dataset.view!)),
@@ -192,6 +205,7 @@ const first = catalog[0].slug;
       entries.forEach(entry => {
         entry.addEventListener("click", () => update("template", entry.dataset.template!));
         entry.addEventListener("keydown", (event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey) return;
           const dir = ["ArrowUp", "ArrowLeft"].includes(event.key)
             ? -1
             : ["ArrowDown", "ArrowRight"].includes(event.key)
@@ -203,7 +217,7 @@ const first = catalog[0].slug;
           const next = event.key === "Home" ? visible[0] : event.key === "End" ? visible.at(-1)! : visible[index];
           next.focus({ preventScroll: true });
           next.scrollIntoView({block:"nearest"});
-          update("template", next.dataset.template!);
+          update("template", next.dataset.template!, event.repeat);
         });
       });
       collection.hidden = false;

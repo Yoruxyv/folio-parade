@@ -231,6 +231,28 @@ test("gallery validates shared state and preserves overlapping choices in catego
   }
 });
 
+test("gallery saves the last repeated arrow without intercepting browser shortcuts", async (t) => {
+  const p = await visit(t, "/?category=software&template=first-run");
+  await p.locator('[data-template="first-run"]').focus();
+  const count = await p.evaluate(() => history.length);
+  await p.keyboard.down("ArrowDown");
+  await p.keyboard.down("ArrowDown");
+  await p.keyboard.down("ArrowDown");
+  assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/cutaway.zip");
+  assert.equal(new URL(p.url()).searchParams.get("template"), "sidecar");
+  await p.keyboard.up("ArrowDown");
+  assert.equal(new URL(p.url()).searchParams.get("template"), "cutaway");
+  assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/cutaway.zip");
+  assert.equal(await p.evaluate(() => history.length), count);
+  const allowed = await p.evaluate(() =>
+    document.activeElement.dispatchEvent(new KeyboardEvent("keydown", {
+      key: "ArrowLeft", altKey: true, bubbles: true, cancelable: true,
+    })),
+  );
+  assert.ok(allowed);
+  assert.equal(await p.locator(".entry:focus").getAttribute("data-template"), "cutaway");
+});
+
 test("gallery keeps one sharp screenshot in view and leaves unselected images lazy", async (t) => {
   for (const [width, height, deviceScaleFactor] of [[390, 844, 3], [1440, 900, 2]]) {
     const page = await browser.newPage({
