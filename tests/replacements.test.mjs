@@ -195,7 +195,7 @@ for (const slug of Object.keys(cases)) {
       case "daymark": {
         const open = page.locator(".open");
         assert.ok((await open.innerText()).includes(status));
-        await open.press("Enter");
+        await open.locator("[data-open]").press("Enter");
         assert.ok((await page.locator("dialog[open]").innerText()).includes(status));
         await page.locator(".permalink").click();
         await page.waitForURL("**/work/delivery/");

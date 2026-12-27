@@ -96,14 +96,9 @@ const url = (slug: string) => import.meta.env.BASE_URL + "work/" + slug + "/";
                 ))}
               </div>
             </div>
-            <a
-              class="open"
-              aria-label={"Read " + project.title}
-              href={url(project.slug)}
-              data-open={"case-" + project.slug}
-            >
+            <div class="open">
               <span class="case-head">
-                <strong class="case-label">{project.title}</strong>
+                <strong class="case-label"><a href={url(project.slug)}>{project.title}</a></strong>
                 <span class="credit">
                   {project.role} · {project.year}
                 </span>
@@ -122,14 +117,20 @@ const url = (slug: string) => import.meta.env.BASE_URL + "work/" + slug + "/";
                   {project.summary}
                 </span>
               )}
-              <span hidden class="read">
+              <a
+                hidden
+                class="read"
+                href={url(project.slug)}
+                data-open={"case-" + project.slug}
+                aria-label={"Quick view " + project.title}
+              >
                 Quick view ＋
-              </span>
-            </a>
+              </a>
+            </div>
             <a
               class="direct"
               href={url(project.slug)}
-              aria-label={"Read the full case study for " + project.title}
+              aria-label={"Read full case study for " + project.title}
             >
               Read full case study <span aria-hidden="true">↗</span>
             </a>

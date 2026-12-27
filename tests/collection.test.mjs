@@ -967,14 +967,14 @@ test("Daymark lets readers inspect both owner sections without losing the perman
   const p = await visit(t, "/demos/daymark/", 390);
   const stage = p.locator(".stage article:visible"),
     opts = stage.locator(".sequence button");
-  const url = await stage.locator(".open").getAttribute("href");
+  const url = await stage.locator("[data-open]").getAttribute("href");
   const result = await stage.locator(".takeaway").textContent();
   assert.ok(result.trim());
   assert.equal(await stage.locator(".direct").getAttribute("href"), url);
   for (const i of [1, 2, 0]) {
     await opts.nth(i).press("Enter");
     assert.equal(await stage.locator('.memo[aria-hidden="false"]').count(), Number(i !== 0));
-    assert.equal(await stage.locator(".open").getAttribute("href"), url);
+    assert.equal(await stage.locator("[data-open]").getAttribute("href"), url);
     assert.ok(await stage.locator(".takeaway").isVisible());
     assert.equal(await stage.locator(".takeaway").textContent(), result);
   }
@@ -1271,7 +1271,7 @@ test("Northfall caps magnification at source detail and interrupts a burst of sh
 test("A case preview preserves the decision and leaves the complete account on its own URL", async (t) => {
   const p = await visit(t, "/demos/daymark/", 390);
   assert.ok((await p.locator(".direct").first().boundingBox()).y < 600);
-  await p.locator(".open").first().press("Enter");
+  await p.locator("[data-open]").first().press("Enter");
   const headings = await p.locator("dialog[open] h3").allTextContents();
   assert.equal(headings.length, 2);
   await p.locator("dialog[open] .permalink").click();

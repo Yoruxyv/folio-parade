@@ -3,6 +3,59 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 export function registerFlagships(visit, checkPage, makePage) {
+  test("Daymark keeps both visible commands in each project's link names", async (t) => {
+    const p = await visit(t, "/demos/daymark/", 390);
+    const stage = p.locator(".stage");
+    for (const title of ["Meadow", "Local Line"]) {
+      await p.locator(".work").getByRole("link", { name: title }).press("Enter");
+      const quick = stage.getByRole("link", { name: "Quick view " + title, exact: true });
+      const full = stage.getByRole("link", { name: "Read full case study for " + title, exact: true });
+      assert.equal(await quick.count(), 1);
+      assert.equal(await full.count(), 1);
+      await quick.press("Enter");
+      await p.getByRole("dialog", { name: title, exact: true }).waitFor();
+      await p.keyboard.press("Escape");
+      assert.ok(await quick.evaluate((a) => a === document.activeElement));
+      await p.keyboard.press("Tab");
+      assert.ok(await full.evaluate((a) => a === document.activeElement));
+
+      const [tab] = await Promise.all([
+        p.context().waitForEvent("page"),
+        quick.click({ modifiers: ["ControlOrMeta"] }),
+      ]);
+      await tab.waitForURL(new URL(await full.getAttribute("href"), p.url()).href);
+      assert.equal(await tab.locator("h1").innerText(), title);
+      await tab.close();
+      assert.equal(await p.locator("dialog[open]").count(), 0);
+    }
+  });
+  test("Daymark returns to the selected project after reading its permanent page", async (t) => {
+    const p = await visit(t, "/demos/daymark/", 390);
+    const home = p.url();
+    const entries = await p.evaluate(() => history.length);
+    const local = p.locator(".work").getByRole("link", { name: "Local Line" });
+    await local.press("Enter");
+    assert.equal(await p.evaluate(() => history.length), entries);
+    const full = p.locator(".direct:visible");
+    const path = await local.getAttribute("href");
+    await full.press("Enter");
+    await p.waitForURL(new URL(path, home).href);
+    await p.goBack();
+    assert.equal(p.url(), home);
+    assert.equal(await local.getAttribute("aria-current"), "true");
+    assert.equal(await full.getAttribute("href"), path);
+  });
+  test("Second Edition identifies each archive link by printed volume and title", async (t) => {
+    const p = await visit(t, "/demos/second-edition/", 390);
+    const shelf = p.locator(".shelves");
+    for (const book of await shelf.locator("a").all()) {
+      const volume = await book.locator(".foil").innerText();
+      const title = await book.locator(".book-title").innerText();
+      const link = shelf.getByRole("link", { name: volume + " " + title });
+      assert.equal(await link.count(), 1);
+      assert.equal(await link.getAttribute("href"), await book.getAttribute("href"));
+    }
+  });
   test("Permanent numbers and the public guide list stay independent of catalogue position", async (t) => {
     const p = await visit(t, "/");
     const numbers = await p.locator(".entry small").allTextContents();
