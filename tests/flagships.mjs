@@ -81,16 +81,20 @@ export function registerFlagships(visit, checkPage, makePage) {
     const p = await visit(t, "/demos/half-past/", 390);
     const price = async () =>
       (await p.locator(".dish dd").first().innerText()).trim();
+    const greeting = async () => (await p.locator('.seal [href="#lower-arc"]').textContent()).trim();
+    assert.equal(await greeting(), "✦ GOOD MORNING ✦");
     assert.equal(await price(), "€3.50");
     await p.locator(".service a").last().press("Enter");
     assert.match(p.url(), /\/brera\/supper\/$/);
     assert.equal(await price(), "€14.00");
+    assert.equal(await greeting(), "✦ GOOD EVENING ✦");
     await p.reload();
     assert.equal(await price(), "€14.00");
     await p.locator(".place summary").press("Enter");
     await p.locator(".options a").last().press("Enter");
     assert.match(p.url(), /\/isola\/morning\/$/);
     assert.equal(await price(), "€3.00");
+    assert.equal(await greeting(), "✦ ✦ ✦");
     assert.match(await p.locator(".service").innerText(), /All day/i);
     assert.equal(
       await p.locator("time").getAttribute("datetime"),
@@ -99,6 +103,7 @@ export function registerFlagships(visit, checkPage, makePage) {
     await p.goBack();
     await p.locator('[data-scene="brera/supper"]').waitFor();
     assert.equal(await price(), "€14.00");
+    assert.equal(await greeting(), "✦ GOOD EVENING ✦");
     await p.emulateMedia({ media: "print" });
     assert.equal(await p.locator(".pastry:visible").count(), 0);
     assert.equal(await p.locator(".dish:visible").count(), 6);

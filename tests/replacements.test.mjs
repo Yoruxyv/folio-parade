@@ -138,6 +138,7 @@ for (const slug of Object.keys(cases)) {
         const price = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR" }).format(27000);
         assert.equal((await page.locator(".dish dd").first().textContent()).trim(), price);
         assert.match(await page.locator(".letterpress").innerText(), /Sourdough/i);
+        assert.equal((await page.locator('.seal [href="#lower-arc"]').textContent()).trim(), "✦ HALO MEDAN ✦");
         break;
       }
       case "counterform": {

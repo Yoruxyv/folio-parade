@@ -7,6 +7,7 @@ export interface Service {
   id: string;
   label: string;
   tone: "day" | "night";
+  greeting?: string;
   hours: string;
   reviewed: string;
   sections: { title: string; dishes: Dish[] }[];
@@ -129,7 +130,10 @@ export const menus: Branch[] = [
     opening: "Tue – Sun · 7:30 am – 2 pm & 6 pm – 10 pm",
     currency: "EUR",
     locale: "en-IE",
-    services: [morning, evening],
+    services: [
+      { ...morning, greeting: "Good morning" },
+      { ...evening, greeting: "Good evening" },
+    ],
   },
   {
     id: "isola",
