@@ -49,6 +49,14 @@ export function registerThirty(visit, checkPage) {
     const p = await visit(t, "/demos/first-run/#v2-duplicate", 390);
     for (const version of [2, 1]) {
       await p.locator('[data-version="v' + version + '"]').press("Enter");
+      const recording = p.locator("article:visible");
+      const title = "Duplicate header · v" + (version === 2 ? "2.1.0" : "1.4.0");
+      assert.equal(await recording.getByRole("heading", { level: 2, name: title }).count(), 1);
+      for (const name of [/sales.csv/, /Command/, /Output/, /Check version/]) {
+        const block = p.getByRole("group", { name });
+        assert.equal(await block.count(), 1);
+        assert.equal(await block.getAttribute("tabindex"), "0");
+      }
       const script = "rowmark-" + version + ".mjs";
       const link = p.locator('a[download$=".mjs"]:visible');
       assert.equal(await link.getAttribute("download"), script);

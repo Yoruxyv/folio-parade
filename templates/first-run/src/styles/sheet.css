@@ -16,8 +16,8 @@
 body,p,h1,h2,h3,pre { margin:0 }
 body { overflow-wrap:anywhere }
 .wrap {width:min(90%,1340px);margin-inline:auto}
-[hidden], html:not(.enhanced) .js, .enhanced .fallback {display:none!important}
-.visually-hidden,.skip:not(:focus) {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+[hidden], html:not(.enhanced) .js {display:none!important}
+.visually-hidden,.skip:not(:focus),.enhanced .fallback {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 .skip:focus {position:absolute;top:.25rem;left:.25rem;padding:.5rem;background:var(--lime);color:var(--ink);z-index:3}
 a,button,summary,label {color:inherit;font:inherit;cursor:pointer;text-decoration:none;touch-action:manipulation}
 button {background:none;border:0;padding:0}
@@ -116,7 +116,7 @@ summary::after {content:'+';color:var(--ice)}
 .external {display:inline-block}
 footer {padding:2rem 0;color:var(--faint);gap:1rem;font-size:.9rem}
 footer a {flex-shrink:0}
-.fallback {margin:2rem 0}
+html:not(.enhanced) .fallback {margin:2rem 0}
 @media(min-width:800px){.settings label{flex-basis:12rem}}
 @media(max-width:930px){
   .strip {grid-template-columns:28fr 35fr 37fr}
