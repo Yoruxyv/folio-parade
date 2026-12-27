@@ -24,7 +24,7 @@ const initials = profile.name
     <nav>
       <a href="#builds">Builds</a>
       {experience.length > 0 && <a href="#history">Experience</a>}
-      <a href={"mailto:" + profile.email}>Contact ↗</a>
+      <a href={"mailto:" + profile.email}>Contact</a>
     </nav>
   </header>
   <main id="main">
@@ -35,7 +35,7 @@ const initials = profile.name
           <h1
             class:list={{
               lengthy:
-                profile.name.length > 16 || profile.name.split(/\s+/).some((word) => word.length > 10),
+                profile.name.length > 16 || profile.name.split(/\s+/).some((word) => word.length > 8),
             }}
           >
             {profile.name.split(" ").slice(0, -1).join(" ")} <em>{profile.name.split(" ").at(-1)}</em>
@@ -48,7 +48,7 @@ const initials = profile.name
             <span id="year"></span>
           </div>
           <div aria-live="polite" aria-atomic="true">
-            <h2 id="project" tabindex="-1"></h2>
+            <div id="project" role="heading" aria-level="1" tabindex="-1"></div>
             <div class="stack"></div>
             <small id="field"></small>
             <p id="reading"></p>
@@ -61,7 +61,19 @@ const initials = profile.name
         </div>
         <div class="actions" hidden>
           <button id="explore" aria-expanded="false" aria-controls="insight">
-            Explore build <span aria-hidden="true">↗</span>
+            <span class="invitation">
+              <strong>{projects[0].title}</strong>
+              {projects[0].summary}
+            </span>
+            <span class="inspect-cue">
+              <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" fill="none"
+                stroke="currentColor" stroke-width="1.6">
+                <ellipse cx="16" cy="9" rx="12" ry="4" />
+                <path d="M4 15c0 6 24 6 24 0M4 22c0 6 24 6 24 0" />
+              </svg>
+              Inspect
+            </span>
+            <span class="return">Reassemble</span>
           </button>
           {projects.length > 1 && (
             <button id="next" hidden>

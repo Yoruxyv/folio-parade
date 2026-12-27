@@ -245,9 +245,6 @@ function start(ctx: CanvasRenderingContext2D) {
     stage.classList.toggle("open", open);
     identity.hidden = open;
     story.hidden = layers.hidden = !open;
-    explore.innerHTML = open
-      ? 'Reassemble <span aria-hidden="true">↙</span>'
-      : 'Explore build <span aria-hidden="true">↗</span>';
     explore.setAttribute("aria-expanded", String(open));
     change.hidden = open;
     if (open) {

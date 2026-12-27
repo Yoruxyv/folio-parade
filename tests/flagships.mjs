@@ -45,6 +45,35 @@ export function registerFlagships(visit, checkPage, makePage) {
     assert.equal(await local.getAttribute("aria-current"), "true");
     assert.equal(await full.getAttribute("href"), path);
   });
+  test("Daymark previews the decision and keeps its full note available on both screens", async (t) => {
+    const page = await visit(t, "/demos/daymark/", 390);
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 850 });
+      for (const project of await page.locator(".work a").all()) {
+        await project.press("Enter");
+        const active = page.locator(".stage article:visible");
+        const preview = active.locator(".facts > span:last-child > span:last-child");
+        assert.ok(await preview.isVisible());
+        const excerpt = await preview.innerText();
+        await active.locator(".sequence button").last().press("Enter");
+        const note = await active.locator('.memo[aria-hidden="false"] p').innerText();
+        assert.ok(excerpt && note.startsWith(excerpt) && note.length > excerpt.length);
+        await active.locator(".sequence button").first().press("Enter");
+      }
+    }
+  });
+  test("Bitfield names the opening build and keeps a primary heading during inspection", async (t) => {
+    const page = await visit(t, "/demos/bitfield/", 390);
+    const entry = page.locator("#builds summary").first();
+    const title = await entry.locator("h3").innerText();
+    const summary = (await entry.locator("p").textContent()).trim();
+    const inspect = page.getByRole("button", { name: title + " " + summary + " Inspect", exact: true });
+    await inspect.press("Enter");
+    assert.ok(await page.getByRole("heading", { name: title, level: 1 }).isVisible());
+    await page.getByRole("button", { name: "Reassemble", exact: true }).press("Enter");
+    assert.ok(await page.locator("h1").isVisible());
+    assert.equal(await inspect.getAttribute("aria-expanded"), "false");
+  });
   test("Second Edition identifies each archive link by printed volume and title", async (t) => {
     const p = await visit(t, "/demos/second-edition/", 390);
     const shelf = p.locator(".shelves");
