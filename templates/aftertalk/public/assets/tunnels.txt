@@ -1,0 +1,18 @@
+Aftertalk 17  /  A train ride through the cache
+Laras Suryadi  /  11 December 2026
+Slide text edition
+
+01   AT THE PLATFORM
+     Refresh the route while connected.
+     Record the station names and the time of the last successful update.
+     Keep personal ticket data out of the shared route cache.
+
+02   IN THE TUNNEL
+     Switch off the network. Close the tab and open the route again.
+     Can you still see the next stop?
+     A timetable saved at 18:05 is a timetable, never a live arrival board.
+
+03   AFTER THE TUNNEL
+     Fetch a new route. Keep the last copy visible until validation passes.
+     Announce a changed platform with text as well as colour.
+     Test one more time with a timeout on the first attempt.

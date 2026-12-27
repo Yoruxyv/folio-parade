@@ -1,0 +1,135 @@
+.switcher, .switcher nav, .line, .label, .proof aside, .proof a { display: flex; align-items: center }
+.switcher, .label, .proof aside { flex-wrap: wrap; justify-content: space-between; gap: .6rem 1rem }
+.switcher { padding-bottom: .75rem }
+.single-name { font-size: clamp(1.04rem, 1.35vw, 1.44rem); letter-spacing: -.02em }
+.switcher nav { flex-wrap: wrap; gap: .2rem .7rem }
+.switcher a {
+  display: flex; align-items: center; gap: .4em;
+  font-size: clamp(.98rem, 1.22vw, 1.32rem); letter-spacing: -.025em;
+  min-height: 2.75rem;
+  padding: .35rem 1em;
+  border: 1.5px solid; border-radius: 3rem;
+  text-decoration: none;
+}
+.switcher a:hover { text-decoration: underline }
+.switcher a[aria-current] { background: var(--ink); border-color: var(--ink); color: var(--paper) }
+.switcher a[aria-current]:focus-visible { outline-color: var(--ink) }
+.recorded, .who, .label, .number {
+  font-size: clamp(.73rem, .91vw, .97rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .081em;
+}
+.recorded { display: inline-flex; align-items: center; gap: .45rem }
+.recorded::before { content: ""; width: .57em; height: .57em; border-radius: 50%; background: var(--red) }
+.sample { border-top: 2px solid }
+.item { border-bottom: 1px solid var(--rule) }
+.item:last-child { border-bottom: 2px solid }
+.line {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) fit-content(41%) auto;
+  gap: 0 clamp(.65rem, 1.3vw, 1.5rem);
+  padding-block: clamp(.8rem, 1.27vw, 1.6rem);
+  position: relative;
+  text-decoration: none;
+  transition: color .23s;
+}
+.line .name { font: 540 clamp(1.46rem, 2.4vw, 2.85rem)/1.1 var(--serif); letter-spacing: -.035em }
+.line .value { text-align: end; font-size: clamp(1rem, 1.35vw, 1.5rem); letter-spacing: -.035em }
+.number { align-self: start; padding-top: .39em; font-variant-numeric: tabular-nums }
+:is([data-status=ambiguous],[data-status=absent]) > .line .value { color: var(--red); text-decoration: underline dotted; text-underline-offset: .31em }
+.reveal { display: flex; align-items: center; justify-content: center; transition: transform .33s var(--move) }
+.reveal .arrow { width: clamp(1.35rem, 2vw, 2.25rem); height: auto; stroke-width: 1.5 }
+.line[aria-expanded=true], .line:hover { color: var(--red) }
+.line[aria-expanded=true] .reveal { transform: rotate(-35deg) }
+.line::after {
+  content: ""; position: absolute; inset: auto 0 -1px;
+  height: 3px; background-color: var(--red); transform: scaleX(0);
+  transform-origin: left; transition: transform .34s var(--move);
+}
+.line:hover::after, .line[aria-expanded=true]::after { transform: scaleX(1) }
+.proof { padding: .45rem 0 }
+.proof:target { scroll-margin-top: 38svh }
+.sample .proof:target { scroll-margin-top: min(26svh, 12rem) }
+.proof .label { color: var(--red); margin-bottom: 1.25rem }
+.proof .label b { font-weight: 800 }
+.quote { margin: .8rem auto }
+.proof blockquote, .missing {
+  line-height: 1.26;
+  font: 495 clamp(1.25rem, 1.91vw, 2.4rem)/1.26 var(--serif);
+  letter-spacing: -.015em;
+}
+.proof .who { display: block; margin-bottom: .2em; font-size: clamp(.75rem, .92vw, 1rem); letter-spacing: .045em }
+mark {
+  color: var(--paper); background: var(--ink); padding: .025em .08em;
+  text-decoration: underline; text-decoration-thickness: .043em; text-underline-offset: .125em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.proof[data-status=ambiguous] mark { background: var(--red) }
+.why { font-size: clamp(1rem, 1.21vw, 1.42rem); line-height: 1.48; margin-block: 1.12rem .25rem; font-weight: 630; max-width: 50ch }
+.proof aside { margin-top: .5rem }
+.proof a { min-height: 2.75rem; font-size: clamp(.87rem, 1vw, 1.15rem); gap: .4em }
+[data-return] .arrow { transform: rotate(180deg) }
+.proof a:not([data-return]) .arrow { transform: rotate(45deg) }
+.sample .proof { padding: 1.35rem 0 1rem }
+html[data-ready="initial"] :is(.sample + .sample, .proof) { display: none }
+html:not([data-ready]) .stage { display: none }
+html:not([data-ready]) main { display: block; padding-block: 2rem }
+html:not([data-ready]) .intro { margin-bottom: 3rem }
+html:not([data-ready]) .sample { margin-top: 1rem }
+html:not([data-ready]) .visually-hidden:is(h2) { position: static; clip-path: none; width: auto; height: auto; white-space: normal; padding-block: 1rem }
+html:not([data-ready]) .line { background: var(--lit) }
+html:not([data-ready]) .proof:target { border: 3px solid; padding: 1.5rem }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-ready] body[data-motion] .proof:not([hidden]) { animation: open .4s var(--move) both }
+  html[data-ready] body[data-motion] .proof:not([hidden]) mark { animation: tint .2s .05s steps(1, end) both }
+  body[data-opening] .stage .proof:not([hidden]) { animation-delay: .115s }
+  html[data-ready] body[data-opening] .stage .proof:not([hidden]) mark { animation-delay: .19s }
+  .sample[data-enter] .line { animation: arrive .36s var(--move) both }
+  .sample[data-enter] .item:nth-child(2) .line { animation-delay: .055s }
+  .sample[data-enter] .item:nth-child(3) .line { animation-delay: .11s }
+}
+@keyframes open {
+  from { opacity: 0; clip-path: inset(48% 0); transform: translateY(.6rem) }
+  to { opacity: 1; clip-path: inset(-1rem); transform: translateY(0) }
+}
+@keyframes tint { from { background-color: transparent; color: inherit } }
+@keyframes arrive { from { opacity: .3; transform: translateX(-.4em) } }
+@media (max-width: 59.99rem) {
+  .switcher a { padding-inline: .92em; font-size: clamp(.92rem, 2.25vw, 1.22rem) }
+  .recorded { font-size: clamp(.7rem, 1.65vw, .9rem) }
+  .line { padding-block: clamp(1.05rem, 3.65vw, 1.6rem) }
+  .line .name { font-size: clamp(1.38rem, 4.12vw, 2.45rem) }
+  .line .value { font-size: clamp(.96rem, 2.3vw, 1.27rem) }
+  .line .reveal { transform: rotate(90deg) }
+  .line[aria-expanded=true] .reveal { transform: rotate(-90deg) }
+  .number { padding-top: .22em }
+}
+@media (max-width: 34rem) {
+  .line { gap: .62rem }
+  .switcher nav { gap: .35rem }
+  .recorded { letter-spacing: .044em }
+}
+@media (max-width: 23rem) {
+  .line { gap: .45rem }
+  .line .name { font-size: 1.19rem }
+  .line .value { font-size: .92rem }
+  .switcher a { padding-inline: .75rem; font-size: .85rem }
+  .recorded { font-size: .645rem }
+  .proof aside { gap: .2rem .48rem }
+}
+
+@media (min-width: 60rem) and (max-height: 50rem) {
+  .line { padding-block: max(.85rem, 1.05vw) }
+  .proof .label { margin-bottom: .75rem }
+  .why { margin-top: .8rem }
+}
+
+blockquote { white-space: pre-wrap }
+.proof a.context { width: fit-content }
+.transcript blockquote { max-width: 68ch }
+.transcript [data-fragment] { scroll-margin-top: min(24svh, 10rem) }
+.transcript [data-fragment]:target {
+  color: var(--ink); background: var(--lit);
+  text-decoration: underline; text-underline-offset: .14em;
+}

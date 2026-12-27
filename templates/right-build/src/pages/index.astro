@@ -1,0 +1,83 @@
+---
+import archivo from "../fonts/archivo.woff2?url";
+import { profile } from "../data/profile";
+import { releases } from "../data/releases";
+import { validate } from "../lib/validate";
+import { href } from "../lib/links";
+import Mark from "../components/Mark.astro";
+import Artwork from "../components/Artwork.astro";
+import Selector from "../components/Selector.astro";
+import Example from "../components/Example.astro";
+import Library from "../components/Library.astro";
+import "../styles/global.css";
+import "../styles/selector.css";
+import "../styles/model.css";
+import "../styles/library.css";
+
+const current = validate(profile, releases);
+const icon = profile.logo ?? (profile.artwork === "cassette" ? "mark.svg" : "drive.svg");
+const { preview, audioExample } = profile;
+const date = new Date(current.date).toLocaleDateString("en-GB", { dateStyle: "medium", timeZone: "UTC" });
+---
+<!doctype html>
+<html lang="en" style={`--accent:${profile.colors?.[current.builds[0].system] ?? "#ff5518"}`}>
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{profile.name} · {profile.headline} {profile.fictional && "(Fictional demo)"}</title>
+    <meta name="description" content={profile.purpose + (profile.fictional ? " Fictional demonstration. Text samples only." : "")}/>
+    {profile.fictional && <meta name="robots" content="noindex"/>}
+    <noscript><style is:inline>#selector form, #piece #explode { display:none } #selector #result { min-height:0 }</style></noscript>
+    <meta name="theme-color" content="#eeefed"/>
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin/>
+    <link rel="icon" href={href(icon)}/>
+  </head>
+  <body id="top">
+    <a class="skip" href="#downloads">Skip to all builds</a>
+    <header>
+      <nav class="wrap" aria-label="Main navigation">
+        <a class="brand" href="#top"><Mark/>{profile.name}</a>
+        <div class="links">
+          {(preview || audioExample) && <a href="#workflow" class="desktop">Workflow</a>}
+          <a href="#downloads">All builds</a>
+          <a href="#changes"><span class="desktop">Release notes</span><span class="mobile">Notes</span></a>
+          <a href="#support">Support</a>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <section class="hero wrap" aria-label={profile.name}>
+        <div class="intro">
+          <a class="release" href={`#release/${current.version}`}>
+            <span>v{current.version}</span>
+            <time datetime={current.date}>{date}</time>
+          </a>
+          <h1>{profile.headline}</h1>
+          <p>{profile.purpose}</p>
+        </div>
+        <Artwork build={current.builds[0]} version={current.version}/>
+        <div class="controls">
+          <Selector builds={current.builds} version={current.version}/>
+          {profile.fictional && <small class="disclaimer">Fictional product · Demo files contain plain text only.</small>}
+        </div>
+      </section>
+      {audioExample && <Example example={audioExample} />}
+      {preview && (
+        <section id="workflow" class="example">
+          <div class="chapter">
+            <div>
+              <h2>{preview.headline}</h2>
+              <p>{preview.description}</p>
+            </div>
+            <img class="screenshot" src={href(preview.src)} alt={preview.alt} loading="lazy"/>
+          </div>
+        </section>
+      )}
+      <div class="wrap"><Library/></div>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="#top"><Mark/>{profile.name}</a>
+      <a href="#top">Back to top ↑</a>
+    </footer>
+  </body>
+</html>

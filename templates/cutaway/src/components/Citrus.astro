@@ -1,0 +1,93 @@
+---
+// Local coordinates for each segment start at the centre, pointing up.
+const angles = [-7, 25, 60, 94, 124, 156, 187, 219, 252, 286, 319, 353];
+let seed = 925;
+const random = () => ((seed = seed * 16807 % 2147483647) / 2147483647);
+const wedges = angles.slice(1).map((end, index) => {
+  const start = angles[index];
+  const half = (end - start) * Math.PI / 360;
+  const radius = 264 + random() * 6;
+  const x = Math.round(Math.sin(half) * radius);
+  const y = Math.round(-Math.cos(half) * radius);
+  const p = Math.round(random() * 15 + 26);
+  return {
+    rotation: end - (end - start) / 2,
+    d: `M-8 -${p + 12} L${-x + 6} ${y + 24} Q${-x} ${y + 5} ${-x + 17} ${y} Q0 ${-radius - 10} ${x - 18} ${y} Q${x + 1} ${y + 4} ${x - 6} ${y + 26} L10 -${p + 10} Q0 -${p - 13} -8 -${p + 12}Z`,
+    // Short paired strokes and lozenge-shaped cells follow the radial grain.
+    cells: Array.from({length: 51}, (_, n) => {
+      const angle = (random() - .5) * (end - start - 7);
+      const distance = 64 + Math.sqrt(random()) * 180;
+      const r = 1 + random() * 2;
+      const a = angle * Math.PI / 180;
+      const point = (x: number, y: number) =>
+        Math.round(x * Math.cos(a) - y * Math.sin(a)) + " " +
+        Math.round(x * Math.sin(a) + y * Math.cos(a));
+      return {
+        d: `M${point(0, -distance - r * 4)}q${point(r, 6)} ${point(0, r * 8)}q${point(-r * 1.5, -8)} ${point(0, -r * 8)}`,
+        bright: n % 4 === 0,
+      };
+    }),
+  };
+});
+const stipple = Array.from({length: 115}, () =>
+  `M${Math.round(random() * 100)} ${Math.round(random() * 100)}l-1 1`
+).join(" ");
+---
+<defs>
+  <pattern id="fruit.spots" width="100" height="100" patternUnits="userSpaceOnUse">
+    <path d={stipple} stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/>
+  </pattern>
+  <pattern id="fruit.dots" width="7" height="7" patternTransform="rotate(22)" patternUnits="userSpaceOnUse">
+    <circle r="1.9" cy="3.5" cx="3.5" fill="#a61d09"/>
+  </pattern>
+  <pattern id="fruit.screen" width="5.5" height="5.5" patternTransform="rotate(46)" patternUnits="userSpaceOnUse">
+    <circle r="1.3" cy="2.75" cx="2.75" fill="#fff5ba"/>
+  </pattern>
+  <g id="fruit.leaf">
+    <path fill="#0a492f" d="M0 0C21-56 89-118 193-97C238-88 276-96 287-95C259-76 248-33 195-13C134 10 86-23 0 0Z"/>
+    <path fill="#177044" d="M0 0Q52-82 126-95Q175-105 213-93Q146-86 111-52T0 0"/>
+    <path fill="#82a637" d="M7-6Q60-58 190-79Q111-61 72-38L110-41Q78-33 63-34Z"/>
+    <path fill="#98bc43" d="M0 0C76-47 115-48 188-75Q231-88 270-91Q206-80 162-57Q120-43 63-22Z"/>
+    <path fill="url(#fruit.screen)" opacity=".55" d="M14-14Q96-132 228-92Q120-92 80-40Z"/>
+    <path stroke="#91b943" stroke-width="2.5" stroke-linecap="round" opacity=".8" fill="none" d="M38-16Q80-20 87-16M64-26Q122-32 151-18M111-41Q164-38 186-29M151-56Q184-54 212-45M174-66Q207-66 235-63M110-43Q127-70 151-79M70-29Q89-64 111-74"/>
+  </g>
+  <path id="fruit.body" d="M-317-1C-314-190-171-307 7-306C197-305 314-161 313 2C312 183 190 303 4 305C-180 307-317 173-317-1Z"/>
+</defs>
+<g transform="translate(380 410) rotate(-15)">
+  <!-- The rind has a separate face and back. -->
+  <use href="#fruit.body" transform="translate(10 34)" fill="#b7210c"/>
+  <use href="#fruit.body" transform="translate(8 28)" fill="#eb3d0c"/>
+  <use href="#fruit.body" transform="translate(8 28)" fill="url(#fruit.dots)" />
+  <path fill="#0a482c" d="M37-280Q44-330 83-374L98-367Q57-337 60-280Z"/>
+  <use href="#fruit.leaf" transform="translate(69 -334) rotate(45) scale(1 1.05)"/>
+  <use href="#fruit.leaf" transform="translate(69 -334) rotate(15) scale(-.94 1) rotate(18)"/>
+  <use href="#fruit.body" fill="#ff6712"/>
+  <use href="#fruit.body" fill="url(#fruit.spots)" color="#ae2509" opacity=".68"/>
+  <path d="M-310-37C-300-172-171-302 0-301Q121-301 194-225Q-28-344-220-190Q-288-124-310-37" fill="#ffad28"/>
+  <g transform="scale(1 .97)">
+    <circle r="293" fill="#ffc656"/>
+    <circle r="286" fill="#fff4b2"/>
+    <circle r="281" fill="url(#fruit.spots)" color="#ed981b" opacity=".7"/>
+    <circle r="271" fill="#ffe29b"/>
+    <path fill="#fff5ba" d="M-173-208L-26-51L-87-256L17-57L135-237L49-13L269-40L58 35L220 164L40 62L54 264L-14 63L-172 213L-58 8L-267-58L-40-30Z"/>
+    {wedges.map(({ rotation, d, cells }, i) => (
+      <g transform={`rotate(${rotation})`}>
+        <path d={d} fill={["#ff5715","#f84613","#ff6819"][i % 3]}/>
+        <path fill={i % 2 ? "#ee3614" : "#fb4012"} d="M-51-245Q-28-254 40-249Q58-248 51-211L13-98L28-190L13-159L18-222L-12-103L-9-220L-22-134Z"/>
+        <path fill="url(#fruit.dots)" opacity=".5" d="M-46-248Q0-258 56-246L29-154L42-222L28-207L7-90L11-233L-15-141L-25-218L-22-175Z"/>
+        <path fill="#ff9b1b" d="M-54-228L-21-92L-45-222L-18-141L-31-236L-21-193L-26-241Z"/>
+        <path d={cells.filter(c => c.bright).map(c => c.d).join("")} fill="#ffdb69" opacity=".9"/>
+        <path d={cells.filter(c => !c.bright).map(c => c.d).join("")} fill="#ff9e36" opacity=".61"/>
+        <path d={d} fill="url(#fruit.spots)" color="#b81204" opacity=".48"/>
+        <path d="M-28-143L-7-46L-17-117L-7-74L-12-137L-3-99L6-131L4-72L15-91L1-31Z" fill="#ffbb35"/>
+        {[0,3,5,6,8,10].includes(i) && (
+          <g transform={`translate(2 -${i % 2 ? 111 : 81}) rotate(${i % 2 ? -17 : 17})`}>
+            <path fill="#c9290b" d="M1 16C-20-19 18-30 9-3Z"/>
+            <path fill="#fff2aa" d="M0 14C-22-21 16-34 5-6Z"/>
+          </g>
+        )}
+      </g>
+    ))}
+    <path d="M-22 1L-43-16L-7-11L0-36L9-10L24-14L20-3L35 6L13 8L17 28L0 15L-10 30L-13 13L-34 16Z" fill="#fff8cd"/>
+  </g>
+</g>

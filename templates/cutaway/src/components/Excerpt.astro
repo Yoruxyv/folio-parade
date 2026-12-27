@@ -1,0 +1,11 @@
+---
+import type { Passage } from "../data/types";
+interface Props { source: Passage; sampleId: string; refs?: string[] }
+const { source, sampleId, refs } = Astro.props;
+---
+<span class="who">{source.label}</span>
+<blockquote lang={source.lang}>{source.parts.map(part => typeof part === "string"
+  ? part
+  : refs?.includes(part.id)
+    ? <mark data-fragment={part.id}>{part.text}</mark>
+    : <span data-fragment={part.id} id={refs ? undefined : `fragment.${sampleId}.${part.id}`} tabindex={refs ? undefined : "-1"}>{part.text}</span>)}</blockquote>

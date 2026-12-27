@@ -1,0 +1,187 @@
+---
+import "../styles/paper.css";
+import { profile as p } from "../data/profile";
+import { projects } from "../data/projects";
+import { entries, format, issues, revID, original, corrections, address } from "../data/journal";
+import Issue from "../components/Issue.astro";
+import Line from "../components/Line.astro";
+import Mark from "../components/Mark.astro";
+const rss = import.meta.env.BASE_URL + "rss.xml";
+---
+<!doctype html>
+<html lang={p.lang}>
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{p.title} · {p.name}</title>
+    <meta name="description" content={p.bio}/>
+    <link rel="alternate" type="application/rss+xml" title={p.title} href={rss}/>
+    <link rel="icon" href={import.meta.env.BASE_URL+"icon.svg"} type="image/svg+xml"/>
+  </head>
+  <body id="top">
+    <a class="skip" href="#content">Skip to journal</a>
+    <header class="wrap mast">
+      <h1><a href="#top"><Mark/>{p.title}</a></h1>
+      <nav aria-label="Main">
+        <a href="#writing">Writing</a>
+        {projects.length > 0 && <a href="#projects">Projects</a>}
+        <a href="#about">About</a>
+        <a href={rss} download="rss.xml"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2" fill="none"><path d="M1 2a13 13 0 0 1 13 13M1 7a8 8 0 0 1 8 8"/><circle fill="currentColor" cx="2.5" cy="13.5" r="1.2"/></svg>RSS</a>
+      </nav>
+    </header>
+    <div class="wrap spread">
+      <aside aria-label="Journal index">
+        <div class="byline">
+          <a href="#about">{p.name}</a>
+          <p>{p.bio}</p>
+        </div>
+        {projects.length > 0 && <div class="shelf">
+          <h2 class="small">Projects</h2>
+          <a href="#writing" class="all">All notes <span>{entries.length}</span></a>
+          {projects.map((project, i) => <a href={"#project-"+project.id}>
+            <Mark i={i+1}/><span>{project.title}{project.archived && <small>Archived</small>}</span>
+            <span>{entries.filter(n=>n.links.some(l => l.project.id===project.id)).length}</span>
+          </a>)}
+        </div>}
+        {issues.length>1 && <div class="calendar">
+          <h2 class="small">Issues</h2>
+          {issues.map(issue => <a href={"#issue-"+issue.month}>{format(issue.date,{month:"long",year:"numeric"})}</a>)}
+        </div>}
+      </aside>
+      <main id="content">
+        <div id="writing">
+          {issues.map((issue,i) => <section id={"issue-"+issue.month} class="issue">
+            <Issue date={issue.date}/>
+            <div class="folio">
+              {i>0 ? <a href={"#issue-"+issues[i-1].month}>↑ {format(issues[i-1].date,{month:"long"})}</a> :
+                <span>Latest issue</span>}
+              {i<issues.length-1 && <a href={"#issue-"+issues[i+1].month}>{format(issues[i+1].date,{month:"long",year:"numeric"})} ↓</a>}
+            </div>
+            {issue.notes.map(n => <Line n={n}/>)}
+          </section>)}
+        </div>
+        {projects.length > 0 && <section id="projects" class="leaf">
+          <a href="#writing" class="back">← All notes</a>
+          <h2>Projects</h2>
+          {projects.map((project,i) => <div class="project-link">
+            <Mark i={i+1}/>
+            <div>
+              <h3><a href={"#project-"+project.id}>{project.title} →</a></h3>
+              {project.archived && <p class="small">Archived</p>}
+              {project.description && <p>{project.description}</p>}
+            </div>
+          </div>)}
+        </section>}
+        {projects.map(project => {
+          const notes = entries.filter(e => e.links.some(l => l.project.id === project.id));
+          const groups = [...project.releases ?? [], undefined];
+          return <section class="leaf project" id={"project-"+project.id}>
+            {project.aliases?.map(a => <span id={a}></span>)}
+            <a class="back" href="#writing">← All notes</a>
+            <h2>{project.title}</h2>
+            {project.archived && <p class="small">Archived project</p>}
+            {project.description && <p class="intro">{project.description}</p>}
+            {project.url && <a href={project.url}>Visit {project.title} ↗</a>}
+            {groups.map(r => {
+              const related = notes.filter(n=>n.links.some(l=>l.project.id===project.id && l.release===r));
+              if (!r && !related.length) return null;
+              return <section class="revision" id={r && revID(project.id,r.id)}>
+                <div class="release">
+                  <h3>{r ? <a href={"#"+revID(project.id,r.id)}>{project.title} <bdi>{r.label}</bdi></a> : "Project notes"}</h3>
+                  {r?.date && <time datetime={r.date}>{format(r.date)}</time>}
+                  {r?.detail && <p>{r.detail}</p>}
+                  {r?.url && <a href={r.url}>Release page ↗</a>}
+                </div>
+                {related.map(n=><Line n={n} full/>)}
+              </section>
+            })}
+            <a class="back" href="#projects">All projects ↑</a>
+          </section>
+        })}
+        {entries.map(n => {
+          const Content = n.Content;
+          const prior = original(n);
+          return <article class="leaf" id={"note-"+n.id}>
+            {n.aliases?.map(a=><span id={a}></span>)}
+            <a class="back" href={"#issue-"+n.month}>← {format(n.date,{month:"long",year:"numeric"})}</a>
+            <header>
+              <div class="small">{p.name} · <time datetime={n.date}>{format(n.date,{day:"numeric",month:"long",year:"numeric"})}</time></div>
+              <h2>{n.title}</h2>
+            </header>
+            <div class="reading" id={"at-"+n.id}>
+              <div class="margin">
+                {n.links.map(l => <a href={l.href}>{l.project.title} {l.release && <bdi>{l.release.label}</bdi>} ↗
+                  {l.project.archived && <small>Archived</small>}</a>)}
+              </div>
+              <div class="passage">
+                {corrections(n).map(c => <div class="notice">
+                  <b>Corrected {format(c.date)}</b>
+                  <p>The original account follows. Read the correction “<a href={"#note-"+c.id}>{c.title}</a>”.</p>
+                </div>)}
+                {prior && <div class="notice">Correction to <a href={"#at-"+prior.id}>{prior.title}</a> · {format(prior.date)}</div>}
+                {n.publication && <p class="publication">Published in {n.publication.url ? <a href={n.publication.url}>{n.publication.label} ↗</a> : n.publication.label}</p>}
+                <div class="prose">{n.publication ? <p>{n.summary}</p> : <Content/>}</div>
+                <div class="tools">
+                  <a href={"#note-"+n.id}>Permalink</a>
+                  <button hidden type="button" data-url={address(n.id)}>Copy link</button>
+                  <span role="status"></span>
+                </div>
+                <div class="returns">
+                  {n.links.map(l=><a href={l.href}>← {l.project.title} {l.release?.label}</a>)}
+                  <a href="#writing">All notes ↑</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        })}
+        <section class="leaf" id="about">
+          <a class="back" href="#writing">← All notes</a>
+          <h2>{p.name}</h2>
+          <div class="prose">
+            <p>{p.bio}</p>
+            {p.about?.map(line=><p>{line}</p>)}
+            {p.email && <a href={"mailto:"+p.email}>{p.email}</a>}
+          </div>
+          {p.example && <p>Fictional byline, publications and projects for this demonstration.</p>}
+        </section>
+      </main>
+    </div>
+    <footer class="wrap"><span>{p.title} · {p.name}</span><a href="#top">All notes ↑</a></footer>
+    <script>
+      const initial = document.title;
+      function active(){
+        const target = document.getElementById(location.hash.slice(1));
+        const leaf = target?.closest(".leaf");
+        const current = leaf ? leaf.id : "writing";
+        const project = leaf?.classList.contains("project") ? "projects" : leaf?.matches("article") ? "writing" : current;
+        document.title = leaf ? leaf.querySelector("h2")!.textContent + " · " + initial : initial;
+        for(const a of document.querySelectorAll<HTMLAnchorElement>("nav a,.shelf a")){
+          if(a.hash==="#"+(a.closest("nav") ? project : current)) a.setAttribute("aria-current","page");
+          else a.removeAttribute("aria-current");
+        }
+      }
+      active();
+      addEventListener("hashchange",active);
+      for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-url]")){
+        button.hidden=false;
+        button.addEventListener("click",async()=>{
+          const status = button.nextElementSibling!;
+          const local = button.previousElementSibling as HTMLAnchorElement;
+          const url = location.protocol.startsWith("http") && location.host ? local.href : button.dataset.url!;
+          try{
+            await navigator.clipboard.writeText(url);
+            status.textContent="Link copied.";
+          }catch{
+            const input=document.createElement("input");
+            input.readOnly=true;
+            input.value=url;
+            input.setAttribute("aria-label","Article link");
+            status.replaceChildren("Copy the selected link.",input);
+            input.focus();
+            input.select();
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

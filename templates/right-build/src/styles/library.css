@@ -1,0 +1,94 @@
+.chapter {
+  display: grid;
+  grid-template-columns: minmax(0,36%) minmax(0,1fr);
+  gap: 6%;
+  padding-block: clamp(2.6rem,6cqi,8rem);
+  border-top: 1px solid var(--line);
+}
+h2 { font-size: clamp(2.9rem,4.7cqi,5rem) }
+h2 + p { margin-top: 1.1rem; color: var(--muted); max-width: 32ch; font-size: 1.13rem; line-height: 1.4 }
+h3 { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; font-size: 2rem; letter-spacing: -.05em }
+h3 small, .notes time { font: .8rem/1.3 var(--mono); letter-spacing: .025em; text-transform: uppercase; color: var(--muted) }
+h3 a,h4 a { text-decoration: none }
+h3 a:hover,h4 a:hover { text-decoration: underline }
+.build, .notes, .group, .static-route { scroll-margin-top: 2rem }
+.build:target, .notes:target, .build:has(.static-route:target) { outline: 2px solid var(--ink); outline-offset: .5rem }
+.build noscript { position: absolute; top: 0 }
+.build {
+  position: relative;
+  border-top: 1px solid var(--line);
+  padding-block: 1.2rem;
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(10.5rem,28%); column-gap: 4%; row-gap: .25rem;
+  align-items: start;
+}
+.group h3 { margin-bottom: 1.5rem }
+.build h4 { font-size: 1.2rem; line-height: 1.2; letter-spacing: -.035em; font-weight: 630 }
+.build .target { display: contents }
+.build .action {
+  grid-column: 2; grid-row: 1 / 3;
+  margin: 0; background: transparent; color: var(--ink);
+  border: 1px solid #888b84; font-size: .97rem; padding: .62rem .75rem; min-height: 2.75rem;
+}
+.build .action:hover { border-color: var(--ink); background: var(--ink); color: #fff }
+.build .file { font-size: .83rem; justify-content: flex-start }
+.build .needs { grid-column: 1; margin: 0 }
+.build .digest { grid-column: 1; grid-row: 4 }
+.build details { grid-column: 2; grid-row: 3 / 5; font-size: .91rem }
+.build summary { padding: .2rem 0 }
+.build details[open] { grid-column: 1 / -1; grid-row: 5; padding-block: .42rem }
+.build details[open] summary { padding: .35rem 0 }
+.group+.group { margin-top: 3rem }
+
+.notes time { display: block; margin: .75rem 0 1.3rem }
+.notes p+p { margin-top: .6rem }
+.notes+.notes { margin-top: 2.5rem; padding-top: 2.5rem; border-top: 1px solid var(--line) }
+#support details+details, .help-link+details { border-top: 1px solid var(--line) }
+.help-link { font-size: 1.14rem; font-weight: 600; margin-bottom: .9rem }
+#support summary { font-size: clamp(1.2rem,1.65cqi,2rem); line-height: 1.18; letter-spacing: -.036em; padding-block: 1.25rem }
+#support details p { padding-bottom: 1.5rem; max-width: 61ch; color: var(--muted) }
+.example { background: #181917; color: #f3f4f1 }
+.example .chapter { width: min(calc(100% - 2 * var(--gutter)), 104rem); margin:auto; border: 0; align-items:center }
+.example h2 + p { color: #bec0b9 }
+.screenshot { display: block; width: 100%; aspect-ratio: 16 / 10; max-height: 40rem; object-fit: contain; border-radius: .65rem }
+.preview { padding: clamp(1rem,2.3cqi,2.5rem); background: #242623; border-radius: 1rem; border: 1px solid #454642 }
+.preview figcaption,.preview p,.preview li { display: flex; justify-content: space-between; gap:.8rem; align-items:center }
+.preview figcaption,.preview span,.preview time { font: .8rem var(--mono); color:#c8c9c4 }
+.preview figcaption { text-transform: uppercase; padding-bottom: 1.35rem }
+.preview p { font-weight: 620; font-size: 1.36rem; letter-spacing: -.04em }
+.timeline { margin: 1rem 0; position: relative; height: clamp(6.5rem,11cqi,12rem); background: #121311 }
+.timeline svg { width: 100%; height: 100%; position: absolute }
+.timeline span {
+  position: absolute; inset-block: 0;
+  background: #ff581b1c; border-inline: 1px solid #ff6b34;
+  color:#ff8a60; padding-left: .22rem;
+}
+.preview ol { padding: 0 }
+.preview li { border-top: 1px solid #454642; padding-block: .65rem }
+.preview li span { color:#ff8a60 }
+.preview li strong { margin-right:auto; font-weight: 490 }
+.preview time { flex-shrink: 0 }
+@container (min-width: 57.01rem) {
+  #downloads > :first-child { position:sticky; top:2rem; align-self:start }
+}
+@container (max-width: 44rem) {
+  .build { grid-template-columns: repeat(2,minmax(0,1fr)); align-items:center }
+  .build h4, .build .file, .build .needs, .build .digest { grid-column: 1/-1 }
+  .build .action { grid-column: 1; grid-row: 5; margin-top:.5rem; font-size: .87rem; padding: .5rem }
+  .build details { grid-column:2; grid-row: 5; margin-top:.5rem }
+  .build details[open] { grid-row:6; margin-top:0 }
+  .build summary { font-size:.86rem; gap:.25rem; min-height:2.6rem }
+}
+@container (max-width: 22rem) {
+  .build .action { font-size: .8rem; gap:.4rem }
+  .build summary { font-size:.8rem }
+}
+@container (max-width: 57rem) {
+  .chapter { display:block }
+  h2 + p { max-width: 55ch; font-size: 1rem }
+  .chapter > :first-child { margin-bottom: 2rem }
+
+}
+@container (max-width: 30rem) {
+  .preview figcaption,.preview span,.preview time { font-size:.68rem }
+  .preview li { font-size:.86rem; gap:.5rem }
+}

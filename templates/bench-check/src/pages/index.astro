@@ -1,0 +1,103 @@
+---
+import { profile as p } from "../data/profile";
+import { workshops } from "../data/workshops";
+import { validate } from "../data/check";
+import Trace from "../components/Trace.astro";
+import Tool from "../components/Tool.astro";
+import "../styles/board.css";
+validate(p, workshops);
+const number = (i:number) => String(i+1).padStart(2,"0");
+---
+<!doctype html>
+<html lang={p.lang ?? "en"} data-theme={p.palette}>
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="description" content={p.description}/>
+  {p.demo && <meta name="robots" content="noindex"/>}
+  <link rel="icon" href={import.meta.env.BASE_URL+"assets/mark.svg"}/>
+  <title>{p.name} · {workshops.length === 1 ? workshops[0].title : "Workshops"} · Preparation</title>
+</head>
+<body>
+<a class="skip" href="#classes">Jump to preparation</a>
+<header class="top">
+ <div class="identity">
+  {p.motif==="signal" ? <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 16v12m9-21v30M22 1v42M31 7v30m9-21v12" stroke-width="6" stroke="currentColor"/></svg> : <svg viewBox="0 0 44 44" fill="currentColor" aria-hidden="true"><path d="M0 0h19v19H0zm25 0h19v19H25zM0 25h19v19H0zm25 0h19v19H25z"/></svg>}
+  <span>{p.name}</span>
+ </div>
+ <button class="print" hidden>
+  <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M6 7V2h12v5M6 17H2V7h20v10h-4M6 14h12v8H6zM17 10h2"/></svg>Print sheet
+ </button>
+ <a class="urgent" href={"#help."+workshops[0].id}><span>Already here? </span>Get help<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 2l11 11M3 13h10V3" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+</header>
+<main id="classes">
+<h1 class="sr">Workshop preparation</h1>
+{workshops.length>1 && <nav class="classes" aria-label="Workshops">{workshops.map(w=><a data-class href={"#class."+w.id}>{w.title} · {w.date}</a>)}</nav>}
+{workshops.map(w=><article class:list={{single:w.paths.length===1}} data-class-id={w.id} id={"class."+w.id}>
+ <div class="banner">
+  <div class="when"><strong>{w.date}</strong><span>{w.hours}</span><span>{w.venue}</span></div>
+  <div class="signal"><h2>{w.title}</h2>{p.motif && p.motif!=="none" && <Trace motif={p.motif}/>}</div>
+  <p>{w.summary}</p>
+ </div>
+ <div class="board">
+  <nav class="station" aria-label="Choose your equipment">
+   <h3><span>01</span> Your equipment</h3>
+   <div class="paths">{w.paths.map(path=><a data-path={path.id} href={"#kit."+w.id+"."+path.id}>
+    <Tool icon={path.icon}/><span>{path.name}</span><b aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 17 17 3M4 3h13v13" stroke="currentColor" fill="none" stroke-width="2"/></svg></b>
+   </a>)}</div>
+   <p class="switch-note">{w.paths.length>1 && "Changing kit keeps only checks shared by both lists."}</p>
+  </nav>
+  <div class="sheets">{w.paths.map(path=>{
+   const pathId=w.id+"."+path.id;
+   const required=path.tasks.filter(k=>!w.checks[k].optional).length;
+   return <section class="sheet" data-sheet={path.id} id={"kit."+pathId} aria-label={path.name+" checklist"}>
+     <div class="cap"><h3><span>02</span> Preparation</h3>
+       {!path.blocked && <span data-progress hidden></span>}
+     </div>
+     <div class="routing">
+       <h4>{path.name}</h4>
+       <p>{path.route}</p>
+       {path.exempt && <p class="exempt">{path.exempt}</p>}
+       {!path.blocked && <p class="tip">Select a check title to mark it done.</p>}
+     </div>
+     {path.blocked ? <div class="alt"><h5>Join another way</h5><p>{path.alternative}</p><a href={"#help."+w.id}>Get help ↘</a></div> :
+      <>
+       <ol>{path.tasks.map((key,i)=>{
+        const t=w.checks[key], anchor="check."+pathId+"."+key;
+        return <li id={anchor}>
+          <label>
+           <input type="checkbox" data-task={key} data-required={t.optional?"no":"yes"} />
+           <span class="punch" aria-hidden="true">{number(i)}</span>
+           <span class="task-title">{t.title}{t.optional && <small>Optional</small>}</span>
+          </label>
+          <p>{t.instruction}</p><p class="see"><b>Check for</b> {t.expect}</p>
+          {t.link && <a class="resource" href={t.link.url}>{t.link.label} ↗</a>}
+          <details><summary>Need a hand?</summary><p>{t.fallback}</p></details>
+          <a class="permalink" href={"#"+anchor} aria-label={"Link to "+t.title}>#</a>
+          <p class="print-only">If stuck · {t.fallback}</p>
+        </li>
+       })}</ol>
+       <p class="alt"><b>Another route</b> {path.alternative}</p>
+       <div class="bottom"><span>{required} required · Self-check only</span><button class="reset" hidden>Clear checks</button></div>
+      </>}
+    </section>
+  })}</div>
+  <aside id={"help."+w.id} tabindex="-1">
+   <h3><span>03</span> On arrival</h3>
+   <div class="desk">
+    <svg class="flag" aria-hidden="true" viewBox="0 0 100 72" fill="none" stroke="currentColor" stroke-width="3">
+      <path d="M17 67h50M33 67 48 6m-1 4q14-9 29 1l16 4-6 29-23-6q-13-6-24 0M24 48H8m18-9H2m29-10H14" />
+      <path d="m52 21 18 4m-8-10 8 10-10 6" stroke-width="4"/>
+    </svg>
+    <h4>{w.host}</h4><p>{w.help}</p>
+    {p.email && <a href={"mailto:"+p.email}>{p.email} ↗</a>}
+   </div>
+   <a class="back" href={"#class."+w.id}>Back to setup ↑</a>
+   {w.checked && <p class="stamp">Checked {w.checked}</p>}
+  </aside>
+ </div>
+</article>)}
+</main>
+<div id="announce" class="sr" role="status"></div>
+<footer>{p.demo && <span>Fictional workshop</span>} <span>Your checks stay on this page until you reload.</span><a href="#classes">Top ↑</a></footer>
+<script>import "../board";</script>
+</body></html>

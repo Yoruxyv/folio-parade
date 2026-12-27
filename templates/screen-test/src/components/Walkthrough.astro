@@ -1,0 +1,55 @@
+---
+import { collection, serial } from "../data/portfolio";
+import Icon from "./Icon.astro";
+import { profile } from "../data/profile";
+import Stage from "./Stage.astro";
+interface Props { index: number }
+const { index } = Astro.props;
+const { app, feature, links } = collection[index];
+const total = feature.steps.length;
+---
+<article data-feature aria-label={app.name + " · " + feature.title} style={"--accent:" + (app.accent ?? "#bbd6ff")}>
+  <div class="intro">
+    <div class="eyebrow">
+      <span>{app.platform}</span>
+      {profile.example && <span class="sample">Concept</span>}
+      {app.status && <b>{app.status}</b>}
+    </div>
+    <h2 class:list={["product", { long: app.name.length > 10 }]}>{app.name}</h2>
+    <p class="summary">{app.summary}</p>
+  </div>
+  {total > 1 && (
+    <nav class="chapters" aria-label={feature.title}>
+      {feature.steps.map((step, i) => (
+        <a href={links[i]} data-step aria-label={serial(i + 1) + " " + step.title} title={step.title}>
+          <span>{serial(i + 1)}</span>
+          <i aria-hidden="true"></i>
+        </a>
+      ))}
+    </nav>
+  )}
+  {feature.steps.map((step, i) => (
+    <figure id={links[i].slice(1)} data-frame>
+      <Stage step={step} index={i} first={!index && !i} confidential={app.status === "confidential"} />
+      <figcaption>
+        <h3>{step.title}</h3>
+        <p>{step.action}</p>
+        <p class="credit"><b>{profile.creditLabel ?? "My part"}</b> {step.contribution}</p>
+      </figcaption>
+    </figure>
+  ))}
+  <div class="transport">
+    {total > 1 && <div class="paging">
+      <a class="prev" data-prev href={links[total - 1]} aria-label="Previous step"><Icon name="left" /></a>
+      <a class="next" data-next href={links[1]}><span>Next step</span><Icon name="right"/><Icon name="again"/></a>
+    </div>}
+    <button class="plain" popovertarget={"credits-" + index}>Project notes <Icon name="open" /></button>
+    <aside id={"credits-" + index} popover="auto" aria-label="Project notes">
+      <button class="close" popovertarget={"credits-" + index} popovertargetaction="hide" aria-label="Close notes"><Icon name="close" /></button>
+      <h2>{feature.title}</h2>
+      <p>{app.scope}</p>
+      <ol>{feature.steps.map((step, i) => <li><a href={links[i]} data-project>{step.title}</a> {step.action}</li>)}</ol>
+      {app.store && <a href={app.store.url}>{app.store.label} <Icon name="open" /></a>}
+    </aside>
+  </div>
+</article>

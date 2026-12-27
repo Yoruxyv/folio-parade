@@ -1,0 +1,139 @@
+---
+import {events} from '../data/events'
+import {profile} from '../data/profile'
+import {base, format, calendarDay, clock, period, editionID, talkID, validate} from '../programme'
+import Echo from '../components/Echo.astro'
+import Icon from '../components/Icon.astro'
+import '../styles/programme.css'
+validate()
+const first = '#'+editionID(events[0])
+const title = profile.name+' · Programme & archive'
+---
+<!doctype html>
+<html lang="en" data-locale={profile.locale}>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>{title}</title>
+  <meta name="description" content={profile.description}/>
+  <link rel="icon" type="image/svg+xml" href={base+'favicon.svg'}/>
+</head>
+<body>
+<a class="skip" href="#programme">Skip to programme</a>
+<header>
+  <h1><a href={first}>
+    <svg aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.8">
+      <g transform="rotate(26 32 32)">{[18,32,46].map(x=><ellipse cx={x} cy="32" rx="10" ry="24"/>)}</g>
+    </svg>{profile.name}
+  </a></h1>
+  <div class="nav">
+    <p>{profile.description}</p>
+    <nav aria-label="Main">
+      <a href={first}>Programme</a>
+      <a href="#editions">Editions</a>
+      <a href={'mailto:'+profile.email}>Contact <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+<main id="programme">
+  <div class="issues">
+    {events.map((e,index)=>{
+      const opening=e.sessions[0].start
+      const ending=e.sessions.at(-1)!.end
+      const live=e.status==='upcoming', past=e.status==='completed'
+      const id=editionID(e)
+      const signUp=e.registration
+      const original=!live&&!past
+      return <article id={id} class:list={['issue',{past}]} tabindex="-1" data-title={e.title}>
+        <div class="poster" aria-hidden="true">
+          <div class="poster-inner">
+            <div class="date">
+              <div class="day">{format(opening,e.zone,{day:'2-digit'})}</div>
+              <div class="month"><span>{format(opening,e.zone,{month:'short'})}</span><span class="dash"></span>{format(opening,e.zone,{year:'numeric'})}</div>
+            </div>
+            <Echo variant={index}/>
+            <div class="imprint"><span>{format(opening,e.zone,{weekday:'long'})}</span><span>№ {e.number}</span></div>
+          </div>
+        </div>
+        <div class="sheet">
+          <div class="mast">
+            <p class="status"><i></i>{e.status}</p>
+            <span>Edition {e.number}</span>
+          </div>
+          <h2><a href={'#'+id}>{e.title}</a></h2>
+          <div class="logistics">
+            {original && <strong>Original schedule</strong>}
+            <p><Icon name="clock"/><span>{period(opening,ending,e.zone).split(' – ').map((part,i)=> <span class="range">{i?' – ':''}{part}</span>)}<small>{e.zone} · UTC{opening.slice(-6)}{opening.slice(-6)!==ending.slice(-6) && ' to UTC'+ending.slice(-6)}</small></span></p>
+            <p><Icon name="pin"/>{e.venue}</p>
+          </div>
+          {e.note && <p class="note">{e.note}</p>}
+          {live && e.directions && <details>
+            <summary>Access & directions <Icon name="plus"/></summary>
+            <p>{e.directions}</p>
+          </details>}
+          {live && signUp && <div class="sign-up">
+            <p>Registration deadline · {calendarDay(signUp.closes,e.zone)} {clock(signUp.closes,e.zone)} ({e.zone})</p>
+            {Date.parse(signUp.closes)>Date.now() ? <a data-closes={signUp.closes} href={signUp.url}>Check registration ↗</a> : 'Registration closed'}
+          </div>}
+          <div class="list-head">
+            <h3>{past?'Archive':'Programme'}</h3>
+            <label class="switch" hidden>
+              <Icon name="globe"/>
+              <select aria-label="Session time zone" data-zone={e.zone}>
+                <option value="venue">Venue time</option>
+                <option value="local">My time</option>
+                <option value="UTC">UTC</option>
+              </select>
+              <Icon name="down"/>
+            </label>
+          </div>
+          <p class="zone" role="status"></p>
+          <ol>
+            {e.sessions.map(s=>{
+              const anchor=talkID(e,s)
+              return <li id={anchor} class="session" tabindex="-1" data-title={s.title}>
+                <div class="hours" data-start={s.start} data-end={s.end}>
+                  <span class="dayline">{calendarDay(s.start,e.zone)!==calendarDay(opening,e.zone) && calendarDay(s.start,e.zone)}</span>
+                  <time datetime={s.start}>{clock(s.start,e.zone)}</time> – <time datetime={s.end}>{clock(s.end,e.zone)}</time>
+                  <span class="endline">{calendarDay(s.start,e.zone)!==calendarDay(s.end,e.zone) && ' · ends '+calendarDay(s.end,e.zone)}</span>
+                </div>
+                <h4><a href={'#'+anchor} aria-label={'Session link for '+s.title}>{s.title}<Icon name="arrow"/></a></h4>
+                <p class="speaker">{s.speaker}</p>
+                {s.abstract && <p class="abstract">{s.abstract}</p>}
+                {s.note && <p class="material-note">{s.note}</p>}
+                <div class="actions">
+                  {live && <a download={anchor+'.ics'} href={base+'calendar/'+anchor+'.ics'} aria-label={'Add to calendar · '+s.title+' (.ics)'}><Icon name="save"/>Add to calendar</a>}
+                  {past && s.resources?.map(r=>
+                    <a href={r.href.startsWith('assets/')?base+r.href:r.href} download={r.href.startsWith('assets/')||undefined} aria-label={r.kind+' · '+s.title}>
+                      {r.href.startsWith('assets/') && <Icon name="save"/>}{r.kind}{r.href.startsWith('https:') && ' ↗'}
+                    </a>)}
+                  {past && !s.resources?.length && <span>No materials published</span>}
+                  <button type="button" hidden aria-label={'Copy link to '+s.title}><Icon name="link"/>Copy link</button>
+                </div>
+                <p role="status" class="notice"></p>
+                <input hidden readonly aria-label="Session link for manual copying"/>
+              </li>
+            })}
+          </ol>
+          <a class="browse" href="#editions">Browse editions <Icon name="down"/></a>
+        </div>
+      </article>
+    })}
+  </div>
+  <nav aria-label="Edition index" id="editions" tabindex="-1">
+    <h2>Editions</h2>
+    {events.map(e=><a href={'#'+editionID(e)}>
+      <span class="rail-label">№ {e.number} <Icon name="arrow"/></span>
+      <strong>{e.title}</strong>
+      <span>{format(e.sessions[0].start,e.zone,{day:'2-digit',month:'short',year:'numeric'})}</span>
+      <small>{e.status}</small>
+    </a>)}
+    <div class="contact"><span>Organisers</span><a href={'mailto:'+profile.email}>{profile.email.split("@")[0]}@<wbr/><span>{profile.email.split("@")[1]}</span></a></div>
+  </nav>
+</main>
+<noscript><p class="fallback">All editions are listed in venue time. Use each linked talk title as its permanent address.</p></noscript>
+<script>
+  import '../switch'
+</script>
+</body>
+</html>

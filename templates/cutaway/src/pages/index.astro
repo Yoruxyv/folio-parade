@@ -1,0 +1,113 @@
+---
+import { profile } from "../data/profile";
+import { samples as records } from "../data/samples";
+import { validate } from "../data/validate";
+import Arrow from "../components/Arrow.astro";
+import Split from "../components/Split.astro";
+import Results from "../components/Results.astro";
+import Transcript from "../components/Transcript.astro";
+import "../styles/site.css";
+import "../styles/stage.css";
+import "../styles/proof.css";
+
+const samples = validate(profile, records);
+const first = samples[0];
+const citrus = profile.illustration === "citrus";
+const title = [profile.name, profile.headline.join(" ")].join(" · ");
+const showGuide = Boolean(profile.guide?.length);
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang={profile.lang || "en"} data-theme={profile.theme ?? "grove"}>
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>{title}</title>
+    <meta name="description" content={profile.description}/>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c72e0e' d='M0 14A16 14 0 0 1 32 14ZM0 18A16 14 0 0 0 32 18Z'/%3E%3C/svg%3E"/>
+    <link rel="preload" href={base+"assets/fraunces.woff2"} as="font" type="font/woff2" crossorigin/>
+    <link rel="preload" href={base+"assets/manrope.woff2"} as="font" type="font/woff2" crossorigin/>
+    <style is:inline set:html={`
+      @font-face { font-family: Fraunces; src:url('${base}assets/fraunces.woff2') format('woff2'); font-weight:100 900; font-display:swap }
+      @font-face { font-family: Manrope; src:url('${base}assets/manrope.woff2') format('woff2'); font-weight:200 800; font-display:swap }
+    `}/>
+    {first && <script is:inline>
+      // Reserve the result view before the browser can paint the expanded transcript.
+      // If the module fails, leave every quotation readable.
+      const pageRoot = document.documentElement;
+      pageRoot.dataset.ready = "initial";
+      addEventListener("load", () => {
+        if (pageRoot.dataset.ready === "initial") delete pageRoot.dataset.ready;
+      }, { once: true });
+    </script>}
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to results</a>
+    <div class="opening wrap">
+      <header>
+        <a class="brand" href="#top">
+          <svg viewBox="0 0 44 46" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M2 23A20 16 0 0 1 42 23ZM2 26A20 17 0 0 0 42 26Z"/>
+            {citrus && <path fill="var(--ink)" d="M21 9Q17-3 5 1Q9 9 21 9M21 9Q27-3 39 2Q33 10 21 9"/>}
+            {citrus
+              ? <path fill="var(--ground)" d="M20 21Q8 12 15 12Q20 12 20 21M24 21Q24 12 29 12Q36 12 24 21"/>
+              : <ellipse fill="var(--ground)" cx="22" cy="25" rx="8" ry="14" transform="rotate(26 22 25)"/>}
+          </svg>
+          {profile.name}
+        </a>
+        <nav aria-label="Main">
+          {first && <a href="#transcript">Original text <Arrow/></a>}
+          {showGuide && <a href="#guide">How it works <Arrow/></a>}
+          {profile.productUrl && <a href={profile.productUrl}>Visit product <Arrow/></a>}
+        </nav>
+      </header>
+      <main id="main" tabindex="-1">
+        <div class="intro">
+          <h1>{profile.headline.map(line => <span>{line}</span>)}</h1>
+          <p>{profile.intro}</p>
+        </div>
+        <div class="stage">
+          <Split illustration={profile.illustration}/>
+          {first && <a class="seal" href={`#${first.id}.${first.results[0].id}`} data-seal>
+            <span>View source</span> <Arrow/>
+          </a>}
+        </div>
+        <div class="choices" id="results">
+          {first ? (
+            <>
+              <div class="switcher">
+                {samples.length === 1 ? <b class="single-name">{first.name}</b> : <nav aria-label="Recorded examples">
+                  {samples.map(sample => <a data-example href={`#${sample.id}`}>{sample.name}</a>)}
+                </nav>}
+                <span class="recorded">Recorded demo</span>
+              </div>
+              {samples.map(sample => <Results sample={sample}/>)}
+            </>
+          ) : <p>No examples published yet.</p>}
+        </div>
+      </main>
+      <div class="ledger">
+        <span>{profile.fictional ? "Fictional product" : profile.name}{profile.version && " · v" + profile.version}</span>
+        {first && <span>Recorded examples only. No live processing.</span>}
+      </div>
+    </div>
+    {first && <section class="originals" id="transcript" aria-labelledby="text-title">
+      <div class="wrap">
+        <h2 id="text-title">Original text</h2>
+        <div class="columns">{samples.map(sample => <Transcript sample={sample}/>)}</div>
+      </div>
+    </section>}
+    {showGuide && <section id="guide" class="guide wrap" aria-labelledby="guide-title">
+      <h2 id="guide-title">How it works</h2>
+      <ol>{profile.guide?.map(step => <li><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol>
+    </section>}
+    <footer class="wrap">
+      <strong>{profile.name}</strong>
+      {profile.email && <a href={`mailto:${profile.email}`}>{profile.email}</a>}
+      <a href="#top">Back to top <Arrow/></a>
+    </footer>
+    <script>
+      import "../scripts/select";
+    </script>
+  </body>
+</html>

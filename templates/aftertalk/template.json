@@ -1,0 +1,14 @@
+{
+  "name": "Aftertalk",
+  "number": 28,
+  "category": "Community",
+  "description": "Publish a meetup programme and keep every talk at its original address when slides and transcripts arrive.",
+  "focus": "Recurring meetups and talk archives",
+  "title": "Meetup programme",
+  "audience": "Volunteer organisers, speaker groups and developer communities",
+  "needs": "One edition with a date, venue, time zone, speaker and session. No poster art needed.",
+  "file": "events.ts",
+  "example": "Schedule a late talk in Bandung. Let a visitor check the date at home and save just that talk, then publish slides under its existing link.",
+  "mobile": "Switch time zones above the programme. Tap a talk title for its permanent address. Earlier editions follow the schedule.",
+  "related": ["load-in", "estuary"]
+}

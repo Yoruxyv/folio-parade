@@ -1,0 +1,85 @@
+.stage {
+  grid-area: 1 / 2 / span 2 / 3;
+  position: relative;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  container-type: inline-size;
+  min-height: min(43vw, 83svh);
+}
+.fruit {
+  pointer-events: none;
+  position: absolute;
+  width: min(111%, 85svh, 54rem);
+  min-width: 75%;
+  aspect-ratio: 1;
+}
+.fruit :is(svg,img) {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 54%;
+  transition: transform .58s var(--move);
+}
+.fruit img { object-fit: contain; padding: 8% }
+.north { clip-path: inset(0 0 46% 0) }
+.south { clip-path: inset(calc(54% - 1.5px) 0 0 0) }
+.seal {
+  position: absolute;
+  bottom: 14%;
+  right: 1%;
+  transform: rotate(-13deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  min-width: 31%;
+  padding: 1.28em 1.35em;
+  font: 670 clamp(1.05rem, 3.33cqw, 2rem)/1 var(--serif);
+  letter-spacing: -.05em;
+  text-decoration: none;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 0 0 .07em var(--ground), 0 .14em 0 #0003;
+  transition: transform .34s var(--move), opacity .2s;
+  z-index: 2;
+}
+.seal .arrow { transform: rotate(-45deg) }
+.seal:hover { transform: rotate(-6deg) scale(1.05) }
+.seal:focus-visible { outline-color: var(--ink) }
+body[data-state] .seal { visibility: hidden; pointer-events: none; opacity: 0; transform: translate(5%, 20%) rotate(-30deg) scale(.7) }
+body[data-state] { background-color: var(--paper) }
+body[data-state=ambiguous], body[data-state=absent] { background-color: var(--lit) }
+body[data-state] .north { transform: translateY(calc(-4% - var(--gap) - 1.45rem)) rotate(-5deg) scale(.46) }
+body[data-state] .south { transform: translateY(calc(var(--gap) + 1.2rem - 4%)) rotate(5deg) scale(.46) }
+body[data-state=ambiguous] .north, body[data-state=absent] .north {
+  transform: translate(5%, calc(-4% - var(--gap) - 2rem)) rotate(9deg) scale(.43)
+}
+body[data-state=ambiguous] .south, body[data-state=absent] .south {
+  transform: translate(-4%, calc(var(--gap) + 1.65rem - 4%)) rotate(-9deg) scale(.43)
+}
+.stage > .proof { margin-block: min(10.75vw, 13rem); position: relative; width: 88% }
+@media (max-width: 59.99rem) {
+  .stage {
+    overflow-x: clip; overflow-clip-margin: 1.25vw;
+    position: absolute; top: 0; right: -2vw;
+    width: 45vw; min-height: 0; aspect-ratio: 1; pointer-events: none;
+  }
+  .stage .fruit { width: 100% }
+  .seal { display: none }
+  body[data-state] .north { transform: translateY(-6%) rotate(-7deg) scale(.91) }
+  body[data-state] .south { transform: translateY(6%) rotate(5deg) scale(.91) }
+  body[data-state=ambiguous] .north, body[data-state=absent] .north { transform: translate(2%,-7%) rotate(7deg) scale(.88) }
+  body[data-state=ambiguous] .south, body[data-state=absent] .south { transform: translate(-5%,7%) rotate(-8deg) scale(.9) }
+}
+@media (max-width: 34rem) {
+  .stage { top: .5vw; right: -3vw; width: 44vw }
+}
+
+@media (min-width: 60rem) and (max-height: 50rem) {
+  .stage { min-height: min(43vw, 78svh) }
+  .stage > .proof { margin-block: min(10.25vw, 18svh) }
+  .stage .fruit { width: min(109%, 77svh); min-width: 66% }
+}

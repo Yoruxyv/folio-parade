@@ -1,0 +1,17 @@
+{
+  "name": "Bench Check",
+  "number": 30,
+  "category": "Workshop preparation",
+  "description": "Give each participant the right checks for their equipment, a fallback and a printable handout.",
+  "focus": "Equipment-specific preparation",
+  "title": "Workshop preparation board",
+  "audience": "Workshop leaders, instructors and community trainers",
+  "needs": "A dated class, kit options, observable checks, alternatives and a help contact.",
+  "file": "workshops.ts",
+  "example": "A field recording class offers a phone, a recorder or a paired kit. A work phone never needs new permissions.",
+  "mobile": "Pick a kit, confirm the visible tests or go directly to the help desk.",
+  "related": [
+    "switchback",
+    "load-in"
+  ]
+}

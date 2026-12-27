@@ -1,0 +1,9 @@
+---
+const {i=0}=Astro.props;
+---
+<svg aria-hidden="true" width="38" height="38" viewBox="-24 -24 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+  {i%4 === 0 && Array.from({length:13},(_,j)=><ellipse rx="9" ry="22" transform={`rotate(${j*180/13})`}/>)}
+  {i%4 === 1 && Array.from({length:6},(_,j)=><ellipse cx={j*3-8} rx="11" ry="17" transform="rotate(30)"/>)}
+  {i%4 === 2 && Array.from({length:4},(_,j)=><path d={`M-20 ${j*5-8}l20 -11l20 11l-20 11Z`}/>)}
+  {i%4 === 3 && Array.from({length:16},(_,j)=><path d="M0 7L6 20" transform={`rotate(${j*22.5})`}/>)}
+</svg>

@@ -1,0 +1,19 @@
+---
+import {format} from "../data/journal";
+const {date} = Astro.props;
+const phase = Number(date.slice(5,7))%4;
+---
+<div class="cover">
+  <svg aria-hidden="true" viewBox="0 0 960 216" preserveAspectRatio="none">
+    {[0,1].map(side => <g transform={side ? 'translate(960 216) scale(-1 -1)' : undefined}>
+      {Array.from({length:60}, (_,i) => {
+        const a = i/59;
+        const p=side*8+phase*5;
+        return <path fill="none" stroke="currentColor" stroke-width={1.05+a*.34} d={`M-20 ${201-196*a}
+          C${132-42*a} ${230-a*(315-p)} ${118+45*a} ${-90+a*(300+p)} ${209+55*a} ${142+78*a}
+          S${370+70*a} ${113+160*a} ${595-35*a} 246`.replace(/\.\d+/g,part=>part.slice(0,2))}/>;
+      })}
+    </g>)}
+  </svg>
+  <h2><span>{format(date,{year:"numeric"})}</span>{format(date,{month:"long"})}</h2>
+</div>

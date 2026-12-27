@@ -1,0 +1,181 @@
+---
+import { profile } from "../data/profile";
+import type { Build } from "../lib/catalogue";
+import { href } from "../lib/links";
+interface Props { build: Build; version: string }
+const { build, version } = Astro.props;
+const cassette = profile.artwork === "cassette";
+const repeat = (n: number) => Array.from({ length: n }, (_, i) => i);
+const brandSize = Math.min(43, Math.round(490 / profile.name.length));
+const cpuLabel = build.cpu && profile.labels[build.cpu].length > 7 ? build.cpu : profile.labels[build.cpu ?? ""] ?? version;
+const print = (s: string, max: number) => s.length > max ? s.slice(0, max - 1) + "…" : s;
+---
+  <svg class="model" viewBox="0 0 800 690" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="edge" x2=".93" y2=".15">
+        <stop stop-color="#000" stop-opacity=".28"/><stop offset=".205" stop-color="#000" stop-opacity=".36"/>
+        <stop offset=".248" stop-color="#fff" stop-opacity=".22"/><stop offset=".29" stop-color="#000" stop-opacity=".14"/>
+        <stop offset=".91" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity=".29"/>
+      </linearGradient>
+      <linearGradient id="alloy" x2=".95" y2=".2">
+        <stop stop-color="#8b8d8b"/><stop offset=".21" stop-color="#f8f8ee"/><stop offset=".27" stop-color="#c4c4ba"/>
+        <stop offset=".61" stop-color="#fdfdf7"/><stop offset=".83" stop-color="#d8d8d4"/><stop offset="1" stop-color="#747370"/>
+      </linearGradient>
+      <linearGradient id="lid" x1="0" y1="0" x2=".65" y2="1">
+        <stop stop-color="white" stop-opacity=".32"/><stop offset=".53" stop-color="white" stop-opacity="0"/>
+        <stop offset="1" stop-color="#591600" stop-opacity=".13"/>
+      </linearGradient>
+      <linearGradient id="film" x2=".24" y2="1">
+        <stop stop-color="#333431"/><stop offset=".39" stop-color="#131413"/><stop offset=".87" stop-color="#222320"/><stop offset="1" stop-color="#4a4a46"/>
+      </linearGradient>
+      <linearGradient id="glaze" x2=".92" y2=".36">
+        <stop stop-color="#fff" stop-opacity=".06"/><stop offset=".275" stop-color="#fff" stop-opacity=".22"/>
+        <stop offset=".28" stop-color="white" stop-opacity="0"/><stop offset=".78" stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".782" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <radialGradient id="cast">
+        <stop stop-opacity=".62"/><stop offset=".6" stop-opacity=".26"/><stop offset="1" stop-opacity="0"/>
+      </radialGradient>
+      <pattern id="grip" width="6" height="6" patternUnits="userSpaceOnUse">
+        <path d="M0 2h6" stroke="#260500" stroke-opacity=".35" stroke-width="2"/>
+        <path d="M0 4h6" stroke="#fff" stroke-opacity=".25" stroke-width="1.4"/>
+      </pattern>
+      <g id="stud">
+        <circle r="10" fill="black" fill-opacity=".28" cy="-1"/>
+        <circle r="8" fill="url(#film)" stroke="#373734" stroke-width="2"/>
+        <circle r="6" fill="url(#alloy)"/>
+        <path d="M-4 0H4M0-4V4" stroke="#30302e" stroke-width="2" transform="rotate(20)"/>
+      </g>
+      <g id="reel">
+        <circle r="53" fill="#181817" stroke="#777870" stroke-width="1"/>
+        <circle r="46" fill="url(#alloy)" stroke="#050607" stroke-width="5"/>
+        <circle r="39" fill="#fbfbf1" stroke="#8c8a84" stroke-width="2"/>
+        <circle r="28" fill="#151514" stroke="#bbbcb5" stroke-width="2"/>
+        <g class="teeth">
+          {repeat(6).map(i => (
+            <g transform={`rotate(${60 * i})`}>
+              <path d="M-6 29v-8h12v8l-5 4Z" fill="#f9f9ed"/>
+              <path d="M-3 42v-8h6v8" fill="#83837b"/>
+            </g>
+          ))}
+        </g>
+      </g>
+      <g id="surface">
+        <rect width="580" height="375" rx="25"/>
+      </g>
+      <!-- Projection of a rounded shell with 24 units of vertical depth. -->
+      <clipPath id="volume">
+        <rect width="580" height="375" rx="25" transform="matrix(.94 -.29 .46 .76 0 24)"/>
+        <path d="M8.84 9.91 708.86 106.89v24L8.84 33.91Z"/>
+        <rect width="580" height="375" rx="25" transform="matrix(.94 -.29 .46 .76 0 0)"/>
+      </clipPath>
+      <rect id="plate" x="0" y="-170" width="720" height="486" clip-path="url(#volume)"/>
+    </defs>
+    <!-- All three plates use the same oblique projection. -->
+    <g transform="translate(40 232)">
+      <g class="shadow">
+        <ellipse cx="369" cy="182" rx="410" ry="196" fill="url(#cast)" transform="rotate(-16 369 178)"/>
+        <ellipse cx="430" cy="246" rx="310" ry="79" fill="url(#cast)" transform="rotate(-17 430 246)"/>
+      </g>
+      <g class="bottom">
+        <g transform="translate(0 56)">
+          <use href="#plate" class="shell"/><use href="#plate" fill="url(#edge)"/>
+          <g transform="matrix(.94 -.29 .46 .76 0 0)">
+            <rect x="9" y="8" width="562" height="359" rx="20" fill="#181917"/>
+            {repeat(26).map(i => <rect x={70 + i * 17} y="329" width="12" height="29" fill="#daac5c" rx="1"/>)}
+          </g>
+          <g transform="matrix(.94 -.29 0 1 173 285)" fill="#100d0b">
+            <text class="pack-ink" x="38" y="19">{print(profile.labels[build.package ?? ""] ?? "", 13)}</text>
+            {repeat(30).map(i => <rect x={290 + i * 8} y="5" width="4" height="16" rx="1" opacity=".64"/>)}
+          </g>
+        </g>
+      </g>
+      <g class="middle">
+        <g transform="translate(0 25)">
+          <use href="#plate" fill="#191a18" transform="translate(0 6)"/><use href="#plate" fill="#2d2e2c"/>
+          <use href="#plate" fill="url(#edge)"/>
+          <g transform="matrix(.94 -.29 .46 .76 0 0)">
+            <rect x="23" y="15" width="534" height="337" fill="#090a09" rx="15"/>
+            {repeat(6).map(i => <rect x={33 + i * 87} y="295" width="71" height="60" rx="3" fill="#373835"/>)}
+          </g>
+          <g transform="matrix(.94 -.29 0 1 173 285)">
+            <text class="cpu-ink" x="38" y="20" fill="#e8e8e3">{print(cpuLabel, 7)}</text>
+            {repeat(3).map(i => (
+              <g transform={`translate(${154 + i*119} 15)`}>
+                <rect x="-35" y="-10" width="71" height="21" rx="3" fill="#060605" stroke="#555"/><rect x="-29" y="-5" width="59" height="5" fill="#c39454"/>
+              </g>
+            ))}
+            <circle class="led" cx="526" cy="15" r="5" fill="#c7fd4c"/>
+          </g>
+          <g transform="matrix(.46 .76 0 1 0 0)">
+            {repeat(24).map(i => <rect x={47 + i * 12} y="4" width="7" height="21" fill="#060605" rx="2"/>)}
+          </g>
+        </g>
+      </g>
+      <g class="cover">
+        <use href="#plate" class="shell"/><use href="#plate" fill="url(#edge)"/>
+        <g transform="matrix(.94 -.29 0 1 173 285)">
+          <text class="sys-ink" x="38" y="19">{print(profile.labels[build.system], 13)}</text>
+          <rect x="246" y="8" width="279" height="8" rx="4" fill="#161715" opacity=".44"/>
+          <rect id="meter" x="247" y="9" width="90" height="6" rx="3" fill="#f6f7ed"/>
+        </g>
+        <g transform="matrix(.94 -.29 .46 .76 0 0)">
+          <use href="#surface" class="shell"/>
+          <use href="#surface" fill="url(#lid)" stroke="white" stroke-opacity=".5" stroke-width="2"/>
+          <rect x="10" y="10" width="560" height="355" rx="16" fill="none" stroke="black" stroke-opacity=".18" stroke-width="2"/>
+          <rect x="35" y="33" width="510" height="246" rx="15" fill="#161715" fill-opacity=".52"/>
+          <rect x="38" y="36" width="504" height="240" rx="12" fill="url(#film)" stroke="white" stroke-opacity=".5"/>
+          <g fill="#f5f5ee">
+            {profile.logo ? (
+              <image href={href(profile.logo)} x="56" y="54" width="37" height="37"/>
+            ) : (
+              <g>
+                <path d="M56 54h37v37H56z"/>
+                <path fill-rule="evenodd" fill="#181917" d={cassette
+                  ? "M61 83l7-21h5l-7 21zm8 3 9-27h5l-9 27zm9-3 6-18h5l-6 18z"
+                  : "M61 61h27v10H61zm3 4h4v3h-4zM61 74h27v10H61zm3 4h4v3h-4z"}/>
+              </g>
+            )}
+            <text x="102" y="88" class="brand-ink" style={`font-size:${Math.max(18,brandSize)}px`}>{print(profile.name, 25)}</text>
+            <text x="522" y="85" text-anchor="end" class="version-ink">v{print(version, 9)}</text>
+          </g>
+          <rect x="56" y="105" width="468" height="143" rx="68" fill="#121311" stroke="#5d5d56" stroke-width="2"/>
+          {cassette ? (
+            <g>
+              <path d="M127 110a66 66 0 0 0 0 132h326a66 66 0 0 0 0-132z" fill="#343530"/>
+              <path d="M187 114q45 62 0 125h183q-28-55 0-125Z" fill="#1d1e1c"/>
+              {repeat(20).map(i => (
+                <g stroke={i%3 ? "#11110f" : "#262724"} fill="none" stroke-width="2">
+                  <circle cx="154" cy="176" r={59+i*.55}/>
+                  <circle cx="426" cy="176" r={54+i*.48}/>
+                </g>
+              ))}
+              <g class="rotor"><use href="#reel" x="154" y="176"/></g>
+              <g class="rotor reverse"><use href="#reel" x="426" y="176"/></g>
+              <rect x="227" y="142" width="126" height="68" rx="7" fill="#080908" stroke="#64645e" stroke-width="2"/>
+              {repeat(21).map(i => <path d={`M${240+i*5} 198v-${i%5?7:16}`} stroke="white" stroke-width="1.4"/>)}
+              <text x="290" y="175" text-anchor="middle" class="cpu-ink" fill="#fff">{print(cpuLabel, 7)}</text>
+              <path d="M127 110a66 66 0 0 0 0 132h326a66 66 0 0 0 0-132z" fill="url(#glaze)"/>
+            </g>
+          ) : (
+            <g>
+              {repeat(22).map(i => <rect x={97+i*17} y="133" width="9" height="84" rx="4" fill="url(#alloy)" opacity=".55"/>)}
+              <rect x="211" y="125" width="158" height="99" rx="5" fill="#0d0e0c"/>
+              <text x="290" y="186" text-anchor="middle" class="cpu-ink" fill="#fff">{print(cpuLabel, 7)}</text>
+            </g>
+          )}
+          <g fill="#1d1d1b">
+            <path d="M110 294h360l21 68H89z" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2"/>
+            <path d="M110 295h360" stroke="white" stroke-opacity=".38" stroke-width="2"/>
+            <rect x="32" y="290" width="52" height="45" fill="url(#grip)"/>
+            <rect x="496" y="290" width="52" height="45" fill="url(#grip)"/>
+            <circle cx="130" cy="328" r="12"/><circle cx="450" cy="328" r="12"/>
+            <circle cx="130" cy="331" r="8" fill="#090a09"/><circle cx="450" cy="331" r="8" fill="#090a09"/>
+            <text class="sys-ink" x="290" y="338" text-anchor="middle">{print(profile.labels[build.system], 13)}</text>
+          </g>
+          <use href="#stud" x="24" y="24"/><use href="#stud" x="556" y="24"/>
+          <use href="#stud" x="24" y="351"/><use href="#stud" x="556" y="351"/>
+        </g>
+      </g>
+    </g>
+  </svg>

@@ -1,0 +1,14 @@
+{
+  "name": "First Run",
+  "number": 24,
+  "category": "Software engineering",
+  "description": "Show a command, a recorded failure and a verified fix on one versioned instruction sheet.",
+  "focus": "Developer tool onboarding",
+  "title": "CLI product website",
+  "audience": "Package maintainers, SDK authors and developer educators",
+  "needs": "One version, setup instructions, a command and three checked recordings with plain-text input and output.",
+  "file": "examples.ts",
+  "example": "Link directly to a rejected file, point out the duplicate field and supply the corrected input with its exit code.",
+  "mobile": "Read the result first, then copy the input and command. Turn wrapping off to inspect one literal line.",
+  "related": ["bitfield", "switchback"]
+}
