@@ -1,0 +1,14 @@
+{
+  "name": "Screen Test",
+  "number": 27,
+  "category": "Software engineering",
+  "description": "Walk through a mobile feature one screen at a time. Share a direct link to a decision, its screenshot and your contribution.",
+  "focus": "Mobile feature walkthroughs",
+  "title": "Mobile developer portfolio",
+  "audience": "Flutter, React Native, Android and iOS developers",
+  "needs": "One project, a specific interaction and your contribution. Screenshots are optional.",
+  "file": "apps.ts",
+  "example": "Show the time a photographer selected, what the app stored on the phone and which direction the compass shows without service. Explain which state checks you wrote and credit the rest of the team.",
+  "mobile": "Advance with the arrows or select a numbered step. Tap a capture to inspect the original image. Project notes gives the whole flow in one place.",
+  "related": ["bitfield", "switchback"]
+}

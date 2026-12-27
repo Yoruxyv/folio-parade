@@ -1,0 +1,72 @@
+---
+// Shared vector plates. The drawing inherits the result colour from each strip.
+---
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <defs>
+    <pattern id="etch" patternUnits="userSpaceOnUse" width="4" height="5" patternTransform="rotate(28)">
+      <path d="M1 0V5" stroke="currentColor" stroke-width=".8" />
+    </pattern>
+    <path id="paper" d="m0 0 108 -54 92 46 -108 54z"/>
+    <g id="stack">
+      {[4,3,2,1,0].map(i=>(
+        <g transform={`translate(50 ${66+i*14})`}>
+          <use href="#paper" fill="var(--dark)" />
+          <path d="m0 0 92 46 108 -54v5l-108 54L0 5Z" fill="var(--dark)"/>
+          <path d="m92 46 108 -54v5l-108 54z" fill="currentColor" stroke="none" opacity=".45"/>
+          {i===0 && <>
+            <path d="m0 0 108 -54 92 46 -108 54z" fill="currentColor" opacity=".2" />
+            <g transform="matrix(.9 -.45 .84 .42 9 0)" stroke="currentColor">
+              {[0,1,2].map(n=><rect x={n*38} width="34" height="21" stroke="none" fill={n===2?'var(--signal)':'currentColor'} />)}
+              {[1,2,3].map(n=><path d={`M0 ${n*18+9}h110`} />)}
+              <path d="M0 81h110 M0 97h110 M0 27V97 M36 27V97 M74 27V97 M110 27V97"/>
+            </g>
+          </>}
+        </g>
+      ))}
+    </g>
+    <g id="lens">
+      <path fill="var(--dark)" d="m0 26 63 -26 10 4v116l-63 26 -10 -4Z"/>
+      <path fill="currentColor" opacity=".35" d="m0 26 63 -26 10 4 -63 26Z"/>
+      <path fill="url(#etch)" d="M0 26 10 30v116l-10 -4z"/>
+      <path d="M10 30 73 4V120l-63 26Z M16 34l51 -21v103l-51 21z"/>
+      <g transform="matrix(1 -.41 0 1 20 37)">
+        {Array.from({length:12},(_,i)=><path d={`M0 ${i*8}h43`} opacity=".55" stroke-width="1.7" />)}
+        <path d="M0 0v93 M11 0v93 M22 0v93 M33 0v93 M43 0v93" opacity=".55"/>
+      </g>
+    </g>
+    <g id="scanner">
+      <path d="M21 137H267M21 154H267M36 35H267" stroke-dasharray="3 5" opacity=".6" />
+      <use href="#lens" x="54" y="21"/>
+      <g transform="translate(114 21)" stroke="var(--signal)">
+        <path d="M-3 28 66 -2V119L-3 149Z" fill="var(--dark)"/>
+        <path d="M-3 28 66 -2V119L-3 149Z" fill="var(--signal)" opacity=".24"/>
+        <path d="M1 31 62 4V116L1 143Z" fill="none" stroke-width="2.5"/>
+        {Array.from({length:15},(_,i)=><path d={`M5 ${37+7*i}l52 -23`} opacity="0.7" />)}
+        <path d="m-21 69 103 -45v11L-21 80Z" fill="var(--signal)" />
+      </g>
+      <use href="#lens" x="176" y="21"/>
+      <g stroke="var(--signal)" stroke-width="2">
+        <path d="M1 94H65m48 0h74m26 0h88M229 89l6 5 -6 5" fill="none"/>
+        <circle cx="213" cy="94" r="5" fill="var(--signal)"/>
+      </g>
+    </g>
+    <g id="seal">
+      <g transform="matrix(.94 -.24 0 1 140 95)" stroke="var(--signal)">
+        <circle r="69" fill="var(--dark)"/>
+        <path d="M0 -69 24 -63A69 69 0 0 1 24 75L0 69A69 69 0 0 0 0 -69Z" fill="var(--dark)"/>
+        <path d="M0 -69 24 -63A69 69 0 0 1 24 75L0 69A69 69 0 0 0 0 -69Z" fill="url(#etch)" />
+        <circle r="64" fill="var(--signal)" />
+        <circle r="57" stroke="var(--dark)" stroke-dasharray="1 4" stroke-width="5" fill="none"/>
+        <circle r="49" stroke="var(--dark)" stroke-width="1.5" fill="none"/>
+      </g>
+    </g>
+    <g id="pass">
+      <use href="#seal"/>
+      <path transform="matrix(.94 -.24 0 1 140 95)" d="m-28 -2 20 22 37 -42" fill="none" stroke="var(--dark)" stroke-width="11"/>
+    </g>
+    <g id="fail">
+      <use href="#seal"/>
+      <path transform="matrix(.94 -.24 0 1 140 95)" d="M-22 -22 22 22M22 -22 -22 22" stroke="var(--dark)" stroke-width="11"/>
+    </g>
+  </defs>
+</svg>

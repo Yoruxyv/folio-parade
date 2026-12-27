@@ -1,0 +1,37 @@
+---
+import type { Profile } from "../lib/catalogue";
+interface Props { example: NonNullable<Profile["audioExample"]> }
+const { example } = Astro.props;
+const stamp = (time: number) => [Math.floor(time / 60), Math.floor(time % 60)].map(n => String(n).padStart(2, "0")).join(":");
+const pct = (t: number) => (100 * t / example.duration) + "%";
+const bars = Array.from({length: 236}, (_,i) => {
+  const t = i / 236;
+  const h = Math.round(3 + (0.38 + Math.abs(Math.cos(i * 2.5) * Math.cos(i * i * 0.006))) * (27 + 28 * Math.abs(Math.sin(i / 14)) + 24 * Math.sin(i / 5)));
+  return { x: i * 4, h, active: example.clips.some(c => t >= c.start/example.duration && t < c.end/example.duration) };
+});
+---
+<section id="workflow" class="example">
+  <div class="chapter">
+    <div>
+      <h2>One take.<br/> {example.clips.length} clips.</h2>
+      <p>Set a start and end for each sound. Give each range a name, then export the set in one pass.</p>
+    </div>
+    <figure class="preview">
+      <figcaption>Interface example <span>Range editor</span></figcaption>
+      <p>{example.source} <span>{stamp(example.duration)}</span></p>
+      <div class="timeline" aria-hidden="true">
+        {example.clips.map((clip,i) => <span style={`left:${pct(clip.start)};width:${pct(clip.end-clip.start)}`}>{String(i+1).padStart(2,"0")}</span>)}
+        <svg viewBox="0 0 944 220" preserveAspectRatio="none">
+          {bars.map(({x,h,active}) => <rect x={x} y={110-h} width="2.4" height={2*h} fill={active ? "#ff6a34" : "#858981"}/>)}
+        </svg>
+      </div>
+      <ol>
+        {example.clips.map((c,i) => <li>
+          <span>{String(i+1).padStart(2,"0")}</span>
+          <strong>{c.name}.wav</strong>
+          <time>{stamp(c.start)} – {stamp(c.end)}</time>
+        </li>)}
+      </ol>
+    </figure>
+  </div>
+</section>

@@ -1,0 +1,66 @@
+---
+import type {Offer} from '../data/offers'
+import {profile} from '../data/profile'
+import Icon from './Icon.astro'
+interface Props { offer: Offer }
+const {offer} = Astro.props
+---
+<article data-page={offer.id} class="paper">
+  <svg class="clip" aria-hidden="true" viewBox="0 0 35 84">
+    <path fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" d="M31 55V16C31-2 4-2 4 16V69C4 84 25 84 25 69V30C25 21 12 21 12 30V64"/>
+  </svg>
+  <div class="letterhead">
+    <div>
+      <p data-line class="doc-head">Project brief</p>
+      <h2 data-line>{offer.name}</h2>
+    </div>
+    <p class="stamp" data-line>Discussion draft</p>
+  </div>
+  <p class="disclaimer" data-line>For review only. Work and fees need separate approval.</p>
+  <div class="document">
+    <div class="terms">
+      <section>
+        <h3 data-line>Included</h3>
+        <ul class="includes">{offer.included.map(item=><li data-line><Icon name="check"/>{item}</li>)}</ul>
+      </section>
+      <section>
+        <h3 data-line>Outside this offer</h3>
+        <ul>{offer.excluded.map(item=><li data-line>{item}</li>)}</ul>
+      </section>
+      <section>
+        <h3 data-line>You supply</h3>
+        <ul>
+          {offer.client.map(item=><li data-line>{item}</li>)}
+          {offer.input?.choices.map((option,i)=><li data-line data-response={option.id} hidden={i!==0}>{option.response}</li>)}
+        </ul>
+      </section>
+      <section>
+        <h3 data-line class="revision">Revision limit
+          <svg aria-hidden="true" viewBox="0 0 160 12"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 9Q60 0 157 5Q113 4 23 10"/></svg>
+        </h3>
+        <p data-line>{offer.revisions}</p>
+      </section>
+    </div>
+    <section class="margin" id={"discuss-"+offer.id} tabindex="-1">
+      <h3 data-line>To discuss</h3>
+      <p class="boundary" data-line>Requests here stay outside the offer. None are approved or priced.</p>
+      {offer.question && <p data-line class="base-question">{offer.question}</p>}
+      <ol>
+        {offer.extras?.map(extra=><li hidden data-option={extra.id}>
+          <strong data-line>{extra.name}</strong>
+          <p data-line>{extra.question}</p>
+          <a class="utility" href={'#'+offer.id+'-'+extra.id}>Edit request <Icon name="arrow"/></a>
+        </li>)}
+      </ol>
+      <p class="empty" data-line>No optional requests.</p>
+      {profile.notes && <div hidden class="notes">
+        <strong data-line>Client notes for review</strong>
+        <p data-line class="notes-content"></p>
+      </div>}
+    </section>
+  </div>
+  <div class="signature">
+    <p data-line>{profile.name}</p>
+    <a data-line href={'mailto:'+profile.email}>{profile.email}</a>
+  </div>
+</article>

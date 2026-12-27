@@ -1,0 +1,23 @@
+---
+import type { Scenario } from "../data/types";
+import { imageUrl } from "../data/media";
+import Arrow from "./Arrow.astro";
+import Excerpt from "./Excerpt.astro";
+interface Props { sample: Scenario }
+const { sample } = Astro.props;
+---
+<article class="transcript" id={`transcript.${sample.id}`} tabindex="-1">
+  <h3>{sample.name}</h3>
+  <ol>
+    {sample.sources.map(source => {
+      const image = imageUrl(source.image);
+      return (
+        <li id={`source.${sample.id}.${source.id}`}>
+          <Excerpt source={source} sampleId={sample.id}/>
+          {image && source.image && <img loading="lazy" alt={source.image.alt} src={image}/>}
+        </li>
+      );
+    })}
+  </ol>
+  <a class="back" href={`#${sample.id}`} data-example><Arrow/> See results</a>
+</article>

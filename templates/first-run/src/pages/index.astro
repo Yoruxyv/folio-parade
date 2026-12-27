@@ -1,0 +1,96 @@
+---
+import { readFileSync } from 'node:fs';
+import { profile } from '../data/profile';
+import { releases } from '../data/examples';
+import { validate, states } from '../data/validate';
+import Drawings from '../components/Drawings.astro';
+import Strip from '../components/Strip.astro';
+import Copy from '../components/Copy.astro';
+import '../styles/sheet.css';
+validate(profile, releases);
+const icon = import.meta.env.BASE_URL+'assets/icon.svg';
+const scriptUrl = (filename:string) => 'data:application/octet-stream;base64,' + readFileSync('public/assets/'+filename).toString('base64');
+const first = releases[0].id;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="description" content={profile.summary}/>
+  <title>{profile.name} · {profile.headline}</title>
+  <link rel="icon" href={icon} type="image/svg+xml"/>
+  <style is:inline set:html={`
+    @font-face{font-family:Manrope;src:url("${import.meta.env.BASE_URL}assets/manrope.woff2") format("woff2");font-weight:200 800;font-display:swap}
+    @font-face{font-family:"DM Mono";src:url("${import.meta.env.BASE_URL}assets/DMMono_400Regular.woff2") format("woff2");font-display:swap}
+  `}/>
+</head>
+<body id="top">
+  <a class="skip" href="#examples">Skip to examples</a>
+  <Drawings/>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#top"><img src={icon} alt="" width="34" height="34"/>{profile.name}</a>
+      <nav aria-label="Guide">
+        <a data-jump="reference" href={'#'+first+'-reference'}>Reference</a>
+        <a data-jump="setup" href={'#'+first+'-setup'}>Setup <span aria-hidden="true">↓</span></a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="wrap intro">
+      <h1>{profile.headline}</h1>
+      <p>{profile.summary}</p>
+    </div>
+    <div class="wrap" id="examples">
+      <div class="settings">
+        <span class="recorded"><span aria-hidden="true"></span>Recorded example</span>
+        <nav aria-label="Release">
+          <span>Version</span>
+          {releases.map(r=>releases.length>1 ? <a class="release" data-case data-version={r.id} href={'#'+r.id+'-valid'}>{r.version}</a> : <b>{r.version}</b>)}
+        </nav>
+        <label class="js"><input type="checkbox" id="wrap" checked/>Wrap lines</label>
+      </div>
+      {releases.map(r=>(
+        <div data-release={r.id}>
+          <nav aria-label={'Examples for v'+r.version} class="choices">
+            {states.map(s=><a href={'#'+r.id+'-'+s} data-case data-choice={s}>{r.cases[s].label}</a>)}
+          </nav>
+          {states.map(s=><Strip release={r} state={s}/>)}
+          <section class="setup" id={r.id+'-setup'}>
+            <div>
+              <h2>Local setup <span>v{r.version}</span></h2>
+              <p>{r.setup}</p>
+              <div class="downloads">
+                {r.binary && <a download={r.binary} href={scriptUrl(r.binary)}>{r.binary} <span aria-hidden="true">↓</span></a>}
+                {states.map(s=><a class="sample" data-download={s} download={r.file} href={'data:text/plain;charset=utf-8,'+encodeURIComponent(r.cases[s].input+'\n')}>{r.file} · {r.cases[s].label} <span aria-hidden="true">↓</span></a>)}
+              </div>
+            </div>
+            <div class="payload install">
+              <div class="caption">
+                <h3>{r.binary?'Check version':'Install'}</h3>
+                <Copy name="setup command"/>
+              </div>
+              <pre tabindex="0" dir="ltr" aria-label="Setup command"><code>{r.install}</code></pre>
+              {r.binary && <p>Expected version <b>{r.version}</b></p>}
+            </div>
+          </section>
+          <section class="notes" id={r.id+'-reference'}>
+            <h2>Reference</h2>
+            <div>
+              {r.reference.map(entry=><details><summary>{entry.title}</summary><p>{entry.body}</p></details>)}
+              {profile.docs && <a class="external" href={profile.docs}>Full documentation <span aria-hidden="true">↗</span></a>}
+            </div>
+          </section>
+        </div>
+      ))}
+    </div>
+  </main>
+  <footer class="wrap">
+    <p>{profile.demo && 'Fictional product. '}All examples are recorded. No commands run in your browser.</p>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+  <span role="status" id="notice" class="visually-hidden"></span>
+  <script src="../controls.ts"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<svg aria-hidden="true" viewBox="0 0 300 154" class="emblem" fill="var(--chalk)" stroke="currentColor" stroke-width="5" stroke-linejoin="round">
+  {[-1,1].map(s => <g transform={`translate(150 0) scale(${s} 1)`}>
+    <path d="M48 101L102 93Q112 91 119 80L109 80Q122 76 129 60L120 60Q137 55 146 34L49 45Z" fill="currentColor"/>
+    <path d="M55 91L104 85Q116 83 122 72L103 73Q120 72 132 51L114 53Q134 51 145 25L44 38"/>
+    <path d="M48 62L114 53M50 78L103 73M60 53L130 34L119 43Z" fill="currentColor" stroke-width="4"/>
+  </g>)}
+  <circle cx="150" cy="83" r="64" fill="currentColor"/>
+  <circle cx="150" cy="77" r="64" stroke-width="6"/>
+  <circle cx="150" cy="77" r="54" stroke-width="9" fill="var(--sun)"/>
+  {Array.from({length:18}, (_,i)=><path d="M150 26L141 75" transform={`rotate(${20*i} 150 77)`} stroke-width="2.5"/>)}
+  <circle cx="150" cy="77" r="24" fill="currentColor"/>
+  <path d="M178 6L152 65L184 63L119 148L140 91L112 94Z" stroke-width="7" fill="var(--sun)"/>
+  <path d="M163 36L125 86L145 83L137 103L160 76L140 78Z" stroke="none"/>
+</svg>

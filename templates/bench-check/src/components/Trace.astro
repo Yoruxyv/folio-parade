@@ -1,0 +1,19 @@
+---
+interface Props { motif: "grid" | "signal" }
+const {motif} = Astro.props;
+const bars = Array.from({length: 195}, (_,i) => {
+  const t=i/195;
+  const peak=(pos:number, scale:number) => Math.exp(-(((t-pos)/scale)**2));
+  const power=.04 + .31*peak(.12,.037)+.85*peak(.315,.062)+.39*peak(.46,.04)+.26*peak(.56,.028)+.69*peak(.74,.052)+.19*peak(.86,.06);
+  return 2 + power * (39+32*Math.sin(i*12.7)**2+16*Math.cos(i*3.7)**2);
+});
+---
+<svg class="trace" viewBox="0 0 780 176" preserveAspectRatio="none" aria-hidden="true" stroke="currentColor" fill="none">
+  <g opacity=".4">
+    {Array.from({length:40},(_,i)=><path d={`M${i*20} 0v176`}/>)}
+    {Array.from({length:9},(_,i)=><path d={`M0 ${8+20*i}h780`}/>)}
+  </g>
+  <path d="M0 88h780"/>
+  {motif==="signal" && bars.map((v,i)=><path class="bar" d={`M${i*4+2} ${88-v}v${2*v}`} stroke-width="2.6" />)}
+  {motif==="grid" && <path class="bar" d="M5 167 161 10l136 136L406 37l90 90L620 3l155 155M0 147 144 3m178 157 87-87 79 79L631 9l136 136" stroke-width="3"/>}
+</svg>

@@ -1,0 +1,14 @@
+{
+  "name": "Sidecar",
+  "number": 25,
+  "category": "Software engineering",
+  "description": "Follow dated engineering notes into a release history. Add a correction while keeping the original account and its address.",
+  "focus": "A technical journal linked to software projects",
+  "title": "Developer portfolio and journal",
+  "audience": "Engineers, maintainers and technical writers",
+  "needs": "A byline, a project and one dated Markdown note or external publication summary.",
+  "file": "projects.ts",
+  "example": "Link an early test of a recorder to the later release that recovered a missing frame. Preserve a link to the original test.",
+  "mobile": "Open a title or a release beside it. Follow the correction and use the return link to find the original passage.",
+  "related": ["bitfield", "second-edition"]
+}

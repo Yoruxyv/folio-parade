@@ -1,0 +1,120 @@
+---
+import {profile} from '../data/profile'
+import {offers} from '../data/offers'
+import Brief from '../components/Brief.astro'
+import Icon from '../components/Icon.astro'
+import '../styles/studio.css'
+const {work} = profile
+function validateIds(items:{id:string}[]) {
+  if (new Set(items.map(i=>i.id)).size !== items.length || items.some(i=>!/^[a-z0-9-]+$/.test(i.id))) {
+    throw new Error('Use unique lowercase IDs with numbers and hyphens')
+  }
+}
+if (!offers.length) throw new Error('Supply at least one offer')
+validateIds(offers)
+for (const o of offers) {
+  validateIds(o.input?.choices ?? [])
+  validateIds(o.extras ?? [])
+  if (!o.included.length || !o.excluded.length || !o.client.length || !o.revisions || (o.input && !o.input.choices.length)) {
+    throw new Error('Incomplete scope for '+o.name)
+  }
+}
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{profile.name} · Plan a project</title>
+  <meta name="description" content={profile.description}/>
+  <link rel="icon" href={import.meta.env.BASE_URL+'favicon.svg'} type="image/svg+xml"/>
+</head>
+<body>
+  <a class="skip" href="#services">Skip to services</a>
+  <header>
+    <div class="wrap top">
+      <div class="brand">
+        <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M6 53V20L27 8v33zm24 0V20L51 8v33zm3 2 20-11 6 11z"/></svg>
+        {profile.name}
+      </div>
+      <p>{profile.description}</p>
+      <nav>
+        {work && <a href="#work">Work</a>}
+        <a href="#services">Services</a>
+        <a href="#brief">Brief</a>
+        <a href={'mailto:'+profile.email}>Contact ↗</a>
+      </nav>
+    </div>
+  </header>
+  {work && <aside class="example">
+    <div class="wrap">
+      <details id="work">
+        <summary><strong>Recent work</strong><span>{work.name} / {work.outcome}</span><Icon name="plus"/></summary>
+        <div class="case">
+          <p>{work.story}</p>
+          {work.steps?.length && <ol>{work.steps.map(step=><li>{step}</li>)}</ol>}
+          {work.href && <a href={work.href}>Visit project ↗</a>}
+        </div>
+      </details>
+    </div>
+  </aside>}
+  <main class="wrap">
+    <div class="choices" id="services">
+      <h1>Plan a <span>project<svg aria-hidden="true" viewBox="0 0 148 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 13Q66 1 144 5Q72 8 38 14"/></svg></span></h1>
+      <p class="intro">Choose a service and flag any requests. Keep the brief for our first conversation.</p>
+      <noscript><p>All base offers appear below. To discuss changes, email <a href={'mailto:'+profile.email}>{profile.email.split("@")[0]}@<wbr/><span>{profile.email.split("@")[1]}</span></a>. Enable scripts for a custom brief.</p></noscript>
+      <div hidden id="builder">
+        {offers.length>1 && <fieldset class="services">
+          <legend>Service</legend>
+          {offers.map((offer,i)=><label><input type="radio" name="service" value={offer.id} checked={i===0}/>{offer.name}</label>)}
+          <a class="jump" href="#brief">Review brief ↓</a>
+        </fieldset>}
+        {offers.map(offer=><div data-options={offer.id}>
+          <div class="peek"><strong>Revision limit</strong>{offer.revisions}</div>
+          {offer.input && <fieldset>
+            <legend>{offer.input.label}</legend>
+            {offer.input.choices.map((option,i)=><label>
+              <input type="radio" name={'client-'+offer.id} value={option.id} checked={i===0}/>{option.name}
+            </label>)}
+            <a class="jump" href="#brief">Review brief ↓</a>
+          </fieldset>}
+          {!!offer.extras?.length && <fieldset>
+            <legend>Optional requests</legend>
+            <p>Separate approval and pricing required.</p>
+            {offer.extras?.map(extra=><label>
+              <input type="checkbox" name="extra" value={extra.id} id={offer.id+'-'+extra.id}/>{extra.name}
+            </label>)}
+            <a class="jump" href="#brief">Review brief ↓</a>
+          </fieldset>}
+          {profile.notes && <div class="field">
+            <label for={'note-'+offer.id}>Anything else?</label>
+            <p id={'help-'+offer.id}>Optional. Stays on this page until you copy or print.</p>
+            <textarea maxlength="800" rows="3" id={'note-'+offer.id} aria-describedby={'help-'+offer.id}></textarea>
+            <a class="jump" href="#brief">Review brief ↓</a>
+          </div>}
+        </div>)}
+        <button type="button" class="clear">Reset all choices</button>
+      </div>
+      <div class="talk"><strong>Prefer to talk?</strong><a href={'mailto:'+profile.email}>{profile.email.split("@")[0]}@<wbr/><span>{profile.email.split("@")[1]}</span> ↗</a></div>
+    </div>
+    <div id="brief" tabindex="-1">
+      <div class="tools" hidden>
+        <p id="count" role="status"><a href="#brief"></a></p>
+        <button type="button" class="print"><Icon name="print"/>Print</button>
+        <button type="button" class="copy"><Icon name="copy"/>Copy brief</button>
+      </div>
+      <p role="status" id="feedback"></p>
+      <div class="manual" hidden>
+        <label for="text">Select and copy the draft below</label>
+        <textarea id="text" rows="5" readonly></textarea>
+      </div>
+      {offers.map(offer=><Brief offer={offer}/>)}
+      <a href="#services" class="back">↑ Edit choices</a>
+    </div>
+  </main>
+  <footer class="wrap">No information is sent. Copy the brief into your own email when you’re ready to talk.</footer>
+  <script>
+    import '../brief'
+  </script>
+</body>
+</html>

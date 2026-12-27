@@ -1,0 +1,30 @@
+---
+const {name} = Astro.props;
+---
+<svg aria-hidden="true" viewBox="0 0 48 48" width="44" height="44" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  {name === 'van' && <>
+    <path d="M7 32H4L10 11H32L30 17H38L44 26L42 33H38M18 33H28M31 18L29 25H42M2 18H11M2 24H8"/>
+    <path fill="currentColor" stroke="none" d="M24 12L12 23H18L14 31L27 19H21Z"/>
+    <circle cx="13" cy="33" r="5"/><circle cx="33" cy="33" r="5"/>
+  </>}
+  {name === 'phone' && <path fill="currentColor" d="M13 5L7 9C1 18 22 46 36 42L43 35L32 26L26 31Q18 27 16 21L21 15Z"/>}
+  {name === 'wheel' && <>
+    <circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="3"/>
+    {Array.from({length:10},(_,i)=><path stroke-width="1.65" d="M24 9L27 24" transform={`rotate(${36*i} 24 24)`}/>)}
+  </>}
+  {name === 'tyre' && <>
+    <path d="M23 5A19 19 0 1 0 43 25M22 10A14 14 0 1 0 38 26M5 25L10 23M6 17L11 17M9 11L15 13M15 7L20 11M7 32L11 29M11 38L15 34M18 42L20 38M25 43L26 38M33 41L32 36M39 36L36 33M42 30L38 28"/>
+    <path d="M30 4L27 15M41 8L33 17M45 19L35 21"/>
+  </>}
+  {name === 'tool' && <>
+    <path d="M19 10Q16 4 7 6L14 13L9 18L2 11Q1 24 15 22L34 41A5 5 0 0 0 41 34L21 15Z"/>
+    <path d="M25 14L29 10L30 6L41 3L44 6L39 16L35 16L30 21M20 31L10 41A4 4 0 0 1 4 35L14 25M35 36L36 37"/>
+  </>}
+  {name === 'gear' && <>
+    <circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="6"/>
+    {Array.from({length:12},(_,i)=><path stroke-width="3.5" d="M24 4L24 8" transform={`rotate(${30*i} 24 24)`}/>)}
+    {Array.from({length:5},(_,i)=><path stroke-width="3" d="M24 8L24 18" transform={`rotate(${72*i} 24 24)`}/>)}
+  </>}
+  {name === 'pin' && <><path d="M24 44C12 31 9 25 9 19A15 15 0 1 1 39 19Q39 28 24 44Z"/><circle cx="24" cy="19" r="5"/></>}
+  {name === 'copy' && <><path d="M13 34H5V4H31V11"/><rect x="14" y="13" width="26" height="30" rx="2"/></>}
+</svg>

@@ -1,0 +1,14 @@
+{
+  "name": "In Scope",
+  "number": 26,
+  "category": "Services",
+  "description": "Give a client a discussion draft with deliverables, exclusions, revision limits and requests that still need a decision.",
+  "focus": "A printable scope for repeatable services",
+  "title": "Studio project brief",
+  "audience": "Independent developers, designers and small studios",
+  "needs": "A contact, one offer, the agreed service boundaries, client inputs and a revision policy.",
+  "file": "offers.ts",
+  "example": "A client asks for a blog beside a one-page website. Keep the page and its revision limit intact, then ask who will write and maintain the blog.",
+  "mobile": "Choose a service and jump to the brief from any group. Follow an amendment back to its request. Copy or print the selected terms.",
+  "related": ["daymark", "load-in"]
+}
