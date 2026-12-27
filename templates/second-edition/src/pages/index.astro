@@ -93,7 +93,7 @@ const excerpt =
         <div class="cap">
           Featured {lead.category} &nbsp; · &nbsp; {lead.date}
         </div>
-        <h2>
+        <h2 class:list={{ lengthy: lead.title.length > 44 }}>
           {words.join(" ")} <i>{lastWord}</i>
         </h2>
         <div class="excerpt">{lead.summary?.trim() || excerpt}</div>

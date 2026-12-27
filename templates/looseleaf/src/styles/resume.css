@@ -138,9 +138,10 @@
     scroll-behavior: auto;
   }
 }
-@media (max-width: 550px) {
-  .resume-view .meta {
+@media screen and (max-width: 550px) {
+  .resume-view .record .meta {
     max-width: none;
+    margin-left: 0;
     text-align: left;
     float: none;
   }

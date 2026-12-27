@@ -54,6 +54,9 @@
 .front:not(:has(#more)) #feature h2 {
   font-size: clamp(48px, 7vw, 104px);
 }
+.front:not(:has(#more)) #feature h2.lengthy {
+  font-size: clamp(42px, 5vw, 76px);
+}
 .lone {
   width: min(60%, 294px);
   margin: 30px auto;
@@ -376,6 +379,12 @@ dialog .cover-motion {
   #feature h2 {
     font-size: clamp(40px, 12.5vw, 70px);
   }
+  .front #feature h2.lengthy,
+  .front:not(:has(#more)) #feature h2.lengthy {
+    font-size: clamp(34px, 9.7vw, 48px);
+    letter-spacing: -0.056em;
+    line-height: 1.08;
+  }
   .shelves {
     --gap: 9vw;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -386,13 +395,13 @@ dialog .cover-motion {
     font-size: 10px;
     letter-spacing: 0.02em;
   }
-  .volume:last-child:nth-child(odd) {
+  .volume:last-child:nth-child(odd):not(:only-child) {
     grid-column: 1/-1;
     width: 45%;
     justify-self: center;
   }
   .volume:only-child {
-    width: 74%;
+    width: min(74%, 225px);
   }
   .line,
   nav,
