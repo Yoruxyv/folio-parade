@@ -4,6 +4,12 @@ import { profile } from "../data/profile";
 import { studies } from "../data/studies";
 import { asset } from "../asset";
 const number = (i: number) => String(i + 1).padStart(2, "0");
+// A miniature belongs to a particular sample, even if the gallery is reordered.
+const miniatures = [
+  "light-study.html#afterglow",
+  "light-study.html#undertow",
+  "light-study.html#halation",
+];
 function web(value?: string) {
   if (value && /^https?:\/\/\S+$/i.test(value.trim()) && URL.canParse(value.trim())) return value.trim();
 }
@@ -39,36 +45,35 @@ function localStudy(file = "") {
   <main id="main">
     {studies.length > 1 && (
       <div class="rail" hidden>
-        <div class="counter">
-          Light studies{" "}
-          <span>
-            {studies.length} {studies.length === 1 ? "entry" : "entries"}
-          </span>
-        </div>
+        <div class="counter">{studies.length} studies</div>
         <nav aria-label="Select a study">
-          {studies.map((s, i) => (
-            <button aria-pressed={i === 0 ? "true" : "false"} aria-controls={"study-" + i}>
-              <span>{number(i)}</span>
-              <span class="motif" aria-hidden="true">
-                <svg width="44" height="34" viewBox="-24 -18 48 36">
-                  {Array.from({ length: 11 }, (_, j) => (
-                    <ellipse
-                      cx={i % 3 === 2 ? (j - 5) * 2 : 0}
-                      cy="0"
-                      rx={i % 3 === 1 ? 18 - j : 12}
-                      ry={i % 3 === 0 ? 7 : 12}
-                      stroke="currentColor"
-                      stroke-width=".75"
-                      fill="none"
-                      transform={"rotate(" + (i % 3 === 0 ? j * 14 : i % 3 === 1 ? j * 15 : 0) + ")"}
-                    />
-                  ))}
-                </svg>
-              </span>
-              {s.title}
-              <span aria-hidden="true">↗</span>
-            </button>
-          ))}
+          {studies.map((s, i) => {
+            const mark = miniatures.indexOf(s.file?.trim() || "");
+            return (
+              <button aria-pressed={i === 0 ? "true" : "false"} aria-controls={"study-" + i}>
+                <span>{number(i)}</span>
+                {mark !== -1 && (
+                  <span class="motif" aria-hidden="true">
+                    <svg width="44" height="34" viewBox="-24 -18 48 36">
+                      {Array.from({ length: 11 }, (_, j) => (
+                        <ellipse
+                          cx={mark === 2 ? (j - 5) * 2 : 0}
+                          cy="0"
+                          rx={mark === 1 ? 18 - j : 12}
+                          ry={mark === 0 ? 7 : 12}
+                          stroke="currentColor"
+                          stroke-width=".75"
+                          fill="none"
+                          transform={"rotate(" + (mark === 0 ? j * 14 : mark === 1 ? j * 15 : 0) + ")"}
+                        />
+                      ))}
+                    </svg>
+                  </span>
+                )}
+                {s.title}
+              </button>
+            );
+          })}
         </nav>
         {studies.some((s) => localStudy(s.file)) && (
           <p class="reset">Switching studies restarts the sketch.</p>
@@ -80,13 +85,7 @@ function localStudy(file = "") {
         const src = localStudy(s.file);
         return (
           <article class:list={{ standalone: !src }} id={"study-" + i}>
-            <div class="stripe">
-              <span>
-                {s.medium} · {s.year}
-              </span>
-              <span class="ticks"></span>
-              <span>N° {number(i)}</span>
-            </div>
+            <p class="stripe">{s.medium} · {s.year}</p>
             <h2 class:list={{ long: s.title.length > 10 }}>{s.title}</h2>
             <div class="project">
               {src && (
