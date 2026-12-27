@@ -11,7 +11,7 @@
   "example": "A field recording class offers a phone, a recorder or a paired kit. A work phone never needs new permissions.",
   "mobile": "Pick a kit, confirm the visible tests or go directly to the help desk.",
   "related": [
-    "switchback",
-    "load-in"
+    "aftertalk",
+    "witness-mark"
   ]
 }

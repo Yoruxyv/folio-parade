@@ -1363,6 +1363,11 @@ test("keyboard inspection keeps the focused project in view during smooth naviga
   }
 });
 
+test("every starter is reachable from another guide", () => {
+  const destinations = new Set(catalog.flatMap(item => item.related));
+  assert.deepEqual(slugs.filter(slug => !destinations.has(slug)), []);
+});
+
 test("all template guides and their download paths work without JavaScript", async (t) => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 780 } });
   t.after(() => page.close());

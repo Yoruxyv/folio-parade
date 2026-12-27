@@ -10,5 +10,5 @@
   "file": "apps.ts",
   "example": "Show the time a photographer selected, what the app stored on the phone and which direction the compass shows without service. Explain which state checks you wrote and credit the rest of the team.",
   "mobile": "Advance with the arrows or select a numbered step. Tap a capture to inspect the original image. Project notes gives the whole flow in one place.",
-  "related": ["bitfield", "switchback"]
+  "related": ["daymark", "noctilume"]
 }

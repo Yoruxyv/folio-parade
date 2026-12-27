@@ -5,7 +5,7 @@ export const demoNotes: Record<string, string> = {
   bitfield: "The model illustrates each decision. It does not run a service or collect live metrics.",
   noctilume: "The included sketches run in the browser. Adding an original interactive experiment requires its own code.",
   northfall: "Detail views use the supplied files. Provide larger originals for closer inspection and clear the image rights.",
-  sill: "The drawing and photograph are a fixed pair. Supply both views for each space you want visitors to compare.",
+  sill: "Pair a drawing with a photograph of the same space. Turn off the separate courtyard study with showModel: false in the profile.",
   "jam-parade": "An enquiry opens the visitor’s email app. You handle prices, availability and orders.",
   "second-edition": "The stories are local examples. Edit and rebuild the site to publish the next issue.",
   estuary: "Citations use the supplied records. Verify authors, publication dates, DOIs and destinations before sharing.",
@@ -33,9 +33,33 @@ export const demoNotes: Record<string, string> = {
 };
 
 export const ownerNotes: Record<string, string> = {
+  northfall: "Put the full photograph in public/assets/. Check the subject position in frames.ts against the original, especially for portraits.",
+  "jam-parade": "Try two pieces in one category. The filters disappear. Set showMascot to false in the profile to use your own identity without Pippa.",
+  switchback: "Start with the route notes. Leave out the map until you have a plan you can share. Check each stop in walking order.",
+  footfall: "Start with one cleared take in public/assets/. Play it, then read the listening note with the sound off.",
+  selvedge: "Start with a full-length photograph or flat drawing and one construction note. Check the entire silhouette on a phone.",
+  trestle: "Use a photo of your piece and check the dimensions against the plan. With just one finish, give it a descriptive name.",
   callout: "Set your service areas and exceptions in src/data/services.ts. Check the phone number before taking enquiries.",
   "right-build": "Choose the cassette, the plain drive or a custom image in public/. Keep font notices in public/fonts/.",
   sidecar: "Write local posts in src/entries/ and keep published addresses stable when adding corrections.",
   "screen-test": "Import your captures from src/screens/. Background artwork is optional.",
   cutaway: "Mark source phrases in samples.ts and reference them from the results. Put optional illustrations in src/images/ and set the filename in profile.ts.",
+};
+
+// Keep the comparison about the visitor’s next decision, even across categories.
+export const comparisons: Record<string, Record<string, string>> = {
+  daymark: { "screen-test": "Walk through one feature screen by screen when the interaction itself is the evidence." },
+  "screen-test": { daymark: "Explain why you changed a flow, what you tried and what you still need to test." },
+  bitfield: { upstream: "Show exactly which part of a shared change you wrote, reviewed or translated." },
+  upstream: { bitfield: "Take a single build apart and explain how you tested a technical decision." },
+  "half-past": { callout: "For a business that travels to customers, check the job against their district." },
+  callout: { "half-past": "For customers coming to you, show the right menu and hours for each location." },
+  "load-in": { "in-scope": "If each engagement needs a custom brief, separate agreed work from new requests." },
+  "in-scope": { "load-in": "Offer a choice of performing lineups with a running time and a stage sheet for each." },
+  "right-build": { sidecar: "Publish the engineering notes and corrections behind successive releases." },
+  sidecar: { "right-build": "Help readers choose a compatible download for their system and processor." },
+  "first-run": { cutaway: "Let readers check a recorded result against the exact passage that supports it." },
+  cutaway: { "first-run": "Teach a command by showing a failing input, its exit code and a working correction." },
+  aftertalk: { "bench-check": "Prepare workshop participants with a different checklist for each kind of equipment." },
+  "bench-check": { aftertalk: "Publish a timetable, calendar files and past talks when the programme comes first." },
 };

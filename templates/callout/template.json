@@ -10,5 +10,5 @@
   "file": "services.ts",
   "example": "Offer a tube change at the quay but arrange collection by phone for a wheel rebuild. An unlisted place stays open for a question.",
   "mobile": "Choose a job and district with the native menus. Edit and copy an enquiry or call the number at the top.",
-  "related": ["half-past", "trestle"]
+  "related": ["half-past", "in-scope"]
 }

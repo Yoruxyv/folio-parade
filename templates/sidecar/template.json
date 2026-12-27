@@ -10,5 +10,5 @@
   "file": "projects.ts",
   "example": "Link an early test of a recorder to the later release that recovered a missing frame. Preserve a link to the original test.",
   "mobile": "Open a title or a release beside it. Follow the correction and use the return link to find the original passage.",
-  "related": ["bitfield", "second-edition"]
+  "related": ["right-build", "second-edition"]
 }

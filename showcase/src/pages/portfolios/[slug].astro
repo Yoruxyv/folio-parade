@@ -1,6 +1,6 @@
 ---
 import PreviewImage from "../../PreviewImage.astro";
-import { demoNotes, ownerNotes } from "../../guide";
+import { comparisons, demoNotes, ownerNotes } from "../../guide";
 import Layout from "../../Layout.astro";
 import { catalog, repository } from "../../catalog";
 export function getStaticPaths() {
@@ -68,7 +68,7 @@ const alternatives = item.related.map((key: string) => catalog.find(d => d.slug 
           slug={other.slug} alt=""
           sizes="(max-width: 870px) 28vw, min(13.1vw, 196px)"
         />
-        <span><strong>{other.name} ↗</strong>{other.description}</span>
+        <span><strong>{other.name} ↗</strong>{comparisons[slug]?.[other.slug] ?? other.description}</span>
       </a>
     ))}
   </section>
