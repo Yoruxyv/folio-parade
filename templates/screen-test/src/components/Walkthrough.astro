@@ -30,7 +30,7 @@ const total = feature.steps.length;
   )}
   {feature.steps.map((step, i) => (
     <figure id={links[i].slice(1)} data-frame>
-      <Stage step={step} index={i} first={!index && !i} confidential={app.status === "confidential"} />
+      <Stage step={step} first={!index && !i} confidential={app.status === "confidential"} />
       <figcaption>
         <h3>{step.title}</h3>
         <p>{step.action}</p>

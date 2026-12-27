@@ -20,25 +20,6 @@ import "../styles/stage.css";
     <title>{[profile.name, profile.role, apps.length === 1 ? apps[0].name : ""].filter(Boolean).join(" · ")}</title>
   </head>
   <body>
-    {collection.some(({ feature }) => feature.steps.some((step) => !step.scene)) && (
-      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-        <defs>
-          <clipPath id="disc"><circle r="377" /></clipPath>
-          <g id="horizon">
-            <g clip-path="url(#disc)" stroke="none" fill="currentColor">
-              {Array.from({length: 37}, (_, i) => (
-                <rect x="-380" y={-378 + i * 14} width="760" height={14 - i * .33} opacity={.92 - i * .016} />
-              ))}
-            </g>
-            {Array.from({length: 34}, (_, i) => (
-              <path d="M-570 -25 Q-450 -210 -306 -59 T-25 0 Q122 -126 268 -43 T562 -110"
-                transform={"translate(0 " + (i * 11) + ") scale(1 " + (1 - i * .039) + ")"}
-                opacity={.94 - i * .026} stroke-width="2.4" vector-effect="non-scaling-stroke" />
-            ))}
-          </g>
-        </defs>
-      </svg>
-    )}
     <TopBar />
     <main>
       {collection.map((_, index) => <Walkthrough index={index}/>)}

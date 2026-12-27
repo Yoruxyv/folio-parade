@@ -12,21 +12,25 @@ const tags = { supported: "Confirmed", corrected: "Corrected", ambiguous: "Needs
   {sample.results.map((result, i) => {
     const key = sample.id + "." + result.id;
     const matches = excerpts(sample.sources, result.refs);
+    const replacement = result.status === "corrected" ? result.refs.at(-1) : undefined;
     const number = String(i + 1).padStart(2,"0");
     return (
       <div class="item" data-status={result.status}>
         <a class="line" href={`#${key}`} data-result>
           <span class="number">{number}</span>
           <span class="name">{result.label}</span>
-          <span class="value">{result.value}</span>
+          <span class="value">
+            {result.value}
+            {replacement && <small>{tags.corrected}</small>}
+          </span>
           <span class="reveal"><Arrow/></span>
-          <span class="visually-hidden">{tags[result.status]}. View source</span>
+          <span class="visually-hidden">{!replacement && tags[result.status] + ". "}View source</span>
         </a>
         <section id={key} class="proof" tabindex="-1" aria-label={result.label + " evidence"} data-status={result.status}>
-          <div class="label"><b>{number} / {result.label}</b> <span>{tags[result.status]}</span></div>
+          <div class="label"><b>{number} / {result.label}</b> {!replacement && <span>{tags[result.status]}</span>}</div>
           {matches.map(({source, refs, shortened}) => (
             <div class="quote" data-source={source.id}>
-              <Excerpt source={source} sampleId={sample.id} refs={refs}/>
+              <Excerpt source={source} sampleId={sample.id} refs={refs} replacement={replacement}/>
               {shortened && <a class="context" href={`#fragment.${sample.id}.${refs[0]}`}>
                 Read in context <Arrow/>
               </a>}

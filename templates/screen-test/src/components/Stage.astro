@@ -1,19 +1,14 @@
 ---
 import type { Step } from "../data/types";
 import Icon from "./Icon.astro";
-interface Props { step: Step; first: boolean; index: number; confidential: boolean }
-const { step, first, index, confidential } = Astro.props;
+interface Props { step: Step; first: boolean; confidential: boolean }
+const { step, first, confidential } = Astro.props;
 const { capture, scene } = step;
 const photo = capture?.file;
 const ratio = photo ? photo.width / photo.height : 1;
 ---
 <div class="stage" data-stage>
   <div class:list={["atmosphere", { illustrated: scene }]} aria-hidden="true">
-    {!scene && (
-      <svg class="contour" viewBox="-500 -500 1000 1000" fill="none" stroke="currentColor">
-        <use href="#horizon" transform={"translate(0 " + (index % 3 * 32 - 32) + ")"} />
-      </svg>
-    )}
     {scene && <img src={scene.src} alt="" loading={first ? "eager" : "lazy"} decoding="async" />}
   </div>
   <div class="plane" style={'--ratio:' + ratio}>
