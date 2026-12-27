@@ -131,12 +131,10 @@ body {
 header,
 footer,
 h1,
-.stripe,
 .rail,
 .actions,
 nav,
-nav button,
-.counter {
+nav button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -216,18 +214,9 @@ iframe {
   max-height: 89vh;
 }
 .stripe {
-  font: var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   align-self: end;
-  color: var(--mauve);
-  margin: 4vw 0 2.4vw;
-  font-size: 12px;
-}
-.ticks {
-  flex: 1;
-  height: 8px;
-  background: repeating-linear-gradient(90deg, #a5a2b4 0 1px, transparent 1px 6px);
+  margin: 4vw 0 1.45vw;
+  font-size: clamp(15px, 1.2vw, 22px);
 }
 h2 {
   font:
@@ -296,13 +285,7 @@ h3 {
   padding: 1.2vw 0;
   flex-wrap: wrap;
 }
-.counter {
-  flex-direction: column;
-  gap: 3px;
-  align-items: flex-start;
-  text-transform: uppercase;
-}
-.counter span,
+.counter,
 .reset {
   color: #b9b6c5;
 }
@@ -325,14 +308,13 @@ nav button {
     background 0.26s,
     color 0.26s;
 }
-nav button span:first-child,
-nav button span:last-child {
+nav button span:first-child {
   font: var(--mono);
   align-self: flex-start;
 }
-nav button span:last-child {
-  align-self: center;
-  font-size: 16px;
+.motif {
+  color: var(--tint);
+  flex: none;
 }
 nav button[aria-pressed="true"] {
   background: color-mix(in srgb, var(--tint) 11%, var(--floor));
@@ -341,12 +323,6 @@ nav button[aria-pressed="true"] {
 }
 nav button[aria-pressed="false"]:hover {
   background: #25242e;
-}
-.motif {
-  color: var(--mauve);
-}
-[aria-pressed="true"] .motif {
-  color: inherit;
 }
 footer {
   color: #b9b6c5;
@@ -449,9 +425,6 @@ dialog a {
     flex: 1;
     gap: 5px;
   }
-  nav button span:last-child {
-    display: none;
-  }
   nav button span:first-child {
     font-size: 10px;
   }
@@ -465,14 +438,13 @@ dialog a {
     display: block;
   }
   .stripe {
-    font-size: 11px;
     margin-top: 21px;
   }
   h2,
   h2.long {
     font-size: 20vw;
     width: 100%;
-    margin: 5vw 0 0;
+    margin: 2.8vw 0 0.32em;
   }
   h2.long {
     font-size: 11vw;
@@ -544,8 +516,7 @@ nav button:nth-child(3n) {
   --tint: #ffbd9e;
 }
 article .stripe,
-.notes .cue,
-nav button .motif {
+.notes .cue {
   color: var(--tint);
 }
 article h2 {
@@ -559,12 +530,6 @@ article h3 {
 article.standalone h2 {
   width: 100%;
 }
-nav button .motif {
-  transition: transform 0.55s cubic-bezier(0.16, 0.76, 0.24, 1);
-}
-nav button[aria-pressed="true"] .motif {
-  transform: rotate(32deg);
-}
 nav button:focus-visible {
   z-index: 1;
 }
@@ -572,9 +537,6 @@ nav button:focus-visible {
   nav button {
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-  .stripe {
-    font-size: 10px;
   }
   article h2 {
     padding-left: 0.04em;
@@ -597,9 +559,6 @@ nav button:focus-visible {
   }
 }
 @media (min-width: 841px) {
-  .stripe {
-    margin-bottom: 1.45vw;
-  }
   article h2 {
     margin-bottom: 2.15vw;
   }

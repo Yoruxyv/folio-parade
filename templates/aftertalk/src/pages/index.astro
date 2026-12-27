@@ -7,7 +7,9 @@ import Icon from '../components/Icon.astro'
 import '../styles/programme.css'
 validate()
 const first = '#'+editionID(events[0])
-const title = profile.name+' · Programme & archive'
+const hasIndex = events.length>1
+const hasArchive = events.some(e=>e.status==='completed')
+const title = profile.name+(hasArchive ? ' · Programme & archive' : ' · Programme')
 ---
 <!doctype html>
 <html lang="en" data-locale={profile.locale}>
@@ -30,12 +32,12 @@ const title = profile.name+' · Programme & archive'
     <p>{profile.description}</p>
     <nav aria-label="Main">
       <a href={first}>Programme</a>
-      <a href="#editions">Editions</a>
-      <a href={'mailto:'+profile.email}>Contact <span aria-hidden="true">↗</span></a>
+      {hasIndex && <a href="#editions">{hasArchive ? 'Archive' : 'Editions'}</a>}
+      <a href={'mailto:'+profile.email}>Contact <Icon name="arrow"/></a>
     </nav>
   </div>
 </header>
-<main id="programme">
+<main id="programme" class:list={{single:!hasIndex}}>
   <div class="issues">
     {events.map((e,index)=>{
       const opening=e.sessions[0].start
@@ -115,21 +117,26 @@ const title = profile.name+' · Programme & archive'
               </li>
             })}
           </ol>
-          <a class="browse" href="#editions">Browse editions <Icon name="down"/></a>
+          {hasIndex && <a class="browse" href="#editions">{hasArchive ? 'Browse the archive' : 'Browse editions'} <Icon name="down"/></a>}
         </div>
       </article>
     })}
   </div>
-  <nav aria-label="Edition index" id="editions" tabindex="-1">
-    <h2>Editions</h2>
-    {events.map(e=><a href={'#'+editionID(e)}>
-      <span class="rail-label">№ {e.number} <Icon name="arrow"/></span>
-      <strong>{e.title}</strong>
-      <span>{format(e.sessions[0].start,e.zone,{day:'2-digit',month:'short',year:'numeric'})}</span>
-      <small>{e.status}</small>
-    </a>)}
+  {hasIndex && <nav aria-label="Edition index" id="editions" tabindex="-1">
+    <h2>{hasArchive ? 'Archive' : 'Editions'}</h2>
+    {events.map(e=>{
+      const materials = new Set(e.sessions.flatMap(s=>s.resources?.map(r=>r.kind) ?? []))
+      return <a href={'#'+editionID(e)}>
+        <span class="rail-label">№ {e.number} <Icon name="arrow"/></span>
+        <strong>{e.title}</strong>
+        <span>{format(e.sessions[0].start,e.zone,{day:'2-digit',month:'short',year:'numeric'})}</span>
+        <small>{e.status}</small>
+        {e.status==='completed' && materials.size>0 &&
+          <span class="materials"><Icon name="save"/>{[...materials].join(' · ')}</span>}
+      </a>
+    })}
     <div class="contact"><span>Organisers</span><a href={'mailto:'+profile.email}>{profile.email.split("@")[0]}@<wbr/><span>{profile.email.split("@")[1]}</span></a></div>
-  </nav>
+  </nav>}
 </main>
 <noscript><p class="fallback">All editions are listed in venue time. Use each linked talk title as its permanent address.</p></noscript>
 <script>

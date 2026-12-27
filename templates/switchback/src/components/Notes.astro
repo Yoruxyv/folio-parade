@@ -2,8 +2,9 @@
 import type { Stop } from "../data/levels";
 interface Props {
   stops: Stop[];
+  written: boolean;
 }
-const { stops } = Astro.props;
+const { stops, written } = Astro.props;
 ---
 
 <section class="notes" aria-label="Encounter notes">
@@ -16,19 +17,26 @@ const { stops } = Astro.props;
   </p>
   {stops.map((x, i) => (
     <article id={x.slug}>
-      <h2>
-        <a href={"#" + x.slug}>
-          <b>{String(i + 1).padStart(2, "0")}</b>
-          {x.place}
-        </a>
-      </h2>
+      <div class="stop">
+        <h2>
+          <a href={"#" + x.slug}>
+            <b>{String(i + 1).padStart(2, "0")}</b>
+            {x.place}
+          </a>
+        </h2>
+        {written && <p class="who">{x.observedBy}</p>}
+      </div>
       <div class="entry">
-        <p class="who">{x.observedBy}</p>
-        <h3>What players missed</h3>
-        <p>{x.observation}</p>
-        <h3 class="changed">Revision</h3>
-        <p>{x.change}</p>
-        <p class="result">{x.result || "Retest pending"}</p>
+        {!written && <p class="who">{x.observedBy}</p>}
+        <div>
+          <h3>{written ? "Observation" : "What players missed"}</h3>
+          <p>{x.observation}</p>
+        </div>
+        <div>
+          <h3 class="changed">Revision</h3>
+          <p>{x.change}</p>
+          <p class="result">{x.result || "Retest pending"}</p>
+        </div>
       </div>
     </article>
   ))}

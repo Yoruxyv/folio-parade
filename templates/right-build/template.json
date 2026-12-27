@@ -10,5 +10,5 @@
   "file": "releases.ts",
   "example": "Offer an installer for x64 and ARM64 and a portable edition for x64 only. The unsupported choice explains why no file is available.",
   "mobile": "A compact cartridge, labelled radio controls and a full HTML directory let someone select a desktop release from a phone.",
-  "related": ["bitfield", "trestle"]
+  "related": ["sidecar", "first-run"]
 }

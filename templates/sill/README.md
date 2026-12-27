@@ -25,6 +25,8 @@ You can do all three steps without touching an Astro component. Colors and typog
 
 Each space can include a short `role` describing your contribution. Use `description` for a constraint and your response. To pair a photograph with a drawing of that project, add `drawing: { image: "section.webp", alt: "Cross section at the stair", caption: "Section B" }` to that record. Caption is optional. The views switch in place and each opens at full size. With scripts disabled both are on the page. A photograph needs no companion or model.
 
+For one project, set `showModel: false` and keep the bio short. On desktop the brief sits beside the plate. For a drawing alone, set `image: ""` on the space and keep the filename inside `drawing`. Label sketches and unmeasured studies in the caption.
+
 `showModel: "sample"` follows the supplied Harbor House record and its file. Replace that record to retire the pavilion. Choose `false` to omit it unconditionally or `true` to keep the separate demonstration. **Open model** lets visitors rotate the pavilion and lift its roof. Never present it as evidence of your own building. The practice and contact details are independent of the study.
 
 ## Publish

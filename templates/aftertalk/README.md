@@ -27,6 +27,8 @@ After editing, use `npm run build`, then `npm run preview`. Publish the contents
 
 Name a person to review the entry at registration close, event day and immediately afterward. Publish by rebuilding and replacing the deployed directory, including removal of obsolete calendar files. Use upcoming to offer individual UTC calendar files. Use postponed or cancelled with a clear explanation and keep the announced times. When rescheduled, update times on the same IDs. Use completed to replace attendance actions with materials and add further links as clearance arrives. Check a saved talk address after every release.
 
+One edition uses the full programme width. Add a second to reveal the edition index. Once an edition is completed, the Archive link leads to that index. Each completed edition lists the kinds of materials actually available, taken from the sessions’ `resources`. Keep the labels short, for example `Slides` or `Transcript`.
+
 Time and status are owner-maintained. A static build cannot learn cancellations or remove stale data without an update. Scripts recheck registration deadlines, but an older script-free copy can retain an expired link. Imported calendar snapshots cannot update themselves. Notify attendees independently about changes. A single-track schedule is assumed. If the archive becomes large, split editions into static pages and preserve redirects for existing fragments through the original index.
 
 ## Check your changes

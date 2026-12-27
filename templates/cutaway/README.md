@@ -62,7 +62,7 @@ Open `#mix.kit` and check that only the **second** −6 dB is marked. Reverse th
 | Status | What to supply |
 | --- | --- |
 | `supported` | One or more references. Explain any calculation, such as an addition. |
-| `corrected` | At least two references, earlier evidence first and the replacement last. Explain why it supersedes the original. |
+| `corrected` | At least two references, earlier evidence first and the replacement last. Earlier phrases get a dotted underline. Check that the solid highlight lands on the replacement and explain the change. |
 | `ambiguous` | Cite the uncertain wording and use a question or review label as the value. |
 | `absent` | Use `refs: []` and say how to confirm the missing fact. |
 

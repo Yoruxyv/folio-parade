@@ -6,10 +6,10 @@
   "focus": "Sound design",
   "title": "Game sound portfolio",
   "audience": "Game sound designers and Foley artists",
-  "needs": "A cleared short clip, a listening note and the event that triggers it.",
+  "needs": "One cue, a listening note, its trigger and credit. Add a cleared clip for playback.",
   "file": "cues.ts",
   "example": "Pair two footsteps with a description of how each is selected.",
-  "mobile": "Each row has a play button. Compare without headphones using the written cues.",
+  "mobile": "Play a take or read its trigger. A written cue without audio has no playback controls.",
   "related": [
     "switchback",
     "load-in"

@@ -10,5 +10,5 @@
   "file": "examples.ts",
   "example": "Link directly to a rejected file, point out the duplicate field and supply the corrected input with its exit code.",
   "mobile": "Read the result first, then copy the input and command. Turn wrapping off to inspect one literal line.",
-  "related": ["bitfield", "switchback"]
+  "related": ["cutaway", "right-build"]
 }

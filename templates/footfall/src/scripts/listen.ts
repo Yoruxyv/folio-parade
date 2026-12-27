@@ -1,10 +1,10 @@
 const rows = [...document.querySelectorAll<HTMLElement>("article")];
 const player = document.querySelector("audio");
-const statusLine = document.querySelector<HTMLElement>("[role=status]")!;
+const statusLine = document.querySelector<HTMLElement>("[role=status]");
 let active = rows[0]!;
 let token = 0;
 function paint(state: string, playing = false) {
-  statusLine.textContent = state;
+  if (statusLine) statusLine.textContent = state;
   const b = active.querySelector("button");
   if (b) {
     b.textContent = state === "Loading…" || playing ? "Stop" : "Play";
@@ -51,7 +51,11 @@ function restore() {
 window.addEventListener("hashchange", restore);
 restore();
 if (player) {
-  const failed = () => paint("Unavailable · try the file link");
+  const failed = () => {
+    if (document.activeElement === player) active.querySelector("button")?.focus();
+    player.hidden = true;
+    paint("Unavailable · try the file link");
+  };
   rows.forEach((row) => {
     const b = row.querySelector("button");
     const link = row.querySelector<HTMLAnchorElement>(".source a");

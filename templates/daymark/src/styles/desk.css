@@ -1,123 +1,12 @@
-/* The case desk and its folded prototype. */
-body:has(.desk) {
-  background: #f8f7f3;
-  color: #111536;
-  width: min(91%, 1620px);
-}
-body:has(.desk) header {
-  padding: 20px 0;
-  border-color: #2223532b;
-}
-.desk,
-.desk.single {
-  display: grid;
-  grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.21fr);
-  gap: 5vw;
-  align-items: center;
-  margin: 3vw 0 0;
-}
-.desk .intro {
-  position: static;
-}
-.desk .lead {
-  display: block;
-  padding: 0 0 4vw;
-}
-.desk .lead h1 {
-  font-size: clamp(58px, 6.05vw, 106px);
-  letter-spacing: -0.074em;
-  line-height: 1.01;
-  text-wrap: balance;
-}
-.desk .lead h1 i {
-  color: var(--blue);
-  letter-spacing: -0.075em;
-}
-.desk .lead h1 i:after {
-  display: none;
-}
-.desk .lead p {
-  font-size: clamp(17px, 1.43vw, 24px);
-  margin: 2.1vw 0 0;
-  max-width: 34ch;
-}
-.work a {
-  padding: 17px 2px;
-  min-height: 55px;
-}
-.work a:hover {
-  color: var(--blue);
-}
-.desk .stage {
-  padding: 0;
-  border: 0;
-}
-.stage article {
-  min-width: 0;
-}
-.desk .stage .open {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  padding: 0;
-  margin-top: 18px;
-  gap: 14px;
-  color: inherit;
-  background: transparent;
-  border-radius: 0;
-}
-.open .case-head {
-  display: block;
-  order: initial;
-}
-.credit {
-  display: block;
-  margin-top: 5px;
-}
-.desk .open .case-label {
-  font-size: clamp(27px, 2.8vw, 45px);
-}
-.open .read {
-  order: initial;
-  align-self: center;
-  gap: 16px;
-  font-size: 14px;
-  grid-area: 1/2;
-  border-radius: 50px;
-  padding: 15px 21px;
-}
-.desk .open .takeaway,
-.desk .open .facts {
-  grid-column: 1/-1;
-  font-size: 16px;
-  background: transparent;
-  border: none;
-  border-top: 1px solid var(--line);
-  display: block;
-  border-radius: 0;
-  padding: 14px 0 0;
-  max-width: 65ch;
-}
-.desk .open .facts[hidden],
-.desk .open .facts:not(:has(> span:not([hidden]))) {
-  display: none;
-}
-.open .takeaway strong,
-.open .question {
-  display: inline-block;
-  margin: 0 14px 0 0;
-}
 .vision {
   position: relative;
   overflow: clip;
   isolation: isolate;
   perspective: 1370px;
   --theme: #c4c8fd;
-  --lit: #fbebcc;
-  background:
-    radial-gradient(80% 125% at 66% 34%, #ffffffad, transparent 70%),
-    linear-gradient(140deg, var(--theme) 10%, var(--lit));
-  height: clamp(443px, 58svh, 715px);
+  --lit: #ece9fc;
+  background: linear-gradient(140deg, var(--theme), var(--lit));
+  height: clamp(430px, 55svh, 690px);
   border-radius: 4px;
 }
 .vision.printed {
@@ -169,7 +58,6 @@ body:has(.desk) header {
   height: 100%;
   transform-style: preserve-3d;
   transform: translate3d(-9%, 0, 20px) rotateZ(-8deg) rotateY(-14deg) rotateX(5deg);
-  rotate: 1 1 0 var(--dy, 0deg);
 }
 .vision .frame {
   aspect-ratio: auto;
@@ -178,7 +66,6 @@ body:has(.desk) header {
   width: min(44cqw, 41cqh);
   height: auto;
   background: none;
-  transform: rotateY(var(--dx, 0deg));
   transition: transform 0.45s;
 }
 .vision .frame .phone {
@@ -251,22 +138,35 @@ body:has(.desk) header {
     4px 6px 3px #20214236,
     10px 20px 25px #4e497847;
 }
-.monogram {
+/* Without a screen, the front of the file carries the case itself. */
+.folio {
   display: none;
 }
-.monogram:only-child {
-  display: grid;
-  place-items: center;
+.folio:only-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   background: var(--blue);
   color: white;
-  width: min(45cqw, 63cqh);
-  aspect-ratio: 1;
-  border-radius: 21%;
-  font: italic min(27cqw, 34cqh) lora;
-  box-shadow:
-    inset 0 1px 1px #fff9,
-    6px 5px #151f7d,
-    16px 32px 40px #2f2f9148;
+  width: min(51cqw, 61cqh);
+  aspect-ratio: 0.8;
+  padding: min(4cqw, 5cqh);
+  font-size: clamp(10px, min(2.7cqw, 3cqh), 20px);
+  border-radius: 4px;
+  box-shadow: -2px 2px #eeeef9, -3px 4px #1f3086, 0 19px 24px #2f2f9148;
+}
+.folio span {
+  border-bottom: 1px solid #ffffff94;
+  padding-bottom: 0.8em;
+}
+.folio strong {
+  font: italic 400 min(5.5cqw, 6.4cqh)/1.1 lora, serif;
+  letter-spacing: -0.04em;
+  display: -webkit-box;
+  -webkit-line-clamp: 7;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .memo {
   width: min(58cqw, 78cqh);
@@ -284,7 +184,7 @@ body:has(.desk) header {
 }
 .memo:last-child {
   background: #ffe76b;
-  transform: translate3d(24%, -3%, -86px) rotateZ(23deg);
+  transform: translate3d(21%, -8%, -86px) rotateZ(24deg);
 }
 .memo span {
   display: block;

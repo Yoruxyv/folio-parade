@@ -19,7 +19,7 @@ The WebP files in the first ten starters below were generated with OpenAI image 
 | [Second Edition](../templates/second-edition/public/assets) | `harbour.webp`, `pass.webp` | `dm-sans-OFL.txt`, `lora-OFL.txt`, `playfair-display-OFL.txt` |
 | [Sill](../templates/sill/public/assets) | `court.webp`, `harbor.webp`, `hut.webp`, `reading.webp` | `cormorant-garamond-OFL.txt`, `jost-OFL.txt` |
 
-The skating mascot, notebook, models and print interactions are implemented in the starter source. Noctilume’s [three light studies](../templates/noctilume/public/assets/light-study.html) are original canvas code.
+The skating mascot, notebook, models and print interactions are implemented in the starter source. Estuary’s [mangrove scene](../templates/estuary/src/scripts/tide.ts) is an original procedural illustration. It depicts an imagined shoreline and carries no field observations. Noctilume’s [three light studies](../templates/noctilume/public/assets/light-study.html) are original canvas code.
 
 ## Templates 11–20
 

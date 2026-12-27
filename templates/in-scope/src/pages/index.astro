@@ -61,7 +61,7 @@ for (const o of offers) {
   <main class="wrap">
     <div class="choices" id="services">
       <h1>Plan a <span>project<svg aria-hidden="true" viewBox="0 0 148 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 13Q66 1 144 5Q72 8 38 14"/></svg></span></h1>
-      <p class="intro">Choose a service and flag any requests. Keep the brief for our first conversation.</p>
+      <p class="intro">Review the terms and keep the brief for our first conversation.</p>
       <noscript><p>All base offers appear below. To discuss changes, email <a href={'mailto:'+profile.email}>{profile.email.split("@")[0]}@<wbr/><span>{profile.email.split("@")[1]}</span></a>. Enable scripts for a custom brief.</p></noscript>
       <div hidden id="builder">
         {offers.length>1 && <fieldset class="services">
@@ -109,7 +109,7 @@ for (const o of offers) {
         <textarea id="text" rows="5" readonly></textarea>
       </div>
       {offers.map(offer=><Brief offer={offer}/>)}
-      <a href="#services" class="back">↑ Edit choices</a>
+      <a href="#services" class="back" hidden>↑ Edit choices</a>
     </div>
   </main>
   <footer class="wrap">No information is sent. Copy the brief into your own email when you’re ready to talk.</footer>

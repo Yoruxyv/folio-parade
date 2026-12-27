@@ -27,8 +27,10 @@ h1 svg{width:1.12em;flex:none}
 .nav{justify-content:space-between;gap:1.5rem;border-bottom:1px solid var(--ink)}
 .nav p{max-width:29ch;font-weight:570;line-height:1.25}
 .nav nav{display:flex;gap:2.2vw;font-weight:680;color:var(--blue);flex-wrap:wrap}
+.nav .icon{transform:rotate(-45deg);vertical-align:-.2em}
 .nav a:hover,.contact a:hover,summary:hover,.browse:hover{text-decoration:underline;text-underline-offset:.2em}
 main{grid-template-columns:minmax(0,1fr) var(--rail)}
+main.single{display:block}
 .issue{grid-template-columns:var(--pl) minmax(0,1fr);min-height:calc(100svh - var(--bar))}
 .issue + .issue{border-top:1px solid var(--ink)}
 .enhanced .issue{border:none}
@@ -66,6 +68,7 @@ h3,#editions h2{font-size:clamp(1.5rem,2.05vw,2.5rem);font-weight:770;letter-spa
 .switch select{appearance:none;padding:.4em 1.15em .4em 1.45em;field-sizing:content}
 .zone:not(:empty),.notice:not(:empty){font-size:.92rem;margin-top:1rem}
 .session{list-style:none;border-bottom:1px solid var(--line);padding:1.45rem 0;scroll-margin-top:2rem}
+.session:target{border-inline-start:4px solid var(--blue);padding-inline-start:1rem;margin-inline-start:calc(-1rem - 4px)}
 .hours{font-size:.95rem;letter-spacing:0;font-variant-numeric:tabular-nums;text-transform:none}
 .dayline:not(:empty){display:block}
 h4{font-size:clamp(1.5rem,2.05vw,2.5rem);line-height:1.05;font-weight:735;letter-spacing:-.038em;word-spacing:.02em;margin:.3em 0 .18em}
@@ -89,6 +92,8 @@ input{width:100%;margin:.5rem 0;font:inherit}
 #editions>a{display:block;border-top:1px solid var(--line);padding:1.12rem 0}
 #editions strong{display:block;margin:.35rem 0;font-size:clamp(1.18rem,1.6vw,1.9rem);line-height:1.08;letter-spacing:-.035em}
 #editions small{display:block;font-size:.9rem;text-transform:capitalize}
+.materials{display:flex;gap:.4em;align-items:baseline;margin-top:.35rem;color:var(--blue);font-size:.93rem;font-weight:650}
+.materials .icon{align-self:start;margin-top:.08em}
 #editions>a:hover,#editions>a[aria-current]{color:var(--blue)}
 #editions>a[aria-current]{border-top:3px solid}
 .rail-label{font-size:.86rem}

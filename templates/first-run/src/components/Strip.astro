@@ -6,8 +6,14 @@ const {release:r,state} = Astro.props;
 const test = r.cases[state];
 const id = r.id+'-'+state;
 const fail = state==='duplicate';
+const corrected = state==='corrected';
 const next = state==='valid' ? 'duplicate' : fail ? 'corrected' : 'valid';
 const where = test.mark ? test.input.lastIndexOf(test.mark) : -1;
+// Compare only an exact single edit. Other fixes keep their own written explanation.
+const previous = r.cases.duplicate;
+const change = corrected && previous.mark && test.mark && previous.mark!==test.mark &&
+  test.input.slice(0,where)+previous.mark+test.input.slice(where+test.mark.length)===previous.input &&
+  previous.input.lastIndexOf(previous.mark)===where;
 const stages = [
   {icon:'stack', label:r.file, content:test.input},
   {icon:'scanner', label:'Command', content:test.command ?? r.command},
@@ -31,6 +37,8 @@ const stages = [
             {i===2 ? <strong>{fail?'Fail':'Pass'} · Exit {test.exit}</strong> : <Copy name={i===0?'input':'command'} />}
           </div>
           <pre tabindex="0" role="group" aria-labelledby={id+'-step-'+i} dir="ltr"><code>{i===0 && test.mark ? <>{content.slice(0,where)}<mark>{test.mark}</mark>{content.slice(where+test.mark.length)}</> : content}</code></pre>
+          {i===0 && change &&
+            <p class="edit">Changed <del>{previous.mark}</del> to <ins>{test.mark}</ins></p>}
         </div>
       </section>
     ))}

@@ -1,4 +1,4 @@
-const notes = Array.from(document.querySelectorAll("article"));
+const notes = Array.from(document.querySelectorAll(".field:not(.written) article"));
 const pins = Array.from(document.querySelectorAll<HTMLAnchorElement>(".pin"));
 function show() {
   const id =
@@ -18,13 +18,15 @@ function show() {
       pin.hash === "#" + id ? "location" : "false",
     );
 }
-show();
-window.addEventListener("hashchange", () => {
+if (notes.length) {
   show();
-  const item = notes.find((n) => "#" + n.id === location.hash);
-  if (item && matchMedia("(max-width:850px)").matches)
-    item.scrollIntoView({ block: "nearest" });
-});
+  window.addEventListener("hashchange", () => {
+    show();
+    const item = notes.find((n) => "#" + n.id === location.hash);
+    if (item && matchMedia("(max-width:850px)").matches)
+      item.scrollIntoView({ block: "nearest" });
+  });
+}
 const img = document.querySelector<HTMLImageElement>(".map");
 const bar = document.querySelector<HTMLElement>(".switch");
 const link = document.querySelector<HTMLAnchorElement>(".original");

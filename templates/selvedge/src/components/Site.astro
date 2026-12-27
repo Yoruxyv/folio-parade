@@ -14,6 +14,7 @@ const title = item.title,
   image = asset(item.hero?.file);
 const num = (i: number) => String(i + 1).padStart(2, "0");
 const usable = item.features.find((f) => asset(f.detail?.file));
+const singleNote = !usable && item.features.length === 1;
 ---
 
 <!doctype html>
@@ -36,7 +37,7 @@ const usable = item.features.find((f) => asset(f.detail?.file));
       <a href={contact(item.title)}>Contact ↗</a>
     </header>
     <main id="work">
-      <div class="page">
+      <div class:list={["page", { study: image && !usable }]}>
         <section class="index">
           <p class="collection">{item.collection}</p>
           <h1
@@ -97,18 +98,20 @@ const usable = item.features.find((f) => asset(f.detail?.file));
             </a>
           )}
           <h2>Inside</h2>
-          <nav class="features" aria-label="Construction notes">
-            {item.features.map((f, i) => (
-              <a href={"#" + f.slug}>
-                <small>{num(i)}</small>
-                {f.name}
-                <span aria-hidden="true">↘</span>
-              </a>
-            ))}
-          </nav>
+          {!singleNote && (
+            <nav class="features" aria-label="Construction notes">
+              {item.features.map((f, i) => (
+                <a href={"#" + f.slug}>
+                  <small>{num(i)}</small>
+                  {f.name}
+                  <span aria-hidden="true">↘</span>
+                </a>
+              ))}
+            </nav>
+          )}
           <div class="labels">
             {item.features.map((f, i) => (
-              <Label feature={f} code={num(i)} look={item} />
+              <Label feature={f} code={num(i)} look={item} single={singleNote} />
             ))}
           </div>
           <p class="by">

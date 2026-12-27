@@ -174,6 +174,9 @@ test("returning from a guide keeps the selected starter, screenshot and real ZIP
     assert.equal(await page.locator('[data-view][aria-pressed="true"]').getAttribute("data-view"), "mobile");
     assert.equal(await page.locator(".cover img:visible").getAttribute("src"), "/previews/first-run-mobile.webp");
     assert.equal(await page.locator(".info").getAttribute("href"), "/portfolios/first-run/");
+    assert.equal(await page.locator(".info").innerText(), "First Run guide ↗");
+    assert.equal(await page.locator(".launch").getAttribute("aria-label"), "Live preview of First Run");
+    assert.equal(await page.locator(".zip").getAttribute("aria-label"), "Download ZIP for First Run");
     for (const selector of [".launch", "article:visible .cover"]) {
       assert.equal(await page.locator(selector).getAttribute("href"), "/templates/first-run/");
     }
@@ -1361,6 +1364,11 @@ test("keyboard inspection keeps the focused project in view during smooth naviga
     });
     await p.keyboard.press("Escape");
   }
+});
+
+test("every starter is reachable from another guide", () => {
+  const destinations = new Set(catalog.flatMap(item => item.related));
+  assert.deepEqual(slugs.filter(slug => !destinations.has(slug)), []);
 });
 
 test("all template guides and their download paths work without JavaScript", async (t) => {

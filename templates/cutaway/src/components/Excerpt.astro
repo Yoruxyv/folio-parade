@@ -1,11 +1,14 @@
 ---
 import type { Passage } from "../data/types";
-interface Props { source: Passage; sampleId: string; refs?: string[] }
-const { source, sampleId, refs } = Astro.props;
+interface Props { source: Passage; sampleId: string; refs?: string[]; replacement?: string }
+const { source, sampleId, refs, replacement } = Astro.props;
 ---
-<span class="who">{source.label}</span>
+<span class="who">
+  {replacement && refs?.length === 1 && (refs[0] === replacement ? "Revision · " : "Earlier · ")}
+  {source.label}
+</span>
 <blockquote lang={source.lang}>{source.parts.map(part => typeof part === "string"
   ? part
   : refs?.includes(part.id)
-    ? <mark data-fragment={part.id}>{part.text}</mark>
+    ? <mark data-fragment={part.id} class:list={{ earlier: replacement && replacement !== part.id }}>{part.text}</mark>
     : <span data-fragment={part.id} id={refs ? undefined : `fragment.${sampleId}.${part.id}`} tabindex={refs ? undefined : "-1"}>{part.text}</span>)}</blockquote>

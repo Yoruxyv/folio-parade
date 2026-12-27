@@ -22,7 +22,7 @@ const clip = asset(take.file);
     {clip && (
       <audio aria-label={take.place} controls preload="none" src={clip}></audio>
     )}
-    {take.href && <a href={take.href}>Performance link ↗</a>}
+    {take.href && <a href={take.href}>Performance link <span class="out" aria-hidden="true">→</span></a>}
     {!clip && !take.href && <p>Ask for a recording by email.</p>}
     <p id="error" role="status"></p>
   </div>

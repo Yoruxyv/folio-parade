@@ -1,9 +1,19 @@
 ---
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { imageMetadata } from "astro/assets/utils";
 import Page from "../layouts/Page.astro";
 import { profile } from "../data/profile";
 import { frames as collection } from "../data/frames";
 import { asset } from "../asset";
-const frames = collection.filter((frame) => asset(frame.image));
+// Size the mount before first paint, including phone photos rotated by EXIF.
+const frames = await Promise.all(
+  collection.filter((frame) => asset(frame.image)).map(async (frame) => {
+    const file = join("public/assets", frame.image);
+    const size = await imageMetadata(readFileSync(file), file).catch(() => undefined);
+    return { ...frame, size };
+  }),
+);
 if (!frames.length)
   console.warn(
     "Northfall: add at least one photograph to public/assets and src/data/frames.ts. Showing the photographer profile.",
@@ -51,11 +61,16 @@ const pad = (n: number) => String(n).padStart(2, "0");
             const words = frame.title.trim().split(/\s+/);
             const lastWord = words.pop();
             return (
-              <article>
+              <article
+                class:list={{ upright: frame.size && frame.size.width < frame.size.height * 1.6 }}
+                style={frame.size && { "--ratio": frame.size.width / frame.size.height }}
+              >
                 <div class="mat">
                   <div class="mount">
                     <img
                       class="panorama"
+                      width={frame.size?.width}
+                      height={frame.size?.height}
                       draggable="false"
                       style={{ "--subject": frame.subject }}
                       src={asset(frame.image)}

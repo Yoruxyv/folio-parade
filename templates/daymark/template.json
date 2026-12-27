@@ -11,7 +11,7 @@
   "example": "Try a checkout redesign. Put the abandoned step in the problem, the change you tested in the decision and the current evidence in the summary. If the work is in progress, say so. Give it a stable slug so the case URL survives later edits.",
   "mobile": "Portrait and landscape screens keep their proportions. Phone readers can go straight to the permanent case page. A missing screenshot leaves a typographic cover.",
   "related": [
-    "overprint",
-    "bitfield"
+    "screen-test",
+    "overprint"
   ]
 }

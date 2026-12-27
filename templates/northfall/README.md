@@ -25,6 +25,8 @@ You can do all three steps without touching an Astro component. Colors and typog
 
 The contact sheet appears from two photographs. A deliberate change uses the shutter. A fast sequence goes straight to the latest choice. Arrow keys work immediately. Without scripts every photograph has its own link.
 
+Mix upright and horizontal files in the same array. The build reads the image dimensions and uses a side caption on desktop for pictures narrower than 8∶5. Phones keep the notes below the print. Export in the intended orientation, remove location metadata and check the original file at full size. Use `note` for context or a photo credit.
+
 **Magnify** starts off. It appears only if the full file has at least 1.2 times the detail of the fitted print at the current device scale. Zoom stops at native detail or 4.5×, whichever comes first. A smaller window can therefore offer the lens when a large display cannot. Drag on the image or focus the lens and use arrows. Set `subject` to two percentages like `"70% 65%"` for the initial focus. **View full frame** leads to the original. Only include files you are happy to make public.
 
 ## Publish

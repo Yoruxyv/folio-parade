@@ -36,6 +36,12 @@
 }
 .line .name { font: 540 clamp(1.46rem, 2.4vw, 2.85rem)/1.1 var(--serif); letter-spacing: -.035em }
 .line .value { text-align: end; font-size: clamp(1rem, 1.35vw, 1.5rem); letter-spacing: -.035em }
+.value small {
+  display: block;
+  color: var(--red);
+  font-size: clamp(.75rem, .95vw, 1rem);
+  letter-spacing: normal;
+}
 .number { align-self: start; padding-top: .39em; font-variant-numeric: tabular-nums }
 :is([data-status=ambiguous],[data-status=absent]) > .line .value { color: var(--red); text-decoration: underline dotted; text-underline-offset: .31em }
 .reveal { display: flex; align-items: center; justify-content: center; transition: transform .33s var(--move) }
@@ -66,6 +72,11 @@ mark {
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 .proof[data-status=ambiguous] mark { background: var(--red) }
+mark.earlier {
+  background: var(--ground);
+  color: var(--ink);
+  text-decoration-style: dotted;
+}
 .why { font-size: clamp(1rem, 1.21vw, 1.42rem); line-height: 1.48; margin-block: 1.12rem .25rem; font-weight: 630; max-width: 50ch }
 .proof aside { margin-top: .5rem }
 .proof a { min-height: 2.75rem; font-size: clamp(.87rem, 1vw, 1.15rem); gap: .4em }

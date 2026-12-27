@@ -25,7 +25,7 @@ You can do all three steps without touching an Astro component. Colors and typog
 
 ## Try the model
 
-Expand any project in **Selected builds** to read its brief, constraint, outcome and links in place. The model is optional. Choose **Explore build** or **Inspect layers** to use it. Select a ring or its label to separate the layers and read the brief, constraint and outcome. Drag horizontally or use the two rotation buttons. **Pause** stops automatic motion. Reassemble to change the shape. The geometry is a reading aid and represents no measurements.
+Expand any project in **Selected builds** to read its brief, constraint, outcome and links in place. The model is optional. The **Inspect** button names your first project and shows its summary. Put the work you want to lead with first in `projects.ts`. Choose **Inspect layers** in any expanded record to inspect that project instead. Select a ring or its label to separate the layers and read the brief, constraint and outcome. Drag horizontally or use the two rotation buttons. **Pause** stops automatic motion. Reassemble to change the shape. The geometry is a reading aid and represents no measurements.
 
 Full HTTP or HTTPS `source` and `demo` links appear both in the log and in the selected build. With scripts disabled the native disclosures still work. Only the starter project titled Relaybox with `example: "receipt-queue"` has the local receipt simulation. Remove this line when replacing it. No other project requires simulation code.
 

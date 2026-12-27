@@ -27,7 +27,7 @@ const hasLocal = work.some(c=>c.events.some(e=>!e.url));
 </head>
 <body id="top">
   <a class="skip" href={'#'+work[0].id}>Skip to contributions</a>
-  <header>
+  <header class:list={{'long-name':profile.name.length>12}}>
     <h1><img src={mark} width="45" height="45" alt=""/>{profile.name}</h1>
     <p>Open source contributions</p>
     <nav aria-label="Portfolio">
@@ -61,6 +61,11 @@ const hasLocal = work.some(c=>c.events.some(e=>!e.url));
           {c.correction && <Correction proof={c.correction}/>}
           <h3>{c.title}</h3>
           <p>{c.part}</p>
+          {c.events.length===1 && c.decision.text!==c.part &&
+            <div class="excerpt">
+              <strong>{c.decision.step} note</strong>
+              <p>{c.decision.text}</p>
+            </div>}
         </div>
         <div class="decision">
           {[c.decision,...(c.release?[c.release]:[])].map(e=>(
@@ -76,10 +81,10 @@ const hasLocal = work.some(c=>c.events.some(e=>!e.url));
           ))}
           {c.decision.step==='Merge' && !c.release && <p class="unknown">Release unconfirmed</p>}
         </div>
-        {c.discussion.length>0 && (c.discussion.length>1 || c.review || c.decision!==c.discussion[0]) &&
+        {c.discussion.length>0 && c.events.length>1 &&
           <details class="exchange">
             <summary>
-              <span>{c.review ? 'What changed in review?' : 'Read the proposal'}</span>
+              <span>{c.review ? (c.discussion.some(e=>e.step==='Revision') ? 'What changed in review?' : 'Read the review') : 'Read the discussion'}</span>
               <svg width="21" height="21" aria-hidden="true" viewBox="0 0 22 22" stroke="currentColor" stroke-width="1.7">
                 <path d="M0 11H22"/><path class="plus" d="M11 0V22"/>
               </svg>

@@ -82,6 +82,9 @@ button.job:hover{background:#fff1a4}
 [data-status=outside] #decision:before{content:"×"}
 [data-status=ask] #decision:before{content:"!"}
 #bring{margin-top:.4rem}
+.call{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;margin-top:1rem;font-size:.94rem}
+.call a{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem 0;font-size:1.1rem}
+.call svg{width:1.2em;height:auto;flex:none}
 summary,#copy{margin-top:1.15rem;display:flex;align-items:center;justify-content:space-between;padding:.86rem 1.15rem;background:var(--ink);color:var(--chalk);font-weight:700}
 summary::-webkit-details-marker{display:none}
 summary:after{content:"+";font:700 1.5em/1 DM,sans-serif}
@@ -95,6 +98,7 @@ textarea{padding:.65rem;width:100%;resize:vertical}
 #feedback{padding-top:.55rem}
 #areas{max-width:68rem;border-top:5px solid;padding-block:2rem;margin-block:4rem}
 #areas h2{text-align:left;font-size:3rem;margin-bottom:.4rem}
+#areas a[href^="tel:"]{display:inline-block}
 .listing{margin-top:2.5rem}
 .listing h3{margin-bottom:.4rem}
 dl{margin-top:1rem}
@@ -127,6 +131,7 @@ footer a:hover{color:var(--sun)}
  .trade{font-size:.83rem;gap:.5rem;letter-spacing:.12em}
 }
 @media(max-width:29rem){
+ [data-status=pending] #decision{font-size:clamp(2rem,10vw,2.5rem)}
  #question:after{transform:rotate(-3deg)}
  .town{max-width:38%}
  .town svg{display:none}

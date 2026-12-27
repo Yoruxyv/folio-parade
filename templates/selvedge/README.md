@@ -15,6 +15,8 @@ Install Node.js 24 LTS. In this directory run `npm ci` then `npm run dev`. Open 
 
 In `looks.ts` replace the maker, role, fabric, credit and features. Name your contribution explicitly. A hero and each detail take a file and descriptive alternative. Use an uncropped photograph or flat. The small preview is a decorative crop. The full feature always opens uncropped. If no detail image is available keep the method and reason. Click Inside links to share a detail. Add looks for an index and use Print making sheet for an offline handoff. Obtain permission from the maker, photographer, model and collaborators as applicable.
 
+For a single garment, keep one entry in `looks` and one feature. Use `hero` for a full view on a hanger or a flat lay in even light. Omit `detail` if you have no close-up. The note stays open alongside your photograph. Select its heading to share that note. If you are studying someone else’s work, credit the maker and photographer and describe your role as a study.
+
 ## Extend it
 
 Duplicate a record for a new route. `src/pages/[slug].astro` generates it automatically. Add a standalone page at `src/pages/about.astro` if needed. Import `root` from `../site` there or in `src/components/Site.astro` to link to `root + "about/"`. Add shared fields to the profile interface and project-specific fields to `looks.ts`, then render them in the relevant component. Avoid reusing existing route names. For new type, replace the faces and notices in assets and update `src/styles/base.css`. The composition and colours live in `src/styles/main.css`. The browser interactions live in `src/scripts/`.

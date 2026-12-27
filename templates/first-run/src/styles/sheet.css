@@ -50,10 +50,12 @@ input {margin:0 .2rem 0 0;width:17px;height:17px;accent-color:var(--lime);cursor
 .choices a:hover {background:#17484a;color:white}
 .choices a[aria-current] {background:var(--lime);color:var(--ink)}
 .choices [data-choice=duplicate][aria-current] {background:var(--fault)}
+.choices [data-choice=corrected][aria-current] {background:var(--ice)}
 .choices a[aria-current]::before {content:'';display:inline-block;vertical-align:.08em;border:5px solid transparent;border-left:8px solid currentColor;margin-right:.35em}
 .choices a:focus-visible {outline-color:white;outline-offset:-4px;box-shadow:inset 0 0 0 6px var(--ink)}
 article {--signal:var(--lime);scroll-margin-top:8rem}
 article[data-state=duplicate] {--signal:var(--fault)}
+article[data-state=corrected] {--signal:var(--ice)}
 article:focus {outline:0}
 .strip {display:grid;grid-template-columns:28fr 38fr 34fr}
 .phase {min-width:0;color:var(--ice)}
@@ -90,6 +92,10 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;tab-size:2;padd
 .unwrapped pre {white-space:pre}
 .phase-2 pre {color:var(--signal)}
 mark {color:var(--signal);background:transparent;border-bottom:2px solid currentColor;font:inherit}
+.edit {margin-top:.6rem;color:var(--faint);font-size:.93rem}
+.edit del,.edit ins {font:1rem 'DM Mono',monospace}
+.edit del {color:var(--fault)}
+.edit ins {color:var(--signal);text-underline-offset:.2em}
 .action {border-block:1px solid var(--rule);gap:1rem;padding:1rem 0;min-height:91px}
 .action p {color:#c9e3dc;font-size:1rem}
 .action b {color:var(--signal);margin-right:.55em}

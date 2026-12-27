@@ -19,6 +19,9 @@ const ticket = contact(
 );
 const art = asset(profile.art);
 const photo = asset(item.image?.file);
+const credit = (asset(item.performance?.file) || item.performance?.href)
+  ? item.performance?.credit
+  : undefined;
 ---
 
 <!doctype html>
@@ -41,7 +44,7 @@ const photo = asset(item.image?.file);
         {profile.bio}
       </span>
       <span>{profile.city}</span>
-      <a href={ticket}>Bookings ↗</a>
+      <a href={ticket}>Bookings <span class="out" aria-hidden="true">→</span></a>
     </header>
     <main id="work">
       <section class:list={["poster", { plain: !art }]} aria-label="Act">
@@ -50,7 +53,7 @@ const photo = asset(item.image?.file);
             <span
               style={
                 "--em:" +
-                Math.min(38, (/^[A-Za-z]+$/.test(w) ? 106 : 62) / w.length) +
+                Math.min(38, (/^[A-Za-z]+$/.test(w) ? 106 : 62) * (art ? 1 : 1.45) / w.length) +
                 "cqw"
               }
             >
@@ -62,7 +65,7 @@ const photo = asset(item.image?.file);
       </section>
       <section class="booking">
         <div class="eyebrow">
-          <span>Live formats</span>
+          <span>{sets.length > 1 ? "Live formats" : "Live format"}</span>
           <span>{profile.season}</span>
         </div>
         {sets.length > 1 ? (
@@ -97,10 +100,11 @@ const photo = asset(item.image?.file);
         {item.performance && <Clip take={item.performance} />}
         <div class="links">
           <a class="ask" href={ticket}>
-            Enquire about {item.format.toLowerCase()} <span>↗</span>
+            {profile.contactUrl ? "Enquire about" : "Email about"} {item.format}
+            <span class="out" aria-hidden="true">→</span>
           </a>
           <a href={root + "advance/" + item.slug + "/"}>
-            Advance sheet <span>→</span>
+            Advance sheet <span aria-hidden="true">→</span>
           </a>
         </div>
         <p class="address">
@@ -117,10 +121,9 @@ const photo = asset(item.image?.file);
       {photo && (
         <img class="show" src={photo} alt={item.image?.alt} loading="lazy" />
       )}
-      {profile.demo && (
+      {(profile.demo || credit) && (
         <p class="notice">
-          Fictional act · Original generated instrumental examples. Dates are
-          illustrative.
+          {profile.demo && "Fictional act. Dates are illustrative."} {credit}
         </p>
       )}
     </footer>

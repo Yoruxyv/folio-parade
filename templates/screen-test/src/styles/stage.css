@@ -30,19 +30,19 @@
   object-position: 37% center;
   display: block;
 }
-.atmosphere:not(.illustrated) {
-  display: grid;
-  place-items: center;
-  color: var(--accent);
-  mask-image: linear-gradient(to right, transparent 24%, black 46%);
-}
-.contour {
-  width: min(71cqw, 104svh);
-  height: auto;
+/* Filter the app's accent through broad slats behind a plain capture. */
+.atmosphere:not(.illustrated)::before {
+  content: "";
   position: absolute;
+  width: min(55cqw, 87svh);
+  aspect-ratio: 1;
   left: 57%;
-  top: 52%;
+  top: 51%;
   transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: linear-gradient(165deg, var(--accent), transparent 86%);
+  mask-image: repeating-linear-gradient(120deg, transparent, black 7%, black 10%);
+  opacity: .46;
 }
 .plane {
   position: relative;
@@ -134,8 +134,7 @@ html:not(.ready) .unavailable { color: var(--text); }
   .frame::after { inset: -4px; }
   .frame.wide .enlarge { bottom: -3.65rem; right: 0; }
   .stage:has(.wide) .plane { padding-bottom: 3.1rem; }
-  .atmosphere:not(.illustrated) { mask-image: linear-gradient(transparent, black 20%, black 80%, transparent); }
-  .contour { width: min(120cqw, 37rem); left: 50%; top: 50%; }
+  .atmosphere:not(.illustrated)::before { width: min(100cqw, 44svh); left: 50%; top: 50%; }
   .frame:not(.wide) { max-width: calc(100cqw - 7.7rem); }
 }
 body { overflow-x: clip; }

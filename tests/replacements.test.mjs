@@ -89,6 +89,9 @@ async function layout(page) {
 }
 
 const absent = {
+  switchback: ".map, .pin, .switch, .levels",
+  footfall: ".texture, audio, .source a, button, [role=status]",
+  selvedge: ".peek, .index nav, .features",
   "half-past": ".service a, .place summary, .pastry img",
   counterform: "#weight, details, img",
   trestle: "figure, .states, .sizes, a.finish, details",
@@ -111,6 +114,24 @@ for (const slug of Object.keys(cases)) {
     for (const width of [1440, 320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       await layout(page);
+      if (slug === "daymark") {
+        const cover = page.locator("#work .folio strong");
+        assert.ok(await cover.isVisible());
+        assert.equal(await cover.innerText(), cases.daymark[2].title);
+        assert.ok(await cover.evaluate((el) => {
+          // Italic ink can extend a couple of pixels beyond its line box.
+          const style = getComputedStyle(el);
+          return parseFloat(style.fontSize) >= 15 && el.clientHeight > 0 &&
+            el.scrollHeight - el.clientHeight < parseFloat(style.lineHeight) / 4;
+        }));
+        const direct = page.locator("#work .direct");
+        assert.equal(await direct.getAttribute("href"), "/work/delivery/");
+        assert.equal(await page.locator("#work [data-open]").getAttribute("href"), "/work/delivery/");
+        if (width < 400) {
+          const copy = await direct.boundingBox();
+          assert.ok(copy.y + copy.height <= (await page.locator("#work .vision").boundingBox()).y);
+        }
+      }
     }
     assert.equal(await page.locator(absent[slug]).count(), 0);
     if (slug !== "northfall")
@@ -118,13 +139,19 @@ for (const slug of Object.keys(cases)) {
         (await page.locator("main").innerText())
           .replace(/\s+/g, " ")
           .toLowerCase()
-          .includes(cases[slug][2].title.toLowerCase()),
+          .includes((slug === "footfall" ? cases[slug][2].action : cases[slug][2].title).toLowerCase()),
       );
     if (["daymark", "noctilume", "jam-parade"].includes(slug)) {
       await page.setViewportSize({ width: 1440, height: 900 });
       if (slug === "daymark") {
         assert.equal(await page.locator("#work .bar").count(), 0);
-        assert.ok((await page.locator("#work .open").boundingBox()).width > 1150);
+        const spread = await page.locator("#work .stage article").boundingBox();
+        const copy = await page.locator("#work .open").boundingBox();
+        const art = await page.locator("#work .vision").boundingBox();
+        assert.ok(spread.width > 1150 && copy.width > 470 && art.width > 600);
+        assert.ok(copy.x + copy.width < art.x && copy.y < art.y + art.height);
+        assert.ok(art.y < copy.y + copy.height);
+        assert.ok(art.x + art.width - copy.x > 1150);
       }
       if (slug === "noctilume") {
         assert.equal(await page.locator(".rail").count(), 0);
@@ -134,6 +161,32 @@ for (const slug of Object.keys(cases)) {
       await page.setViewportSize({ width: 390, height: 844 });
     }
     switch (slug) {
+      case "switchback": {
+        assert.equal(await page.locator(".entry:visible").count(), 2);
+        await page.locator('h2 [href="#lift"]').press("Enter");
+        await page.waitForURL("**/#lift");
+        assert.match(await page.locator("#hall .result").innerText(), /Retest pending/);
+        assert.match(await page.locator("#lift .result").innerText(), /clears the corner/);
+        await page.goBack();
+        assert.equal(await page.locator(".entry:visible").count(), 2);
+        break;
+      }
+      case "footfall": {
+        assert.match(await page.locator(".notes").innerText(), /locked door/);
+        await page.locator("h2 a").press("Enter");
+        await page.waitForURL("**/#take-handle");
+        break;
+      }
+      case "selvedge": {
+        assert.ok(await page.locator("#trim").isVisible());
+        await page.locator("#trim h3 a").press("Enter");
+        await page.waitForURL("**/#trim");
+        await page.locator(".return").press("Enter");
+        assert.ok(await page.locator("#trim").isVisible());
+        await page.emulateMedia({ media: "print" });
+        assert.match(await page.locator("#trim").innerText(), /stiff tape/);
+        break;
+      }
       case "half-past": {
         const price = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR" }).format(27000);
         assert.equal((await page.locator(".dish dd").first().textContent()).trim(), price);
@@ -278,6 +331,12 @@ for (const [slug, selector] of Object.entries(images)) {
           el.clientWidth > 0 && el.clientHeight > 0,
         ]);
         assert.deepEqual(shape, [i === 0, "contain", true]);
+        if (slug === "northfall" && i === 0 && width === 1440) {
+          const print = await img.boundingBox();
+          const caption = await page.locator("article:visible .caption").boundingBox();
+          assert.ok(print.height > 490 && print.width < print.height);
+          assert.ok(caption.x > print.x + print.width);
+        }
         if (slug === "daymark") {
           const [size, ratio] = await img.evaluate((el) => [
             Math.min(el.clientWidth, el.clientHeight),
@@ -316,6 +375,43 @@ function updateRows(dir, name, change) {
   const data = JSON.parse(readFileSync(file, "utf8").split(" = ")[1]);
   writeFileSync(file, "export const " + name + " = " + JSON.stringify(change(data)));
 }
+test("Daymark preserves long note access and project navigation on a crowded desk", async (t) => {
+  const explanation = "I tested the instructions again with two households. ".repeat(12).trim();
+  const page = await visit(
+    t,
+    await build(t, "daymark", false, (dir) =>
+      updateRows(dir, "projects", ([a]) =>
+        Array.from({ length: 6 }, (_, i) => ({
+          ...a,
+          slug: "delivery-" + i,
+          title: i ? "Delivery test " + i : a.title,
+          sections: [
+            { heading: "The original problem", text: a.sections[0].text },
+            { heading: "What I tried instead", text: explanation },
+          ],
+        })),
+      ),
+    ),
+  );
+  await page.setViewportSize({ width: 320, height: 730 });
+  await layout(page);
+  const projects = page.locator("[data-select]");
+  assert.equal(await projects.count(), 6);
+  for (const i of [5, 0]) {
+    await projects.nth(i).press("Enter");
+    const active = page.locator(".stage article:visible");
+    assert.equal(await active.locator(".direct").getAttribute("href"), "/work/delivery-" + i + "/");
+    await active.locator(".sequence button").last().press("Enter");
+    const note = active.locator('.memo[aria-hidden="false"] p');
+    assert.equal(await note.innerText(), explanation);
+    await active.locator(".sequence button").first().focus();
+    await page.keyboard.press("Shift+Tab");
+    assert.ok(await note.evaluate((el) => document.activeElement === el));
+    await page.keyboard.press("End");
+    await page.waitForFunction(() => document.activeElement.scrollTop > 0);
+    await layout(page);
+  }
+});
 test("An explicitly enabled ink proof is reversible and preserves its source", async (t) => {
   const p = await visit(
     t,

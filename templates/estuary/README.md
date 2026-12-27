@@ -27,7 +27,7 @@ Choose a stable `slug` such as `"open-archives"` per paper. The link becomes `#p
 
 Use `finding` only for a result you can substantiate. `abstract` is optional. Supply a bare DOI or DOI URL in `doi`, the publisher in `url` and full HTTP or HTTPS URLs in `dataset`, `code` and `bibliography` when available. Check those destinations yourself. The default reference uses the supplied authors, year, title and venue plus one DOI or publisher URL. For exact punctuation or a different format provide the entire `citation` including its destination. Copy uses the visible text. If clipboard access is denied, copy the selected text manually.
 
-`showTide: false` removes the wave mark, still mangrove plate and sample specimen. Change `researchLabel` to name your current work. Set `fieldwork: null` to remove it. Remove `tideIllustration` from the fieldwork object if using your own photo. The example publications are demonstration copy. Replace the sample records and findings before sharing.
+`showTide: false` removes the wave mark, still mangrove plate and sample specimen. Change `researchLabel` to name your current work. Set `fieldwork: null` to remove it. Remove `tideIllustration` from the fieldwork object if using your own photo. The original [procedural drawing](src/scripts/tide.ts) depicts a fictional creek with arching mangrove roots. It illustrates a setting. It supplies no tide reading or survey evidence. The example publications are demonstration copy. Replace the sample records and findings before sharing.
 
 ## Publish
 

@@ -44,6 +44,31 @@ export function registerThirty(visit, checkPage) {
     assert.equal(await p.locator("#district").inputValue(), "quay");
   });
 
+  test("Callout waits for a district, including after restoring a service link", async (t) => {
+    const p = await visit(t, "/demos/callout/", 320);
+    const pending = async () => {
+      await p.locator('#result[data-status="pending"]').waitFor();
+      assert.equal(await p.locator("#district").inputValue(), "");
+      assert.equal(await p.locator("#request").isVisible(), false);
+      assert.equal(await p.locator("#draft").inputValue(), "");
+    };
+    await pending();
+    await p.locator("#service").selectOption("wheel");
+    await p.reload();
+    await pending();
+    assert.equal(await p.locator("#service").inputValue(), "wheel");
+    await p.locator("#district").selectOption("point");
+    assert.equal(await p.locator("#route").textContent(), "North Quay Point · Wheel rebuild");
+    assert.equal(await p.locator("#decision").textContent(), "Covered");
+    assert.ok(await p.locator("#request").isVisible());
+    await p.goBack();
+    await pending();
+    await p.goForward();
+    await p.locator('#result[data-status="covered"]').waitFor();
+    assert.equal(await p.locator("#district").inputValue(), "point");
+    await checkPage(p);
+  });
+
   test("First Run pairs the selected recording with the correct script and CSV", async (t) => {
     execFileSync(process.execPath, ["src/verify-demo.mjs"], { cwd: "templates/first-run" });
     const p = await visit(t, "/demos/first-run/#v2-duplicate", 390);
@@ -66,8 +91,10 @@ export function registerThirty(visit, checkPage) {
       assert.match(decodeURIComponent(await p.locator(".sample:visible").getAttribute("href")), /item,net,net/);
     }
     await p.locator(".proceed:visible").press("Enter");
-    assert.match(await p.locator("article:visible strong").textContent(), /Exit 0/);
+    assert.equal(await p.locator("article:visible strong").textContent(), "Pass · Exit 0");
     assert.match(decodeURIComponent(await p.locator(".sample:visible").getAttribute("href")), /item,net,tax/);
+    assert.equal(await p.locator(".edit:visible").textContent(), "Changed net to tax");
+    assert.equal(await p.locator(".phase-0 code:visible").textContent(), "item,net,tax\nDesk,80,16\nLamp,30,6");
   });
 
   test("Sidecar preserves correction links and includes every note in the RSS feed", async (t) => {
@@ -105,6 +132,31 @@ export function registerThirty(visit, checkPage) {
     await p.emulateMedia({ media: "print" });
     assert.equal(await p.locator("article:visible h2").textContent(), "Shop setup");
     assert.equal(await p.locator("[data-option]:visible").count(), 0);
+  });
+
+  test("In Scope copies only open questions, selected extras and the current notes", async (t) => {
+    const p = await visit(t, "/demos/in-scope/", 1280);
+    await p.evaluate(() => { Object.defineProperty(navigator, "clipboard", { value: undefined }); });
+    await p.locator("#one-page-blog").press("Space");
+    await p.locator(".copy").press("Enter");
+    const input = p.locator("#text");
+    await input.waitFor();
+    assert.match(await input.inputValue(), /To discuss\nWhen does the site need to go live\?\nOptional requests\nRequests here stay outside the offer\. None are approved or priced\.\nA blog\n/);
+    assert.doesNotMatch(await input.inputValue(), /New photography|None selected/);
+    await p.locator('input[value="review"]').press("Space");
+    const discussion = p.locator("#discuss-review");
+    assert.equal(await discussion.isVisible(), false);
+    await p.locator("#note-review").fill("Please start with the booking form.");
+    assert.ok(await discussion.isVisible());
+    await p.locator(".copy").press("Enter");
+    await input.waitFor();
+    const copied = await input.inputValue();
+    assert.match(copied, /Client notes for review\nPlease start with the booking form\./);
+    assert.doesNotMatch(copied, /A blog|Optional requests/);
+    await p.emulateMedia({ media: "print" });
+    const printed = await p.locator("article:visible [data-line]:visible")
+      .evaluateAll(lines => lines.map(line => line.textContent.trim()).join("\n"));
+    assert.equal(printed, copied);
   });
 
   test("Screen Test advances by keyboard and enlarges the current capture", async (t) => {
@@ -146,6 +198,18 @@ export function registerThirty(visit, checkPage) {
         assert.match(text, /^Aftertalk 17/);
       }
     }
+  });
+
+  test("Aftertalk identifies which archived talks have materials before opening them", async (t) => {
+    const p = await visit(t, "/demos/aftertalk/", 390);
+    await p.locator('header [href="#editions"]').press("Enter");
+    const edition = p.locator('#editions [href="#edition-off-grid"]');
+    assert.equal(await edition.locator(".materials").textContent(), "Slides · Transcript");
+    assert.equal(await p.locator("#editions .materials").count(), 1);
+    await edition.press("Enter");
+    await p.locator(".past:visible").waitFor();
+    assert.deepEqual(await p.locator(".past:visible a[download]").allTextContents(), ["Slides", "Transcript"]);
+    await checkPage(p);
   });
 
   test("Cutaway credits both statements in a correction and leaves missing evidence empty", async (t) => {

@@ -63,6 +63,9 @@ export function registerTwenty(visit, checkPage) {
     });
     await p.locator("article button").first().click();
     await p.getByText(/Unavailable/).waitFor();
+    assert.equal(await p.locator("audio:visible").count(), 0);
+    assert.ok(await p.getByRole("button", { name: "Play Gravel" }).isVisible());
+    assert.ok(await p.locator("#take-gravel .source a").isVisible());
     await p.locator("article h2 a").last().click();
     await p.locator("#take-wood[data-active=yes]").waitFor();
     assert.equal(await p.locator("audio[src]").count(), 0);

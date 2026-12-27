@@ -5,7 +5,15 @@ import { projects } from "../data/projects";
 import Mockup from "../components/Mockup.astro";
 import CaseStudy from "../components/CaseStudy.astro";
 
-const years = [...new Set(projects.map((project) => project.year))].sort();
+// The full section remains on its note and at the permanent URL.
+const sentences = new Intl.Segmenter(profile.lang || "en", { granularity: "sentence" });
+function excerpt(text: string) {
+  const first = sentences.segment(text.trim()).containing(0)?.segment.trim() || "";
+  if (first.length <= 180) return first;
+  const preview = first.slice(0, 175);
+  const pause = Math.max(preview.lastIndexOf(", "), preview.lastIndexOf("; "));
+  return (pause > 80 ? preview.slice(0, pause) : preview.replace(/\s+\S*$/, "")) + "…";
+}
 const url = (slug: string) => import.meta.env.BASE_URL + "work/" + slug + "/";
 ---
 
@@ -41,18 +49,14 @@ const url = (slug: string) => import.meta.env.BASE_URL + "work/" + slug + "/";
       <div class="intro">
         <div class="lead">
           <h1>
-            {profile.heading} <i>{profile.emphasis}</i> {profile.ending}
-            <span>.</span>
+            {profile.heading} <i>{profile.emphasis}</i> {profile.ending}<span>.</span>
           </h1>
           <p>{profile.bio}</p>
         </div>
         {projects.length > 1 && (
           <section id="work">
-            <div class="bar">
-              <h2>Selected work</h2>
-              <span>{years.length > 1 ? years[0] + " – " + years.at(-1) : years[0]}</span>
-            </div>
-            <div class:list={["work", { extended: projects.some((p) => p.title.length > 13) }]}>
+            <h2>Selected work</h2>
+            <div class="work">
               {projects.map((project, i) => (
                 <a href={url(project.slug)} data-select={i} aria-current={i === 0 ? "true" : "false"}>
                   <span>{String(i + 1).padStart(2, "0")}</span>
@@ -66,48 +70,17 @@ const url = (slug: string) => import.meta.env.BASE_URL + "work/" + slug + "/";
       </div>
       <div class="stage" aria-live="polite">
         {projects.map((project, i) => (
-          <article hidden={i !== 0} data-page="0">
-            <div class:list={["vision", { plain: profile.showFlower === false }]}>
-              <div class="sun" aria-hidden="true">
-                {Array.from({ length: 12 }, (_, n) => (
-                  <i style={{ "--i": n }} />
-                ))}
-              </div>
-              <div class="objects">
-                <div class="prototype">
-                  <Mockup project={project} />
-                  <div class="monogram" aria-hidden="true">
-                    {project.title.slice(0, 1)}
-                  </div>
-                </div>
-                {project.sections.slice(0, 2).map((section, n) => (
-                  <div class="memo" aria-hidden="true">
-                    <span>
-                      0{n + 1} / {section.heading}
-                    </span>
-                    <p>{section.text}</p>
-                  </div>
-                ))}
-              </div>
-              <div class="sequence" role="group" aria-label={"Inside " + project.title} hidden>
-                <button aria-pressed="true">Overview</button>
-                {project.sections.slice(0, 2).map((section) => (
-                  <button aria-pressed="false">{section.heading}</button>
-                ))}
-              </div>
-            </div>
+          <article hidden={i !== 0} data-page="0" class:list={{ long: project.title.length > 13 }}>
             <div class="open">
-              <span class="case-head">
-                <strong class="case-label"><a href={url(project.slug)}>{project.title}</a></strong>
-                <span class="credit">
-                  {project.role} · {project.year}
-                </span>
-              </span>
+              <div class="case-head">
+                <h2 class="case-label"><a href={url(project.slug)}>{project.title}</a></h2>
+                <p class="credit">{project.role} · {project.year}</p>
+              </div>
               <span class="facts">
                 {project.sections.slice(0, 2).map((section) => (
                   <span>
                     <span class="question">{section.heading}</span>
-                    <span>{section.text}</span>
+                    <span>{excerpt(section.text)}</span>
                   </span>
                 ))}
               </span>
@@ -134,6 +107,36 @@ const url = (slug: string) => import.meta.env.BASE_URL + "work/" + slug + "/";
             >
               Read full case study <span aria-hidden="true">↗</span>
             </a>
+            <div class:list={["vision", { plain: profile.showFlower === false }]}>
+              <div class="sun" aria-hidden="true">
+                {Array.from({ length: 12 }, (_, n) => (
+                  <i style={{ "--i": n }} />
+                ))}
+              </div>
+              <div class="objects">
+                <div class="prototype">
+                  <Mockup project={project} />
+                  <div class="folio" aria-hidden="true">
+                    <span>{project.platform} · {project.year}</span>
+                    <strong>{project.title}</strong>
+                  </div>
+                </div>
+                {project.sections.slice(0, 2).map((section, n) => (
+                  <div class="memo" aria-hidden="true">
+                    <span>
+                      0{n + 1} / {section.heading}
+                    </span>
+                    <p>{section.text}</p>
+                  </div>
+                ))}
+              </div>
+              <div class="sequence" role="group" aria-label={"Inside " + project.title} hidden>
+                <button aria-pressed="true">Overview</button>
+                {project.sections.slice(0, 2).map((section) => (
+                  <button aria-pressed="false">{section.heading}</button>
+                ))}
+              </div>
+            </div>
           </article>
         ))}
       </div>

@@ -10,5 +10,5 @@
   "file": "samples.ts",
   "example": "A revised number replaces a previous quantity. The next line quotes two possible values. Cite the specific words for each decision and explain what a reviewer still needs to check.",
   "mobile": "Each excerpt opens directly below its line. The selected row stays within reach and the complete transcript remains available.",
-  "related": ["bitfield", "witness-mark"]
+  "related": ["first-run", "screen-test"]
 }
