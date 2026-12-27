@@ -35,11 +35,19 @@ export const directory = services.map(service => {
     return {
       id: "visit-" + service.id + "." + area.id,
       service: service.id, area: area.id, status, title,
-      label: service.name + " · " + area.name,
+      label: area.name + " · " + service.name,
       note: rule?.note || (status === "unknown" ? "We have no route listed for this combination. Call with your district so we can check." : status === "outside" ? "Call to ask about alternatives." : "Call to check the details before arranging a visit."),
       bring: status === "outside" ? "" : service.bring,
       message: "Hello, I’m asking about " + service.name + " in " + where + ". " + ask,
     };
   });
-  return { ...service, routes };
+  // A job alone is a question, never a coverage decision.
+  const question = {
+    id: "visit-" + service.id, service: service.id, area: "",
+    label: service.name, status: "pending" as const,
+  };
+  return { ...service, question, routes };
 });
+
+type ServiceEntry = (typeof directory)[number];
+export type Selection = ServiceEntry["question"] | ServiceEntry["routes"][number];

@@ -8,7 +8,7 @@ const tel = 'tel:' + p.phone.replace(/[^\d+]/g,'');
 const name = p.name.trim().split(/\s+/);
 const short = p.wheel && name.length === 2 && name.every(word => word.length <= 5);
 const single = directory.length === 1;
-const records = directory.flatMap(s => s.routes);
+const records = directory.flatMap(s => [s.question, ...s.routes]);
 ---
 <!doctype html>
 <html lang={p.lang || "en-GB"}>
@@ -64,11 +64,12 @@ const records = directory.flatMap(s => s.routes);
             </div>}
           </div>
           <div class="slip">
-            <label for="district">Choose your district</label>
+            <label for="district">Service location</label>
             <div class="locator field">
               <Icon name="pin"/>
               <span aria-hidden="true" id="district-label"></span>
               <select id="district">
+                <option value="">Choose your district</option>
                 {areas.map(d => <option value={d.id}>{d.name}{d.aliases?.length ? " ("+d.aliases.join(", ")+")" : ""}</option>)}
               </select>
             </div>
@@ -79,7 +80,11 @@ const records = directory.flatMap(s => s.routes);
               <p id="note"></p>
               <p id="bring"></p>
             </div>
-            <details id="request">
+            <div class="call">
+              <a href={tel}><Icon name="phone"/> Call {p.phone}</a>
+              <span>{p.hours}</span>
+            </div>
+            <details id="request" hidden>
               <summary>Prepare an enquiry</summary>
               <label for="draft">Edit before copying</label>
               <textarea id="draft" rows="4"></textarea>
@@ -93,7 +98,7 @@ const records = directory.flatMap(s => s.routes);
       <section id="areas" class="wrap" aria-labelledby="index-label">
         <h2 id="index-label">All service areas</h2>
         <p>Coverage depends on the job. Call <a href={tel}>{p.phone}</a> to confirm times and cost.</p>
-        {directory.map(s => <section class="listing">
+        {directory.map(s => <section class="listing" id={s.question.id}>
           <h3>{s.name}</h3>
           {s.detail && <p>{s.detail}</p>}{s.bring && <p>{s.bring}</p>}
           <dl>

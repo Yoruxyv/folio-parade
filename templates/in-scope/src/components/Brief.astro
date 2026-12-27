@@ -25,7 +25,7 @@ const {offer} = Astro.props
       </section>
       <section>
         <h3 data-line>Outside this offer</h3>
-        <ul>{offer.excluded.map(item=><li data-line>{item}</li>)}</ul>
+        <ul class="excludes">{offer.excluded.map(item=><li data-line>{item}</li>)}</ul>
       </section>
       <section>
         <h3 data-line>You supply</h3>
@@ -41,18 +41,21 @@ const {offer} = Astro.props
         <p data-line>{offer.revisions}</p>
       </section>
     </div>
-    <section class="margin" id={"discuss-"+offer.id} tabindex="-1">
+    <section class="margin" id={"discuss-"+offer.id} tabindex="-1" hidden={!offer.question && !offer.extras?.length}>
       <h3 data-line>To discuss</h3>
-      <p class="boundary" data-line>Requests here stay outside the offer. None are approved or priced.</p>
       {offer.question && <p data-line class="base-question">{offer.question}</p>}
-      <ol>
-        {offer.extras?.map(extra=><li hidden data-option={extra.id}>
-          <strong data-line>{extra.name}</strong>
-          <p data-line>{extra.question}</p>
-          <a class="utility" href={'#'+offer.id+'-'+extra.id}>Edit request <Icon name="arrow"/></a>
-        </li>)}
-      </ol>
-      <p class="empty" data-line>No optional requests.</p>
+      {!!offer.extras?.length && <div class="requests">
+        <h4 data-line>Optional requests</h4>
+        <p class="boundary" data-line>Requests here stay outside the offer. None are approved or priced.</p>
+        <p class="empty" data-line>None selected.</p>
+        <ol>
+          {offer.extras.map(extra=><li hidden data-option={extra.id}>
+            <strong data-line>{extra.name}</strong>
+            <p data-line>{extra.question}</p>
+            <a class="utility" href={'#'+offer.id+'-'+extra.id}>Edit request <Icon name="arrow"/></a>
+          </li>)}
+        </ol>
+      </div>}
       {profile.notes && <div hidden class="notes">
         <strong data-line>Client notes for review</strong>
         <p data-line class="notes-content"></p>

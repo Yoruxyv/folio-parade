@@ -1,4 +1,4 @@
-// Keep IDs stable for shared links. Put the most common service and district first.
+// Keep IDs stable for shared links. The first service opens with no district selected.
 export interface District { id: string; name: string; aliases?: string[] }
 export interface Rule {
   status: "covered" | "ask" | "outside";

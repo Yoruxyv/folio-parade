@@ -1,8 +1,7 @@
-import type { directory } from "./data/routes";
+import type { Selection } from "./data/routes";
 
-type Route = (typeof directory)[number]["routes"][number];
 const desk = document.querySelector<HTMLElement>(".desk")!;
-const routes: Route[] = JSON.parse(desk.dataset.routes!);
+const routes: Selection[] = JSON.parse(desk.dataset.routes!);
 const jobs = document.querySelectorAll<HTMLButtonElement>("[data-job]");
 const district = document.querySelector<HTMLSelectElement>("#district")!;
 const service = document.querySelector<HTMLSelectElement>("#service");
@@ -11,10 +10,10 @@ const draft = document.querySelector<HTMLTextAreaElement>("#draft")!;
 const request = document.querySelector<HTMLDetailsElement>("#request")!;
 const feedback = document.getElementById("feedback")!;
 const set = (id: string, text?: string) => { document.getElementById(id)!.textContent = text || ""; };
-let current: Route;
+let current: Selection;
 let revision = 0;
 
-function show(route: Route, animate = true) {
+function show(route: Selection, animate = true) {
   current = route;
   revision++;
   district.value = route.area;
@@ -28,13 +27,15 @@ function show(route: Route, animate = true) {
     job.setAttribute("aria-pressed", String(selected));
     if (selected) set("job-detail", job.querySelector("small")?.textContent || "");
   }
+  const answer = "message" in route ? route : undefined;
   set("route", route.label);
-  set("decision", route.title);
-  set("note", route.note);
-  set("bring", route.bring);
+  set("decision", answer?.title ?? "Check our route");
+  set("note", answer?.note ?? "Coverage depends on the job and district. Call if your area isn’t listed.");
+  set("bring", answer?.bring);
   set("feedback");
   result.dataset.status = route.status;
-  draft.value = route.message;
+  draft.value = answer?.message ?? "";
+  request.hidden = !answer;
   request.open = false;
   result.getAnimations().forEach(a => a.cancel());
   if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -42,7 +43,7 @@ function show(route: Route, animate = true) {
   }
 }
 
-function select(route: Route) {
+function select(route: Selection) {
   if (current === route && location.hash === "#" + route.id) return;
   show(route);
   try {
@@ -62,8 +63,7 @@ function jump(focus = false) {
 function restore() {
   const id = location.hash.slice(1);
   const match = routes.find(r => r.id === id);
-  if (match || !id) show(match ?? routes[0], false);
-  else if (id.startsWith("visit-")) show(routes.at(-1)!, false);
+  if (!id || id.startsWith("visit-")) show(match ?? routes[0], false);
   if (id.startsWith("visit-")) requestAnimationFrame(() => jump());
 }
 

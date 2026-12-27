@@ -31,14 +31,17 @@ function update() {
   for (const item of current.querySelectorAll<HTMLElement>('[data-option]')) {
     item.hidden=!requests.has(item.dataset.option!)
   }
-  current.querySelector<HTMLElement>('.empty')!.hidden=requests.size>0
+  const empty = current.querySelector<HTMLElement>('.empty')
+  if (empty) empty.hidden=requests.size>0
   const notes = current.querySelector<HTMLElement>('.notes')
   if (notes) {
     const text=group.querySelector('textarea')!.value.trim()
     notes.hidden=!text
     notes.querySelector('.notes-content')!.textContent=text
   }
-  const hasRequests = Boolean(group.querySelector('input[type=checkbox]'))
+  const margin = current.querySelector<HTMLElement>('.margin')!
+  margin.hidden = !margin.querySelector('.base-question,.requests,.notes:not([hidden])')
+  const hasRequests = Boolean(empty)
   count.hidden = !hasRequests
   const summary=requests.size+' optional request'+(requests.size===1?'':'s')
   link.href='#discuss-'+active
