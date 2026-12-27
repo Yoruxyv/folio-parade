@@ -1,26 +1,35 @@
 ---
 import PreviewImage from "../PreviewImage.astro";
 import Layout from "../Layout.astro";
-import { catalog } from "../catalog";
+import { catalog, categories } from "../catalog";
 const pad = (n: number) => String(n).padStart(2, "0");
 const first = catalog[0].slug;
 ---
 <Layout title={catalog.length + " free Astro website templates | Folio Parade"}
-  description="Free Astro website templates for creatives, professionals and independent businesses. Try live demos, compare phone and desktop layouts and download individual starters.">
+  description="Browse free Astro and TypeScript templates for portfolios, software, services and events. Try live sites, compare phone and desktop views and download a starter.">
   <div class="intro">
     <h1>{catalog.length} free Astro <em>templates.</em></h1>
-    <p>For creatives, professionals and independent businesses. <br/>Edit two data files. Publish a static site.</p>
+    <p>Pick a portfolio, product site or event guide. <br/>Try it live, then make it yours with Astro.</p>
   </div>
   <div hidden class="collection">
-    <div class="index" role="group" aria-label="Choose a template">
-      {catalog.map((item, i) => (
-        <button class="entry" data-template={item.slug} aria-controls={item.slug}
-          aria-pressed={i === 0 ? "true" : "false"}>
-          <small>{pad(item.number)}</small>
-          <strong>{item.name}</strong>
-          <span>{item.focus}</span>
-        </button>
-      ))}
+    <div class="chooser">
+      <div class="filter">
+        <select id="category" aria-label="Filter by category" aria-controls="templates guides">
+          <option value="all">All categories</option>
+          {categories.map(group => <option value={group.id}>{group.label}</option>)}
+        </select>
+        <output id="results" for="category" aria-live="polite">{catalog.length} templates</output>
+      </div>
+      <div id="templates" class="index" role="toolbar" aria-label="Choose a template" aria-orientation="vertical">
+        {catalog.map((item, i) => (
+          <button class="entry" data-template={item.slug} data-categories={item.groups.map(g => g.id).join(" ")} aria-controls={item.slug}
+            aria-pressed={i === 0 ? "true" : "false"}>
+            <small>{pad(item.number)}</small>
+            <strong>{item.name}</strong>
+            <span>{item.label}</span>
+          </button>
+        ))}
+      </div>
     </div>
     <div class="stage">
       <div class="toolbar">
@@ -92,9 +101,9 @@ const first = catalog[0].slug;
   <section id="choose">
     <h2>Which one fits <em>your work?</em></h2>
     <p>Open a guide for examples, phone layouts and the files you’ll edit.</p>
-    <ul class="choices">
+    <ul class="choices" id="guides">
       {catalog.map(item => (
-        <li>
+        <li data-categories={item.groups.map(g => g.id).join(" ")}>
           <a class="detail" href={"/portfolios/" + item.slug + "/"}>
             <strong>{item.name} ↗</strong>
             <span>{item.category}</span>
@@ -125,6 +134,7 @@ const first = catalog[0].slug;
         entries.forEach((entry) => {
           const active = entry === current;
           entry.setAttribute("aria-pressed", String(active));
+          entry.tabIndex = active ? 0 : -1;
           document.getElementById(entry.dataset.template!)!.hidden = !active;
         });
         zip.href = "/downloads/" + current.dataset.template + ".zip";
@@ -132,7 +142,32 @@ const first = catalog[0].slug;
         document.querySelector<HTMLAnchorElement>(".info")!.href = "/portfolios/" + slug + "/";
         document.querySelector<HTMLAnchorElement>(".launch")!.href = "/templates/" + slug + "/";
       }
-      entries.forEach((entry, i) => {
+      const category = document.querySelector<HTMLSelectElement>("#category")!;
+      const results = document.querySelector<HTMLOutputElement>("#results")!;
+      const guides = [...document.querySelectorAll<HTMLElement>(".choices li")];
+      let visible = entries;
+      function filter() {
+        const key = new URL(location.href).searchParams.get("category");
+        category.value = [...category.options].find(option => option.value === key)?.value ?? "all";
+        for (const row of [...entries, ...guides]) {
+          row.hidden = category.value !== "all" && !row.dataset.categories!.split(" ").includes(category.value);
+        }
+        visible = entries.filter(entry => !entry.hidden);
+        results.value = visible.length + (visible.length === 1 ? " template" : " templates");
+        const current = visible.find(entry => entry.getAttribute("aria-pressed") === "true") ?? visible[0];
+        select(current);
+        const list = document.getElementById("templates")!;
+        list.scrollTop = current.offsetTop - list.offsetTop;
+      }
+      category.addEventListener("change", () => {
+        const url = new URL(location.href);
+        if (category.value === "all") url.searchParams.delete("category");
+        else url.searchParams.set("category", category.value);
+        history.pushState(null, "", url);
+        filter();
+      });
+      window.addEventListener("popstate", filter);
+      entries.forEach(entry => {
         entry.addEventListener("click", () => select(entry));
         entry.addEventListener("keydown", (event) => {
           const dir = ["ArrowUp", "ArrowLeft"].includes(event.key)
@@ -140,9 +175,10 @@ const first = catalog[0].slug;
             : ["ArrowDown", "ArrowRight"].includes(event.key)
               ? 1
               : 0;
-          if (!dir) return;
+          if (!dir && event.key !== "Home" && event.key !== "End") return;
           event.preventDefault();
-          const next = entries[(i + dir + entries.length) % entries.length];
+          const index = (visible.indexOf(entry) + dir + visible.length) % visible.length;
+          const next = event.key === "Home" ? visible[0] : event.key === "End" ? visible.at(-1)! : visible[index];
           next.focus({ preventScroll: true });
           next.scrollIntoView({block:"nearest"});
           select(next);
@@ -158,7 +194,7 @@ const first = catalog[0].slug;
       );
       document.querySelector<HTMLElement>(".collection")!.hidden = false;
       document.querySelector<HTMLElement>(".controls")!.hidden = false;
-
+      filter();
     </script>
 
 </Layout>
@@ -168,7 +204,18 @@ const first = catalog[0].slug;
 .intro{padding-block:clamp(20px,min(3vw,2.9svh),46px);flex-wrap:wrap}
 .intro p,#choose>p,#start p{color:var(--muted);font-size:clamp(16px,1.25vw,19px)}
 .collection{display:grid;grid-template-columns:minmax(350px,34fr) minmax(0,66fr);gap:4vw;align-items:start}
-.index{max-height:clamp(26rem,76svh,61rem);overflow-y:auto;scrollbar-color:var(--muted) transparent;scrollbar-width:thin;border-bottom:1px solid var(--rule)}
+.chooser{container-type:inline-size}
+.filter{display:flex;align-items:center;gap:10px;margin-bottom:14px;min-height:44px}
+.filter select{flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid #85877c;border-radius:8px;color:inherit;background:var(--paper);font:700 16px DM,sans-serif;letter-spacing:-.025em;cursor:pointer}
+.filter output{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+@container (max-width:345px){
+ .filter{display:grid;gap:4px;grid-template-columns:minmax(0,1fr);margin-bottom:8px}
+ .filter select{width:100%}
+ .filter output{font-size:13px}
+}
+.entry:focus-visible{outline-offset:-4px}
+.entry[aria-pressed=true]:focus-visible{outline-color:#ff8b67}
+.index{max-height:clamp(23rem,69svh,58rem);overflow-y:auto;scrollbar-color:var(--muted) transparent;scrollbar-width:thin;border-bottom:1px solid var(--rule)}
 .entry{width:100%;border-top:1px solid var(--rule);gap:14px;padding:0 12px;min-height:clamp(48px,min(4.25vw,5.85svh),72px)}
 .entry strong{font-size:clamp(17px,1.44vw,22px);letter-spacing:-.04em}
 .entry small,.entry span{color:var(--muted)}
@@ -218,7 +265,7 @@ const first = catalog[0].slug;
  .collection{display:block}
  .intro h1{font-size:clamp(44px,8vw,68px)}
  .intro p br{display:none}
- .index{max-height:clamp(10.5rem,27svh,16rem);display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-bottom:14px}
+ .index{max-height:clamp(9rem,23svh,15rem);display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-bottom:14px}
  .entry{display:grid;grid-template-columns:auto 1fr;gap:0 9px;text-align:left;padding:7px 8px;line-height:1.26}
  .entry small{grid-row:span 2}.entry span{margin:0;text-align:left}
  .choices li{grid-template-columns:1fr auto;gap:10px}
@@ -236,7 +283,7 @@ const first = catalog[0].slug;
  .choices li div{font-size:14px;gap:12px}
 }
 @media(max-width:430px){.mobile .cover{padding-block:0}}
-@media(max-width:370px){.controls svg{display:none}.entry span{font-size:11px}.entry strong{font-size:15px}.intro h1{font-size:10vw}}
+@media(max-width:370px){.intro p br{display:none}.controls svg{display:none}.entry span{font-size:11px}.entry strong{font-size:15px}.intro h1{font-size:10vw}}
 @media(pointer: coarse){
  .info,.choices li div a{display:inline-flex;align-items:center;min-height:44px}
  .controls button{min-height:40px}

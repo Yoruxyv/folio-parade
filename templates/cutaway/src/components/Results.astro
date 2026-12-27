@@ -1,0 +1,45 @@
+---
+import type { Scenario } from "../data/types";
+import { excerpts } from "../data/excerpts";
+import Arrow from "./Arrow.astro";
+import Excerpt from "./Excerpt.astro";
+interface Props { sample: Scenario }
+const { sample } = Astro.props;
+const tags = { supported: "Confirmed", corrected: "Corrected", ambiguous: "Needs a check", absent: "Not supplied" };
+---
+<article class="sample" id={sample.id} data-sample>
+  <h2 class="visually-hidden">{sample.name} results</h2>
+  {sample.results.map((result, i) => {
+    const key = sample.id + "." + result.id;
+    const matches = excerpts(sample.sources, result.refs);
+    const number = String(i + 1).padStart(2,"0");
+    return (
+      <div class="item" data-status={result.status}>
+        <a class="line" href={`#${key}`} data-result>
+          <span class="number">{number}</span>
+          <span class="name">{result.label}</span>
+          <span class="value">{result.value}</span>
+          <span class="reveal"><Arrow/></span>
+          <span class="visually-hidden">{tags[result.status]}. View source</span>
+        </a>
+        <section id={key} class="proof" tabindex="-1" aria-label={result.label + " evidence"} data-status={result.status}>
+          <div class="label"><b>{number} / {result.label}</b> <span>{tags[result.status]}</span></div>
+          {matches.map(({source, refs, shortened}) => (
+            <div class="quote" data-source={source.id}>
+              <Excerpt source={source} sampleId={sample.id} refs={refs}/>
+              {shortened && <a class="context" href={`#fragment.${sample.id}.${refs[0]}`}>
+                Read in context <Arrow/>
+              </a>}
+            </div>
+          ))}
+          {result.status === "absent" && <p class="missing">No matching phrase</p>}
+          <p class="why">{result.why}</p>
+          <aside>
+            <a href={`#${sample.id}`} data-return><Arrow/> Back to result</a>
+            <a href={`#transcript.${sample.id}`}>Full source <Arrow/></a>
+          </aside>
+        </section>
+      </div>
+    );
+  })}
+</article>

@@ -50,13 +50,14 @@ const structured = origin && {
     <title>{title}</title>
     <meta name="description" content={description} />
     {url ? <link rel="canonical" href={url} /> : <meta name="robots" content="noindex" />}
+    <meta name="twitter:card" content="summary_large_image" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Folio Parade" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {url && <meta property="og:url" content={url} />}
     {origin && <meta property="og:image" content={origin + image} />}
-    {origin && <meta property="og:image:alt" content={item ? item.name + " desktop website" : "Folio Parade website examples"} />}
+    {origin && <meta property="og:image:alt" content={item ? item.name + " desktop website" : catalog.length + " free Astro templates from Folio Parade"} />}
     {structured && <script type="application/ld+json" is:inline set:html={JSON.stringify(structured).replace(/</g, "\\u003c")} />}
     <link rel="icon" href="/fan.svg" type="image/svg+xml" />
   </head>

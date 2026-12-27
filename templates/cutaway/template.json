@@ -1,0 +1,14 @@
+{
+  "name": "Cutaway",
+  "number": 29,
+  "category": "Software engineering",
+  "description": "Show a recorded output and let visitors trace each value to the source words that support it. Give missing and ambiguous answers equal space.",
+  "focus": "Evidence behind a result",
+  "title": "Inspectable software demonstration",
+  "audience": "Developers of reporting, conversion and document tools",
+  "needs": "A recorded input, a result and the exact relationship between them. A contrasting or unresolved result strengthens the demonstration.",
+  "file": "samples.ts",
+  "example": "A revised number replaces a previous quantity. The next line quotes two possible values. Cite the specific words for each decision and explain what a reviewer still needs to check.",
+  "mobile": "Each excerpt opens directly below its line. The selected row stays within reach and the complete transcript remains available.",
+  "related": ["bitfield", "witness-mark"]
+}

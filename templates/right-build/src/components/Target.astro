@@ -1,0 +1,41 @@
+---
+import type { Build } from "../lib/catalogue";
+import { title } from "../lib/catalogue";
+import { profile } from "../data/profile";
+import { href } from "../lib/links";
+interface Props { build: Build; version: string }
+const { build, version } = Astro.props;
+const { target, requires, steps, size } = build;
+const identity = title(build, profile.labels);
+const name = "filename" in target ? target.filename : target.label;
+const text = [
+  "Fictional product • plain text demonstration only • no software included",
+  profile.name, version, identity, name, requires, ...steps,
+].join("\n");
+const sample = target.kind === "sample" || target.kind === "sample-store";
+const action = sample ? (target.kind === "sample-store" ? "Save store demo (.txt)" : "Save demo (.txt)") :
+  target.kind === "file" ? "Download file" : target.kind === "store" ? "Open store" : "View release";
+const destination = "url" in target ? href(target.url) : "data:text/plain;charset=utf-8," + encodeURIComponent(text);
+const download = sample ? name + ".txt" : target.kind === "file" && destination.startsWith("/") ? name : undefined;
+---
+<div class="target">
+  <div class="file">
+    <strong dir="ltr">{name}</strong>
+    {size && <span>{size}</span>}
+  </div>
+  <div class="needs">{requires}</div>
+  {target.kind === "file" && target.sha256 && <div class="digest">SHA-256 <code dir="ltr">{target.sha256}</code></div>}
+  <a class="action" href={destination} download={download}
+     aria-label={`${action} · ${name}, ${version}, ${identity}`}>
+    {action}
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      {sample || target.kind === "file" ? <path d="M12 1v15M5 9l7 7 7-7M3 16v5h18v-5"/> : <path d="m4 20 15-15M6 5h13v13"/>}
+    </svg>
+  </a>
+  <details>
+    <summary>Installation guide<span class="sr"> for {identity} {version}</span></summary>
+    <b>{identity}</b>
+    <ol>{steps.map(step => <li>{step}</li>)}</ol>
+    {profile.docs && <a href={href(profile.docs.url)}>{profile.docs.label} ↗</a>}
+  </details>
+</div>

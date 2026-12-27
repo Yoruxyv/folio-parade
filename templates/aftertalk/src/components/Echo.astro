@@ -1,0 +1,15 @@
+---
+interface Props { variant?: number }
+const {variant=0} = Astro.props
+const count=32
+---
+<svg class="echo" aria-hidden="true" viewBox="-16 -17 552 432" fill="none" stroke="currentColor" stroke-width="4.8">
+  {Array.from({length:count},(_,i)=>{
+    const t=i/(count-1)
+    const theta = t*Math.PI
+    const a = 36+22*Math.cos(theta*(1+variant%3))
+    const x = 105+310*t
+    const y = 225-55*t+(54+variant%2*18)*Math.sin(2*theta)
+    return <ellipse cx={x} cy={y} rx={40+17*Math.sin(theta*3)} ry={123+20*Math.sin(theta*4)} transform={`rotate(${a} ${x} ${y})`}/>
+  })}
+</svg>

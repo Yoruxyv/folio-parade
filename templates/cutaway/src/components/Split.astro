@@ -1,0 +1,38 @@
+---
+import type { Profile } from "../data/types";
+import { imageUrl } from "../data/media";
+import Citrus from "./Citrus.astro";
+import Pages from "./Pages.astro";
+interface Props { illustration: Profile["illustration"] }
+const { illustration } = Astro.props;
+const image = typeof illustration === "object" ? illustration : undefined;
+const url = imageUrl(image);
+const sides = ["north", "south"];
+---
+{image && url ? (
+  <div class="fruit custom" role="img" aria-label={image.alt}>
+    {sides.map(side => <img class={side} src={url} alt="" fetchpriority="high"/>)}
+  </div>
+) : (
+  <>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <g id="illustration">
+          {illustration === "citrus" ? <Citrus/> : illustration === "pages" ? <Pages/> : (
+            <g transform="translate(380 380) rotate(20)">
+              {Array.from({length: 34}, (_, i) => (
+                <ellipse fill="none" stroke={i < 22 ? 'var(--red)' : 'var(--ink)'} stroke-width={6 + i * .11}
+                  rx={320 - i * 6} ry={303 - i * 8} transform={`rotate(${-i * 3.25})`}/>
+              ))}
+            </g>
+          )}
+        </g>
+      </defs>
+    </svg>
+    <div class="fruit" aria-hidden="true">
+      {sides.map(side => (
+        <svg class={side} viewBox="0 0 760 760" focusable="false"><use href="#illustration"/></svg>
+      ))}
+    </div>
+  </>
+)}

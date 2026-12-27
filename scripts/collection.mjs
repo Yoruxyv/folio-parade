@@ -67,6 +67,8 @@ if (process.argv[2] === "install") {
       if (!name.endsWith(".html")) continue;
       const file = demo + "/" + name;
       const html = readFileSync(file, "utf8");
+      // Some starters already mark fictional sample content as noindex.
+      if (/<meta\b[^>]*name=["']robots["'][^>]*\bnoindex\b/i.test(html)) continue;
       writeFileSync(file, html.replace(/<head>/i, '$&<meta name="robots" content="noindex">'));
     }
     archive(folder, slug);

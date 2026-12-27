@@ -1,0 +1,55 @@
+---
+import { profile } from "../data/profile";
+import { releases } from "../data/releases";
+import { title, key } from "../lib/catalogue";
+import { href } from "../lib/links";
+import Target from "./Target.astro";
+const date = (value: string) => new Date(value).toLocaleDateString("en-GB", { timeZone: "UTC", dateStyle: "long" });
+---
+<section class="chapter" id="downloads">
+  <div>
+    <h2>All builds</h2>
+    <p>{profile.fictional ? "Fictional product. Every demo saves a plain text description. No software is included." : "Check the requirements and installation guide for your device."}</p>
+  </div>
+  <div>
+    {releases.filter(r => r.status !== "withdrawn").map(release => (
+      <div class="group" id={`list/${release.version}`}>
+        <h3><a href={`#release/${release.version}`}>v{release.version}</a><small>{release.status === "current" ? "Current" : "Past release"}</small></h3>
+        {release.builds?.map(build => (
+          <article id={`guide/${release.version}/${key(build)}`} class="build">
+            <noscript><span class="static-route" id={`build/${release.version}/${key(build)}`}></span></noscript>
+            <h4><a href={`#guide/${release.version}/${key(build)}`}>{title(build, profile.labels)}</a></h4>
+            <Target build={build} version={release.version} />
+          </article>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
+<section class="chapter" id="changes">
+  <h2>Release notes</h2>
+  <div>
+    {releases.map(release =>
+      <article class="notes" id={`release/${release.version}`}>
+        <h3><a href={`#release/${release.version}`}>v{release.version}</a><small>{release.status}</small></h3>
+        <time datetime={release.date}>{date(release.date)}</time>
+        {release.changes.map(item => <p>{item}</p>)}
+        {release.status === "withdrawn" ? <p class="alert">{release.reason}</p> :
+          <p><a href={`#list/${release.version}`}>View {release.builds.length === 1 ? "build" : `all ${release.builds.length} builds`} ↑</a></p>}
+      </article>
+    )}
+  </div>
+</section>
+<section class="chapter" id="support">
+  <div>
+    <h2>Support</h2>
+  </div>
+  <div>
+    {[profile.docs, profile.support].map(link => link && (
+      <p class="help-link"><a href={href(link.url)}>{link.label} ↗</a></p>
+    ))}
+    {profile.help.map(({ question, answer }) =>
+      <details><summary>{question}</summary><p>{answer}</p></details>
+    )}
+  </div>
+</section>

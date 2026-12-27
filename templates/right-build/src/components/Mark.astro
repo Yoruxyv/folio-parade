@@ -1,0 +1,15 @@
+---
+import { profile } from "../data/profile";
+import { href } from "../lib/links";
+---
+{profile.logo ? (
+  <img src={href(profile.logo)} class="mark" alt="" width="36" height="36"/>
+) : (
+  <svg class="mark" width="47" height="36" viewBox="0 0 47 36" fill="currentColor" aria-hidden="true">
+    {profile.artwork === "cassette" ? (
+      <path d="M1 18 4 9h6L4 27H1zm5 12L15 3h6L11 33H5zm10 3L27 0h6L21 36h-6zm11-1L37 3h6L33 33h-6zm11-5 6-18h3v9l-3 9z"/>
+    ) : (
+      <path fill-rule="evenodd" d="M1 2h45v14H1zm5 5h7v4H6zM1 20h45v14H1zm5 5h7v4H6z"/>
+    )}
+  </svg>
+)}

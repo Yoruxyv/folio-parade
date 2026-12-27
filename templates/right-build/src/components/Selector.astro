@@ -1,0 +1,54 @@
+---
+import type { Build } from "../lib/catalogue";
+import { axes, options } from "../lib/catalogue";
+import { profile } from "../data/profile";
+interface Props { builds: Build[]; version: string }
+const { builds, version } = Astro.props;
+const active = builds[0];
+const guide = profile.help.find(item => item.processorGuide);
+const names = { system: "System", cpu: "Processor", package: "Package" };
+const variants = builds.map(({ system, cpu, package: pack }) => ({ system, cpu, package: pack }));
+const config = { variants, version, labels: profile.labels, colors: profile.colors };
+---
+<div id="selector" class:list={{ simple: builds.length === 1 }} data-config={JSON.stringify(config)}>
+  <form autocomplete="off" hidden={builds.length === 1} aria-label="Choose a build">
+    {axes.map(axis => {
+      const ids = Array.from(new Set(builds.map(b => b[axis]).filter((id): id is string => !!id)));
+      if (!ids.length) return null;
+      const available = options(builds,axis,active.system);
+      return (
+        <fieldset disabled hidden={available.length < 2}>
+          <legend>{axis === "cpu" && guide ? (
+            <button class="processor-help" type="button" popovertarget="processor-info"
+              aria-label="Processor selection help" title={guide.question}>{names[axis]}</button>
+          ) : names[axis]}</legend>
+          <div class="switches">
+            {ids.map(id =>
+              <label hidden={!available.includes(id)}>
+                <input type="radio" name={axis} value={id} checked={active[axis] === id}/>
+                <span>{profile.labels[id]}</span>
+              </label>
+            )}
+          </div>
+        </fieldset>
+      );
+    })}
+  </form>
+  {guide && (
+    <aside popover="auto" id="processor-info" aria-labelledby="processor-title">
+      <h2 id="processor-title">{guide.question}</h2>
+      <p>{guide.answer}</p>
+      <button type="button" popovertarget="processor-info" popovertargetaction="hide">Close</button>
+    </aside>
+  )}
+  <div id="announcement" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="result">
+    <noscript>
+      <p>Each available build has an installation guide below. See <a href="#changes">release notes</a> for withdrawn versions.</p>
+    </noscript>
+    <a href="#downloads" class="action">See all builds ↓</a>
+  </div>
+</div>
+<script>
+  import "../scripts/selector";
+</script>

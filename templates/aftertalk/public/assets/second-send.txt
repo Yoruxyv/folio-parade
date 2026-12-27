@@ -1,0 +1,18 @@
+Aftertalk 17  /  The second send
+Ari Ranum  /  11 December 2026
+Transcript excerpt, edited for reading
+
+00:00  Imagine a tiny blue tick. You tap Send and it appears. What did
+       it promise? Did the message leave your device? Did it get there?
+
+00:17  I put my phone into flight mode on the way out of the station.
+       On the other side of the tunnel I tapped the arrow again. My
+       friend got two invitations.
+
+00:32  In this version I can see the queued invitation before I try
+       again. The same message keeps its original identifier across
+       retries. The receiving side checks that identifier before
+       creating an invitation. I can see when the invitation arrives,
+       and now my friend only has to say no once.
+
+00:58  [Laughter]

@@ -1,0 +1,14 @@
+{
+  "name": "Right Build",
+  "number": 22,
+  "category": "Software",
+  "description": "Help visitors pick a compatible installer, portable edition or official store listing.",
+  "focus": "Distribution and installation support",
+  "title": "Software release website",
+  "audience": "Independent app developers and open-source release teams",
+  "needs": "A product, one dated release, a destination, requirements and support information.",
+  "file": "releases.ts",
+  "example": "Offer an installer for x64 and ARM64 and a portable edition for x64 only. The unsupported choice explains why no file is available.",
+  "mobile": "A compact cartridge, labelled radio controls and a full HTML directory let someone select a desktop release from a phone.",
+  "related": ["bitfield", "trestle"]
+}

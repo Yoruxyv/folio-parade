@@ -1,0 +1,56 @@
+---
+import TopBar from "../components/TopBar.astro";
+import Walkthrough from "../components/Walkthrough.astro";
+import Icon from "../components/Icon.astro";
+import { collection } from "../data/portfolio";
+import { apps } from "../data/apps";
+import { profile } from "../data/profile";
+import "../styles/base.css";
+import "../styles/walkthrough.css";
+import "../styles/stage.css";
+---
+<!doctype html>
+<html lang={profile.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={profile.bio} />
+    <meta name="theme-color" content="#100f14" />
+    {profile.logo && <link rel="icon" href={profile.logo.src} />}
+    <title>{[profile.name, profile.role, apps.length === 1 ? apps[0].name : ""].filter(Boolean).join(" · ")}</title>
+  </head>
+  <body>
+    {collection.some(({ feature }) => feature.steps.some((step) => !step.scene)) && (
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+          <clipPath id="disc"><circle r="377" /></clipPath>
+          <g id="horizon">
+            <g clip-path="url(#disc)" stroke="none" fill="currentColor">
+              {Array.from({length: 37}, (_, i) => (
+                <rect x="-380" y={-378 + i * 14} width="760" height={14 - i * .33} opacity={.92 - i * .016} />
+              ))}
+            </g>
+            {Array.from({length: 34}, (_, i) => (
+              <path d="M-570 -25 Q-450 -210 -306 -59 T-25 0 Q122 -126 268 -43 T562 -110"
+                transform={"translate(0 " + (i * 11) + ") scale(1 " + (1 - i * .039) + ")"}
+                opacity={.94 - i * .026} stroke-width="2.4" vector-effect="non-scaling-stroke" />
+            ))}
+          </g>
+        </defs>
+      </svg>
+    )}
+    <TopBar />
+    <main>
+      {collection.map((_, index) => <Walkthrough index={index}/>)}
+    </main>
+    <div role="status" class="visually-hidden" id="announce"></div>
+    <dialog id="viewer" aria-label="Full screenshot">
+      <button class="close" aria-label="Close full screenshot"><Icon name="close" /></button>
+      <button class="magnify">Actual size</button>
+      <img alt="" />
+    </dialog>
+    <script>
+      import "../scripts/walkthrough";
+    </script>
+  </body>
+</html>

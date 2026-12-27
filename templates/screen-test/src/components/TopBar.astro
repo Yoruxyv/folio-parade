@@ -1,0 +1,32 @@
+---
+import Icon from "./Icon.astro";
+import { collection } from "../data/portfolio";
+import { profile } from "../data/profile";
+const initials = profile.name.trim().split(/\s+/).slice(0, 2).map(word => [...word][0]).join("").toUpperCase();
+---
+<header>
+  <div class="identity">
+    {profile.logo
+      ? <img class="mark" src={profile.logo.src} width="44" height="40" alt="" />
+      : <span class="mark" aria-hidden="true">{initials}</span>}
+    <div><h1>{profile.name}</h1><p>{profile.role}</p></div>
+  </div>
+  <div class="menu">
+    {collection.length > 1 && <>
+      <button popovertarget="work" class="menu-link">Work <Icon name="down" /></button>
+      <nav id="work" popover="auto" aria-label="Projects">
+        {collection.map(({ app, feature, links }) => (
+          <a href={links[0]} data-project><b>{app.name}</b> {feature.title}</a>
+        ))}
+      </nav>
+    </>}
+    <button popovertarget="profile" data-profile class="menu-link">About <Icon name="open" /></button>
+    <aside id="profile" popover="auto" aria-label="About the developer">
+      <button class="close" popovertarget="profile" popovertargetaction="hide" aria-label="Close profile"><Icon name="close" /></button>
+      <h2>{profile.name}</h2><p>{profile.bio}</p>
+      {profile.website && <div><a href={profile.website.url}>{profile.website.label} <Icon name="open" /></a></div>}
+      {profile.email && <a href={"mailto:" + profile.email}>{profile.email} <Icon name="open" /></a>}
+      {profile.example && <small>Fictional developer and project examples.</small>}
+    </aside>
+  </div>
+</header>

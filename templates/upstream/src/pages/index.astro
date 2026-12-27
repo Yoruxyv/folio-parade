@@ -1,0 +1,163 @@
+---
+import { profile } from '../data/profile';
+import { contributions } from '../data/contributions';
+import { prepare, date, status, credit, noteId } from '../data/records';
+import Correction from '../components/Correction.astro';
+import Evidence from '../components/Evidence.astro';
+import '../styles/manuscript.css';
+const work = prepare(profile,contributions);
+const mark = import.meta.env.BASE_URL+'assets/mark.svg';
+const number = (n:number) => String(n+1).padStart(2,'0');
+const hasLocal = work.some(c=>c.events.some(e=>!e.url));
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="description" content={profile.bio}/>
+  <title>{profile.name} · Open source contributions</title>
+  <link rel="icon" type="image/svg+xml" href={mark}/>
+  <style is:inline set:html={`
+    @font-face{font-family:Newsreader;src:url("${import.meta.env.BASE_URL}assets/newsreader.woff2") format("woff2");font-weight:200 800;font-display:swap}
+    @font-face{font-family:Caveat;src:url("${import.meta.env.BASE_URL}assets/Caveat_700Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+    @font-face{font-family:DM;src:url("${import.meta.env.BASE_URL}assets/DMSans_400Regular.woff2") format("woff2");font-display:swap}
+    @font-face{font-family:DM;src:url("${import.meta.env.BASE_URL}assets/DMSans_700Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+  `}/>
+</head>
+<body id="top">
+  <a class="skip" href={'#'+work[0].id}>Skip to contributions</a>
+  <header>
+    <h1><img src={mark} width="45" height="45" alt=""/>{profile.name}</h1>
+    <p>Open source contributions</p>
+    <nav aria-label="Portfolio">
+      <a href="#index">Index</a>
+      <button id="print" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M6 9V3h12v6M6 17H2V8h20v9h-4M6 14h12v7H6ZM17 11h2"/>
+        </svg>
+        Print
+      </button>
+    </nav>
+  </header>
+  <main>
+    {work.map((c,i)=>(
+      <article id={c.id} aria-labelledby={'title-'+c.id}>
+        <div class="folio">
+          <p class="print-link">{profile.name} · Open source contributions{profile.example ? " · Fictional portfolio" : ""}</p>
+          <a class="number" href={'#'+c.id} aria-label={'Contribution '+number(i)+' permalink'}>
+            {number(i)}
+            <svg viewBox="0 0 91 61" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M66 6C49 2 2 14 4 39S81 60 87 26C91 -1 42 0 19 18"/>
+            </svg>
+          </a>
+          <h2 id={'title-'+c.id}><bdi>{c.repository}</bdi></h2>
+          <div class="credits">
+            <div class="role"><span>My role</span><strong>{c.role}</strong></div>
+            {c.collaborator && <div class="role"><span>{credit[c.collaborator.step]}</span><strong>{c.collaborator.by}</strong></div>}
+          </div>
+        </div>
+        <div class:list={['story',{'text-only':!c.correction}]}>
+          {c.correction && <Correction proof={c.correction}/>}
+          <h3>{c.title}</h3>
+          <p>{c.part}</p>
+        </div>
+        <div class="decision">
+          {[c.decision,...(c.release?[c.release]:[])].map(e=>(
+            <div class="event">
+              <h3>
+                {e.step==='Merge' && <svg class="join" viewBox="0 0 38 30" width="34" height="28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M0 4H6C13 4 14 15 20 15H38M0 26H6C13 26 14 15 20 15"/><circle cx="23" cy="15" r="4" fill="var(--page)"/></svg>}
+                {status[e.step]}
+              </h3>
+              <time datetime={e.date}>{date(e.date)}</time>
+              <p>{credit[e.step]}<br/><strong>{e.by}</strong></p>
+              <Evidence work={c} entry={e}/>
+            </div>
+          ))}
+          {c.decision.step==='Merge' && !c.release && <p class="unknown">Release unconfirmed</p>}
+        </div>
+        {c.discussion.length>0 && (c.discussion.length>1 || c.review || c.decision!==c.discussion[0]) &&
+          <details class="exchange">
+            <summary>
+              <span>{c.review ? 'What changed in review?' : 'Read the proposal'}</span>
+              <svg width="21" height="21" aria-hidden="true" viewBox="0 0 22 22" stroke="currentColor" stroke-width="1.7">
+                <path d="M0 11H22"/><path class="plus" d="M11 0V22"/>
+              </svg>
+            </summary>
+            <ol class:list={{columns:c.discussion.length===3}}>
+              {c.discussion.map(e=>(
+                <li class:list={{revised:e.step==='Revision'}}>
+                  <div>
+                    <h4>{e.step}</h4>
+                    <time datetime={e.date}>{date(e.date)}</time>
+                  </div>
+                  <div>
+                    <p><strong>{e.by}</strong> · {credit[e.step]}</p>
+                    <p class="statement">{e.text}</p>
+                    <Evidence work={c} entry={e}/>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </details>}
+      </article>
+    ))}
+    <section id="index">
+      <div>
+        <h2>{profile.name}</h2>
+        <p>{profile.bio}</p>
+        {profile.unlinked && <p class="unlinked">{profile.unlinked}</p>}
+        {profile.website && <a href={profile.website.url}>{profile.website.title}</a>}
+      </div>
+      <div>
+        <h2>Contribution index</h2>
+        <ol>
+          {work.map((c,i)=><li><a href={'#'+c.id}><span>{number(i)}</span><bdi>{c.repository}</bdi><small>{c.role}</small></a></li>)}
+        </ol>
+        {hasLocal && <a href="#sources">View source notes</a>}
+      </div>
+    </section>
+    {hasLocal &&
+      <section id="sources">
+        <h2>Source notes</h2>
+        <p>These are local excerpts from fictional project records. All people, projects and decisions are invented for this portfolio.</p>
+        {work.map(c=>c.events.some(e=>!e.url) &&
+          <div class="group">
+            <h3><a href={'#'+c.id}>{c.repository}</a></h3>
+            <ol>
+              {c.events.filter(e=>!e.url).map(e=>(
+                <li id={noteId(c,e)} tabindex="-1">
+                  <div>
+                    <h4>{e.source}</h4>
+                    <time datetime={e.date}>{date(e.date)}</time>
+                  </div>
+                  <div>
+                    <strong>{e.by}</strong> · {credit[e.step]}
+                    <p>{e.text}</p>
+                    <a href={'#'+c.id}>Return to contribution</a>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>)}
+      </section>}
+  </main>
+  <footer>
+    <p>{profile.example ? 'Fictional portfolio · Local source records' : profile.name}</p>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+  <script>
+    const print = document.querySelector<HTMLButtonElement>('#print')!;
+    print.hidden = false;
+    print.addEventListener('click', () => window.print());
+    let closed: HTMLDetailsElement[] = [];
+    window.addEventListener('beforeprint', () => {
+      closed = Array.from(document.querySelectorAll<HTMLDetailsElement>('details:not([open])'));
+      for (const entry of closed) entry.open = true;
+    });
+    window.addEventListener('afterprint', () => {
+      for (const entry of closed) entry.open = false;
+    });
+  </script>
+</body>
+</html>

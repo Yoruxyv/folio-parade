@@ -1,0 +1,19 @@
+---
+import {format,corrections, type Note} from "../data/journal";
+interface Props { n:Note; full?:boolean }
+const {n, full} = Astro.props;
+---
+<div class="entry">
+  <time datetime={n.date}><span>{format(n.date,{day:"2-digit"})}</span> {format(n.date,{month:"short"})}{full && <> {format(n.date,{year:"numeric"})}</>}</time>
+  <div>
+    <h3><a href={"#note-"+n.id}>{n.title}</a></h3>
+    <p>{n.summary}</p>
+    <div class="refs">
+      {n.links.map(({project,release,href}) => <a href={href}>{project.title} {release && <bdi>{release.label}</bdi>}</a>)}
+      {n.corrects && <a class="change" href={"#at-"+n.corrects}>Corrects an earlier note</a>}
+      {corrections(n).map(c => <a class="change" href={"#note-"+c.id}>Corrected {format(c.date)}</a>)}
+      {n.publication && <span>{n.publication.label}</span>}
+    </div>
+  </div>
+  <a class="open" href={"#note-"+n.id} tabindex="-1" aria-hidden="true">→</a>
+</div>

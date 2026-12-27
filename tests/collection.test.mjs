@@ -6,12 +6,29 @@ import { test, before, after } from "node:test";
 import { chromium } from "playwright";
 import { unzipSync } from "fflate";
 import { registerTwenty } from "./twenty.mjs";
+import { registerThirty } from "./thirty.mjs";
 import { registerFlagships } from "./flagships.mjs";
 import { serve } from "../showcase/preview.mjs";
 
-const slugs = readdirSync("templates", { withFileTypes: true })
+const catalog = readdirSync("templates", { withFileTypes: true })
   .filter((dir) => dir.isDirectory() && !dir.name.startsWith("."))
-  .map((dir) => dir.name);
+  .map(({ name: slug }) => ({
+    ...JSON.parse(readFileSync("templates/" + slug + "/template.json", "utf8")), slug,
+  }))
+  .sort((a, b) => a.number - b.number);
+const slugs = catalog.map((item) => item.slug);
+
+// Some examples lead to a resource or task instead of an email address.
+const destination = (slug) => ({
+  upstream: '#index a[href="#sources"]',
+  "right-build": "#downloads a[download]",
+  callout: 'a[href^="tel:"]',
+  "first-run": '.downloads a[download$=".mjs"]',
+  sidecar: 'a[download="rss.xml"]',
+  "screen-test": "[data-zoom]",
+  cutaway: "[data-result]",
+  "bench-check": 'a[href="#help.river"]',
+})[slug] ?? 'a[href^="mailto:"]';
 let server, browser;
 before(async () => {
   server = await serve();
@@ -47,6 +64,8 @@ async function checkPage(page) {
     await document.fonts.ready;
     await Promise.all(
       [...document.images].map((img) => {
+        // Screen Test assigns the full-size source only while the viewer is open.
+        if (!img.hasAttribute("src") && img.closest("dialog#viewer:not([open])")) return;
         img.loading = "eager";
         return img.decode();
       }),
@@ -73,17 +92,68 @@ async function checkPage(page) {
 test("gallery discovers every portfolio and switches thumbnail sizes", async (t) => {
   const page = await visit(t, "/", 390);
   await checkPage(page);
+  assert.equal(slugs.length, 30);
+  assert.match(await page.locator("h1").innerText(), /\b30\b/);
   // Only the explicitly configured repository may be an external navigation target.
   for (const href of await page.locator('a[href^="https:"]').evaluateAll(links => links.map(a => a.href)))
     assert.equal(href, process.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, ""));
   const cards = await page
     .locator("article a")
     .evaluateAll((links) => links.map((link) => link.pathname));
-  assert.deepEqual(cards.sort(), slugs.map((slug) => "/templates/" + slug + "/").sort());
+  assert.deepEqual(cards, slugs.map((slug) => "/templates/" + slug + "/"));
   await page.locator('[data-view="mobile"]').click();
   await checkPage(page);
   assert.equal(await page.locator('picture[data-preview="mobile"]').count(), slugs.length);
   assert.equal(await page.locator('.cover img:visible').count(), 1);
+});
+
+test("keyboard filtering keeps the chooser, guides, preview and download together", async (t) => {
+  const p = await visit(t, "/", 390);
+  const picker = p.getByRole("combobox", { name: "Filter by category" });
+  const categories = ["developer", "creative", "software", "services", "local", "research", "events"];
+  const rows = await p.locator(".entry").evaluateAll(entries => entries.map(entry => ({
+    slug: entry.dataset.template, groups: entry.dataset.categories.split(" "),
+  })));
+  assert.deepEqual(rows.map(row => row.slug), slugs);
+  assert.ok(rows.every(row => row.groups.every(group => categories.includes(group))));
+  assert.equal(await picker.inputValue(), "all");
+  for (const category of categories) {
+    await picker.press("ArrowDown");
+    const matches = rows.filter(row => row.groups.includes(category)).map(row => row.slug);
+    assert.ok(matches.length, category);
+    assert.equal(new URL(p.url()).searchParams.get("category"), category);
+    assert.equal(await p.locator("#results").textContent(), matches.length + " templates");
+    const buttons = p.locator(".entry:visible");
+    assert.deepEqual(await buttons.evaluateAll(nodes => nodes.map(n => n.dataset.template)), matches);
+    assert.deepEqual(
+      await p.locator(".choices .detail:visible").evaluateAll(links => links.map(a => a.pathname)),
+      matches.map(slug => "/portfolios/" + slug + "/"),
+    );
+    await buttons.first().press("ArrowUp");
+    const last = matches.at(-1);
+    assert.equal(await p.locator('.entry:focus[aria-pressed="true"]').getAttribute("data-template"), last);
+    assert.equal(await p.locator("article:visible").getAttribute("id"), last);
+    assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/" + last + ".zip");
+    await p.keyboard.press("ArrowDown");
+    assert.equal(await p.locator("article:visible").getAttribute("id"), matches[0]);
+  }
+  await picker.press("Home");
+  assert.equal(await p.locator(".entry:visible").count(), slugs.length);
+  assert.equal(new URL(p.url()).searchParams.has("category"), false);
+  await p.goBack();
+  assert.equal(await picker.inputValue(), "events");
+  await p.reload();
+  assert.equal(await picker.inputValue(), "events");
+  assert.ok(await p.locator('[data-template="aftertalk"]').isVisible());
+  assert.ok(await p.locator('[data-template="first-run"]').isHidden());
+  await picker.press("Tab");
+  assert.equal(await p.locator(".entry:focus").count(), 1);
+  await p.keyboard.press("End");
+  assert.equal(await p.locator(".entry:focus").getAttribute("data-template"), "bench-check");
+  await p.keyboard.press("Home");
+  assert.equal(await p.locator(".entry:focus").getAttribute("data-template"), "load-in");
+  await p.keyboard.press("Tab");
+  assert.ok(await p.locator(".info:focus").count());
 });
 
 test("gallery keeps one sharp screenshot in view and leaves unselected images lazy", async (t) => {
@@ -139,6 +209,10 @@ test("every guide links to native 2x desktop and 3x phone captures", async (t) =
 
 test("preview resizes the live site and switches templates", async (t) => {
   const page = await visit(t, "/templates/bitfield/", 375);
+  assert.deepEqual(
+    await page.locator("select option").evaluateAll(options => options.map(o => [o.text.trim(), o.value])),
+    catalog.map(({ name, slug }) => [name, "/templates/" + slug + "/"]),
+  );
   for (const width of [1440, 768, 390]) {
     await page.locator('[data-width="' + width + '"]').click();
     await page.waitForFunction(
@@ -154,7 +228,7 @@ test("preview resizes the live site and switches templates", async (t) => {
   await page.frameLocator("iframe").locator("#print").waitFor();
 });
 
-for (const slug of slugs) {
+for (const { slug, file } of catalog) {
   test(slug + " ships a standalone source archive", () => {
     const files = unzipSync(readFileSync("showcase/dist/downloads/" + slug + ".zip"));
     const tracked = execFileSync("git", ["ls-files", "-z"], {
@@ -164,6 +238,9 @@ for (const slug of slugs) {
       .split("\0")
       .filter(Boolean);
     assert.deepEqual(Object.keys(files).sort(), tracked.map((name) => slug + "/" + name).sort());
+    for (const data of ["profile.ts", file]) {
+      assert.ok(files[slug + "/src/data/" + data]?.length, slug + " is missing " + data);
+    }
     for (const name of tracked) {
       assert.deepEqual(
         Buffer.from(files[slug + "/" + name]),
@@ -184,7 +261,7 @@ for (const slug of slugs) {
       await page.setViewportSize({ width, height: 844 });
       await checkPage(page);
     }
-    assert.ok(await page.locator('a[href^="mailto:"]').count());
+    assert.ok(await page.locator(destination(slug)).count(), slug);
     await page.setViewportSize({ width: 390, height: 844 });
     for (const trigger of await page.locator("[data-open]:visible").all()) {
       await trigger.press("Enter");
@@ -372,8 +449,13 @@ test("following anchors never scrolls or widens the scaled preview host", async 
     const hash = await link.getAttribute("href");
     if (keyboard) await link.press("Enter");
     else await link.click();
-    await frame.locator(hash).waitFor({ state: "visible" });
-    const target = await frame.locator(hash).boundingBox();
+    // Fragment IDs can contain dots and slashes. A route opens its result,
+    // and a walkthrough figure uses display:contents around its caption.
+    let destination = frame.locator('[id="' + hash.slice(1) + '"]');
+    if (hash.startsWith("#visit-")) destination = frame.locator("#result");
+    if (frame.url().includes("/screen-test/")) destination = destination.locator("figcaption");
+    await destination.waitFor();
+    const target = await destination.boundingBox();
     const pos = await page.evaluate(() => {
       const box = document.querySelector("main"),
         r = box.getBoundingClientRect(),
@@ -412,6 +494,11 @@ test("following anchors never scrolls or widens the scaled preview host", async 
       const links = frame.locator('a[href="' + hash + '"]:not(.skip):visible');
       const index = seen.get(hash) ?? 0;
       seen.set(hash, index + 1);
+      // Returning from a note, sample or equipment choice restores its index links.
+      if (!(await links.count())) {
+        await child.goto(server.origin + "/demos/" + slug + "/");
+        await links.first().waitFor();
+      }
       // If a duplicate disappeared, verify its destination using the remaining link.
       await check(child, links.nth(Math.min(index, (await links.count()) - 1)), false);
     }
@@ -991,6 +1078,16 @@ test("Every static portfolio has real work and destinations with scripting disab
   t.after(() => p.close());
   p.setDefaultTimeout(3000);
   const checks = {
+    upstream: { "details summary": 3, "#sources li": 12 },
+    "right-build": { "#downloads a[download]": 10, "#support summary": 4 },
+    callout: { ".listing": 4, ".listing [data-link]": 20 },
+    "first-run": { article: 6, ".downloads .sample": 6, '.downloads a[download$=".mjs"]': 2 },
+    sidecar: { ".issue": 4, ".issue h3 a": 7 },
+    "in-scope": { article: 3, ".revision": 3 },
+    "screen-test": { "[data-zoom]": 3, figcaption: 3, "button[popovertarget]": 2 },
+    aftertalk: { ".issue": 5, ".session": 8, 'a[download$=".ics"]': 3 },
+    cutaway: { "[data-sample]": 2, "[data-result]": 6, ".proof": 6 },
+    "bench-check": { "[data-sheet]": 4, "input[type=checkbox]": 10, summary: 10 },
     "load-in": { "nav a": 2, ".links a": 2 },
     switchback: { "article .entry": 3, ".pin": 3 },
     selvedge: { ".features a": 3, "article": 3 },
@@ -1015,10 +1112,22 @@ test("Every static portfolio has real work and destinations with scripting disab
   assert.deepEqual(Object.keys(checks).sort(), slugs.slice().sort());
   for (const [s, selectors] of Object.entries(checks)) {
     await p.goto(server.origin + "/demos/" + s + "/");
-    assert.equal(await p.locator("button:visible,input:visible").count(), 0, s);
+    // Native popovers and checkboxes remain useful without script.
+    const native = { "screen-test": 2, "bench-check": 10 }[s] ?? 0;
+    assert.equal(await p.locator("button:visible,input:visible").count(), native, s);
     for (const [key, n] of Object.entries(selectors))
       assert.equal(await p.locator(key + ":visible").count(), n, s + " " + key);
-    assert.ok(await p.locator("a[href^=mailto]:visible").count(), s);
+    assert.ok(await p.locator(destination(s) + ":visible").count(), s);
+    if (s === "screen-test") {
+      await p.locator("[data-profile]").press("Enter");
+      assert.ok(await p.locator("#profile").isVisible());
+      await p.keyboard.press("Escape");
+    }
+    if (s === "bench-check") {
+      const checkbox = p.locator("[data-task]").first();
+      await checkbox.press("Space");
+      assert.ok(await checkbox.isChecked());
+    }
     if (s === "estuary" || s === "bitfield") {
       await p.locator("summary").first().press("Enter");
       assert.ok(
@@ -1094,7 +1203,7 @@ for (const failure of ["disabled", "blocked"]) {
     }
     await p.goto(server.origin + "/");
     await checkPage(p);
-    assert.equal(await p.locator("button:visible").count(), 0);
+    assert.equal(await p.locator("button:visible, select:visible").count(), 0);
     for (const slug of slugs) {
       assert.ok(await p.locator('a[href="/templates/' + slug + '/"]:visible').count());
       assert.ok(await p.locator('a[download][href="/downloads/' + slug + '.zip"]:visible').count());
@@ -1154,15 +1263,24 @@ test("all template guides and their download paths work without JavaScript", asy
   t.after(() => page.close());
   await page.goto(server.origin);
   const paths = await page.locator(".choices .detail").evaluateAll(links => links.map(a => a.pathname));
-  assert.deepEqual(paths.sort(), slugs.map(slug => "/portfolios/" + slug + "/").sort());
+  assert.deepEqual(paths, slugs.map(slug => "/portfolios/" + slug + "/"));
   const titles = new Set(), descriptions = new Set();
-  for (const slug of slugs) {
+  for (const { slug, name, file, related } of catalog) {
     const response = await page.goto(server.origin + "/portfolios/" + slug + "/");
     assert.equal(response.status(), 200);
     titles.add(await page.title());
     descriptions.add(await page.locator('meta[name="description"]').getAttribute("content"));
-    assert.equal(await page.locator("main h1").count(), 1);
-    assert.equal(await page.locator(".related a").count(), 2);
+    assert.equal((await page.locator("main h1").textContent()).trim(), name);
+    assert.ok((await page.locator(".steps code").allTextContents()).includes("src/data/" + file), slug);
+    const note = page.getByRole("heading", { name: "About the demo" }).locator("xpath=following-sibling::p[1]");
+    assert.ok((await note.innerText()).length > 20, slug);
+    assert.equal(related.length, 2, slug);
+    assert.equal(new Set(related).size, 2, slug);
+    assert.ok(related.every(other => other !== slug && slugs.includes(other)), slug);
+    assert.deepEqual(
+      await page.locator(".related a").evaluateAll(links => links.map(a => a.pathname)),
+      related.map(other => "/portfolios/" + other + "/"),
+    );
     assert.equal(await page.locator(".actions a[download]").getAttribute("href"), "/downloads/" + slug + ".zip");
     assert.equal(await page.locator(".actions a").first().getAttribute("href"), "/templates/" + slug + "/");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
@@ -1198,3 +1316,4 @@ test("the sitemap excludes preview tools and hosted demonstration copies", () =>
 registerFlagships(visit, checkPage, () => browser.newPage({ baseURL: server.origin }));
 
 registerTwenty(visit, checkPage);
+registerThirty(visit, checkPage);

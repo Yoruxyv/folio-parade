@@ -1,0 +1,14 @@
+{
+  "name": "Upstream",
+  "number": 21,
+  "category": "Software engineering",
+  "description": "Credit authors, reviewers and maintainers with dated public evidence. Follow the proposal, revision and any confirmed release.",
+  "focus": "Open source contributions",
+  "title": "Open source contributor portfolio",
+  "audience": "Developers, reviewers, translators and documentation contributors",
+  "needs": "A name, role, repository, short account and at least one dated public source per contribution.",
+  "file": "contributions.ts",
+  "example": "Explain why you questioned a destructive menu label. Credit the author who rewrote it and the maintainer who merged the change.",
+  "mobile": "Follow the corrected wording to the decision, then open the review to compare each person’s part. Source links and contribution links work independently.",
+  "related": ["looseleaf", "bitfield"]
+}
