@@ -19,9 +19,9 @@ const source =
     <link rel="icon" href="data:," />
   </head>
   <body>
-    <header>
+    <header aria-label="Folio Parade preview controls">
       <nav aria-label="Collection">
-        <a href="/">← All templates</a>
+        <a href={"/?template=" + item.slug}>← All templates</a>
         <select hidden aria-label="Choose a template">
           {catalog.map((entry) => (
             <option selected={entry.slug === item.slug} value={"/templates/" + entry.slug + "/"}>
@@ -65,8 +65,8 @@ const source =
         </a>
       </nav>
     </header>
-    <main>
-      <h1>{item.name} website preview</h1>
+    <main aria-labelledby="preview-title">
+      <h1 id="preview-title">{item.name} website preview</h1>
       <iframe title={item.name + " website"} src={demo}></iframe>
     </main>
     <script>

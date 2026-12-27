@@ -9,7 +9,7 @@ const first = catalog[0].slug;
   description="Browse free Astro and TypeScript templates for portfolios, software, services and events. Try live sites, compare phone and desktop views and download a starter.">
   <div class="intro">
     <h1>{catalog.length} free Astro <em>templates.</em></h1>
-    <p>Pick a portfolio, product site or event guide. <br/>Try it live, then make it yours with Astro.</p>
+    <p>Try a site, then download one starter.<br/> Each ZIP includes the source and editing guide.</p>
   </div>
   <div hidden class="collection">
     <div class="chooser">
@@ -33,7 +33,7 @@ const first = catalog[0].slug;
     </div>
     <div class="stage">
       <div class="toolbar">
-        <a class="info" href={"/portfolios/" + first + "/"}>Template guide ↗</a>
+        <a class="info" href={"/portfolios/" + first + "/"}>{catalog[0].name} guide ↗</a>
         <div hidden class="controls" role="group" aria-label="Screenshot size">
           <button data-view="desktop" aria-pressed="true">
             <svg
@@ -90,7 +90,7 @@ const first = catalog[0].slug;
               />
             </a>
             <div class="summary">
-              <h2>{item.name}</h2>
+              <h2>{item.name} <span>{item.category}</span></h2>
               <p>{item.description}</p>
             </div>
           </article>
@@ -130,6 +130,8 @@ const first = catalog[0].slug;
       const entries = [...document.querySelectorAll<HTMLButtonElement>(".entry")];
       const controls = document.querySelectorAll<HTMLButtonElement>("[data-view]");
       const zip = document.querySelector<HTMLAnchorElement>(".zip")!;
+      const guide = document.querySelector<HTMLAnchorElement>(".info")!;
+      const launch = document.querySelector<HTMLAnchorElement>(".launch")!;
       const category = document.querySelector<HTMLSelectElement>("#category")!;
       const results = document.querySelector<HTMLOutputElement>("#results")!;
       const guides = [...document.querySelectorAll<HTMLElement>(".choices li")];
@@ -168,9 +170,13 @@ const first = catalog[0].slug;
         controls.forEach(button => {
           button.setAttribute("aria-pressed", String(button.dataset.view === (mobile ? "mobile" : "desktop")));
         });
+        const name = current.querySelector("strong")!.textContent;
+        guide.textContent = name + " guide ↗";
+        guide.href = "/portfolios/" + slug + "/";
+        launch.href = "/templates/" + slug + "/";
+        launch.setAttribute("aria-label", "Live preview of " + name);
         zip.href = "/downloads/" + slug + ".zip";
-        document.querySelector<HTMLAnchorElement>(".info")!.href = "/portfolios/" + slug + "/";
-        document.querySelector<HTMLAnchorElement>(".launch")!.href = "/templates/" + slug + "/";
+        zip.setAttribute("aria-label", "Download ZIP for " + name);
         if (!change || change === "category") list.scrollTop = current.offsetTop - list.offsetTop;
 
         if (category.value === "all") params.delete("category");
@@ -258,7 +264,7 @@ const first = catalog[0].slug;
 @container (max-width: 700px){
  .actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
 }
-.info{font-weight:bold;font-size:15px}
+.info{font-weight:bold;font-size:16px;text-decoration-color:var(--red);text-decoration-thickness:2px}
 .controls{gap:2px;padding:3px;background:#eae9e1;border-radius:40px}
 .controls button{display:flex;gap:6px;align-items:center;border-radius:40px;padding:7px 13px;font-size:14px}
 .controls [aria-pressed=true]{background:white;box-shadow:0 1px 3px #29211a25;font-weight:bold}
@@ -271,6 +277,7 @@ const first = catalog[0].slug;
 .mobile .cover :global(img){max-width:390px;border-radius:8px;box-shadow:0 6px 16px #231e171b}
 .summary{display:block;text-align:left;margin-top:19px}
 .summary h2{font-size:clamp(26px,2.2vw,37px)}
+.summary h2 span{display:inline-block;vertical-align:middle;margin:0 0 4px 6px;font:400 15px/1.3 DM,sans-serif;letter-spacing:normal;color:var(--muted)}
 .summary p{margin-top:9px;color:var(--muted);max-width:65ch}
 @media(max-width:1080px){.intro{gap:12px}.intro p{font-size:15px}}
 #choose,#start{padding-block:clamp(44px,6vw,98px)}
@@ -293,17 +300,17 @@ const first = catalog[0].slug;
  .collection{display:block}
  .intro h1{font-size:clamp(44px,8vw,68px)}
  .intro p br{display:none}
- .index{max-height:clamp(9rem,23svh,15rem);display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-bottom:14px}
- .entry{display:grid;grid-template-columns:auto 1fr;gap:0 9px;text-align:left;padding:7px 8px;line-height:1.26}
+ .index{max-height:163px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-bottom:10px;scroll-snap-type:y proximity}
+ .entry{display:grid;grid-template-columns:auto 1fr;gap:0 9px;text-align:left;padding:7px 8px;line-height:1.26;min-height:54px;scroll-snap-align:start}
  .entry small{grid-row:span 2}.entry span{margin:0;text-align:left}
  .choices li{grid-template-columns:1fr auto;gap:10px}
  .choices p{grid-column:span 2}.choices li div{grid-row:1;grid-column:2}
  #start{display:block}pre{margin-block:18px}#start>p+p{margin-top:12px}
 }
 @media(max-width:520px){
- .intro{padding:22px 0 20px;gap:10px}.intro h1{font-size:clamp(40px,11.9vw,62px)}
- .intro p{font-size:15px}.intro p br{display:initial}
- .entry{min-height:53px;padding:7px 6px}.entry small{display:none}.entry span,.entry strong{grid-column:1/-1}
+ .intro{padding:17px 0 14px;gap:10px}.intro h1{font-size:clamp(32px,8.55vw,44px)}
+ .intro p{font-size:15px;text-wrap:pretty}
+ .entry{padding:7px 6px}.entry small{display:none}.entry span,.entry strong{grid-column:1/-1}
  .entry strong{font-size:16px}.entry span{font-size:12px}
  .controls button{padding:7px 10px;font-size:13px}.toolbar{gap:5px}.info{font-size:14px}
  .toolbar{row-gap:10px}
@@ -311,7 +318,8 @@ const first = catalog[0].slug;
  .choices li div{font-size:14px;gap:12px}
 }
 @media(max-width:430px){.mobile .cover{padding-block:0}}
-@media(max-width:370px){.intro p br{display:none}.controls svg{display:none}.entry span{font-size:11px}.entry strong{font-size:15px}.intro h1{font-size:10vw}}
+@media(max-width:385px){.controls svg{display:none}.entry span{font-size:11px}.entry strong{font-size:15px}.intro h1{font-size:8.35vw}}
+@media(max-width:350px){.controls button{padding-inline:5px}.info{font-size:13px}}
 @media(pointer: coarse){
  .info,.choices li div a{display:inline-flex;align-items:center;min-height:44px}
  .controls button{min-height:40px}
