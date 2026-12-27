@@ -8,6 +8,46 @@ export const paperURL = "https://example.org/papers/rain";
 export const status = "Awaiting the next round of testing.";
 export const openSentence = "I missed the last bus by a minute.";
 export const cases = {
+  switchback: [
+    "levels", {}, {
+      slug: "station", title: "Last train", role: "Layout", map: undefined,
+      objective: "Take a bicycle from the ticket hall to platform two.",
+      stops: [
+        {
+          slug: "hall", place: "Ticket hall", observedBy: "Solo walkthrough",
+          observation: "The timetable hid the lift sign.",
+          change: "I moved the timetable to the back wall.",
+        },
+        {
+          slug: "lift", place: "Service lift", observedBy: "Scale check",
+          observation: "The rear wheel caught on the bin.",
+          change: "I recessed the bin.", result: "The paper bicycle clears the corner.",
+        },
+      ],
+    },
+  ],
+  footfall: [
+    "cues", {}, {
+      slug: "open", action: "Open", role: "Door timing notes",
+      variants: [{
+        slug: "handle", label: "Door handle", file: "absent.mp3",
+        description: "A soft click, then a hinge sound.", rule: "A locked door plays the click alone.",
+        credit: "Written cue only",
+      }],
+    },
+  ],
+  selvedge: [
+    "looks", {}, {
+      slug: "drape", title: "Bias cut", collection: "Silk studies",
+      maker: "Madame Elise", material: "Silk", role: "Construction study",
+      hero: { file: "fold.webp", alt: "Red folds edged in dark trim" },
+      credit: "The Metropolitan Museum of Art · C.I.69.14.5a–c", reference: undefined,
+      features: [{
+        slug: "trim", name: "Binding", method: "Test a flexible binding on a curved edge.",
+        reason: "A stiff tape distorts the curve.",
+      }],
+    },
+  ],
   "half-past": ["menus", {}, {
     id: "medan", title: "Medan", directions: undefined, opening: "Daily 08.00 to 16.00",
     currency: "IDR", locale: "id-ID", address: "Medan, Indonesia",
