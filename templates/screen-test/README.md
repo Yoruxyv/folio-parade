@@ -76,6 +76,8 @@ When imagery must be withheld, set `status: "confidential"` on the app. The page
 
 Select a numbered step or use the arrows. Keyboard users can Tab to the controls and use Left or Right. The final forward control restarts the sequence. Browser Back and Forward restore the selected state. Open a capture for a fitted view, select it again for original pixels, then press Escape or the close button. Reduced motion switches directly. Without JavaScript the ordered figures, captions and original-image links remain available.
 
+Never upload a failed build. Astro can write imported images before rejecting a confidential entry. Remove disallowed imports and files, then build again into a fresh directory and inspect its contents. Only distribute a successful build.
+
 This is one static document with fragment links. Projects share page-level metadata and the social preview. A single app appears in the page title. Multiple apps share the developer’s name and role in the title so a direct link never names the wrong app. Native popovers require a modern browser. The interface labels are English. Changing `lang` alone does not translate them. Keep each sequence short, since the active feature loads its captures together. A missing imported file fails the build. A failed deployed image shows its text description with JavaScript enabled. Resize exports before adding them and remove private details, hidden metadata and real personal data from screenshots.
 
 ## Deploy

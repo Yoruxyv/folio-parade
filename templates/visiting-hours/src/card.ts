@@ -17,7 +17,7 @@ function glyphs(s: string) {
   return Array.from(new Intl.Segmenter(undefined, {granularity:"grapheme"}).segment(s), p=>p.segment);
 }
 export const initials = (words.length>1 ? glyphs(words[0])[0]+glyphs(words.at(-1)!)[0] : glyphs(words[0]).slice(0,2).join("")).toLocaleUpperCase();
-export const measure = (s:string)=>glyphs(s).reduce((w,g)=>w+(/[ilIjt.]/.test(g) ? .38 : /[mwMW]/.test(g) ? .99 : /[^\u0000-\u024F]/.test(g) ? 1.04 : .65),0);
+export const measure = (s:string)=>glyphs(s).reduce((w,g)=>w+(/[ilIjt.]/.test(g) ? .38 : /[mwMW]/.test(g) ? .99 : /[\u0250-\uffff]/.test(g) ? 1.04 : .65),0);
 export const esc = (str:string) => str.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 function publicAddress(){
   if(!linkBack)return;

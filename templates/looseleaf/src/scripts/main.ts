@@ -112,7 +112,7 @@ function capture(node: HTMLElement, kind: "sheet" | "cv" | "back") {
     pen.strokeStyle = "#1c42b3";
     pen.lineWidth = 2;
     pen.beginPath();
-    let left = r.left - x,
+    const left = r.left - x,
       top = r.top - y;
     pen.moveTo(left, top + 10);
     pen.quadraticCurveTo(left + r.width * 0.6, top - 2, left + r.width, top + 3);

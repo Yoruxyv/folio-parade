@@ -25,7 +25,7 @@ const drawing = home && image && horn ? readFileSync('public/art/horn.svg', 'utf
       </svg>
     </button>
   </> : image ?
-    <img {...image} fetchpriority={first ? 'high' : 'auto'} /> :
+    <img src={image.src} alt={image.alt} fetchpriority={first ? 'high' : 'auto'} /> :
     item.output ? <div class="readout"><pre tabindex="0"><code>{item.output}</code></pre></div> :
     <div class:list={['broadside', { quote }]}><span>{quote || item.title}</span></div>}
 </div>

@@ -205,7 +205,7 @@ for (const plate of editions?.querySelectorAll(".print") ?? []) {
       return;
     }
     function crank(t: number) {
-      let q = Math.max(0, Math.min(1, (t - begin) / (350 + Math.abs(end - start) * 10)));
+      const q = Math.max(0, Math.min(1, (t - begin) / (350 + Math.abs(end - start) * 10)));
       move(start + (end - start) * q * q * (3 - 2 * q));
       if (q < 1) frame = requestAnimationFrame(crank);
     }

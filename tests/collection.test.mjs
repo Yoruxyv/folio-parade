@@ -1503,7 +1503,8 @@ registerForty(visit, checkPage);
 
 test("the bundled train texture and paper pass the starter's own regression tests", () => {
   // A recursive invocation with NODE_TEST_CONTEXT set would silently skip the child suite.
-  const { NODE_TEST_CONTEXT, ...env } = process.env;
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
   const report = execFileSync(process.execPath, ["--test", "--test-reporter=tap", "tests/surfaces.test.mjs"], {
     cwd: "templates/last-train-home", env, encoding: "utf8",
   });

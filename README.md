@@ -146,11 +146,21 @@ Open the local address, choose a template and select **Download ZIP**. [The comb
 
 ### Check an edit
 
-Each starter has its own dependencies, lockfile and strict TypeScript configuration. Stage new source files before building the collection. After `npm run build` run `npx playwright install chromium` and `npm test`. Extract the changed ZIP from `showcase/dist/downloads/` outside the clone and run `npm ci`, `npm run check` and `npm run build` there too.
+Each starter has its own dependencies, lockfile and strict TypeScript configuration. Stage new source files before building the collection. Run `npm run lint` at the root for JavaScript, TypeScript, Astro markup, embedded scripts and selected accessibility rules. `npm run lint:fix` applies automatic fixes. Review its diff. These tools are optional for an extracted starter. Keep using `npm run check` for type-aware Astro diagnostics. After `npm run build` run `npx playwright install chromium` and `npm test`. Extract the changed ZIP from `showcase/dist/downloads/` outside the clone and run `npm ci`, `npm run check` and `npm run build` there too.
 
 ### Build for production
 
 By default, the gallery requests no indexing and has an empty sitemap when `SITE_URL` is unset. The command `npm run build:production` reads [production.env](production.env) and builds locally. It does not deploy. `SITE_URL` sets the canonical origin and sitemap. `PUBLIC_REPOSITORY_URL` supplies repository links, with template sources pinned to the checked-out commit by default.
+
+Production builds need both URLs. Source links use the full checked-out commit. For local changes use `npm run build` without `PUBLIC_REPOSITORY_URL`. Commit the showcase and starter inputs before building with source links. A standalone starter still builds directly to its own `dist/`.
+
+### Recover an interrupted collection build
+
+The root commands build into `showcase/.collection-build/next/` and replace `showcase/dist/` only after all demos and ZIPs succeed. They ignore old per-starter output. A failed command can leave the **previous** good site at `showcase/dist/`. Only release after a successful command, never from staging. A ZIP includes tracked starter sources and their sample media even when those files are absent from a rendered site.
+
+Run one collection build at a time. After a hard stop, first make sure no build is still running. If `showcase/dist/` is missing and `showcase/.collection-build/previous/` exists, move that previous directory back to `showcase/dist/`. Move the remaining `.collection-build` directory outside the repository and build again. Close preview tools that hold files open if a rename fails on Windows.
+
+### Local settings
 
 The configured origin `https://templates.yoruxyv.dev` is a deployment target. Use the local preview to test these pages. Existing shell variables take precedence over the file. For a fork, set both URLs and update absolute links in the documentation. Keep secrets out of tracked files and public assets.
 

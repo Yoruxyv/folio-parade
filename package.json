@@ -6,12 +6,21 @@
     "setup": "node scripts/collection.mjs install",
     "check": "node scripts/collection.mjs check",
     "build": "node scripts/collection.mjs build",
-    "build:production": "node --env-file=production.env scripts/collection.mjs build",
+    "build:production": "node --env-file=production.env scripts/collection.mjs production",
     "preview": "npm --prefix showcase run preview",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "npm run lint -- --fix"
   },
   "devDependencies": {
-    "fflate": "0.8.2",
-    "playwright": "1.62.1"
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "3.2.3",
+    "eslint-plugin-jsx-a11y-x": "0.2.1",
+    "fflate": "0.8.4",
+    "globals": "17.15.1",
+    "playwright": "1.62.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.77.0"
   }
 }
