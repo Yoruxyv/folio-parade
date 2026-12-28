@@ -4,33 +4,46 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: portfolio-${{ github.ref }}
+  group: portfolio-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   quality:
     name: Quality gate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       ASTRO_TELEMETRY_DISABLED: "1"
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: '**/package-lock.json'
-      - run: npm ci
-      - run: npm run setup
-      - run: npm run check
-      - run: npx playwright install --with-deps --only-shell chromium
-      - run: npm run build
-      - run: npm test
+          cache-dependency-path: |
+            package-lock.json
+            showcase/package-lock.json
+            templates/*/package-lock.json
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run setup -- --parallel
+      - name: Check runner disk usage
+        run: df -h .
+      - run: npm run check -- --parallel
+      - run: npm run build:production
+      - run: npx --no-install playwright install --with-deps --only-shell chromium
+      - run: npm run test:production
+      - name: Exercise high-risk browser behavior on manual runs
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          npx --no-install playwright install --with-deps firefox webkit
+          FOLIO_BROWSER=firefox node --test tests/browser-smoke.test.mjs
+          FOLIO_BROWSER=webkit node --test tests/browser-smoke.test.mjs
