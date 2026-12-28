@@ -5,6 +5,9 @@ import { projects } from "../templates/bitfield/src/data/projects.ts";
 import { test, before, after } from "node:test";
 import { chromium } from "playwright";
 import { unzipSync } from "fflate";
+import { registerAccuracy } from "./refine-accuracy.mjs";
+import { registerCreative } from "./refine-creative.mjs";
+import { registerEditorial } from "./refine-editorial.mjs";
 import { registerDailies } from "./dailies.mjs";
 import { registerTwenty } from "./twenty.mjs";
 import { registerThirty } from "./thirty.mjs";
@@ -1507,3 +1510,6 @@ test("the bundled train texture and paper pass the starter's own regression test
   assert.match(report, /^# pass 3$/m);
   assert.match(report, /^# skipped 0$/m);
 });
+registerAccuracy(visit, checkPage);
+registerCreative(visit, checkPage);
+registerEditorial(visit, checkPage);

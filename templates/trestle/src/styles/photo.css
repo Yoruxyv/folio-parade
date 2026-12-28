@@ -8,6 +8,12 @@ figure {
 figcaption {
   padding-block: 5px;
 }
+figcaption strong:not([hidden]) {
+  display: block;
+  margin-top: 0.25em;
+  color: var(--ink);
+  font-size: max(0.875rem, 1em);
+}
 figcaption:before {
   flex: none;
 }

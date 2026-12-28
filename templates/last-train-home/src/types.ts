@@ -6,7 +6,7 @@ export type Project = {
   title: string;
   summary: string;
   body?: string[];
-  image?: { file: string; alt: string };
+  image?: { file: string; alt: string; caption?: string };
   role?: string;
   stack?: string;
   links?: Link[];

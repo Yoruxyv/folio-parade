@@ -5,8 +5,8 @@ const frames = [...main.querySelectorAll<HTMLElement>("[data-frame]")];
 const articles = [...main.querySelectorAll<HTMLElement>("[data-feature]")];
 const status = document.querySelector<HTMLElement>("#announce")!;
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-const viewer = document.querySelector<HTMLDialogElement>("#viewer")!;
-const preview = viewer.querySelector("img")!;
+const viewer = document.querySelector<HTMLDialogElement>("#viewer");
+const preview = viewer?.querySelector("img");
 let active: HTMLElement | undefined;
 let cleanup: number | undefined;
 let outgoing: HTMLElement | undefined;
@@ -107,7 +107,7 @@ document.addEventListener("click", (event) => {
   if (event.defaultPrevented || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey || event.button) return;
   const link = (event.target as Element).closest<HTMLAnchorElement>("a");
   if (!link) return;
-  if (link.hasAttribute("data-zoom") && viewer.showModal) {
+  if (link.hasAttribute("data-zoom") && preview && viewer?.showModal) {
     event.preventDefault();
     preview.src = link.href;
     preview.alt = link.querySelector("img")!.alt;
@@ -133,22 +133,24 @@ main.addEventListener("keydown", (event) => {
   if (!source.closest(".paging")) feature.querySelector<HTMLElement>("[aria-current=step]")?.focus({ preventScroll: true });
 });
 
-const sizeButton = viewer.querySelector<HTMLButtonElement>(".magnify")!;
-viewer.addEventListener("click", (event) => {
-  if (event.target === preview || event.target === sizeButton) {
-    const native = preview.classList.toggle("native");
-    sizeButton.textContent = native ? "Fit image" : "Actual size";
-    viewer.scrollTo(0, 0);
-  } else viewer.close();
-});
-viewer.addEventListener("close", () => {
-  preview.classList.remove("native");
-  sizeButton.textContent = "Actual size";
-  preview.removeAttribute("src");
-});
+if (viewer && preview) {
+  const sizeButton = viewer.querySelector<HTMLButtonElement>(".magnify")!;
+  viewer.addEventListener("click", (event) => {
+    if (event.target === preview || event.target === sizeButton) {
+      const native = preview.classList.toggle("native");
+      sizeButton.textContent = native ? "Fit image" : "Actual size";
+      viewer.scrollTo(0, 0);
+    } else viewer.close();
+  });
+  viewer.addEventListener("close", () => {
+    preview.classList.remove("native");
+    sizeButton.textContent = "Actual size";
+    preview.removeAttribute("src");
+  });
+}
 
 function restore() {
-  if (viewer.open) viewer.close();
+  if (viewer?.open) viewer.close();
   show(location.hash);
 }
 window.addEventListener("hashchange", restore);

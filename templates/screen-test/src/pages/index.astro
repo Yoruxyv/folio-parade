@@ -8,6 +8,7 @@ import { profile } from "../data/profile";
 import "../styles/base.css";
 import "../styles/walkthrough.css";
 import "../styles/stage.css";
+const hasScreens = collection.some(({ feature }) => feature.steps.some(step => step.capture));
 ---
 <!doctype html>
 <html lang={profile.lang}>
@@ -25,11 +26,13 @@ import "../styles/stage.css";
       {collection.map((_, index) => <Walkthrough index={index}/>)}
     </main>
     <div role="status" class="visually-hidden" id="announce"></div>
-    <dialog id="viewer" aria-label="Full screenshot">
-      <button class="close" aria-label="Close full screenshot"><Icon name="close" /></button>
-      <button class="magnify">Actual size</button>
-      <img alt="" />
-    </dialog>
+    {hasScreens && (
+      <dialog id="viewer" aria-label="Full screenshot">
+        <button class="close" aria-label="Close full screenshot"><Icon name="close" /></button>
+        <button class="magnify">Actual size</button>
+        <img alt="" />
+      </dialog>
+    )}
     <script>
       import "../scripts/walkthrough";
     </script>

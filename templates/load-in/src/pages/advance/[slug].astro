@@ -1,7 +1,7 @@
 ---
 import { sets, type SetInfo } from "../../data/sets";
 import { profile } from "../../data/profile";
-import { page, contact } from "../../site";
+import { page, contact, headcount } from "../../site";
 import "../../styles/base.css";
 import "../../styles/advance.css";
 export function getStaticPaths() {
@@ -33,7 +33,7 @@ const { item } = Astro.props;
       <strong>
         {item.duration} · {profile.city}
       </strong>
-      <p>{item.lineup.join(" / ")}</p>
+      <p>{headcount(item)} · {item.lineup.join(" / ")}</p>
       {[
         ["Venue supplies", item.needs],
         ["Act brings", item.provides],

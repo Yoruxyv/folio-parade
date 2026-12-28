@@ -23,6 +23,25 @@ npm run dev
 
 You can do all three steps without touching an Astro component. Colors and typography are in `src/styles/main.css`. Keep fonts with their OFL notices. Replace sample work and any demo artwork with your own before using the portfolio professionally.
 
+### A build without a simulation
+
+For an import tool, replace the example array with a record like this. Describe what you actually tested and any limits on that evidence.
+
+```ts
+export const projects = [{
+  title: "Stock import",
+  stack: "Go · SQLite",
+  year: "2026",
+  summary: "Load a count after a shift offline.",
+  problem: "An operator could import the same file twice and double the count.",
+  outcome: "I stored the batch ID. A second import of my test file added no rows.",
+  source: "",
+  demo: "",
+}];
+```
+
+The first ordinary build shows its constraint and outcome beside **Inspect**. Other builds keep both in the list. Editing the fields changes the text, links and model layers. Only the supplied Relaybox example runs the queue replay.
+
 ## Try the model
 
 Expand any project in **Selected builds** to read its brief, constraint, outcome and links in place. The model is optional. The **Inspect** button names your first project and shows its summary. Put the work you want to lead with first in `projects.ts`. Choose **Inspect layers** in any expanded record to inspect that project instead. Select a ring or its label to separate the layers and read the brief, constraint and outcome. Drag horizontally or use the two rotation buttons. **Pause** stops automatic motion. Reassemble to change the shape. The geometry is a reading aid and represents no measurements.

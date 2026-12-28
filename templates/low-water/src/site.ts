@@ -6,6 +6,7 @@ export const owner = process.env.P4_OWNER === "2" ? cli :
   process.env.P4_OWNER === "3" ? experiment :
   process.env.P4_OWNER === "single" ? single : profile;
 export const home = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+export const indexTitle = owner.projects.some(p => p.status === "retired") ? "Projects & archive" : "Projects";
 export const work = (id: string) => home + "work/" + id + "/";
 export const projectIds = (p: Project) => [p.id, ...p.aliases ?? []];
 export const successor = (p: Project) => {

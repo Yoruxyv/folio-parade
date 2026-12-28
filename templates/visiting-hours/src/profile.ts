@@ -5,8 +5,8 @@ export const profile: Owner = {
   name: "Hana Mori",
   introduction: "I write software in Kyoto and keep a small garden on my balcony.",
   links: [
-    { label: "GitHub", href: "https://github.com/topics/gardening" },
-    { label: "Garden notes", href: "https://www.inaturalist.org/observations?place_id=any&taxon_id=47126" },
+    { label: "GitHub gardening topic", href: "https://github.com/topics/gardening" },
+    { label: "iNaturalist public list", href: "https://www.inaturalist.org/observations?place_id=any&taxon_id=47126" },
   ],
   email: "hana@example.org",
   linkBack: { url: "https://hana.example/", label: "hana" },

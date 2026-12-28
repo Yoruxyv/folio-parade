@@ -1,8 +1,10 @@
 ---
 import Page from "../layouts/Page.astro";
 import { profile } from "../data/profile";
-import { studies } from "../data/studies";
+import { studies as records } from "../data/studies";
 import { asset } from "../asset";
+type Study = (typeof records)[number] & { still?: { image: string; alt: string } };
+const studies: Study[] = records;
 const number = (i: number) => String(i + 1).padStart(2, "0");
 // A miniature belongs to a particular sample, even if the gallery is reordered.
 const miniatures = [
@@ -83,10 +85,13 @@ function localStudy(file = "") {
     <div class="stage directory">
       {studies.map((s, i) => {
         const src = localStudy(s.file);
+        const still = !src && s.still?.alt.trim() && /\.(avif|webp|png|jpe?g)$/i.test(s.still.image)
+          ? asset(s.still.image)
+          : undefined;
         return (
           <article class:list={{ standalone: !src }} id={"study-" + i}>
             <p class="stripe">{s.medium} · {s.year}</p>
-            <h2 class:list={{ long: s.title.length > 10 }}>{s.title}</h2>
+            <h2 class:list={{ long: s.title.length > 10, extended: !src && s.title.length > 20 }}>{s.title}</h2>
             <div class="project">
               {src && (
                 <div class="surface" hidden>
@@ -98,9 +103,11 @@ function localStudy(file = "") {
                 </div>
               )}
               <section class="notes">
-                <h3>{s.brief}</h3>
-                <p>{s.note}</p>
-                {s.instruction && <p class="cue">{s.instruction}</p>}
+                <div class="description">
+                  <h3>{s.brief}</h3>
+                  <p>{s.note}</p>
+                  {s.instruction && <p class="cue">{s.instruction}</p>}
+                </div>
                 <div class="actions">
                   {src && (
                     <a href={src} target="_blank" rel="noopener">
@@ -120,6 +127,7 @@ function localStudy(file = "") {
                 </div>
               </section>
             </div>
+            {still && <img class="still" src={still} alt={s.still?.alt} />}
           </article>
         );
       })}

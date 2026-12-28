@@ -20,10 +20,12 @@ export function registerTwenty(visit, checkPage) {
   });
   test("Load-in keeps technical requirements and enquiry attached to the selected set", async (t) => {
     const p = await visit(t, "/demos/load-in/", 390);
+    assert.equal(await p.locator(".runtime span").textContent(), "02 players");
     const disclaimer = p.getByRole("contentinfo").getByText(/Fictional act/);
     assert.ok(await disclaimer.isVisible());
     await p.locator("nav a").last().press("Enter");
     await p.waitForURL("**/quintet/");
+    assert.equal(await p.locator(".runtime span").textContent(), "05 players");
     assert.ok(await disclaimer.isVisible());
     assert.match(
       decodeURIComponent(await p.locator(".ask").getAttribute("href")),
@@ -32,6 +34,7 @@ export function registerTwenty(visit, checkPage) {
     assert.match(await p.locator("audio").getAttribute("src"), /band.mp3/);
     await p.locator(".links a").last().click();
     await p.waitForURL("**/advance/quintet/");
+    assert.match(await p.locator("main").textContent(), /05 players · Tenor sax/);
     assert.match(await p.locator("main").innerText(), /Eight input/);
     await checkPage(p);
   });

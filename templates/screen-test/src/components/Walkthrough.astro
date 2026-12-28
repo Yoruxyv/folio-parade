@@ -7,16 +7,20 @@ interface Props { index: number }
 const { index } = Astro.props;
 const { app, feature, links } = collection[index];
 const total = feature.steps.length;
+const sparse = total === 1 || feature.steps.every(step => !step.capture && !step.scene);
+const withheld = app.status === "confidential";
 ---
 <article data-feature aria-label={app.name + " · " + feature.title} style={"--accent:" + (app.accent ?? "#bbd6ff")}>
   <div class="intro">
     <div class="eyebrow">
       <span>{app.platform}</span>
       {profile.example && <span class="sample">Concept</span>}
-      {app.status && <b>{app.status}</b>}
+      {app.status && !withheld && <b>{app.status}</b>}
     </div>
     <h2 class:list={["product", { long: app.name.length > 10 }]}>{app.name}</h2>
     <p class="summary">{app.summary}</p>
+    {withheld && <p class="disclosure">Public text. Screenshots and artwork withheld.</p>}
+    {sparse && <p class="scope">{app.scope}</p>}
   </div>
   {total > 1 && (
     <nav class="chapters" aria-label={feature.title}>
@@ -29,12 +33,13 @@ const total = feature.steps.length;
     </nav>
   )}
   {feature.steps.map((step, i) => (
-    <figure id={links[i].slice(1)} data-frame>
-      <Stage step={step} first={!index && !i} confidential={app.status === "confidential"} />
+    <figure id={links[i].slice(1)} data-frame class:list={{ written: !step.capture && !step.scene }}>
+      {(step.capture || step.scene) && <Stage step={step} first={!index && !i} />}
       <figcaption>
         <h3>{step.title}</h3>
         <p>{step.action}</p>
         <p class="credit"><b>{profile.creditLabel ?? "My part"}</b> {step.contribution}</p>
+        {!step.capture && !step.scene && step.result && <p class="result">{step.result}</p>}
       </figcaption>
     </figure>
   ))}
@@ -47,7 +52,7 @@ const total = feature.steps.length;
     <aside id={"credits-" + index} popover="auto" aria-label="Project notes">
       <button class="close" popovertarget={"credits-" + index} popovertargetaction="hide" aria-label="Close notes"><Icon name="close" /></button>
       <h2>{feature.title}</h2>
-      <p>{app.scope}</p>
+      {!sparse && <p>{app.scope}</p>}
       <ol>{feature.steps.map((step, i) => <li><a href={links[i]} data-project>{step.title}</a> {step.action}</li>)}</ol>
       {app.store && <a href={app.store.url}>{app.store.label} <Icon name="open" /></a>}
     </aside>

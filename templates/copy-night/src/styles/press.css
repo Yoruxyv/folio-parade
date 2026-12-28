@@ -281,6 +281,7 @@ html:not(.live) .page{transform:none}
  html,body{background:white!important;margin:0!important;color:black!important}
  body>header,body>footer,.notes,.bio,.skip,.spoken,.piece .bench,.walls,.tray,.roller,.sticker,.flash,.page:after{display:none!important}
  .piece:not(.printable){display:none!important}
+ .projects:has(.selected:not(.printable))::before{content:'Public preview · Export disabled';display:block;padding:12mm}
  .piece,.stage,.output,.rack,.mouth,.cut,.page,.page img{
    display:block!important;min-height:0!important;position:static!important;padding:0!important;margin:0!important;overflow:visible!important;
    width:104.9mm!important;height:147.8mm!important;animation:none!important;transition:none!important;filter:none!important;transform:none!important;

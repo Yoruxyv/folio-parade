@@ -72,7 +72,7 @@ for(const item of items) {
     void item.offsetWidth
     item.classList.add('pulled','feed')
     make.setAttribute('aria-expanded','true')
-    announcement.textContent=save?'Flyer ready to download or print.':'Private proof. Download and printing are disabled.'
+    announcement.textContent=save?'Flyer ready to download or print.':'Public preview. Export disabled.'
     const action=save??item.querySelector<HTMLButtonElement>('.reset')!
     if(e.detail===0){
       // A landscape viewport can be shorter than the paper. Keep keyboard focus in sight.

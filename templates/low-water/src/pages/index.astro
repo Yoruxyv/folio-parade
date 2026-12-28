@@ -3,11 +3,12 @@ import Page from "../components/Page.astro";
 import Icon from "../components/Icon.astro";
 import Reason from "../components/Reason.astro";
 import Reservoir from "../components/Reservoir.astro";
-import { owner, work, date, earlier, successor } from "../site";
+import { owner, work, date, earlier, successor, indexTitle } from "../site";
 const first = owner.projects[0];
 const current = successor(first) ?? first;
 const old = first.status === "retired" ? first : earlier(current);
 const closed = current.status === "retired";
+const reveal = old && (closed ? "Why " + old.title + " closed" : "How " + current.title + " replaced " + old.title);
 ---
 <Page>
   <div class="opening measure">
@@ -30,9 +31,10 @@ const closed = current.status === "retired";
       </div>
       {old && <button type="button" data-toggle aria-controls="record" aria-expanded="false" hidden>
         <Icon kind="down"/>
-        <span>{closed ? "Closure note" : "Earlier version"}</span>
-        <span hidden>{closed ? "Overview" : "Current version"}</span>
+        <span>{reveal}</span>
+        <span hidden>{closed ? "Overview" : "Back to " + current.title}</span>
       </button>}
+      {old && <noscript><a href={work(old.id)}>{reveal}</a></noscript>}
     </div>
   </div>
   <Reservoir broken={closed}/>
@@ -44,7 +46,7 @@ const closed = current.status === "retired";
     <Reason project={old}/>
   </section>}
   <section class="measure index" id="work">
-    <h2>Projects</h2>
+    <h2>{indexTitle}</h2>
     <ul>
       {owner.projects.map(p => <li>
         <a href={work(p.id)}>

@@ -48,7 +48,7 @@ export const cases = {
       }],
     },
   ],
-  "half-past": ["menus", {}, {
+  "half-past": ["menus", {lang:"id-ID"}, {
     id: "medan", title: "Medan", directions: undefined, opening: "Daily 08.00 to 16.00",
     currency: "IDR", locale: "id-ID", address: "Medan, Indonesia",
     services: [{id:"day",tone:"day",label:"All day",greeting:"Halo Medan",hours:"08.00 to 16.00",reviewed:"2026-12-21",

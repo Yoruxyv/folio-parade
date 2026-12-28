@@ -96,8 +96,19 @@ article{max-width:44rem;padding-top:clamp(2rem,5vw,5rem)}
 article h1{font-size:clamp(3rem,6vw,6rem);margin-top:2rem;line-height:1.06}
 article .lead{font-size:clamp(1.5rem,2.25vw,2.15rem);line-height:1.35;margin:1rem 0 2.25rem}
 article dl{padding-block:1.25rem;border-block:1px solid var(--line);display:flex;gap:1.1rem 3.5rem;flex-wrap:wrap}
-article img{display:block;margin-inline:auto;width:100%;height:auto}
-article p,article img{margin-top:2rem}
+article p,figure{margin:2rem 0 0}
+.enlarge{display:block;text-decoration:none;cursor:zoom-in}
+.enlarge img{display:block;width:100%;height:auto}
+.enlarge span,figure button{display:inline-flex;align-items:center;min-height:44px;gap:.3rem;font-weight:700}
+figcaption,figure dialog p{font-size:1.0625rem;line-height:1.55}
+figure dialog{border:0;padding:0 1rem 1rem;max-width:96vw;max-height:94dvh;background:var(--paper);color:var(--type)}
+figure dialog::backdrop{background:#102c31e6}
+figure form{display:flex;align-items:center;gap:.5rem}
+figure button{margin-left:auto;outline-offset:-2px;border:0;background:none;text-decoration:underline;text-underline-offset:.2em}
+figure [role=region]{overflow:auto;max-height:58dvh;overscroll-behavior:contain}
+figure [role=region] img{display:block;margin:auto}
+figure dialog p{margin-top:.8rem;max-width:68ch}
+@media print{figure dialog[open],.enlarge span{display:none}}
 @media(max-width:55rem){
   :root{--pad:clamp(1.15rem,5.6vw,2.65rem)}
   .lintel{display:block;padding-block:1.25rem .52rem}

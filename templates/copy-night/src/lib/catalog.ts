@@ -38,11 +38,18 @@ function keyFor(p:Piece){
   return space>5 && letters[14]!==' ' ? stub.slice(0,space) : stub
 }
 
+// A single public stock URL serves every use of a file. Do not publish
+// conflicting display permissions by silently choosing the more permissive one.
+const withheld = new Set(owner.projects.flatMap(({image}) =>
+  image && !image.display ? [image.file.toLowerCase()] : [],
+))
 const seen=new Set(['work','about','main','index','all','person'])
 export const entries=owner.projects.map((p,i)=>{
   if(!/^[a-z][a-z\d-]*$/.test(p.id) || seen.has(p.id) || /^(case|output|name)-/.test(p.id))
     throw new Error('Choose a unique project slug for '+p.name)
   seen.add(p.id)
+  if (p.image?.display && withheld.has(p.image.file.toLowerCase()))
+    throw new Error('Conflicting display permissions for '+p.image.file)
   for (const x of [p.site,p.source]) if(x && !isPublicLink(x)) throw new Error('Invalid project link for '+p.name)
   return {
     p:{...p, key:keyFor(p)}, number: String(i+1).padStart(2,'0'),

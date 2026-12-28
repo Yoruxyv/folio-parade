@@ -13,6 +13,8 @@ import {
 import { dirname, resolve, sep, join } from "node:path";
 import { tmpdir } from "node:os";
 import { chromium } from "playwright";
+import { registerAccuracyOwners } from "./refine-accuracy.mjs";
+import { registerCreativeOwners, checkCreativeOwner } from "./refine-creative.mjs";
 import { unzipSync } from "fflate";
 import { cases, replaceContent, name, openSentence, paperURL, status } from "./replacements.mjs";
 
@@ -37,7 +39,8 @@ async function build(t, slug, paired, customize) {
     writeFileSync(dest, contents);
   }
   symlinkSync(resolve("templates", slug, "node_modules"), join(dir, "node_modules"), "junction");
-  await replaceContent(dir, slug, paired);
+  if (cases[slug]) await replaceContent(dir, slug, paired);
+  else assert.ok(customize, "Provide the owner fixture for " + slug);
   await customize?.(dir);
   execFileSync(process.execPath, ["node_modules/astro/bin/astro.mjs", "build"], {
     cwd: dir,
@@ -114,6 +117,7 @@ for (const slug of Object.keys(cases)) {
     for (const width of [1440, 320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       await layout(page);
+      await checkCreativeOwner(slug, page, width);
       if (slug === "daymark") {
         const cover = page.locator("#work .folio strong");
         assert.ok(await cover.isVisible());
@@ -191,6 +195,14 @@ for (const slug of Object.keys(cases)) {
         const price = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR" }).format(27000);
         assert.equal((await page.locator(".dish dd").first().textContent()).trim(), price);
         assert.match(await page.locator(".letterpress").innerText(), /Sourdough/i);
+        assert.equal(await page.locator("html").getAttribute("lang"), "id-ID");
+        assert.ok(await page.getByRole("button", { name: "Cetak menu" }).isVisible());
+        assert.ok(await page.getByRole("link", { name: "Lokasi" }).isVisible());
+        await page.emulateMedia({ media: "print" });
+        assert.match(await page.locator("#visit").innerText(), /Kunjungi Medan/i);
+        assert.match(await page.locator("#visit .note").innerText(), /Menu ditinjau.*Kafe fiktif/i);
+        assert.ok(await page.locator(".dish dd").first().isVisible());
+        await page.emulateMedia({ media: "screen" });
         assert.equal((await page.locator('.seal [href="#lower-arc"]').textContent()).trim(), "✦ HALO MEDAN ✦");
         break;
       }
@@ -367,7 +379,11 @@ test("noctilume supports an external experiment without loading an embedded stud
   const page = await visit(t, dist);
   assert.equal(await page.locator("iframe, .surface, nav button").count(), 0);
   assert.equal(await page.locator(".actions a").getAttribute("href"), url);
-  await layout(page);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await layout(page);
+    await checkCreativeOwner("noctilume", page, width);
+  }
 });
 
 function updateRows(dir, name, change) {
@@ -580,6 +596,47 @@ test("Trestle falls back to one reference photo for missing size and extension i
   await p.locator("[data-view=extended]").click();
   assert.match(await p.locator(".summary").innerText(),/Wax.*150/);
   assert.equal(await p.locator("figcaption span").innerText(),"Reference only");
+  assert.match(await p.locator("figcaption strong").innerText(), /Selected finish may differ/i);
   assert.match(await p.locator(".inspect").getAttribute("href"),/bench.webp$/);
   await layout(p);
+});
+
+registerCreativeOwners(build, visit);
+registerAccuracyOwners(build, visit, layout);
+
+test("Load-in carries a spoken roster, role and enquiry through to the advance", async (t) => {
+  const dist = await build(t, "load-in", false, (dir) => {
+    const solo = {
+      slug: "poet", format: "Solo reading", occasion: "For libraries", duration: "25 min",
+      lineup: ["One reader"], needs: ["One wired microphone"], provides: ["Reading copy"],
+      updated: "20 Nov 2026",
+    };
+    const sets = [
+      solo,
+      { ...solo, slug: "talk", format: "Talk", lineup: ["Lima"], role: { one: "speaker", many: "speakers" } },
+      { ...solo, slug: "panel", format: "Panel", lineup: ["Ana", "Rui"], role: { one: "speaker", many: "speakers" } },
+    ];
+    writeFileSync(join(dir, "src/data/sets.ts"), "export const sets = " + JSON.stringify(sets));
+    const file = join(dir, "src/data/profile.ts");
+    writeFileSync(file, readFileSync(file, "utf8").replace("OFF BEAT", "LIMA").replace("bass.svg", ""));
+  });
+  const p = await visit(t, dist);
+  await p.setViewportSize({ width: 320, height: 740 });
+  for (const [slug, format, count, roster] of [
+    ["poet", "Solo reading", "01 person", "One reader"],
+    ["talk", "Talk", "01 speaker", "Lima"],
+    ["panel", "Panel", "02 speakers", "Ana / Rui"],
+  ]) {
+    await p.goto("http://localhost/" + slug + "/");
+    await layout(p);
+    assert.equal(await p.locator(".runtime span").textContent(), count);
+    assert.equal((await p.locator(".bill li").allTextContents()).join(" / "), roster);
+    const address = new URL(await p.locator(".ask").getAttribute("href"));
+    assert.equal(address.searchParams.get("subject"), "LIMA / " + format);
+    await p.locator(".links a").last().press("Enter");
+    await p.waitForURL("**/advance/" + slug + "/");
+    assert.ok((await p.locator("main").textContent()).includes(count + " · " + roster));
+    assert.match(await p.locator("main").textContent(), /One wired microphone/);
+    await layout(p);
+  }
 });

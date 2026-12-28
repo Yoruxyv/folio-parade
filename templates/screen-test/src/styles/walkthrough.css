@@ -148,3 +148,21 @@ html:not(.ready) .paging { display: none; }
   .ready .chapters a { gap: .35rem; flex-basis: 2.3em; }
   .ready .plain { grid-area: 5 / 1; justify-self: start; font-size: .94rem; margin-top: .5rem; }
 }
+
+/* Written decisions occupy the space normally used by a screen. */
+.scope, .disclosure { margin-top: 1rem; line-height: 1.45; max-width: 46ch; }
+.scope { color: var(--soft); }
+.disclosure { font-weight: 650; }
+.written figcaption { border-top: 2px solid var(--accent); padding-top: 1.2rem; }
+.written .credit { font: 560 clamp(1.5rem, 2.5cqw, 3.2rem)/1.18 Bricolage, sans-serif; letter-spacing: -.024em; color: var(--text); }
+.written .credit b { display: block; font: 660 1rem/1.4 "DM Sans", sans-serif; margin-bottom: .5rem; letter-spacing: normal; }
+.written .result { margin-top: 1rem; }
+.ready .written:not(.active),
+.ready article:has(.active.written) figure:not(.active) { display: none; }
+@container (min-width: 761px) {
+  .ready .written figcaption { grid-area: 1 / 2 / 5 / 3; align-self: center; margin-top: 0; }
+}
+@container (max-width: 760px) {
+  .ready article:not(:has(.chapters)) figcaption { grid-row: 2; }
+  .ready article:not(:has(.chapters)) .stage { grid-row: 4; }
+}

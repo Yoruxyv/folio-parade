@@ -15,6 +15,8 @@ Install Node.js 24 LTS. In this directory run `npm ci` then `npm run dev`. Open 
 
 The first entry in `sets.ts` is the opening offer. Enter one public format per record. The label, duration, roster, dated sample, requirements and equipment lists travel together. Put a real cleared recording in assets or supply a performance URL in `performance.href`. The samples are fictional. Replace their dates and descriptions too. Omit `performance` for a contact-only page. For a show photo add `image: {file:"show.jpg",alt:"Your act on stage"}`. Replace the bass artwork via `profile.art` or clear it. Use a short stamp and a short act name for poster-sized lettering.
 
+Use one `lineup` entry per person. A performer doubling on two instruments gets one entry. The poster and advance count the same roster. Omit `role` for “person” or “people” with a mixed group. Replace the sample player wording for a spoken set, for example `lineup: ["Lima"], role: { one: "reader", many: "readers" }`. A panel can use `role: { one: "speaker", many: "speakers" }`. Check both forms when you change the roster.
+
 Keep any recording attribution with the correct lineup. Replace the sample `performance.credit` with the wording cleared by your musicians, or omit it when unnecessary. A credit appears in the footer when that performance has a local file or link. For a lettering-only poster use `art: ""` in the profile. The name expands into the space left by the instrument.
 
 Send technicians the `/advance/your-slug/` URL. The advance includes the same two lists and a print action. Confirm holds, equipment and rates directly. Nothing reserves a date.

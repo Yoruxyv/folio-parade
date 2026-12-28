@@ -23,7 +23,6 @@ function update(back:boolean, announce = true) {
  if(fixed) document.querySelector('meta[property="og:url"]')?.setAttribute('content',fixed)
  if(turn) {
    turn.setAttribute('href',goals[1-index]!.dataset.path!)
-   turn.setAttribute('aria-label','Reverse pairing. Start with '+next)
  }
  field.value = local ? local + path : fixed || new URL(path!, location.href).href
  result.textContent = local ? 'This link reopens the local review on this device.' : ''

@@ -8,7 +8,7 @@ Use Node 22.23.4 or a later supported release. Run `npm ci`, then `npm run dev`.
 
 ## Make the card yours
 
-Replace the record in **src/profile.ts**. Use a direct profile link for your own GitHub account. The fictional examples link to public resources and use reserved addresses.
+Replace the record in **src/profile.ts**. Replace the entire links array with your destinations. Label a shared topic or public list as such. Use a direct profile link for your own GitHub account and remove any example email or site button you do not use.
 
 ```ts
 import type { Owner } from "./owner";
@@ -17,7 +17,7 @@ export const profile: Owner = {
   introduction: "I make small maps of places I can walk to.",
   links: [
     { label: "GitHub", href: "https://github.com/your-account" },
-    { label: "Maps", href: "https://www.openstreetmap.org/" },
+    { label: "OpenStreetMap", href: "https://www.openstreetmap.org/" },
   ],
 };
 ```

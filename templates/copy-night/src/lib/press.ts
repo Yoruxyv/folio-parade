@@ -155,8 +155,8 @@ export async function printPlate(entry:typeof entries[number]) {
   line(credit,1343+(gap===52?106:84),45,command?609:1113)
   if(command) fit(command,702,1343+(gap===52?106:84),470,30,black,'Weight')
   box(black,52,1507,1136,7)
-  line(publish?(p.flyer.label??'Project').toUpperCase():'PRIVATE PROOF',1544,38)
-  const address=publish?p.flyer.destination:'Not for distribution'
+  line(publish?(p.flyer.label??'Project').toUpperCase():'PUBLIC PREVIEW',1544,38)
+  const address=publish?p.flyer.destination:'Export disabled'
   const run=Array.from(address)
   const rows=Math.ceil(run.length/57)
   const per=Math.ceil(run.length/rows)

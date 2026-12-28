@@ -17,7 +17,31 @@ A level has a title, objective, role and one or more observations. In `levels.ts
 
 Without a plan, omit `map` and each stop’s `point`. All observations and revisions stay visible in travel order. Put the first place the player reaches first. Name the evidence in `observedBy`, for example “Solo walkthrough” or “Controller test”. Select a place to copy its address from the browser.
 
-Supply a normal image and alt text to add a plan. The optional `point` contains the left and top percentages of a landmark, e.g. `[35, 52]`. For useful pins, show at most eight well-spaced stops and give all of them a point between 5 and 95 on both axes. Remove a point to use the ordered key alone. Use the same framing and aspect ratio when supplying a before view. State the difference in the notes. Additional levels get routes and an index. An optional external `build` URL can point to your own project page.
+### Start with one screenshot
+
+A screen capture is enough. Crop out anything private, save it as `public/assets/library.png` and try this record inside the `levels` array. Substitute your own observation. Start without a pin.
+
+```ts
+{
+  slug: "library",
+  title: "Night Library",
+  role: "Narrative",
+  objective: "Escape a locked library.",
+  map: { file: "library.png", alt: "The ringing book offers Answer and Close the cover." },
+  stops: [{
+    slug: "book",
+    place: "Ringing book · second choice",
+    observedBy: "Paper test",
+    observation: "Players missed Close the cover.",
+    change: "I numbered the actions.",
+  }],
+}
+```
+
+1. Check the unmarked screenshot at 320 CSS pixels. Keep the place name precise enough to locate the choice from the route notes alone. **Open full image** links to the original without pins.
+2. To add a pin, find an empty patch beside the evidence. Divide its centre’s x and y coordinates by the image width and height respectively, then multiply each by 100. For example, (720, 270) in a 900 × 500 screenshot gives `point: [80, 54]` on that stop. A pin at `[14, 53]` might cover the second line of a left-aligned menu.
+3. Allow roughly 24 CSS pixels clear in every direction on a phone and check again on desktop. Use **Hide pins** to compare against the unmarked image. For paired views, supply `before` and `beforeAlt` in `map`, match crop and aspect ratio, then check both **Before** and **Revised**. Keep the number clear of text, other numbers and edges on every view.
+4. Use up to eight stops, each with both percentages between 5 and 95. Omit a point to hide the whole set if the image is crowded. The keyboard route list and stop links still work. Additional levels get routes and an index. An optional `build` URL can point to your own project page.
 
 ## Extend it
 

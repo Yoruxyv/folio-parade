@@ -12,7 +12,7 @@ export const sparse: Owner = {
     title: "Reed",
     summary: "A command-line check for duplicate sample bottles in a day’s field notes.",
     body: ["A volunteer can run Reed on the spreadsheet before leaving the river. It lists the rows to check and leaves every original measurement alone."],
-    links: [{ label: "Related work on GitHub", href: "https://github.com/topics/water-quality" }],
+    links: [{ label: "GitHub water quality topic", href: "https://github.com/topics/water-quality" }],
   }],
 };
 
@@ -23,8 +23,8 @@ export const full: Owner = {
   about: "I design listening tools for libraries and small museums. I grew up above a radio repair shop. Whenever a recording crackles just a little, I’m back there eating oranges at the workbench.",
   email: "sofia@example.org",
   links: [
-    { label: "GitHub", href: "https://github.com/topics/field-recording" },
-    { label: "Internet Archive", href: "https://archive.org/details/audio" },
+    { label: "GitHub field recording topic", href: "https://github.com/topics/field-recording" },
+    { label: "Internet Archive audio collection", href: "https://archive.org/details/audio" },
   ],
   light: "night",
   onSill: ["radio"],
@@ -36,7 +36,7 @@ export const full: Owner = {
       role: "Research and engineering",
       stack: "PostGIS, Astro, WebVTT",
       body: ["Several street names on my grandmother’s tapes no longer appear on a map. Matching them against the library’s insurance plans gave me the first points for this archive.", "I made street aliases editable in a plain text file. The librarians can record a correction without erasing the original spelling. Every clip links to a timed transcript."],
-      links: [{ label: "Source of historic maps", href: "https://www.bne.es/" }],
+      links: [{ label: "National Library of Spain", href: "https://www.bne.es/" }],
     },
     {
       id: "shore",

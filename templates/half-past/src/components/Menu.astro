@@ -1,5 +1,6 @@
 ---
 import { menus } from "../data/menus";
+import { labels } from "../data/labels";
 import { profile } from "../data/profile";
 import { keyOf, base, type Scene } from "../menu";
 import Seal from "./Seal.astro";
@@ -60,9 +61,9 @@ const title = [profile.name, b.title, s.label].join(" · ");
         <span>{b.title}</span>
       )}
     </div>
-    <nav aria-label="Visit">
+    <nav aria-label={labels.visit}>
       <a href="#visit">
-        Find us{" "}
+        {labels.find}{" "}
         <svg
           aria-hidden="true"
           style="vertical-align:-.08em;flex:none"
@@ -78,7 +79,7 @@ const title = [profile.name, b.title, s.label].join(" · ");
         </svg>
       </a>
       <button data-print hidden>
-        Print menu
+        {labels.print}
       </button>
     </nav>
   </header>
@@ -96,7 +97,7 @@ const title = [profile.name, b.title, s.label].join(" · ");
       {s.label}
     </p>
   ) : (
-    <nav class="service" aria-label="Choose service">
+    <nav class="service" aria-label={labels.service}>
       {b.services.map((x) => (
         <a
           data-switch={keyOf(b, x)}
@@ -163,7 +164,7 @@ const title = [profile.name, b.title, s.label].join(" · ");
   </figure>
   <div class="list" id="dishes">
     {s.sections.length > 3 && (
-      <nav class="jumps" aria-label="Menu sections">
+      <nav class="jumps" aria-label={labels.sections}>
         {s.sections.map((a, i) => (
           <a href={"#part-" + i}>{a.title}</a>
         ))}
@@ -189,14 +190,14 @@ const title = [profile.name, b.title, s.label].join(" · ");
     ))}
   </div>
   <footer id="visit">
-    <h2>Visit {b.title}</h2>
+    <h2>{labels.branch(b.title)}</h2>
     <address>{b.address}</address>
     <p>{b.opening}</p>
     {b.exception && <p>{b.exception}</p>}
-    <nav aria-label="Contact">
+    <nav aria-label={labels.contact}>
       {b.directions && (
         <a href={b.directions} target="_blank" rel="noopener">
-          Directions{" "}
+          {labels.directions}{" "}
           <svg
             aria-hidden="true"
             style="vertical-align:-.08em;flex:none"
@@ -233,8 +234,8 @@ const title = [profile.name, b.title, s.label].join(" · ");
       <a href={"mailto:" + profile.email}>{profile.email}</a>
     </nav>
     <p class="note">
-      Menu reviewed <time datetime={s.reviewed}>{reviewed}</time> · {b.currency}
-      {profile.demo ? " · Fictional café" : ""}
+      {labels.reviewed} <time datetime={s.reviewed}>{reviewed}</time> · {b.currency}
+      {profile.demo ? " · " + labels.example : ""}
     </p>
   </footer>
 </main>

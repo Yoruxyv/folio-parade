@@ -85,7 +85,7 @@ const styles=(p:typeof owner.projects[number])=>{
              ))}
            </nav>}
            <button class="make" type="button" aria-controls={'output-'+p.id} aria-expanded="false">
-            <Icon name="page"/><span>Make flyer</span>
+            <Icon name="page"/><span>{publish?'Make flyer':'Preview flyer'}</span>
            </button>
           </div>
          </div>
@@ -95,7 +95,7 @@ const styles=(p:typeof owner.projects[number])=>{
           <div class="mouth">
            <div class="cut">
             <div class="page">
-             <img src={poster} alt={p.name+' by '+owner.name+' · '+p.role+(image && p.image?.derivative && publish ? '. Two-ink screen print.':'. Type-only print.')+(publish?' '+p.flyer.destination: ' Private proof.')} width="1240" height="1748" loading={i?'lazy':'eager'}/>
+             <img src={poster} alt={p.name+' by '+owner.name+' · '+p.role+(image && p.image?.derivative && publish ? '. Two-ink screen print.':'. Type-only print.')+(publish?' '+(p.flyer.label??'Project')+' · '+p.flyer.destination: ' Public preview. Export disabled.')} width="1240" height="1748" loading={i?'lazy':'eager'}/>
              {image&&p.image?.derivative&&publish&&<div class="underprint" aria-hidden="true"></div>}
              <div class="exposure" aria-hidden="true">
               {image&&p.image?.derivative&&publish
@@ -118,7 +118,7 @@ const styles=(p:typeof owner.projects[number])=>{
          <div class="tray">
           <div class="idle" aria-hidden="true">
            <span class="down">↓</span>
-           <span>{publish?'A6 · Two-ink flyer':'Private proof'}</span>
+           <span>{publish?'A6 · Two-ink flyer':'Public preview'}</span>
           </div>
           <div class="outcome">
            {publish ? (
@@ -126,7 +126,7 @@ const styles=(p:typeof owner.projects[number])=>{
              <a class="save" href={poster} download={p.id+'-flyer.png'}><Icon name="save"/>Download PNG</a>
              <button type="button" class="print"><Icon name="page"/>Print</button>
             </>
-           ): <span>Private proof · Sharing disabled</span>}
+           ): <span>Public preview · Export disabled</span>}
            <button type="button" class="reset" aria-label="Reset flyer"><Icon name="reset"/></button>
           </div>
          </div>

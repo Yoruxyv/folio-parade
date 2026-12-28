@@ -11,6 +11,8 @@ interface Props {
 const { item } = Astro.props;
 const { title, runs } = item;
 const pair = comparison(item);
+const photos = runs.map((run) => asset(run.photo?.file));
+const fieldNote = runs.length === 1 && !photos[0];
 ---
 
 <!doctype html>
@@ -42,7 +44,7 @@ const pair = comparison(item);
         {profile.demo && <strong>Illustrative test · fictional data</strong>}
       </div>
       <div class="bench">
-        <section aria-label="Measurements">
+        <section aria-label="Test runs">
           <p class="question">{item.question}</p>
           {runs.map((r, i) => (
             <div
@@ -62,7 +64,7 @@ const pair = comparison(item);
                 ) : (
                   <b>{r.label}</b>
                 )}
-                <p>{r.metric}</p>
+                {r.metric && <p>{r.metric}</p>}
                 <p>{r.condition}</p>
               </div>
               {r.reading && (
@@ -70,7 +72,7 @@ const pair = comparison(item);
                   {r.reading} <small>{r.unit}</small>
                 </p>
               )}
-              <p>{r.observation}</p>
+              {!fieldNote && <p class="observation">{r.observation}</p>}
             </div>
           ))}
           {pair ? (
@@ -112,13 +114,13 @@ const pair = comparison(item);
           )}
         </section>
         <aside aria-label="Test evidence">
-          {runs.map((r) => (
+          {runs.map((r, i) => (
             <figure data-view={"run-" + r.slug}>
-              {r.photo && asset(r.photo.file) ? (
+              {r.photo && photos[i] ? (
                 <>
-                  <a href={asset(r.photo.file)}>
+                  <a href={photos[i]}>
                     <img
-                      src={asset(r.photo.file)}
+                      src={photos[i]}
                       width="1450"
                       height="1044"
                       alt={r.photo.alt}
@@ -126,13 +128,14 @@ const pair = comparison(item);
                   </a>
                   <figcaption>
                     {r.photo.caption}
-                    <a href={asset(r.photo.file)}>Full image ↗</a>
+                    <a href={photos[i]}>Full image ↗</a>
                   </figcaption>
                 </>
               ) : (
-                <div class="empty">
-                  <h2>{item.part}</h2>
-                  <p>{item.question}</p>
+                <div class="field-note">
+                  <h2>{item.part} · {fieldNote ? "Observation" : r.label}</h2>
+                  <p>{fieldNote ? r.observation : r.method || item.method}</p>
+                  {fieldNote && <p class="limit"><b>Uncertainty</b> {item.uncertainty}</p>}
                 </div>
               )}
             </figure>
@@ -146,10 +149,12 @@ const pair = comparison(item);
             <p>{item.change}</p>
           </div>
         )}
-        <div>
-          <h2>Uncertainty</h2>
-          <p>{item.uncertainty}</p>
-        </div>
+        {!fieldNote && (
+          <div>
+            <h2>Uncertainty</h2>
+            <p>{item.uncertainty}</p>
+          </div>
+        )}
         {item.next && (
           <div>
             <h2>Next test</h2>

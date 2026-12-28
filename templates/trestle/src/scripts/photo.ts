@@ -3,8 +3,9 @@ export function photography() {
   const photo = document.querySelector<HTMLImageElement>("figure img");
   const source = document.querySelector("figure source");
   const caption = document.querySelector("figcaption span");
+  const warning = document.querySelector<HTMLElement>("figcaption strong");
   const inspect = document.querySelector<HTMLAnchorElement>(".inspect");
-  if (!photo || !source || !caption || !inspect) return;
+  if (!photo || !source || !caption || !inspect || !warning) return;
   const frame = photo.closest("figure");
   const closed = {
     fit: frame?.dataset.fit,
@@ -12,6 +13,7 @@ export function photography() {
     small: source.getAttribute("srcset"),
     alt: photo.alt,
     caption: caption.textContent,
+    shared: String(!warning.hidden),
   };
   const expanded =
     document.querySelector<HTMLTemplateElement>("[data-expanded]")?.dataset;
@@ -45,7 +47,8 @@ export function photography() {
         full.alt = photo.alt;
         full.src = inspect.href;
         view.replaceChildren(full);
-        label.textContent = caption.textContent;
+        label.textContent = caption.textContent +
+          (warning.hidden ? "" : " · " + warning.textContent);
         scale(false);
         viewer.showModal();
       });
@@ -69,6 +72,7 @@ export function photography() {
       photo.alt = alt;
       inspect.href = file;
       caption.textContent = note;
+      warning.hidden = next.shared !== "true";
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
         photo.animate?.([{ opacity: 0.82 }, { opacity: 1 }], {
           duration: 160,

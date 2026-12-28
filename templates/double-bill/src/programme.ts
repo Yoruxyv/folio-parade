@@ -51,7 +51,7 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
 export const route = (pair: Pair, reverse = false) => base + 'pairs/' + pair.slug + '/' + (reverse ? 'reverse/' : '')
 export const address = (pair:Pair, reverse = false) => owner.home && new URL(route(pair,reverse).slice(base.length),owner.home).href
 export const find = (id:string): Work => owner.works.find(w => w.id===id)!
-export const pick = (pair:Pair) => pair.motif ?? (Array.from(pair.slug).reduce((s,c)=>s+c.charCodeAt(0),0)%2 ? 'echo':'fold')
+export const pick = (pair:Pair) => pair.motif ?? 'fold'
 export const catalogue = owner.archive !== false && owner.pairs.length>1
 /** Estimate a title size before the first paint. Wrapping stays enabled for other scripts. */
 export function typeSize(work:Work, index:number, phone=false) {
