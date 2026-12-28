@@ -4,6 +4,33 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 export function registerCreative(visit, checkPage) {
+  test("Noctilume draws only the final fold when a drag ends with Pause", async t => {
+    const p = await visit(t, "/demos/noctilume/assets/light-study.html", 390, "no-preference");
+    await p.waitForFunction(() => document.querySelector("#phase").textContent);
+    const result = await p.locator("canvas").evaluate(canvas => {
+      const ctx = canvas.getContext("2d");
+      const paint = ctx.putImageData.bind(ctx);
+      let draws = 0;
+      ctx.putImageData = (...args) => {
+        draws++;
+        paint(...args);
+      };
+      // Several samples in the same task cannot be presented as separate frames.
+      const fold = document.querySelector("#fold");
+      for (const value of [20, 60, 90]) {
+        fold.value = String(value);
+        fold.dispatchEvent(new Event("input"));
+      }
+      document.querySelector("#play").click();
+      delete ctx.putImageData;
+      const held = canvas.toDataURL();
+      // A manual update in the paused state must reproduce the held frame.
+      fold.dispatchEvent(new Event("input"));
+      return { draws, matches: held === canvas.toDataURL(), label: document.querySelector("output").value };
+    });
+    assert.deepEqual(result, { draws: 1, matches: true, label: "90" });
+  });
+
   test("Sill identifies its independent pavilion before opening it on either plate", async t => {
     const p = await visit(t, "/demos/sill/", 390);
     for (const width of [390, 1440]) {

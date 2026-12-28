@@ -320,6 +320,33 @@ test("gallery keeps one sharp screenshot in view and leaves unselected images la
   }
 });
 
+test("gallery requests one deep-linked preview and none in the guide-only view", async t => {
+  for (const javaScriptEnabled of [true, false]) {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, javaScriptEnabled,
+    });
+    t.after(() => page.close());
+    const requested = [];
+    page.on("request", request => {
+      const path = new URL(request.url()).pathname;
+      if (path.startsWith("/previews/")) requested.push(path);
+    });
+    await page.goto(server.origin + "/?template=trestle&view=mobile");
+    if (javaScriptEnabled) {
+      const selected = await page.locator("#trestle .cover img:visible").evaluate(async image => {
+        await image.decode();
+        return new URL(image.currentSrc).pathname;
+      });
+      assert.match(selected, /^\/previews\/trestle-mobile-/);
+      assert.deepEqual(requested, [selected]);
+    } else {
+      assert.equal(await page.locator("#guides li:visible").count(), slugs.length);
+      assert.equal(await page.locator(".collection:visible").count(), 0);
+      assert.deepEqual(requested, []);
+    }
+  }
+});
+
 test("every guide links to native 2x desktop and 3x phone captures", async (t) => {
   const page = await visit(t, "/portfolios/" + slugs[0] + "/", 390);
   for (const slug of slugs) {
@@ -738,6 +765,35 @@ test("Looseleaf transfers the returned pixel buffer back to its inline worker", 
   await page.locator(".replica").waitFor({ state: "detached" });
   assert.equal(await page.locator(".record section:visible").count(), 2);
 });
+
+test("Looseleaf rebuilds its textures once after a resize burst and on demand during a turn", async (t) => {
+  const p = await visit(t, "/demos/looseleaf/", 1280, "no-preference", () => {
+    window.uploads = [];
+    const send = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (message, ...rest) {
+      if (message.method === "upload") window.uploads.push(message.args[0]);
+      return send.call(this, message, ...rest);
+    };
+  });
+  await p.waitForFunction(() => window.uploads.includes("cv"));
+  // A controlled clock separates intermediate frames from the end of the burst.
+  await p.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await p.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
+  const take = () => p.evaluate(() => window.uploads.splice(0));
+  const resize = () => p.evaluate(() => window.dispatchEvent(new Event("resize")));
+  const initial = await take();
+  for (let i = 0; i < 5; i++) {
+    await resize();
+    await p.clock.runFor(40);
+  }
+  assert.deepEqual(await take(), []);
+  await p.clock.runFor(500);
+  assert.deepEqual(await take(), initial);
+  await resize();
+  await p.evaluate(() => document.querySelector("#turn").click());
+  assert.deepEqual(await take(), initial);
+});
+
 
 test("Looseleaf still draws and finishes a page turn without Worker", async (t) => {
   const page = await visit(t, "/demos/looseleaf/", 1280, "no-preference", () => {

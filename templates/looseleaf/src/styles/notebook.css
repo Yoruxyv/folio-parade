@@ -336,6 +336,7 @@
     }
     header {
       padding: 17px 0;
+      &:has(~ main.book) { grid-template-rows: minmax(46px, auto); }
       gap: 4px;
     }
     header button {

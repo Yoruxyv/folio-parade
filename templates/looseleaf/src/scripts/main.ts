@@ -566,10 +566,14 @@ select("#print").onclick = () => {
   finish();
   window.print();
 };
+// Interrupt immediately, but avoid rasterizing all four sheets at every
+// intermediate window size. A turn during the wait still prepares on demand.
+let resizeWarmup: number | undefined;
 window.addEventListener("resize", () => {
   finish();
   dimensions = null;
-  warm();
+  clearTimeout(resizeWarmup);
+  resizeWarmup = window.setTimeout(warm, 150);
 });
 window.addEventListener(
   "scroll",
@@ -598,6 +602,7 @@ window.addEventListener("beforeprint", () => {
 window.addEventListener("afterprint", layout);
 
 layout();
+mainSheet.querySelector("nav")?.removeAttribute("hidden");
 views.hidden = false;
 shortcut.hidden = false;
 select("#print").hidden = false;
