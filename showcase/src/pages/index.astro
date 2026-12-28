@@ -20,7 +20,7 @@ const sizes = {
     // wait until the gallery can resolve the first matching template.
     const { slugs, widths, sizes } = gallery;
     const params = new URLSearchParams(location.search);
-    if (!params.has("category")) {
+    if (!params.has("category") && !params.has("q")) {
       const slug = params.get("template") || slugs[0];
       if (slugs.includes(slug)) {
         const view = params.get("view") === "mobile" ? "mobile" : "desktop";
@@ -38,7 +38,13 @@ const sizes = {
   </script>
   <div class="intro">
     <h1>{catalog.length} free Astro <em>templates.</em></h1>
-    <p>Try a site, then download one starter.<br/> Each ZIP includes the source and editing guide.</p>
+    <div class="search" inert>
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+      </svg>
+      <input type="search" id="query" aria-label="Search templates" placeholder="Search by name, role or task"
+        aria-controls="templates guides" autocomplete="off" maxlength="80" />
+    </div>
   </div>
   <div inert class="collection">
     <div class="chooser">
@@ -48,7 +54,7 @@ const sizes = {
           {categories.map(group => <option value={group.id}>{group.label}</option>)}
         </select>
         <div class="count">
-          <output id="results" for="category" aria-live="polite">{catalog.length} templates</output>
+          <output id="results" for="category query" aria-live="polite">{catalog.length} templates</output>
           <span hidden id="scroll-hint" aria-hidden="true">↕</span>
         </div>
       </div>
@@ -62,6 +68,11 @@ const sizes = {
           </button>
         ))}
       </div>
+    </div>
+    <div class="empty" hidden>
+      <h2>No matching <em>templates.</em></h2>
+      <p>Try a shorter search or look in another category.</p>
+      <button type="button" class="pill">Clear search and filters</button>
     </div>
     <div class="stage">
       <div class="toolbar">
@@ -105,7 +116,7 @@ const sizes = {
       </div>
       <div aria-live="polite">
         {catalog.map((item, i) => (
-          <article id={item.slug} hidden={i !== 0}>
+          <article data-audience={item.audience} id={item.slug} hidden={i !== 0}>
             <a class="cover" href={"/templates/" + item.slug + "/"} aria-label={"Open live preview of " + item.name}>
               <template>
                 <PreviewImage
@@ -122,9 +133,15 @@ const sizes = {
               </template>
             </a>
             <div class="summary">
-              <h2>{item.name}</h2>
-              <span>{item.category} · {item.style}</span>
-              <p>{item.description}</p>
+              <div>
+                <small>{pad(item.number)} / {item.style}</small>
+                <h2>{item.name}</h2>
+                <p>{item.description}</p>
+              </div>
+              <div class="needs">
+                <small>Start with</small>
+                <p>{item.needs}</p>
+              </div>
             </div>
           </article>
         ))}
@@ -133,7 +150,7 @@ const sizes = {
   </div>
   <section id="choose">
     <h2>Which one fits <em>your work?</em></h2>
-    <p>Open a guide for examples, phone layouts and the files you’ll edit.</p>
+    <p>Compare what you’ll need. Each guide includes phone layouts, example edits and a standalone ZIP.</p>
     <ul class="choices" id="guides">
       {catalog.map(item => (
         <li data-categories={item.groups.map(g => g.id).join(" ")}>
@@ -172,6 +189,17 @@ const sizes = {
       const guides = [...document.querySelectorAll<HTMLElement>(".choices li")];
       const collection = document.querySelector<HTMLElement>(".collection")!;
       const list = document.getElementById("templates")!;
+      const query = document.querySelector<HTMLInputElement>("#query")!;
+      const empty = document.querySelector<HTMLElement>(".empty")!;
+      const stage = document.querySelector<HTMLElement>(".stage")!;
+      const normalize = (value: string) => value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+      // Index plain text once, without measuring layout or loading the demos.
+      const options = entries.map((entry, i) => {
+        const article = document.getElementById(entry.dataset.template!)!;
+        const text = normalize([entry.dataset.template, entry.textContent, article.dataset.audience,
+          article.textContent, guides[i].querySelector(".detail")!.textContent].join(" "));
+        return { entry, article, guide: guides[i], text };
+      });
       let visible = entries;
       let pending: URL | undefined;
 
@@ -182,42 +210,53 @@ const sizes = {
       }
 
       // The URL is the complete selection, including when a guide returns without a cached page.
-      function render(url: URL, change?: "category" | "template" | "view" | "repeat") {
+      function render(url: URL, change?: "category" | "template" | "view" | "repeat" | "q") {
         const params = url.searchParams;
         const key = params.get("category");
         category.value = [...category.options].find(option => option.value === key)?.value ?? "all";
-        for (const row of [...entries, ...guides]) {
-          row.hidden = category.value !== "all" && !row.dataset.categories!.split(" ").includes(category.value);
+        if (change !== "q") query.value = (params.get("q") ?? "").slice(0, query.maxLength);
+        const words = normalize(query.value).trim().split(/\s+/);
+        for (const option of options) {
+          const inGroup = category.value === "all" || option.entry.dataset.categories!.split(" ").includes(category.value);
+          const hidden = !inGroup || !words.every(word => option.text.includes(word));
+          option.entry.hidden = option.guide.hidden = hidden;
         }
         visible = entries.filter(entry => !entry.hidden);
         results.value = visible.length + (visible.length === 1 ? " template" : " templates");
         scrollHint.hidden = visible.length <= 6;
         const requested = params.get("template");
         const current = visible.find(entry => entry.dataset.template === requested) ?? visible[0];
-        const slug = current.dataset.template!;
+        empty.hidden = !!current;
+        stage.hidden = list.hidden = !current;
         const mobile = params.get("view") === "mobile";
-        entries.forEach(entry => {
+        options.forEach(({ entry, article }) => {
           const active = entry === current;
           entry.setAttribute("aria-pressed", String(active));
           entry.tabIndex = active ? 0 : -1;
-          document.getElementById(entry.dataset.template!)!.hidden = !active;
+          article.hidden = !active;
         });
         collection.classList.toggle("mobile", mobile);
         controls.forEach(button => {
           button.setAttribute("aria-pressed", String(button.dataset.view === (mobile ? "mobile" : "desktop")));
         });
-        const name = current.querySelector("strong")!.textContent;
-        guide.textContent = name + " guide ↗";
-        guide.href = "/portfolios/" + slug + "/";
-        launch.href = "/templates/" + slug + "/";
-        launch.setAttribute("aria-label", "Live preview of " + name);
-        zip.href = "/downloads/" + slug + ".zip";
-        zip.setAttribute("aria-label", "Download ZIP for " + name);
-        if (!change || change === "category") list.scrollTop = current.offsetTop - list.offsetTop;
-
+        if (current) {
+          const slug = current.dataset.template!;
+          const name = current.querySelector("strong")!.textContent;
+          guide.textContent = name + " guide ↗";
+          guide.href = "/portfolios/" + slug + "/";
+          launch.href = "/templates/" + slug + "/";
+          launch.setAttribute("aria-label", "Live preview of " + name);
+          zip.href = "/downloads/" + slug + ".zip";
+          zip.setAttribute("aria-label", "Download ZIP for " + name);
+          if (!change || change === "category" || change === "q") list.scrollTop = current.offsetTop - list.offsetTop;
+          if (change || requested !== null || key || query.value) params.set("template", slug);
+        } else {
+          params.delete("template");
+        }
+        if (query.value) params.set("q", query.value);
+        else params.delete("q");
         if (category.value === "all") params.delete("category");
         else params.set("category", category.value);
-        if (change || requested !== null || category.value !== "all") params.set("template", slug);
         if (mobile) params.set("view", "mobile");
         else params.delete("view");
         // A new category is a history stop. Browsing its items or changing size is not.
@@ -226,11 +265,19 @@ const sizes = {
         if (change !== "repeat") saveSelection();
       }
 
-      function update(key: "category" | "template" | "view", value: string, repeated = false) {
+      function update(key: "category" | "template" | "view" | "q", value: string, repeated = false) {
         const url = pending ?? new URL(location.href);
         url.searchParams.set(key, value);
         render(url, repeated ? "repeat" : key);
       }
+      query.addEventListener("input", () => update("q", query.value));
+      empty.querySelector("button")!.addEventListener("click", () => {
+        const url = new URL(location.href);
+        url.searchParams.delete("q");
+        url.searchParams.delete("category");
+        render(url, "category");
+        query.focus();
+      });
       list.addEventListener("keyup", saveSelection);
       list.addEventListener("focusout", event => {
         if (!(event.relatedTarget instanceof Node && list.contains(event.relatedTarget))) saveSelection();
@@ -275,6 +322,7 @@ const sizes = {
         source.replaceWith(source.content);
       }
       collection.inert = false;
+      query.parentElement!.inert = false;
     </script>
 
 </Layout>
@@ -282,9 +330,15 @@ const sizes = {
 .intro,.toolbar,.controls,.entry{display:flex;align-items:center}
 .intro,.toolbar{justify-content:space-between;gap:14px}
 .intro{padding-block:clamp(20px,min(3vw,2.9svh),46px);flex-wrap:wrap}
-.intro p,#choose>p,#start p{color:var(--muted);font-size:clamp(16px,1.25vw,19px)}
+.search{position:relative;width:clamp(300px,26vw,390px);max-width:100%}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--red);pointer-events:none}
+.search input{font:16px DM,sans-serif;letter-spacing:-.02em;width:100%;min-height:48px;background:white;border:1px solid #aaa99e;border-radius:28px;color:var(--ink);padding:10px 16px 10px 47px}
+.search input::placeholder{color:var(--muted)}
+.empty{border-block:1px solid var(--rule);padding:40px 0}
+.empty p{margin:12px 0 20px}
+#choose>p,#start p{color:var(--muted);font-size:clamp(16px,1.25vw,19px)}
 .collection{display:grid;grid-template-columns:minmax(350px,34fr) minmax(0,66fr);gap:4vw;align-items:start}
-:global(html:not(.with-gallery)) .collection[inert]{display:none}
+:global(html:not(.with-gallery)) :is(.search,.collection)[inert]{display:none}
 .chooser{container-type:inline-size}
 .filter{display:flex;align-items:center;gap:10px;margin-bottom:14px;min-height:44px}
 .filter select{flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid #85877c;border-radius:8px;color:inherit;background:var(--paper);font:700 16px DM,sans-serif;letter-spacing:-.025em;cursor:pointer}
@@ -304,7 +358,7 @@ const sizes = {
 .entry span{font-size:clamp(13px,1vw,15px);margin-left:auto;text-align:right}
 .entry:hover{background:#eeece4}
 .entry[aria-pressed=true]{background:var(--ink);color:white;border-radius:6px;border-color:transparent}
-.entry[aria-pressed=true] small{color:#ff8b67}
+.entry[aria-pressed=true] small{color:#ff9879;font-weight:bold}
 .entry[aria-pressed=true] span{color:#efede6}
 .stage{container-type:inline-size}
 .toolbar{margin:0 0 14px;flex-wrap:wrap}
@@ -323,11 +377,17 @@ const sizes = {
 .cover :global(img){width:100%;height:auto}
 .mobile .cover{aspect-ratio:auto;grid-template-columns:minmax(0,1fr);padding-block:16px}
 .mobile .cover :global(img){max-width:390px;border-radius:8px;box-shadow:0 6px 16px #231e171b}
-.summary{display:block;text-align:left;margin-top:19px}
-.summary h2{display:inline;font-size:clamp(26px,2.2vw,37px)}
-.summary span{display:inline;vertical-align:4px;margin-left:6px;font-size:15px;color:var(--muted)}
-.summary p{margin-top:9px;color:var(--muted);max-width:65ch}
-@media(max-width:1080px){.intro{gap:12px}.intro p{font-size:15px}}
+.summary{display:grid;grid-template-columns:1.6fr 1fr;gap:22px;margin-top:20px}
+.summary small{display:block;font-weight:700;color:var(--red)}
+.summary h2{margin-top:5px;font-size:clamp(26px,2.2vw,36px)}
+.summary p{margin-top:7px;color:var(--muted);text-wrap:pretty}
+.needs{border-left:1px solid var(--rule);padding-left:22px}
+.needs p{font-size:15px;color:var(--ink)}
+@container(max-width:550px){
+ .summary{grid-template-columns:1fr;gap:14px}
+ .needs{border:0;border-top:1px solid var(--rule);padding:14px 0 0}
+}
+@media(max-width:1080px){.intro{gap:12px}}
 #choose,#start{padding-block:clamp(44px,6vw,98px)}
 #choose>p,#start h2{margin-block:10px 18px}
 .choices{padding:0;margin:28px 0 0}
@@ -348,7 +408,7 @@ const sizes = {
  #scroll-hint{display:inline;margin-left:4px;font-weight:bold;color:var(--red)}
  .collection{display:block}
  .intro h1{font-size:clamp(44px,8vw,68px)}
- .intro p br{display:none}
+ .search{flex:1 1 280px}
  .index{max-height:163px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-bottom:10px;scroll-snap-type:y proximity}
  .entry{display:grid;grid-template-columns:auto 1fr;gap:0 9px;text-align:left;padding:7px 8px;line-height:1.26;min-height:54px;scroll-snap-align:start}
  .entry small{grid-row:span 2}.entry span{margin:0;text-align:left}
@@ -358,7 +418,7 @@ const sizes = {
 }
 @media(max-width:520px){
  .intro{padding:17px 0 14px;gap:10px}.intro h1{font-size:clamp(32px,8.55vw,44px)}
- .intro p{font-size:15px;text-wrap:pretty}
+ .search input{min-height:44px}
  .entry{padding:7px 6px}.entry small{display:none}.entry span,.entry strong{grid-column:1/-1}
  .entry strong{font-size:16px}.entry span{font-size:12px}
  .controls button{padding:7px 10px;font-size:13px}.toolbar{gap:5px}.info{font-size:14px}
