@@ -1,4 +1,4 @@
-import { entries, address, corrections, original } from "../data/journal";
+import { entries, site, address, corrections, original } from "../data/journal";
 import { profile } from "../data/profile";
 
 const xml = (s:string) => s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
@@ -23,8 +23,8 @@ export function GET() {
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
   <title>${xml(profile.title)} · ${xml(profile.name)}</title>
-  <link>${xml(profile.site)}</link>
-  <atom:link href="${xml(profile.site)}rss.xml" rel="self" type="application/rss+xml" />
+  <link>${xml(site)}</link>
+  <atom:link href="${xml(site)}rss.xml" rel="self" type="application/rss+xml" />
   <description>${xml(profile.bio)}</description>
   <language>${xml(profile.lang)}</language>
   ${items.join("\n")}

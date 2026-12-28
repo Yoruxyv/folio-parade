@@ -21,7 +21,7 @@ npm run preview
 
 ## First edits
 
-1. Change [profile.ts](src/data/profile.ts). Supply a journal title, byline, short bio, language and the absolute public HTTPS directory URL ending in a slash. Include your deployment subfolder. The URL controls the RSS feed, item IDs and offline copy fallback. Remove `example` after replacing the fictional data. Remove `about` to keep just a short bio. Add an optional public `email` to About.
+1. Change [profile.ts](src/data/profile.ts). Supply a journal title, byline, short bio, language and the absolute public HTTPS directory URL ending in a slash. Include your deployment subfolder. The URL controls the RSS feed, item IDs and offline copy fallback. If you set `SITE_URL` at build time it overrides this value. Supply the full HTTPS directory including the trailing slash, e.g. `https://your.domain/writing/` for `ASTRO_BASE=/writing/`. Remove `example` after replacing the fictional data. Remove `about` to keep just a short bio. Add an optional public `email` to About.
 2. Replace [projects.ts](src/data/projects.ts). Start with `export const projects: Project[] = [{ id: "atlas", title: "Atlas" }];` below the interface. Add `description` for your role, `url` for a verified project page, `archived: true` for a retired project and `releases` for revisions in your preferred order. Each release requires an ID and a display label. Its date, detail and URL are optional.
 3. Replace the files in [entries](src/entries) with at least one Markdown file. All files ending in .md directly in this directory are published. A filename can change. Preserve the frontmatter ID and original date. Use lowercase ASCII letters, digits and hyphens for IDs. Use quoted ISO dates. A first article could look like this.
 

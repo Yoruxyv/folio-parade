@@ -25,9 +25,14 @@ function validDate(value: string) {
 function validateURL(url?: string) {
   if (url !== undefined && new URL(url).protocol !== "https:") throw Error("Use an absolute HTTPS address");
 }
-validateURL(profile.site);
-if (!profile.site.endsWith("/") || new URL(profile.site).search || new URL(profile.site).hash) throw Error("Use a directory URL ending in /");
-export const address = (id:string) => new URL("#note-" + id, profile.site).href;
+// The collection passes the full demo directory. A standalone journal uses its own profile.
+const url = process.env.SITE_URL || profile.site;
+const directory = URL.parse(url);
+if (!directory || directory.protocol !== "https:" || directory.username || directory.password ||
+    !url.endsWith("/") || directory.search || directory.hash)
+  throw Error("Use an absolute HTTPS directory ending in / for SITE_URL or profile.site, without a query or fragment.");
+export const site = directory.href;
+export const address = (id:string) => new URL("#note-" + id, site).href;
 export const format = (date:string, style:Intl.DateTimeFormatOptions={day:"numeric",month:"short",year:"numeric"}) =>
   new Intl.DateTimeFormat(profile.lang,{...style,timeZone:"UTC"}).format(new Date(date));
 export const revID = (project:string, release:string) => "rev-" + project + "-" + release;

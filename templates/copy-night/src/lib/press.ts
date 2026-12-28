@@ -50,7 +50,7 @@ async function expose(c:SKRSContext2D, file:string, tone:string) {
 }
 
 export async function printPlate(entry:typeof entries[number]) {
-  const {p, image, publish, number}=entry
+  const {p, printImage, link, number}=entry
   const tone=palettes[p.palette].ink
   const canvas=createCanvas(width,height)
   const c=canvas.getContext('2d')
@@ -117,12 +117,12 @@ export async function printPlate(entry:typeof entries[number]) {
   fit(bottom,68,456,1073,233,black)
   fit(bottom,53,442,1073,233,tone)
   c.restore()
-  if(image && p.image?.derivative && publish) {
+  if(printImage) {
     box(black,46,713,1148,584)
     for(let i=-6;i<60;i++){
       c.fillStyle=tone;c.fillRect(51+22*(i+6)%1122,718,7,574)
     }
-    await expose(c,image,tone)
+    await expose(c,printImage,tone)
     imprint(1034,1193,322,.246,paper)
   } else {
     // Type-only edition, including when on-screen artwork cannot be reproduced.
@@ -150,13 +150,13 @@ export async function printPlate(entry:typeof entries[number]) {
     line(clusters.slice(0,split).join('').trim(),1343,48)
     line(clusters.slice(split).join('').trim(),1395,48)
   } else line(p.name,1343,76)
-  const command=publish&&p.flyer.includeCommand?p.excerpt?.split('\n')[0]:undefined
+  const command=link && p.flyer.includeCommand === true ? p.excerpt?.split('\n')[0]:undefined
   const credit=owner.name+'  /  '+p.role
   line(credit,1343+(gap===52?106:84),45,command?609:1113)
   if(command) fit(command,702,1343+(gap===52?106:84),470,30,black,'Weight')
   box(black,52,1507,1136,7)
-  line(publish?(p.flyer.label??'Project').toUpperCase():'PUBLIC PREVIEW',1544,38)
-  const address=publish?p.flyer.destination:'Export disabled'
+  line(link?.label.toUpperCase() ?? 'PUBLIC PREVIEW',1544,38)
+  const address=link?.destination ?? 'Export disabled'
   const run=Array.from(address)
   const rows=Math.ceil(run.length/57)
   const per=Math.ceil(run.length/rows)
@@ -190,7 +190,7 @@ export async function printPlate(entry:typeof entries[number]) {
   return canvas.toBuffer('image/png',{
     title:p.name, author:owner.name,
     description:p.role+' — '+p.summary,
-    comment:JSON.stringify({name:p.name,headline,credit:owner.name,role:p.role,shop:owner.shop,command,destination:publish?p.flyer.destination:null, label:publish?(p.flyer.label??'Project'):null}),
+    comment:JSON.stringify({name:p.name,headline,credit:owner.name,role:p.role,shop:owner.shop,command,destination:link?.destination ?? null, label:link?.label ?? null}),
     software:'Copy Night',resolution:300,
   })
 }

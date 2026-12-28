@@ -1,4 +1,4 @@
-import {existsSync} from 'node:fs'
+import {statSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {owner as primary} from '../data/owner'
 import {examples} from '../data/examples'
@@ -6,23 +6,34 @@ import type {Piece} from '../data/types'
 
 export const owner = examples[process.env.P4_OWNER ?? '1'] ?? primary
 
-export function isPublicLink(address:string) {
+function publicLink(address:string) {
   try {
-    if (!/^https:\/\/[^\s\\]+$/i.test(address)) return false
+    // Do not print malformed authorities that URL would silently repair.
+    if (!/^https:\/\/[^/?#@\s\\]+(?:[/?#][^\s\\]*)?$/i.test(address)) return
     const url=new URL(address)
     const host=url.hostname.toLowerCase().replace(/\.$/,'')
     const parts=host.split('.')
-    return !url.username && !url.password && parts.length>1 &&
+    const valid = parts.length>1 &&
       parts.every(label=>/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label)) &&
-      /^[a-z]/.test(parts.at(-1)!) &&
+      /^[a-z]/.test(parts.at(-1) ?? '') &&
       !/(^|\.)(localhost|example|invalid|test|internal|local|home|lan|example\.(com|org|net))$/.test(host)
-  } catch {return false}
+    return valid ? url : undefined
+  } catch {return undefined}
 }
 
-export function stock(p:Piece) {
-  if(!p.image?.display || !/^[a-z\d_-]+\.(png|jpg|jpeg|webp|svg)$/i.test(p.image.file)) return
+// One decision for links, accessible text, printed artwork and PNG metadata.
+// Preserve the exact spelling of the supplied path and fragment.
+function flyerLink({publish, destination, label}:Piece['flyer']) {
+  if (publish !== true) return
+  const url = publicLink(destination)
+  if (!url || Array.from(destination).length > 114) return
+  return {destination, label: label?.trim() || 'Destination · ' + url.hostname}
+}
+
+function stock(p:Piece) {
+  if(p.image?.display !== true || !/^[a-z\d_-]+\.(png|jpg|jpeg|webp|svg)$/i.test(p.image.file)) return
   const path = resolve('src/stock',p.image.file)
-  return existsSync(path) ? path : undefined
+  return statSync(path, {throwIfNoEntry:false})?.isFile() ? path : undefined
 }
 
 // One spelling drives the project key, press, exhibition and credits.
@@ -41,22 +52,24 @@ function keyFor(p:Piece){
 // A single public stock URL serves every use of a file. Do not publish
 // conflicting display permissions by silently choosing the more permissive one.
 const withheld = new Set(owner.projects.flatMap(({image}) =>
-  image && !image.display ? [image.file.toLowerCase()] : [],
+  image && image.display !== true ? [image.file.toLowerCase()] : [],
 ))
 const seen=new Set(['work','about','main','index','all','person'])
 export const entries=owner.projects.map((p,i)=>{
   if(!/^[a-z][a-z\d-]*$/.test(p.id) || seen.has(p.id) || /^(case|output|name)-/.test(p.id))
     throw new Error('Choose a unique project slug for '+p.name)
   seen.add(p.id)
-  if (p.image?.display && withheld.has(p.image.file.toLowerCase()))
+  if (p.image?.display === true && withheld.has(p.image.file.toLowerCase()))
     throw new Error('Conflicting display permissions for '+p.image.file)
-  for (const x of [p.site,p.source]) if(x && !isPublicLink(x)) throw new Error('Invalid project link for '+p.name)
+  for (const x of [p.site,p.source]) if(x && !publicLink(x)) throw new Error('Invalid project link for '+p.name)
+  const link = flyerLink(p.flyer)
+  const image = stock(p)
   return {
     p:{...p, key:keyFor(p)}, number: String(i+1).padStart(2,'0'),
-    image: stock(p),
-    publish:p.flyer.publish && isPublicLink(p.flyer.destination) && Array.from(p.flyer.destination).length<=114,
+    link, image,
+    printImage: link && p.image?.derivative === true ? image : undefined,
   }
 })
 if(!entries.length) throw new Error('Copy Night requires one project')
-for(const link of owner.links??[]) if(!isPublicLink(link.url)) throw new Error('Invalid profile link for '+link.label)
+for(const link of owner.links??[]) if(!publicLink(link.url)) throw new Error('Invalid profile link for '+link.label)
 

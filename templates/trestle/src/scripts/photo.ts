@@ -13,7 +13,7 @@ export function photography() {
     small: source.getAttribute("srcset"),
     alt: photo.alt,
     caption: caption.textContent,
-    shared: String(!warning.hidden),
+    notice: warning.textContent,
   };
   const expanded =
     document.querySelector<HTMLTemplateElement>("[data-expanded]")?.dataset;
@@ -72,7 +72,8 @@ export function photography() {
       photo.alt = alt;
       inspect.href = file;
       caption.textContent = note;
-      warning.hidden = next.shared !== "true";
+      warning.textContent = next.notice || "";
+      warning.hidden = !next.notice;
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
         photo.animate?.([{ opacity: 0.82 }, { opacity: 1 }], {
           duration: 160,

@@ -4,6 +4,8 @@ export interface Photo {
   small?: string;
   alt: string;
   caption: string;
+  /** Mark a reference view even when it appears only once. */
+  representative?: boolean;
 }
 
 interface Finish {

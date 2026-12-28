@@ -46,7 +46,7 @@ const styles=(p:typeof owner.projects[number])=>{
   </header>
   <main id="main">
    <div class="projects">
-    {entries.map(({p,number,image,publish},i)=>{
+    {entries.map(({p,number,image,link,printImage},i)=>{
      const poster=base+'flyers/'+p.id+'.png'
      return (
       <article id={p.id} aria-labelledby={'name-'+p.id} style={styles(p)} class="piece" data-position={i%3}>
@@ -61,7 +61,7 @@ const styles=(p:typeof owner.projects[number])=>{
            <a href={'#case-'+p.id}><Icon name="notes"/>Case notes</a>
            {p.site&&<a href={p.site}>Visit project <Icon name="diagonal"/></a>}
            {p.source&&<a href={p.source}>Source <Icon name="diagonal"/></a>}
-           {!p.site&& !p.source&&publish&&<a href={p.flyer.destination}>{p.flyer.label??'Open project'} <Icon name="diagonal"/></a>}
+           {!p.site&& !p.source&&link&&<a href={link.destination}>{link.label} <Icon name="diagonal"/></a>}
           </div>
          </div>
          <div class="scanner">
@@ -85,7 +85,7 @@ const styles=(p:typeof owner.projects[number])=>{
              ))}
            </nav>}
            <button class="make" type="button" aria-controls={'output-'+p.id} aria-expanded="false">
-            <Icon name="page"/><span>{publish?'Make flyer':'Preview flyer'}</span>
+            <Icon name="page"/><span>{link?'Make flyer':'Preview flyer'}</span>
            </button>
           </div>
          </div>
@@ -95,10 +95,10 @@ const styles=(p:typeof owner.projects[number])=>{
           <div class="mouth">
            <div class="cut">
             <div class="page">
-             <img src={poster} alt={p.name+' by '+owner.name+' · '+p.role+(image && p.image?.derivative && publish ? '. Two-ink screen print.':'. Type-only print.')+(publish?' '+(p.flyer.label??'Project')+' · '+p.flyer.destination: ' Public preview. Export disabled.')} width="1240" height="1748" loading={i?'lazy':'eager'}/>
-             {image&&p.image?.derivative&&publish&&<div class="underprint" aria-hidden="true"></div>}
+             <img src={poster} alt={p.name+' by '+owner.name+' · '+p.role+(printImage ? '. Two-ink screen print.':'. Type-only print.')+(link?' '+link.label+' · '+link.destination: ' Public preview. Export disabled.')} width="1240" height="1748" loading={i?'lazy':'eager'}/>
+             {printImage&&<div class="underprint" aria-hidden="true"></div>}
              <div class="exposure" aria-hidden="true">
-              {image&&p.image?.derivative&&publish
+              {printImage&&p.image
                 ? <img src={base+'stock/'+p.image.file} alt="" loading={i?'lazy':'eager'}/>
                 : <span>{p.flyer.headline??p.key}</span>}
              </div>
@@ -118,10 +118,10 @@ const styles=(p:typeof owner.projects[number])=>{
          <div class="tray">
           <div class="idle" aria-hidden="true">
            <span class="down">↓</span>
-           <span>{publish?'A6 · Two-ink flyer':'Public preview'}</span>
+           <span>{link?'A6 · Two-ink flyer':'Public preview'}</span>
           </div>
           <div class="outcome">
-           {publish ? (
+           {link ? (
             <>
              <a class="save" href={poster} download={p.id+'-flyer.png'}><Icon name="save"/>Download PNG</a>
              <button type="button" class="print"><Icon name="page"/>Print</button>
@@ -140,7 +140,7 @@ const styles=(p:typeof owner.projects[number])=>{
    <section class="notes" id="work" aria-labelledby="all">
     <div class="content">
      <div class="index-title"><h2 id="all">All work</h2><span>{String(total).padStart(2,'0')} {total===1?'project':'projects'}</span></div>
-     {entries.map(({p,number,publish})=>(
+     {entries.map(({p,number,link})=>(
       <article id={'case-'+p.id} style={styles(p)} class="note">
        <span class="count">{number}</span>
        <div class="note-title"><h3>{p.name}</h3><p>{p.role}</p></div>
@@ -149,7 +149,7 @@ const styles=(p:typeof owner.projects[number])=>{
         <div class="links">
          {p.site&&<a href={p.site}>Visit project <Icon name="diagonal"/></a>}
          {p.source&&<a href={p.source}>Source <Icon name="diagonal"/></a>}
-         {publish&&<a href={p.flyer.destination}>{p.flyer.label??'Open project'} <Icon name="diagonal"/></a>}
+         {link&&<a href={link.destination}>{link.label} <Icon name="diagonal"/></a>}
         </div>
        </div>
        <a class="return" href={'#'+p.id}>On press <Icon name="up"/></a>

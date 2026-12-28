@@ -64,13 +64,15 @@ export function registerCreativeOwners(build, visit) {
     };
     const dist = await build(t, "noctilume", false, dir => {
       const studies = [
-        study,
+        { ...study, note: study.note.repeat(60) },
         { ...study, title: "Station", file: "station.html", demo: "" },
         { ...study, title: "Lost", file: "missing.html", still: { image: "lost.jpg", alt: "Ink on paper" } },
       ];
       writeFileSync(join(dir, "src/data/studies.ts"), "export const studies = " + JSON.stringify(studies));
     });
     const p = await visit(t, dist);
+    await p.setViewportSize({ width: 1440, height: 900 });
+    await p.evaluate(() => document.fonts.ready);
     const selected = p.locator("article:visible");
     const controls = p.locator("nav button");
     assert.equal(await p.locator("iframe[src]").count(), 0);
@@ -83,6 +85,12 @@ export function registerCreativeOwners(build, visit) {
       [study.demo, study.source]);
     await controls.last().press("Home");
     assert.ok(await controls.first().evaluate(el => document.activeElement === el));
+    assert.ok(await controls.first().evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+      return ring > 0 && rect.top >= ring && rect.bottom + ring <= innerHeight;
+    }), "The focused study and its outline stay onscreen after a long note expands");
   });
 
   test("Witness Mark publishes a single observation and its limit without a fabricated comparison", async t => {

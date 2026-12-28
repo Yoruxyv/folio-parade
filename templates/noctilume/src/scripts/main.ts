@@ -30,20 +30,28 @@ document.querySelectorAll("dialog").forEach((panel) => {
 
 // Mount only the chosen document. A sketch owns its controls and playback lifecycle.
 const choices = document.querySelectorAll<HTMLButtonElement>("nav button");
+function selectStudy(button: HTMLButtonElement) {
+  if (button.getAttribute("aria-pressed") === "true") return;
+  for (const choice of choices) {
+    const selected = choice === button;
+    choice.setAttribute("aria-pressed", String(selected));
+    const id = choice.getAttribute("aria-controls");
+    const study = id && document.getElementById(id);
+    if (!study) continue;
+    study.hidden = !selected;
+    const frame = study.querySelector("iframe");
+    if (!frame) continue;
+    if (selected && frame.dataset.src) frame.src = frame.dataset.src;
+    else frame.removeAttribute("src");
+  }
+}
+
 choices.forEach((button) =>
   button.addEventListener("click", () => {
-    if (button.getAttribute("aria-pressed") === "true") return;
-    for (const choice of choices) {
-      const selected = choice === button;
-      choice.setAttribute("aria-pressed", String(selected));
-      const id = choice.getAttribute("aria-controls");
-      const study = id && document.getElementById(id);
-      if (!study) continue;
-      study.hidden = !selected;
-      const frame = study.querySelector("iframe");
-      if (!frame) continue;
-      if (selected && frame.dataset.src) frame.src = frame.dataset.src;
-      else frame.removeAttribute("src");
+    selectStudy(button);
+    // A longer study can move the selector below the viewport after it received focus.
+    if (button.matches(":focus-visible")) {
+      button.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
     }
   }),
 );

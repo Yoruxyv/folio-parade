@@ -6,9 +6,14 @@ import Page from "../layouts/Page.astro";
 import { profile } from "../data/profile";
 import { frames as collection } from "../data/frames";
 import { asset } from "../asset";
+const available = collection.filter((frame) => {
+  if (asset(frame.image)) return true;
+  console.warn(`Northfall: skipped "${frame.image}". Check public/assets and src/data/frames.ts.`);
+  return false;
+});
 // Size the mount before first paint, including phone photos rotated by EXIF.
 const frames = await Promise.all(
-  collection.filter((frame) => asset(frame.image)).map(async (frame) => {
+  available.map(async (frame) => {
     const file = join("public/assets", frame.image);
     const size = await imageMetadata(readFileSync(file), file).catch(() => undefined);
     return { ...frame, size };

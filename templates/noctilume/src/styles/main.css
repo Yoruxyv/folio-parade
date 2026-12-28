@@ -300,6 +300,7 @@ nav {
 }
 nav button {
   padding: 0.7vw 1.8vw;
+  scroll-margin-block: 8px;
   gap: 1vw;
   min-height: 50px;
   font-size: clamp(17px, 1.62vw, 36px);

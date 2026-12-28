@@ -33,7 +33,9 @@ nav a:hover{text-decoration:underline}
 .sign{padding:clamp(1.2rem,2.05vw,2rem) 0 clamp(.9rem,1.25vw,1.45rem);text-align:center;width:min(78%,70rem)}
 .mark{font:400 min(11.5cqw,10.4rem)/.95 Sign,Impact,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:.15em}
 .mark span{display:block;transform:skew(-12deg) rotate(-3deg) scaleX(1.12);-webkit-text-stroke:.033em;letter-spacing:.027em;text-shadow:.018em .022em var(--chalk),.026em .032em var(--chalk),.04em .047em var(--ink),.05em .054em var(--ink)}
-.mark.short{white-space:nowrap;display:grid;grid-template-columns:1fr 1.6em 1fr;gap:.17em}
+.mark.short{display:grid;grid-template-columns:minmax(0,1fr) 1.6em minmax(0,1fr);gap:.17em}
+/* Match the bundled face's 0.4em digit width. Leave room for the skew if wider words wrap. */
+.mark.short span{font-size-adjust:ch-width .4;max-width:2.25em}
 .mark.short span:first-child{justify-self:end;transform-origin:100% 30%}
 .mark.short span:last-child{justify-self:start;transform-origin:0 30%}
 .emblem{display:block;width:1.6em;flex:none}

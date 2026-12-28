@@ -19,7 +19,7 @@ const { image, openImage } = Astro.props;
   <figcaption>
     <div aria-live="polite" aria-atomic="true">
       <span>{image.caption}</span>
-      <strong hidden={!image.shared}>Representative image. Selected finish may differ.</strong>
+      <strong hidden={!image.notice}>{image.notice}</strong>
     </div>
     <a class="inspect" href={image.src} target="_blank" rel="noopener">
       <svg
@@ -42,7 +42,7 @@ const { image, openImage } = Astro.props;
       data-expanded
       data-fit={openImage.fit}
       data-caption={openImage.caption}
-      data-shared={String(openImage.shared)}
+      data-notice={openImage.notice}
       data-alt={openImage.alt}
       data-file={openImage.src}
       data-small={openImage.thumbnail}
