@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { projects } from "../templates/bitfield/src/data/projects.ts";
 import { test, before, after } from "node:test";
@@ -560,6 +562,11 @@ for (const [slug, toggle] of [
       await frame()
     ).waitForFunction((sel) => document.querySelector(sel).textContent.trim() === "Play", toggle);
     await page.evaluate(() => document.fonts.ready);
+    // Font readiness can precede the initial ResizeObserver delivery. Measure
+    // the paused canvas after layout, not the browser's default 300 x 150 buffer.
+    await surface.evaluate(() => new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    ));
     await verifyPlayback(false);
     const still = await read();
     if (slug === "bitfield") await page.locator("#change").click();
@@ -1501,12 +1508,19 @@ registerTwenty(visit, checkPage);
 registerThirty(visit, checkPage);
 registerForty(visit, checkPage);
 
-test("the bundled train texture and paper pass the starter's own regression tests", () => {
+test("the bundled train texture and paper pass the starter's own regression tests", (t) => {
+  // Run the standalone suite against the actual release. A previous build
+  // in the starter's dist could be stale, and a clean checkout has none.
+  const cwd = mkdtempSync(join(tmpdir(), "train-release-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  cpSync("showcase/dist/demos/last-train-home", join(cwd, "dist"), { recursive: true });
+  cpSync("templates/last-train-home/src/art", join(cwd, "src/art"), { recursive: true });
+  const suite = resolve("templates/last-train-home/tests/surfaces.test.mjs");
   // A recursive invocation with NODE_TEST_CONTEXT set would silently skip the child suite.
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const report = execFileSync(process.execPath, ["--test", "--test-reporter=tap", "tests/surfaces.test.mjs"], {
-    cwd: "templates/last-train-home", env, encoding: "utf8",
+  const report = execFileSync(process.execPath, ["--test", "--test-reporter=tap", suite], {
+    cwd, env, encoding: "utf8",
   });
   assert.match(report, /^# pass 3$/m);
   assert.match(report, /^# skipped 0$/m);
