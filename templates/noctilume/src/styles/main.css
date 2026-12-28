@@ -583,29 +583,48 @@ nav button:focus-visible {
   }
 }
 
-.directory article,
 .about {
+  max-width: 65ch;
+  margin: 1rem 4vw;
+  line-height: 1.6;
   display: block;
   padding-block: 2rem;
   border-bottom: 1px solid #ffffff55;
 }
-.directory h2 {
-  margin: 0.4em 0;
-  width: auto;
-  font-size: clamp(42px, 7vw, 104px);
+/* Before the selector mounts, reserve the same footprint for its controls
+   and empty frame. With scripting off, the complete directory stays in reading order. */
+@media screen and (scripting: enabled) {
+  .rail[hidden],
+  .directory .surface[hidden] {
+    display: block !important;
+    visibility: hidden;
+    animation: none;
+  }
+  @media (min-width: 841px) {
+    .rail[hidden] {
+      display: flex !important;
+    }
+  }
 }
-.directory .notes,
-.about {
-  max-width: 65ch;
-}
-.about {
-  margin: 1rem 4vw;
-  line-height: 1.6;
-}
-.directory .actions {
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
+@media not (scripting: enabled) {
+  .directory article {
+    display: block;
+    padding-block: 2rem;
+    border-bottom: 1px solid #ffffff55;
+  }
+  .directory h2 {
+    margin: 0.4em 0;
+    width: auto;
+    font-size: clamp(42px, 7vw, 104px);
+  }
+  .directory .notes {
+    max-width: 65ch;
+  }
+  .directory .actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
 }
 
 /* A hosted study is a programme note. Its title runs across the entire page. */

@@ -112,6 +112,7 @@
       let phase = 0,
         paused = motion.matches,
         visible = false,
+        pendingFold = false,
         frame = 0,
         last = 0;
       const { sin, cos, PI } = Math;
@@ -235,6 +236,11 @@
           }
         }
       }
+      // Every lens uses the same 108-segment circle, including the closing point.
+      const rim = index === 2 ? Array.from({ length: 109 }, (_, j) => {
+        const angle = (tau * j) / 108;
+        return { x: cos(angle), y: sin(angle) };
+      }) : [];
       function glass(u, t) {
         for (let l = -1; l <= 1; l += 2) {
           const h = l * (0.46 + 0.45 * sin(t * 0.53));
@@ -248,10 +254,12 @@
             const dx = A * cos(h) - B * sin(h) + l * 0.64 * u,
               dy = A * sin(h) + B * cos(h) + 0.13 * cos(t) * l;
             const bright = (0.13 + 0.34 * cos(f * 13 + t) ** 4) * Math.min(1.4, S / 240);
+            const c = cos(f * 0.86),
+              s = sin(f * 0.86);
             let X, Y;
-            for (let j = 0; j <= 108; j++) {
-              const x = r * 0.78 * cos((tau * j) / 108),
-                y = r * 1.21 * sin((tau * j) / 108);
+            for (let j = 0; j < rim.length; j++) {
+              const x = r * 0.78 * rim[j].x,
+                y = r * 1.21 * rim[j].y;
               const nx = W * 0.5 + (a * x - b * y + dx) * S,
                 ny = H * 0.5 + (b * x + a * y + dy) * S;
               if (j)
@@ -260,9 +268,7 @@
                   Y,
                   nx,
                   ny,
-                  0.5 +
-                    0.57 * (x * cos(f * 0.86) - y * sin(f * 0.86) + A) +
-                    0.4 * (x * sin(f * 0.86) + y * cos(f * 0.86) + B),
+                  0.5 + 0.57 * (x * c - y * s + A) + 0.4 * (x * s + y * c + B),
                   bright,
                 );
               X = nx;
@@ -289,7 +295,8 @@
           for (let y = 0; y < H; y++)
             for (let x = 0; x < W; x++) {
               const i = (y * W + x) * 4,
-                f = Math.max(0, 1 - ((x - W / 2) ** 2 + (y - H / 2) ** 2) / (S * S)) ** 3;
+                falloff = Math.max(0, 1 - ((x - W / 2) ** 2 + (y - H / 2) ** 2) / (S * S)),
+                f = falloff * falloff * falloff;
               stock[i] = 9 + tint[0] * f;
               stock[i + 1] = 9 + tint[1] * f;
               stock[i + 2] = 12 + tint[2] * f;
@@ -299,6 +306,7 @@
         pixels.set(stock);
         study(slider.value / 100, phase);
         ctx.putImageData(film, 0, 0);
+        pendingFold = false;
 
         dial.textContent = String(Math.floor((phase * 180) / PI) % 360).padStart(3, "0") + "°";
       }
@@ -309,7 +317,7 @@
           phase += Math.min(70, now - last) * 0.00062;
           last = now;
           render();
-        }
+        } else if (pendingFold) render();
         schedule();
       }
       function schedule() {
@@ -321,6 +329,7 @@
         if (paused) {
           cancelAnimationFrame(frame);
           frame = 0;
+          if (pendingFold) render();
         } else schedule();
       }
       play.onclick = () => setPaused(!paused);
@@ -339,7 +348,10 @@
       }).observe(canvas);
       slider.oninput = () => {
         document.querySelector("output").textContent = slider.value;
-        render();
+        // A playing sketch can draw the latest fold and the next phase in one pass.
+        // With playback stopped, the control still updates the picture immediately.
+        if (paused) render();
+        else pendingFold = true;
       };
 
       canvas.addEventListener("pointerdown", (e) => canvas.setPointerCapture(e.pointerId));
