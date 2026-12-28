@@ -18,6 +18,9 @@ const records = directory.flatMap(s => [s.question, ...s.routes]);
     <title>{p.name} · {p.trade} in {p.town}</title>
     <meta name="description" content={`Check our service area for ${p.trade.toLowerCase()} in ${p.town}. Call ${p.phone} during ${p.hours}.`}/>
     <link rel="icon" href={import.meta.env.BASE_URL + "icon.svg"} type="image/svg+xml"/>
+    <script is:inline>
+      document.documentElement.classList.add("with-checker");
+    </script>
   </head>
   <body id="top">
     <a class="skip" href="#check">Skip to coverage</a>

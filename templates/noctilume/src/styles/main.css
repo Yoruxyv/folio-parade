@@ -593,20 +593,20 @@ nav button:focus-visible {
 }
 /* Before the selector mounts, reserve the same footprint for its controls
    and empty frame. With scripting off, the complete directory stays in reading order. */
-@media screen and (scripting: enabled) {
-  .rail[hidden],
-  .directory .surface[hidden] {
+@media screen {
+  .with-sketches .rail[hidden],
+  .with-sketches .directory .surface[hidden] {
     display: block !important;
     visibility: hidden;
     animation: none;
   }
   @media (min-width: 841px) {
-    .rail[hidden] {
+    .with-sketches .rail[hidden] {
       display: flex !important;
     }
   }
 }
-@media not (scripting: enabled) {
+:where(html:not(.with-sketches)) {
   .directory article {
     display: block;
     padding-block: 2rem;

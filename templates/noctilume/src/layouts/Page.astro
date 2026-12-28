@@ -16,6 +16,9 @@ const { title = profile.name + " | " + profile.role, description = profile.bio }
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="data:," />
+    <script is:inline>
+      document.documentElement.classList.add("with-sketches");
+    </script>
   </head>
   <body id="top">
     <a class="skip" href="#main">
