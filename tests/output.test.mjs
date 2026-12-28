@@ -1,0 +1,128 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
+import { unzipSync } from "fflate";
+import { checkGallery, elements } from "./gallery.mjs";
+import { alternatives } from "../showcase/src/discovery.ts";
+import { singleFile } from "../showcase/src/guide.ts";
+import { catalog, editable, slugs } from "./catalog.mjs";
+
+for (const { slug, file } of catalog) {
+  test(slug + " ships a standalone source archive", () => {
+    // The extracted object alone would hide a repeated ZIP entry.
+    const names = [];
+    const files = unzipSync(readFileSync("showcase/dist/downloads/" + slug + ".zip"), {
+      filter({ name }) {
+        names.push(name);
+        return true;
+      },
+    });
+    assert.equal(new Set(names.map(name => name.toLowerCase())).size, names.length,
+      slug + " contains duplicate or case-colliding paths");
+    const tracked = execFileSync("git", ["ls-files", "-z"], {
+      cwd: "templates/" + slug,
+      encoding: "utf8",
+    })
+      .split("\0")
+      .filter(Boolean);
+    assert.deepEqual(names.sort(), tracked.map((name) => slug + "/" + name).sort());
+    const data = singleFile[slug]
+      ? [editable(slug, file), singleFile[slug].credits]
+      : ["src/data/profile.ts", editable(slug, file)];
+    for (const filename of [...data, "LICENSE", "README.md", "package-lock.json", "template.json"]) {
+      assert.ok(files[slug + "/" + filename]?.length, slug + " is missing " + filename);
+    }
+    for (const name of tracked) {
+      assert.deepEqual(
+        Buffer.from(files[slug + "/" + name]),
+        readFileSync("templates/" + slug + "/" + name),
+        name,
+      );
+    }
+    assert.ok(
+      Object.keys(files).every(
+        (path) =>
+          path.startsWith(slug + "/") && !/(^|\/)(\.env|node_modules|dist|\.git\/|\.astro\/)/.test(path),
+      ),
+    );
+  });
+}
+
+test("every starter is reachable from another guide", () => {
+  const destinations = new Set(catalog.flatMap(item => alternatives(item.slug, item.related)));
+  assert.deepEqual(slugs.filter(slug => !destinations.has(slug)), []);
+});
+
+test("the bundled train texture and paper pass the starter's own regression tests", (t) => {
+  // Run the standalone suite against the actual release. A previous build
+  // in the starter's dist could be stale, and a clean checkout has none.
+  const cwd = mkdtempSync(join(tmpdir(), "train-release-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  cpSync("showcase/dist/demos/last-train-home", join(cwd, "dist"), { recursive: true });
+  cpSync("templates/last-train-home/src/art", join(cwd, "src/art"), { recursive: true });
+  const suite = resolve("templates/last-train-home/tests/surfaces.test.mjs");
+  // A recursive invocation with NODE_TEST_CONTEXT set would silently skip the child suite.
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const report = execFileSync(process.execPath, ["--test", "--test-reporter=tap", suite], {
+    cwd, env, encoding: "utf8",
+  });
+  assert.match(report, /^# pass 3$/m);
+  assert.match(report, /^# skipped 0$/m);
+});
+
+const root = "showcase/dist/";
+const read = path => readFileSync(root + path, "utf8");
+const site = process.env.SITE_URL ? new URL("/", process.env.SITE_URL).href : "";
+
+test("the sitemap excludes preview tools and hosted demonstration copies", () => {
+  checkGallery(root, site, process.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, ""));
+});
+
+test("hosted demonstration copies stay out of the index", () => {
+  for (const path of readdirSync(root + "demos", { recursive: true })) {
+    if (!path.endsWith(".html")) continue;
+    const tags = [...elements(read("demos/" + path))];
+    assert.ok(tags.some(t => t.name === "robots" && t.content === "noindex"), path);
+  }
+});
+
+test("the release contains exactly one guide, preview, demo and ZIP per starter", () => {
+  for (const folder of ["portfolios", "templates", "demos", "downloads"]) {
+    const names = slugs.map(slug => folder === "downloads" ? slug + ".zip" : slug);
+    assert.deepEqual(readdirSync(root + folder).sort(), names.sort(), folder);
+    if (folder === "demos") {
+      for (const slug of slugs) assert.match(read("demos/" + slug + "/index.html"), /<\/html>/i, slug);
+    }
+  }
+});
+
+test("generated HTML resolves local links, images and scripts in the combined site", () => {
+  const paths = new Set(readdirSync(root, { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile())
+    .map(entry => relative(root, join(entry.parentPath, entry.name)).replaceAll("\\", "/")));
+  const origin = "https://collection.invalid";
+  const missing = [];
+  for (const path of paths) {
+    if (!path.endsWith(".html")) continue;
+    const base = new URL(path, origin);
+    for (const tag of elements(read(path))) {
+      const urls = [tag.href, tag.src, tag.poster, tag["data-src"]];
+      // Gallery srcsets contain file URLs with optional width or density descriptors.
+      if (tag.srcset && !tag.srcset.startsWith("data:"))
+        urls.push(...tag.srcset.split(",").map(item => item.trim().split(/\s+/)[0]));
+      for (const value of urls) {
+        if (!value || value.startsWith("#")) continue;
+        const url = new URL(value, base);
+        if (url.origin !== origin && url.origin + "/" !== site) continue;
+        const file = decodeURIComponent(url.pathname.slice(1));
+        if (!paths.has(!file || file.endsWith("/") ? file + "index.html" : file))
+          missing.push(path + " → " + value);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
+});

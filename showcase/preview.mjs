@@ -6,7 +6,7 @@ export async function serve() {
   const server = await preview({
     root: fileURLToPath(new URL(".", import.meta.url)),
     logLevel: "silent",
-    server: { host: "127.0.0.1", port: 4321 },
+    server: { host: "127.0.0.1", port: 0 },
   });
   return { origin: "http://127.0.0.1:" + server.port, close: () => server.stop() };
 }

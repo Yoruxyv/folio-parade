@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { catalog, editable, slugs } from "./catalog.mjs";
 import { projects } from "../templates/bitfield/src/data/projects.ts";
 import { test, before, after } from "node:test";
 import { chromium } from "playwright";
@@ -18,15 +16,6 @@ import { alternatives, styles } from "../showcase/src/discovery.ts";
 import { singleFile } from "../showcase/src/guide.ts";
 import { registerForty, routedTarget, validRoute } from "./forty.mjs";
 import { serve } from "../showcase/preview.mjs";
-
-const catalog = readdirSync("templates", { withFileTypes: true })
-  .filter((dir) => dir.isDirectory() && !dir.name.startsWith("."))
-  .map(({ name: slug }) => ({
-    ...JSON.parse(readFileSync("templates/" + slug + "/template.json", "utf8")), slug,
-  }))
-  .sort((a, b) => a.number - b.number);
-const slugs = catalog.map((item) => item.slug);
-const editable = (slug, file) => (singleFile[slug]?.directory ?? "src/data") + "/" + file;
 
 // Some examples lead to a resource or task instead of an email address.
 const destination = (slug) => ({
@@ -368,36 +357,7 @@ test("preview resizes the live site and switches templates", async (t) => {
   await page.frameLocator("iframe").locator("#print").waitFor();
 });
 
-for (const { slug, file } of catalog) {
-  test(slug + " ships a standalone source archive", () => {
-    const files = unzipSync(readFileSync("showcase/dist/downloads/" + slug + ".zip"));
-    const tracked = execFileSync("git", ["ls-files", "-z"], {
-      cwd: "templates/" + slug,
-      encoding: "utf8",
-    })
-      .split("\0")
-      .filter(Boolean);
-    assert.deepEqual(Object.keys(files).sort(), tracked.map((name) => slug + "/" + name).sort());
-    const data = singleFile[slug]
-      ? [editable(slug, file), singleFile[slug].credits]
-      : ["src/data/profile.ts", editable(slug, file)];
-    for (const filename of [...data, "LICENSE", "README.md", "package-lock.json", "template.json"]) {
-      assert.ok(files[slug + "/" + filename]?.length, slug + " is missing " + filename);
-    }
-    for (const name of tracked) {
-      assert.deepEqual(
-        Buffer.from(files[slug + "/" + name]),
-        readFileSync("templates/" + slug + "/" + name),
-        name,
-      );
-    }
-    assert.ok(
-      Object.keys(files).every(
-        (path) =>
-          path.startsWith(slug + "/") && !/(^|\/)(\.env|node_modules|dist|\.git\/|\.astro\/)/.test(path),
-      ),
-    );
-  });
+for (const { slug } of catalog) {
   // One download per browser context, independent of Chromium's multiple-download policy.
   test(slug + " downloads the selected starter from the gallery", async (t) => {
     const start = slug === slugs[0] ? slugs[1] : slugs[0];
@@ -659,7 +619,11 @@ test("following anchors never scrolls or widens the scaled preview host", async 
         await links.first().waitFor();
       }
       // If a duplicate disappeared, verify its destination using the remaining link.
-      await check(child, links.nth(Math.min(index, (await links.count()) - 1)), false);
+      try {
+        await check(child, links.nth(Math.min(index, (await links.count()) - 1)), false);
+      } catch (cause) {
+        throw new Error("Preview link failed on " + slug + " " + hash, { cause });
+      }
     }
     if (slug === "bitfield") {
       await page.locator('[data-width="390"]').click();
@@ -1435,11 +1399,6 @@ test("keyboard inspection keeps the focused project in view during smooth naviga
   }
 });
 
-test("every starter is reachable from another guide", () => {
-  const destinations = new Set(catalog.flatMap(item => alternatives(item.slug, item.related)));
-  assert.deepEqual(slugs.filter(slug => !destinations.has(slug)), []);
-});
-
 test("all template guides and their download paths work without JavaScript", async (t) => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 780 } });
   t.after(() => page.close());
@@ -1477,30 +1436,6 @@ test("all template guides and their download paths work without JavaScript", asy
   assert.equal(descriptions.size, slugs.length);
 });
 
-test("the sitemap excludes preview tools and hosted demonstration copies", () => {
-  const read = name => readFileSync("showcase/dist/" + name, "utf8");
-  const paths = ["", ...slugs.map(slug => "portfolios/" + slug + "/")];
-  const sitemap = read("sitemap.xml");
-  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-  const site = read("index.html").match(/rel="canonical" href="([^"]+)"/)?.[1];
-  assert.deepEqual(urls.sort(), site ? paths.map(path => site + path).sort() : []);
-  for (const path of paths) {
-    const html = read(path + "index.html");
-    if (site) {
-      assert.ok(html.includes('rel="canonical" href="' + site + path + '"'));
-      assert.ok(html.includes('property="og:url" content="' + site + path + '"'));
-      assert.ok(html.includes('type="application/ld+json"'));
-      assert.ok(!html.includes('name="robots" content="noindex"'));
-    } else assert.ok(html.includes('name="robots" content="noindex"'));
-  }
-  for (const folder of ["templates", "demos"]) {
-    for (const path of readdirSync("showcase/dist/" + folder, { recursive: true })) {
-      if (path.endsWith(".html"))
-        assert.ok(read(folder + "/" + path).includes('name="robots" content="noindex"'), path);
-    }
-  }
-});
-
 registerFlagships(visit, checkPage, () => browser.newPage({ baseURL: server.origin }));
 
 registerDailies(visit, checkPage);
@@ -1508,23 +1443,6 @@ registerTwenty(visit, checkPage);
 registerThirty(visit, checkPage);
 registerForty(visit, checkPage);
 
-test("the bundled train texture and paper pass the starter's own regression tests", (t) => {
-  // Run the standalone suite against the actual release. A previous build
-  // in the starter's dist could be stale, and a clean checkout has none.
-  const cwd = mkdtempSync(join(tmpdir(), "train-release-"));
-  t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  cpSync("showcase/dist/demos/last-train-home", join(cwd, "dist"), { recursive: true });
-  cpSync("templates/last-train-home/src/art", join(cwd, "src/art"), { recursive: true });
-  const suite = resolve("templates/last-train-home/tests/surfaces.test.mjs");
-  // A recursive invocation with NODE_TEST_CONTEXT set would silently skip the child suite.
-  const env = { ...process.env };
-  delete env.NODE_TEST_CONTEXT;
-  const report = execFileSync(process.execPath, ["--test", "--test-reporter=tap", suite], {
-    cwd, env, encoding: "utf8",
-  });
-  assert.match(report, /^# pass 3$/m);
-  assert.match(report, /^# skipped 0$/m);
-});
 registerAccuracy(visit, checkPage);
 registerCreative(visit, checkPage);
 registerEditorial(visit, checkPage);

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { appendFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -89,7 +89,9 @@ export function registerCreativeOwners(build, visit) {
       const rect = el.getBoundingClientRect();
       const style = getComputedStyle(el);
       const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
-      return ring > 0 && rect.top >= ring && rect.bottom + ring <= innerHeight;
+      return el.matches(":focus-visible") && style.outlineStyle !== "none" &&
+        parseFloat(style.outlineWidth) > 0 && style.outlineColor !== "rgba(0, 0, 0, 0)" &&
+        rect.top >= ring && rect.bottom + ring <= innerHeight;
     }), "The focused study and its outline stay onscreen after a long note expands");
   });
 
@@ -124,9 +126,12 @@ export function registerCreativeOwners(build, visit) {
     }] }],
   };
   test("Screen Test identifies public text, withheld screens and responsibility at phone width", async t => {
-    const p = await visit(t, await build(t, "screen-test", false, dir => {
+    const dist = await build(t, "screen-test", false, dir => {
       writeFileSync(join(dir, "src/data/apps.ts"), "export const apps = " + JSON.stringify([app]));
-    }));
+    });
+    const images = readdirSync(dist, { recursive: true }).filter(file => /\.(webp|png|jpe?g|avif)$/i.test(file));
+    assert.deepEqual(images, [], "A text-only portfolio must omit sample screenshots and scenes");
+    const p = await visit(t, dist);
     await p.setViewportSize({ width: 390, height: 844 });
     assert.equal(await p.locator("main img, #viewer, [data-zoom], .stage").count(), 0);
     assert.match(await p.locator(".intro").innerText(), /Public text\. Screenshots and artwork withheld/);
@@ -136,6 +141,29 @@ export function registerCreativeOwners(build, visit) {
     const box = await credit.boundingBox();
     assert.ok(box.y + box.height < 844);
     assert.equal(await p.locator(".written .result").innerText(), app.features[0].steps[0].result);
+  });
+
+  test("Screen Test preserves public screenshots alongside a confidential project", async t => {
+    const dist = await build(t, "screen-test", false, dir => {
+      appendFileSync(join(dir, "src/data/apps.ts"), "\napps.push(" + JSON.stringify(app) + ");");
+    });
+    const p = await visit(t, dist);
+    const image = p.locator("article:visible [data-zoom] img").first();
+    await image.evaluate(img => img.decode());
+    assert.ok(await image.isVisible());
+    await p.goto(new URL("#supply-stock-save", p.url()).href);
+    const text = p.locator("#supply-stock-save");
+    await text.waitFor({ state: "visible" });
+    assert.equal(await text.locator("img, [data-zoom], .stage").count(), 0);
+    assert.equal(await text.locator(".result").innerText(), app.features[0].steps[0].result);
+  });
+
+  test("Screen Test rejects a supplied scene on a text-only confidential project", async t => {
+    await assert.rejects(build(t, "screen-test", false, dir => {
+      writeFileSync(join(dir, "src/data/apps.ts"),
+        'import scene from "../screens/window-scene.webp";\nexport const apps = ' + JSON.stringify([app]) +
+        ';\napps[0].features[0].steps[0].scene = scene;');
+    }), /Confidential projects must be text only/);
   });
 
   test("Screen Test rejects a supplied screenshot on a text-only confidential project", async t => {

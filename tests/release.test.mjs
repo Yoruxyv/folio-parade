@@ -80,3 +80,24 @@ test("source checks distinguish ignored project files from installed package sou
   assert.match(result.stderr, /templates\/demo\/public\/images\/\.env\.local/);
   assert.doesNotMatch(result.stderr, /example\/src\/index\.ts/);
 });
+
+test("parallel project checks settle both children and stop after a failed pair", t => {
+  const root = fixture(t);
+  for (const dir of ["showcase", "templates/a", "templates/b"]) mkdirSync(join(root, dir), { recursive: true });
+  const npm = join(root, "stub.cjs");
+  writeFileSync(npm, `
+    const { writeFileSync } = require("node:fs");
+    const { basename } = require("node:path");
+    if (process.argv.slice(2).join(" ") !== "run check") process.exit(42);
+    if (basename(process.cwd()) === "a") process.exit(7);
+    setTimeout(() => writeFileSync("finished", ""), 100);
+  `);
+  const script = fileURLToPath(new URL("../scripts/collection.mjs", import.meta.url));
+  const result = spawnSync(process.execPath, [script, "check", "--parallel"], {
+    cwd: root, env: { ...process.env, npm_execpath: npm }, encoding: "utf8",
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /templates\/a: npm run check failed \(7\)/);
+  assert.ok(existsSync(join(root, "showcase", "finished")));
+  assert.ok(!existsSync(join(root, "templates", "b", "finished")));
+});

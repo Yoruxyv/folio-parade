@@ -145,13 +145,28 @@ async function build(root, check) {
   checkSource(production);
 }
 
+// Only independent working directories overlap. Settle the entire pair on
+// failure before returning control to a caller that might start another run.
+async function runProjects(args) {
+  const projects = ["showcase", ...folders.map(name => "templates/" + name)];
+  const size = process.argv.includes("--parallel") ? 2 : 1;
+  for (let i = 0; i < projects.length; i += size) {
+    const pair = projects.slice(i, i + size);
+    const results = await Promise.allSettled(pair.map(async folder => {
+      const start = performance.now();
+      await npm(folder, args);
+      console.log(`${folder} ${process.argv[2]} in ${Math.round(performance.now() - start)} ms`);
+    }));
+    const errors = results.filter(r => r.status === "rejected").map(r => r.reason);
+    if (errors.length) throw new AggregateError(errors, "Project command failed in " + pair.join(", "));
+  }
+}
+
 const command = process.argv[2];
 if (command === "install") {
-  for (const folder of ["showcase", ...folders.map((name) => "templates/" + name)]) {
-    await npm(folder, ["ci", "--prefer-offline", "--no-audit", "--no-fund"]);
-  }
+  await runProjects(["ci", "--prefer-offline", "--no-audit", "--no-fund"]);
 } else if (command === "check") {
-  for (const slug of folders) await npm("templates/" + slug, ["run", "check"]);
+  await runProjects(["run", "check"]);
 } else if (command === "build" || command === "production") {
   await assemble(resolve("showcase"), build);
 } else throw Error("Run npm run setup, npm run check or npm run build from the root.");
