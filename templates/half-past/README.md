@@ -12,6 +12,12 @@ npm run dev
 
 Open the local address printed by Astro. Set the name, public email, short description and HTML language tag in `src/data/profile.ts`. Leave `demo` on until all sample information has been replaced. Replace unused media in `public/assets/` and remove unneeded files before shipping. The examples use Latin subsets. Supply fonts with suitable coverage and licences for your languages.
 
+## Menu language
+
+Set `lang` to `"id"` or `"id-ID"` in `src/data/profile.ts` for Indonesian. Edit `src/data/labels.ts` for the navigation, accessible labels, directions, print button and printed footer. For another language, set its HTML language tag and translate the English defaults there. The `branch` function places the location name inside your phrase.
+
+Translate the actual dishes, service names, greetings, hours, address and order link in `src/data/menus.ts`. Set each branch’s `locale` and `currency` separately. For Solo, `locale: "id-ID"` with `currency: "IDR"` displays `price: 17000` as Rp 17.000. Switch services, open a second branch and check the date, prices and opening hours in print preview.
+
 ## Edit the menu
 
 In `src/data/menus.ts` keep the interfaces and replace the sample records from `const morning` onward. A minimal café can use one all-day service.

@@ -3,7 +3,7 @@ import { profile } from "../data/profile";
 import "../styles/base.css";
 import "../styles/main.css";
 import { sets, type SetInfo } from "../data/sets";
-import { page, root, asset, contact } from "../site";
+import { page, root, asset, contact, headcount } from "../site";
 import Clip from "./Clip.astro";
 interface Props {
   item: SetInfo;
@@ -86,10 +86,7 @@ const credit = (asset(item.performance?.file) || item.performance?.href)
           <p>{item.occasion}</p>
           <div class="runtime">
             <strong>{item.duration}</strong>
-            <span>
-              {String(item.lineup.length).padStart(2, "0")}{" "}
-              {item.lineup.length === 1 ? "player" : "players"}
-            </span>
+            <span>{headcount(item)}</span>
           </div>
           <ul>
             {item.lineup.map((x) => (

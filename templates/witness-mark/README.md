@@ -13,6 +13,24 @@ Install Node.js 24 LTS. In this directory run `npm ci` then `npm run dev`. Open 
 
 ## Witness Mark workflow
 
+Start with one run if all you have is an observation. For example, place this object in the `trials` array in `src/data/trials.ts`. Replace the example with what you actually saw.
+
+```ts
+{
+  slug: "label", title: "Label lift", part: "Paper seal", role: "Sample preparation",
+  question: "Does the label lift when chilled?",
+  method: "Chill a sealed jar overnight and inspect the edges.",
+  runs: [{
+    slug: "first", label: "Dry label", condition: "Cold glass",
+    observation: "The paper curled at the seam.",
+  }],
+  uncertainty: "One jar. I did not control humidity.",
+  next: "Repeat with a dry control jar.",
+}
+```
+
+Without a photo the single observation sits beside its uncertainty. Leave out readings, units and domain if you took no measurements. For two runs, keep each observation with its conditions and use `method` to explain what you did. The selected photo or method accompanies both runs.
+
 Write one or two runs per trial. Keep strings for decimal readings to retain displayed precision. A matched pair needs the exact same condition ID, condition text, instrument, metric, method and unit. Choose an explicit two-number domain covering both readings. Difference is second minus first at the coarser decimal precision. This display is for ordinary decimal bench readings, not scientific computation. Never infer significance or pass/fail from the marker. Omit photos freely. Use one trial per pair, link additional projects through the bench index and remove lab or client identifiers.
 
 ## Extend it

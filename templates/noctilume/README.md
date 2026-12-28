@@ -23,7 +23,21 @@ npm run dev
 
 You can do all three steps without touching an Astro component. Colors and typography are in `src/styles/main.css`. Keep fonts with their OFL notices. Replace sample work and any demo artwork with your own before using the portfolio professionally.
 
-For example, save your own sketch as `public/assets/loom.html`, change the first record to `file: "loom.html"` and remove the other two records. Replace the title, notes and controls text. You can then delete `public/assets/light-study.html`. Confirm that **Open sketch** and the embedded view show the same sketch. Only include HTML you trust. Opening the full page runs it outside the embedded viewer's sandbox.
+### A study hosted elsewhere
+
+Keep one record in `studies.ts` with `file: ""` and a direct HTTPS `demo`. Write the gesture in `instruction`. Describe what changes in `brief` and why the study exists in `note`. The title and note share the full page with **Launch demo**. A link needs no embed or cover. Test the link on a phone before publishing. A missing HTML file uses this same layout and retains any valid demo and source links.
+
+To add an optional still to a hosted study, save a JPG, PNG, WebP or AVIF under `public/assets` and add this field to that record.
+
+```ts
+still: { image: "loom.webp", alt: "Threads tighten into a dark seam where the pointer slowed." },
+```
+
+A missing file or blank alt text omits the still. Check that the file opens, matches the current study and can be shared publicly. Remove obsolete files from the folder.
+
+### A self-contained sketch
+
+Save your own sketch as `public/assets/loom.html`, change the first record to `file: "loom.html"` and remove the other two records. Replace the title, notes and controls text. You can then delete `public/assets/light-study.html`. Confirm that **Open sketch** and the embedded view show the same sketch. Only include HTML you trust. Opening the full page runs it outside the embedded viewer's sandbox.
 
 Use a self-contained `.html` or `.htm` file. Include its styles and scripts inline for portability, use responsive sizing and make controls keyboard accessible. The embedded page runs with `sandbox="allow-scripts"`. Avoid relying on parent-page access, same-origin storage or a server. Supply an external HTTPS `demo` instead if your work needs those features. Check the destination in a separate browser before sharing. A missing file removes the embed and its link.
 

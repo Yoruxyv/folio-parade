@@ -47,6 +47,8 @@ Edit [src/profile.ts](src/profile.ts). The Noor Tan content is fictional. Replac
 
 ## Reading and maintenance
 
+A comparison names both projects above the water. For example, “How Parse replaced Split” opens the history of Split. The label comes from the titles and the explicit `replacement.id`. A retired entry without a replacement stays independent, including when listed next to current work. Put it first to feature its closing note. The index and its navigation link say “Projects & archive” when they include retired work and “Projects” otherwise.
+
 The project title and every index row are normal links. The optional comparison changes the home URL to `#earlier` over HTTP. Browser Back and Forward restore the selected reading immediately. Without JavaScript the historical explanation sits below the landscape and both permanent routes remain usable. Reduced motion skips all transitions. Print includes the relationship even if it is collapsed.
 
 See [ASSETS.md](ASSETS.md) for the drawing sources and font notices. All project choices are independent of the drawing. The moving waterline uses two equal translations. A screenshot of the low view should place the red staff against the exposed support. The check for a bad edit is a visible gap between the staff and its reflection.

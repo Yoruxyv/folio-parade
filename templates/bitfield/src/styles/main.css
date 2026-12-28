@@ -368,6 +368,24 @@ button:hover,
   gap: 12px;
   flex-wrap: wrap;
 }
+.result {
+  flex-basis: 100%;
+  max-width: min(94%, 48ch);
+  color: #d3dad1;
+  font: 400 clamp(16px, 1.17vw, 20px)/1.42 var(--sans);
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.result strong {
+  color: var(--acid);
+  margin-right: 0.25em;
+}
+.result p + p {
+  margin-top: 0.45em;
+}
+.open .result {
+  display: none;
+}
 #next {
   min-height: 48px;
   border-color: var(--line);

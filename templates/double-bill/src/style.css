@@ -51,7 +51,7 @@ summary{list-style:none}
 summary::-webkit-details-marker{display:none}
 .icon{flex:none;vertical-align:middle}
 .mast,.identity,.logo,nav,nav a,.turn,.prompt,.caption,.caption span,.info,.go,.pick,summary,.archive-head{display:flex;align-items:center}
-.mast{justify-content:space-between;gap:1rem;padding:13px var(--space);min-height:76px}
+.mast{flex-wrap:wrap;justify-content:space-between;gap:1rem;padding:13px var(--space);min-height:76px}
 .identity{gap:1.25rem}
 .identity,.logo,.by,.go span,.pick bdi{min-width:0}
 .logo{font:400 clamp(1.35rem,2vw,2.1rem)/1 Archivo,Arial,sans-serif;letter-spacing:-.085em;gap:.65rem}
@@ -65,8 +65,8 @@ nav .icon{width:1.22em;margin-right:.5em}
 .share{border:1.5px solid currentColor;border-radius:100px;padding:0 1.15em;justify-content:center}
 .share:hover,.turn:hover,.turn:active,.entry:hover{background-color:var(--ink);color:var(--paper)}
 /* The ink-safe fields are always painted. All print texture is optional. */
-.poster{isolation:isolate;display:grid;position:relative;overflow:hidden;min-height:max(420px,40.8vw);background-color:var(--b)}
-.print,.cut,.spread{grid-area:1/1}
+.poster{isolation:isolate;display:grid;grid-template-rows:1fr auto;position:relative;overflow:hidden;min-height:max(420px,40.8vw);background-color:var(--b)}
+.spread{grid-area:1/1}
 .print,.cut,.poster::after{position:absolute;inset:0;pointer-events:none}
 .cut{background-color:var(--a);clip-path:polygon(0 0,49% 0,40% 100%,0 100%);transition:clip-path var(--move) var(--ease)}
 [data-reverse=true] .cut{clip-path:polygon(0 0,60% 0,51% 100%,0 100%)}
@@ -116,7 +116,9 @@ nav .icon{width:1.22em;margin-right:.5em}
 .info i{font-weight:400;font-style:normal}
 [data-reverse=false] :is(.left .suggest,.right .known,.side-1),
 [data-reverse=true] :is(.left .known,.right .suggest,.side-0){display:none}
-.turn{position:absolute;bottom:3.9%;left:50%;transform:translateX(-50%);gap:.65rem;background-color:var(--paper);padding:.82em 1.45em;border-radius:4rem;font-size:clamp(1rem,1.2vw,1.65rem);line-height:1.25;font-weight:800;letter-spacing:-.025em;border:2px solid var(--ink);box-shadow:0 3px var(--ink);min-height:48px;z-index:2}
+.turn{position:relative;justify-self:center;align-self:end;margin-bottom:max(1rem,1.6vw);gap:.65rem;background-color:var(--paper);padding:.82em 1.45em;border-radius:4rem;font-size:clamp(1rem,1.2vw,1.65rem);line-height:1.25;font-weight:800;letter-spacing:-.025em;border:2px solid var(--ink);box-shadow:0 3px var(--ink);min-height:48px;z-index:2}
+.turn{max-width:90%;width:max-content;text-align:center}
+.turn span{min-width:0;text-wrap:balance}
 .turn .icon{transition:transform var(--move) var(--ease);width:1.35em;height:1.35em}
 .turn:hover,.turn:active{border-color:var(--paper)}
 .turn:focus-visible{box-shadow:0 0 0 6px #fff}
@@ -179,9 +181,10 @@ button.close:hover{background-color:#ffcc62}
  .spread{padding-bottom:max(110px,12vw)}
  .connection{grid-template-columns:minmax(0,1fr) 32%;column-gap:4vw}
  .info{row-gap:.2em}
- .turn{bottom:4%}
  .archive-head h2{flex:1}
 }
+/* Let the action grow in its own row when a title wraps or text is enlarged. */
+.spread:has(+ .turn){padding-bottom:max(2.5rem,5.1vw)}
 @media screen and (max-width:760px) {
  :root{--space:5.25vw}
  .mast{padding-block:10px;min-height:66px;gap:.65rem}
@@ -228,9 +231,12 @@ button.close:hover{background-color:#ffcc62}
  .prompt{font-size:.87rem;letter-spacing:.085em}
  .info{font-size:.94rem;gap:.4em}
  .side .name.native{font-size:clamp(1.5rem,var(--compact),2.65rem)}
- .turn{grid-area:3/1/4/2;bottom:auto;position:relative;align-self:center;left:var(--space);transform:none;display:grid;text-align:center;width:27vw;max-width:158px;justify-items:center;gap:.32em;font-size:.91rem;line-height:1.14;border-radius:1.2rem;padding:.75rem .35rem}
- .turn .long{display:none}
+ .turn{grid-area:3/1/4/2;justify-self:start;align-self:center;margin-bottom:0;left:var(--space);display:grid;text-align:center;width:27vw;max-width:158px;justify-items:center;gap:.32em;font-size:.91rem;line-height:1.14;border-radius:1.2rem;padding:.75rem .35rem}
  .turn .icon{width:1.5rem;height:1.5rem}
+ [data-long-turn]{grid-template-rows:auto min(53vw,270px) auto auto var(--base,14px)}
+ [data-long-turn] .turn{grid-row:4;left:0;justify-self:center;width:auto;display:flex;margin:0 0 .8em;padding:.7em 1em;max-width:90%}
+ [data-long-turn] .port{grid-row:5}
+ [data-long-turn] .right{width:86%}
  .connection{display:block;padding-block:1.65rem}
  .reason{font-size:clamp(1.52rem,6.35vw,1.93rem);line-height:1.13}
  .target{margin-top:1rem}

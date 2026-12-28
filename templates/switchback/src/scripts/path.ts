@@ -1,5 +1,14 @@
 const notes = Array.from(document.querySelectorAll(".field:not(.written) article"));
 const pins = Array.from(document.querySelectorAll<HTMLAnchorElement>(".pin"));
+const togglePins = document.querySelector<HTMLButtonElement>(".toggle-pins");
+if (togglePins && pins.length) {
+  togglePins.hidden = false;
+  togglePins.addEventListener("click", () => {
+    const hide = !pins[0].hidden;
+    for (const pin of pins) pin.hidden = hide;
+    togglePins.textContent = hide ? "Show pins" : "Hide pins";
+  });
+}
 function show() {
   const id =
     notes.find((el) => "#" + el.id === location.hash)?.id || notes[0]?.id;

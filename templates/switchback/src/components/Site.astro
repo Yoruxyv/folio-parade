@@ -100,8 +100,11 @@ const markable =
             </div>
             <figcaption>
               <a class="original" href={plan} target="_blank" rel="noopener">
-                Open full plan ↗
+                Open full image ↗
               </a>
+              {markable && (
+                <button type="button" class="toggle-pins" hidden>Hide pins</button>
+              )}
               {old && (
                 <div class="switch" hidden>
                   <button aria-pressed="false">Before</button>

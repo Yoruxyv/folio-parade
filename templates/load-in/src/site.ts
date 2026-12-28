@@ -1,9 +1,14 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { profile } from "./data/profile";
-import { sets } from "./data/sets";
+import { sets, type SetInfo } from "./data/sets";
 export const root = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 export const page = (slug: string) => root + slug + "/";
+export function headcount({ lineup, role }: SetInfo) {
+  const count = lineup.length;
+  const labels = role ?? { one: "person", many: "people" };
+  return `${String(count).padStart(2, "0")} ${count === 1 ? labels.one : labels.many}`;
+}
 export function asset(name?: string) {
   return name &&
     /^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/.test(name) &&

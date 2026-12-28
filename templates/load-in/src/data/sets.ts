@@ -4,6 +4,7 @@ export interface SetInfo {
   occasion: string;
   duration: string;
   lineup: string[];
+  role?: { one: string; many: string };
   needs: string[];
   provides: string[];
   updated: string;
@@ -24,6 +25,7 @@ export const sets: SetInfo[] = [
     format: "Acoustic duo",
     occasion: "For a listening room or a late dinner.",
     duration: "45 min",
+    role: { one: "player", many: "players" },
     lineup: ["Tenor sax", "Double bass"],
     needs: [
       "Two input channels and a house PA",
@@ -50,6 +52,7 @@ export const sets: SetInfo[] = [
     format: "Full band",
     occasion: "For a club night or festival stage.",
     duration: "2 × 40 min",
+    role: { one: "player", many: "players" },
     lineup: ["Tenor sax", "Double bass", "Trumpet", "Piano", "Drums"],
     needs: [
       "Eight input channels and a house engineer",

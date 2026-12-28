@@ -50,7 +50,7 @@ const archiveURL=owner.pairs.length>1 && catalogue
   </header>
   <main>
    <article aria-label="Recommendation">
-    <div class="poster">
+    <div class="poster" data-long-turn={pair.reverse && works.some(work => Array.from(work.title).length > 20) || undefined}>
      <Print pair={pair}/>
      <h1 class="spread">
       {works.map((work,i)=><span class={'side '+(i?'right':'left')} data-side={i}>
@@ -64,7 +64,10 @@ const archiveURL=owner.pairs.length>1 && catalogue
        </span>
       </span>)}
      </h1>
-     {pair.reverse && <a data-reverse class="turn" href={route(pair,!reversed)} aria-label={'Reverse pairing. Start with '+active.target.title}><Icon name="reverse"/><span>Reverse<span class="long"> pairing</span></span></a>}
+     {pair.reverse && <a data-reverse class="turn" href={route(pair,!reversed)}>
+      <Icon name="reverse"/>
+      {direction.map(({back,first})=><span class={'side-'+Number(back)}>Why try <bdi lang={first.lang}>{first.title}</bdi>?</span>)}
+     </a>}
     </div>
     <section id="connection" class="connection" tabindex="-1" aria-label="Personal recommendation">
      <div class="voice">

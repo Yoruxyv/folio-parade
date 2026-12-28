@@ -8,8 +8,8 @@ const profile: Owner = {
   about: "I build maps for people who’d rather walk. On Sundays I take the local train to the end of the line, put my phone away and try to get home before dark.",
   email: "mina@example.org",
   links: [
-    { label: "GitHub", href: "https://github.com/topics/cartography" },
-    { label: "Flickr", href: "https://www.flickr.com/groups/35mm/" },
+    { label: "GitHub cartography topic", href: "https://github.com/topics/cartography" },
+    { label: "Flickr 35mm group", href: "https://www.flickr.com/groups/35mm/" },
   ],
   light: "dusk",
   onSill: ["camera", "soda"],
@@ -25,7 +25,11 @@ const profile: Owner = {
         "I drew the day as one continuous line. In the app I built, walkers could slide a finger across the curve or use the arrow keys to check the height at any point. I shaded the hours when the path was likely to be underwater.",
         "The paper version is the one I keep using. I printed a week of tides on one page, folded it into quarters and tucked it into my wallet. I still check the signs and the conditions at the shore.",
       ],
-      image: { file: "projects/tidebook.svg", alt: "Tidebook sketch showing a falling tide and a short interval around low water." },
+      image: {
+        file: "projects/tidebook.svg",
+        alt: "Tidebook sketch of a falling and rising tide, with a narrow band around low water.",
+        caption: "Low water falls shortly before 14:00 in this sketch. The data is illustrative. Check local conditions before crossing.",
+      },
       links: [{ label: "Tide prediction data", href: "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/index.php" }],
     },
     {

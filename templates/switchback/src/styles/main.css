@@ -148,6 +148,10 @@ button[aria-pressed="true"] {
   background: #26331f;
   color: white;
 }
+.toggle-pins {
+  min-height: 42px;
+  min-width: 7em;
+}
 .switch {
   gap: 0;
 }
@@ -346,6 +350,10 @@ footer a {
   }
 }
 @media print {
+  .pin,
+  .toggle-pins {
+    display: none;
+  }
   .entry[hidden] {
     display: block !important;
   }

@@ -56,11 +56,19 @@ export const apps: App[] = [{
 }];
 ```
 
+## Publish a text-only case
+
+All text, including Project notes, metadata and names in step addresses, is public. Get permission for the words you use. Remove identifying details from the source. The static site provides no sign-in or access controls.
+
+In the example above, remove the `scan` import and the `capture` field. Replace it with an optional `result` such as `result: "The second scan leaves the count unchanged."` and adjust the action to avoid repetition. The step explains your contribution directly. For a single step or a text-only feature, the page also shows `scope` beside the project summary. Use it to credit the team.
+
+When imagery must be withheld, set `status: "confidential"` on the app. The page explains that the text is public and images are withheld. The build rejects captures, scenes and store listings on that app. Delete the media and its imports, check the files in `dist/` and remove obsolete uploads from the host. Never rely on this flag to hide files placed in a public directory.
+
 ## Add and share work
 
 - Duplicate a step for another state and give it a stable lowercase ID beginning with a letter. The sequence length drives the numbering, previous/next links, notes and restart control. Use only ASCII letters, digits and hyphens. The example above opens at `#receiving-count-repeat`. The build rejects duplicate IDs and ambiguous combined addresses. Reordering records preserves explicit links. Changing IDs breaks old links.
 - Add another feature or app for a Work menu. The first feature opens by default. One step hides the navigation. Add an HTTPS listing as `store: { label: "View listing", url: "…" }` only when a real listing exists. It appears in Project notes.
-- For retired work, set `status: "retired"`, explain availability in `scope` and remove the store link. For confidential work, use `status: "confidential"` and omit all captures, scenes and listings. Add an optional `result` sentence on a text step. Only publish approved details. This setting provides presentation safeguards, not access control.
+- For retired work, set `status: "retired"`, explain availability in `scope` and remove the store link.
 - Set `accent` to a light six-digit hex colour, such as `#b8ea98`. Check text and control contrast if you change it. A custom landscape can be imported as `scene`. This decorative image can crop as the viewport changes. Keep meaningful content in the capture and the caption.
 - Check [types.ts](src/data/types.ts) for all fields. [portfolio.ts](src/data/portfolio.ts) validates the collection. Change layout, type and motion in `src/styles/`. The single interaction controller is [walkthrough.ts](src/scripts/walkthrough.ts). No external API, build-time content service or browser tracker is required.
 

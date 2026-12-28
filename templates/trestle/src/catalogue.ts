@@ -33,7 +33,8 @@ export const options = pieces.flatMap((piece) => {
   validate(piece.variants, piece.title);
   if (!piece.title.trim() || !piece.material.trim())
     throw Error("Supply a title and material for " + piece.id);
-  return piece.variants.flatMap((size) => {
+  const general = resolvePhoto(piece.image);
+  const selections = piece.variants.flatMap((size) => {
     const { length, depth, height, extended, unit } = size;
     const dims = [length, depth, height, extended ?? length];
     if (
@@ -96,12 +97,34 @@ export const options = pieces.flatMap((piece) => {
         ) +
         "&body=" +
         encodeURIComponent(question);
-      const image = resolvePhoto(finish.image) ?? resolvePhoto(piece.image);
+      const image = resolvePhoto(finish.image) ?? general;
       const openImage = extended
         ? resolvePhoto(finish.extendedImage)
         : undefined;
       return { piece, image, openImage, size, finish, spec, summary, mail };
     });
   });
+
+  // One finish can use another finish’s thumbnail as its full-size photo.
+  // Compare the actual files left after missing assets and fallbacks resolve.
+  function view(pic: typeof general) {
+    if (!pic) return;
+    const files = new Set([pic.src]);
+    if (pic.thumbnail) files.add(pic.thumbnail);
+    const matches = (other: typeof general) =>
+      other && (files.has(other.src) || (other.thumbnail && files.has(other.thumbnail)));
+    const shared = selections.length > 1 && (
+      !!matches(general) ||
+      selections.filter(({ image, openImage }) =>
+        matches(image) || matches(openImage),
+      ).length > 1
+    );
+    return { ...pic, shared };
+  }
+  return selections.map((selection) => ({
+    ...selection,
+    image: view(selection.image),
+    openImage: view(selection.openImage),
+  }));
 });
 export type Selection = (typeof options)[number];

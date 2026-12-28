@@ -1,8 +1,8 @@
 ---
 import type { Step } from "../data/types";
 import Icon from "./Icon.astro";
-interface Props { step: Step; first: boolean; confidential: boolean }
-const { step, first, confidential } = Astro.props;
+interface Props { step: Step; first: boolean }
+const { step, first } = Astro.props;
 const { capture, scene } = step;
 const photo = capture?.file;
 const ratio = photo ? photo.width / photo.height : 1;
@@ -21,9 +21,8 @@ const ratio = photo ? photo.width / photo.height : 1;
       </a>
     )}
     <div class="unavailable" hidden={!!capture}>
-      {confidential && <Icon name="lock" />}
-      <strong>{capture ? "Image unavailable" : step.result ?? (confidential ? "Private work" : "Field notes")}</strong>
-      {(capture || confidential) && <p>{capture?.alt ?? "Screens withheld by agreement."}</p>}
+      <strong>{capture ? "Image unavailable" : step.result ?? "Field notes"}</strong>
+      {capture && <p>{capture.alt}</p>}
     </div>
   </div>
 </div>

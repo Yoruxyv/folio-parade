@@ -1,4 +1,5 @@
 ---
+import { labels } from "../data/labels";
 import { profile } from "../data/profile";
 import { scenes, type Scene, base } from "../menu";
 import Menu from "./Menu.astro";
@@ -38,7 +39,7 @@ const { current } = Astro.props;
   </head>
   <body>
     <a class="skip" href="#dishes">
-      Skip to dishes
+      {labels.skip}
     </a>
     <div id="window" data-root={base}>
       <Menu scene={current} />

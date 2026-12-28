@@ -15,6 +15,31 @@ npm ci
 npm run dev
 ```
 
+## Pair a photograph and a drawing
+
+Start with one space and set `showModel: false` in [profile.ts](src/data/profile.ts). Export a photograph and a section through the **same** room to `public/assets/`. Replace the example array in [spaces.ts](src/data/spaces.ts). Adapt both filenames and describe your own contribution.
+
+```ts
+export const spaces = [{
+  title: "Courtyard laundry",
+  location: "Semarang",
+  year: "2026",
+  type: "Retrofit",
+  area: "",
+  role: "Measured survey and bench layout",
+  description: "I moved the bench against the wall so carts could clear the door.",
+  image: "laundry.webp",
+  alt: "A timber bench sits against the far wall of the laundry.",
+  drawing: {
+    image: "laundry-section.png",
+    alt: "A section through the doorway shows the clear route beside the bench.",
+    caption: "Section through the entrance · Diagram, not to scale",
+  },
+}];
+```
+
+Use **Drawing** and **Photograph** to compare the two views. Open each at full size to check the lines, labels and project credit on a phone. With scripts disabled both views are visible. For a drawing alone, keep `drawing` and set the outer `image` and `alt` to empty strings. For a photograph alone, omit `drawing`. Remove private site details and obsolete files before publishing.
+
 ## Make it yours
 
 1. Edit [profile.ts](src/data/profile.ts). Set `lang` for the page language and replace the name, role, email, bio and remaining personal details. This also updates the page metadata.
@@ -23,11 +48,7 @@ npm run dev
 
 You can do all three steps without touching an Astro component. Colors and typography are in `src/styles/main.css`. Keep fonts with their OFL notices. Replace sample work and any demo artwork with your own before using the portfolio professionally.
 
-Each space can include a short `role` describing your contribution. Use `description` for a constraint and your response. To pair a photograph with a drawing of that project, add `drawing: { image: "section.webp", alt: "Cross section at the stair", caption: "Section B" }` to that record. Caption is optional. The views switch in place and each opens at full size. With scripts disabled both are on the page. A photograph needs no companion or model.
-
-For one project, set `showModel: false` and keep the bio short. On desktop the brief sits beside the plate. For a drawing alone, set `image: ""` on the space and keep the filename inside `drawing`. Label sketches and unmeasured studies in the caption.
-
-`showModel: "sample"` follows the supplied Harbor House record and its file. Replace that record to retire the pavilion. Choose `false` to omit it unconditionally or `true` to keep the separate demonstration. **Open model** lets visitors rotate the pavilion and lift its roof. Never present it as evidence of your own building. The practice and contact details are independent of the study.
+`showModel: "sample"` follows the supplied Harbor House record and its file. Replace that record to retire the pavilion. Choose `false` to omit it unconditionally or `true` to keep the separate demonstration. **Open demo** lets visitors rotate the pavilion and lift its roof. Never present it as evidence of your own building. The practice and contact details are independent of the study.
 
 ## Publish
 

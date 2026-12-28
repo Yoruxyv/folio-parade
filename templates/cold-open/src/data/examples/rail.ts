@@ -24,5 +24,6 @@ export function reconcile(plan: string, update: string) {
   for (const [id, time] of after) {
     if (!before.has(id)) edits.push(id + '  added   ' + time);
   }
-  return [before.size + ' planned · ' + edits.length + ' changes', ...edits].join('\n');
+  const unit = edits.length === 1 ? 'change' : 'changes';
+  return [`${before.size} planned · ${edits.length} ${unit}`, ...edits].join('\n');
 }
