@@ -2,9 +2,12 @@
 import Page from "../layouts/Page.astro";
 import { profile } from "../data/profile";
 import { projects } from "../data/projects";
+import PointCloud from "../components/PointCloud.astro";
+
+if (!projects.length) throw Error("Add at least one build to src/data/projects.ts");
+const showModel = !("showModel" in profile) || profile.showModel !== false;
 const destination = (url?: string) =>
   url && URL.canParse(url.trim()) && /^https?:\/\/[^\s]+$/i.test(url.trim()) ? url.trim() : undefined;
-import PointCloud from "../components/PointCloud.astro";
 
 const exampleFor = (project: (typeof projects)[number]) =>
   project.title === "Relaybox" && "example" in project && project.example === "receipt-queue"
@@ -46,51 +49,55 @@ const initials = profile.name
           </h1>
           <p class="bio">{profile.bio}</p>
         </div>
-        <div id="insight" hidden>
-          <div class="tag">
-            <span id="number"></span>
-            <span id="year"></span>
-          </div>
-          <div aria-live="polite" aria-atomic="true">
-            <div id="project" role="heading" aria-level="1" tabindex="-1"></div>
-            <div class="stack"></div>
-            <small id="field"></small>
-            <p id="reading"></p>
-          </div>
-          <div id="sample" hidden>
-            <button id="interrupt">Cut link</button>
-            <output id="trace">Example queue · 3 acknowledged</output>
-          </div>
-          <div class="references"></div>
-        </div>
-        <div class="actions" hidden>
-          <button id="explore" aria-expanded="false" aria-controls="insight">
-            <span class="invitation">
-              <strong>{projects[0].title}</strong>
-              {projects[0].summary}
-            </span>
-            <span class="inspect-cue">
-              <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" fill="none"
-                stroke="currentColor" stroke-width="1.6">
-                <ellipse cx="16" cy="9" rx="12" ry="4" />
-                <path d="M4 15c0 6 24 6 24 0M4 22c0 6 24 6 24 0" />
-              </svg>
-              Inspect
-            </span>
-            <span class="return">Reassemble</span>
-          </button>
-          {!exampleFor(projects[0]) && (
-            <div class="result">
-              <p><strong>Constraint</strong> {projects[0].problem}</p>
-              <p><strong>Outcome</strong> {projects[0].outcome}</p>
+        {showModel && (
+          <>
+            <div id="insight" hidden>
+              <div class="tag">
+                <span id="number"></span>
+                <span id="year"></span>
+              </div>
+              <div aria-live="polite" aria-atomic="true">
+                <div id="project" role="heading" aria-level="1" tabindex="-1"></div>
+                <div class="stack"></div>
+                <small id="field"></small>
+                <p id="reading"></p>
+              </div>
+              <div id="sample" hidden>
+                <button id="interrupt">Cut link</button>
+                <output id="trace">Example queue · 3 acknowledged</output>
+              </div>
+              <div class="references"></div>
             </div>
-          )}
-          {projects.length > 1 && (
-            <button id="next" hidden>
-              Next build →
-            </button>
-          )}
-        </div>
+            <div class="actions" hidden>
+              <button id="explore" aria-expanded="false" aria-controls="insight">
+                <span class="invitation">
+                  <strong>{projects[0].title}</strong>
+                  {projects[0].summary}
+                </span>
+                <span class="inspect-cue">
+                  <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" fill="none"
+                    stroke="currentColor" stroke-width="1.6">
+                    <ellipse cx="16" cy="9" rx="12" ry="4" />
+                    <path d="M4 15c0 6 24 6 24 0M4 22c0 6 24 6 24 0" />
+                  </svg>
+                  Inspect
+                </span>
+                <span class="return">Reassemble</span>
+              </button>
+              {!exampleFor(projects[0]) && (
+                <div class="result">
+                  <p><strong>Constraint</strong> {projects[0].problem}</p>
+                  <p><strong>Outcome</strong> {projects[0].outcome}</p>
+                </div>
+              )}
+              {projects.length > 1 && (
+                <button id="next" hidden>
+                  Next build →
+                </button>
+              )}
+            </div>
+          </>
+        )}
       </section>
 
       <section id="builds">
@@ -98,7 +105,7 @@ const initials = profile.name
           Selected builds <span> [{String(projects.length).padStart(2, "0")}]</span>
         </h2>
         {projects.map((project, i) => (
-          <details name="projects" data-example={exampleFor(project)}>
+          <details name="projects" open={!showModel && i === 0} data-example={showModel ? exampleFor(project) : undefined}>
             <summary>
               <span>{String(i + 1).padStart(2, "0")}</span>
               <div class="name">
@@ -117,16 +124,14 @@ const initials = profile.name
                 <small>Outcome</small>
                 {project.outcome}
               </p>
-              <a class="inspect" href="#project" hidden>
-                Inspect layers ↑
-              </a>
+              {showModel && <a class="inspect" href="#project" hidden>Inspect layers ↑</a>}
               {destination(project.source) && <a href={destination(project.source)}>Source code ↗</a>}
               {destination(project.demo) && <a href={destination(project.demo)}>Live demo ↗</a>}
             </div>
           </details>
         ))}
       </section>
-      <PointCloud />
+      {showModel && <PointCloud />}
     </div>
     {experience.length > 0 && (
       <section id="history">

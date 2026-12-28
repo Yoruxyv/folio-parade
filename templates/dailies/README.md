@@ -8,12 +8,14 @@ Install Node.js 24 LTS. In this directory run `npm ci` then `npm run dev`. Open 
 
 1. Set your name, role, language tag and email in `src/data/profile.ts`. Leave `contactUrl` empty for an email draft or provide a complete HTTPS page for the main contact action. Keep the email for direct correspondence. A real form, calendar or payment flow needs a separate service.
 2. Edit `src/data/reels.ts`. The first entry opens at the homepage. Keep at least one entry and give each a unique lowercase URL slug using letters, digits and hyphens. Keep existing slugs when people have saved links. Use the TypeScript interface above the examples as your field list.
-3. Put cleared files directly in `public/assets/`. Use simple filenames such as `sample-01.webp` and match the exact case. Delete unused example media. Everything in public is shipped. Remove private metadata and use truthful credits. Avoid identifiers used by the page itself such as `work`, `jump` and `silhouette` for anchors.
+3. Put cleared files directly in `public/assets/`. Use simple filenames such as `sample-01.webp` and match the exact case. Remove unused media before publishing. The build omits the three reserved sample files (`umbra.mp4`, `umbra.webm`, `f0.webp`) from `dist/assets/` unless a reel uses them. The source ZIP includes the complete example. All other files in `public/` still ship. Remove private metadata and use truthful credits. Avoid identifiers used by the page itself such as `work`, `jump` and `silhouette` for anchors.
 4. Remove all sample claims and switch `demo` to `false` only when the information is real. Translate the interface strings in `src/components/`, `src/pages/` and `src/scripts/` too if changing language. The bundled faces cover Latin. Include a licensed replacement with the glyphs you need.
 
 ## Dailies workflow
 
-Set shot ranges in seconds, inclusive start and exclusive end. Keep them ordered, nonoverlapping and within the actual edit. A cue link pauses and seeks. If the video cannot reach the shot, the player labels the selected credits as text only and links to the corresponding part of the breakdown. Press play or scrub to follow the actual footage again. Live updates can lag the cut. Unassigned time has no credit.
+For a still, set `poster`, remove `video`, `alternate` and `captions`, and omit each shot’s `range`. Check the files in `dist/assets/` before uploading.
+
+Set shot ranges in seconds, inclusive start and exclusive end. The index and printed sheet show times to the nearest millisecond. Keep them ordered, nonoverlapping and within the actual edit. A cue link pauses and seeks. If the video cannot reach the shot, the player labels the selected credits as text only and links to the corresponding part of the breakdown. Press play or scrub to follow the actual footage again. Live updates can lag the cut. Unassigned time has no credit.
 
 Supply a local MP4 and optionally a VP9 WebM alternative (offered first to compatible players). Serve each format with its correct media type and HTTP byte ranges. On the deployed host, request a small range such as `Range: bytes=0-1` and check for `206 Partial Content` and matching `Content-Range: bytes 0-1/…`. A server returning the entire file with `200 OK` can allow playback but prevent seeking. Test a later shot in a fresh tab before relying on cached playback.
 

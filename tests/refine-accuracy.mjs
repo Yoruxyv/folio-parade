@@ -106,6 +106,52 @@ export function registerAccuracyOwners(build, visit, layout) {
     assert.match(await page.locator("figcaption").innerText(), /Selected finish may differ/);
   });
 
+  test("Trestle qualifies both products sharing a photo and preserves an exact view", async t => {
+    const dist = await build(t, "trestle", false, dir => {
+      const sample = { file: "field-160-oil.webp", alt: "Oiled table", caption: "160 cm in oil" };
+      const exact = { file: "field-160-smoke.webp", alt: "Smoked table", caption: "160 cm smoked" };
+      const table = (id, length, finish, image) => ({
+        id, title: id + " table", material: "Walnut", description: "Dining table.",
+        variants: [{
+          id: String(length), title: length + " cm", unit: "cm", length, depth: 88, height: 74,
+          finishes: [{ id: finish.toLowerCase(), name: finish, image }],
+        }],
+      });
+      const field = table("field", 160, "Oil");
+      field.image = sample;
+      field.variants[0].extended = 190;
+      field.variants[0].finishes[0].extendedImage = { ...sample, caption: "Extension reference" };
+      const items = [
+        field,
+        table("study", 145, "Smoked", sample),
+        table("dining", 160, "Smoked", exact),
+      ];
+      writeFileSync(join(dir, "src/data/pieces.ts"), "export const pieces = " + JSON.stringify(items));
+    });
+    const page = await visit(t, dist);
+    assert.ok(await page.locator("figcaption strong").isVisible());
+    await page.locator('[data-view="extended"]').click();
+    await page.locator("figcaption span", { hasText: "Extension reference" }).waitFor();
+    await page.locator('[data-view="closed"]').click();
+    await page.locator("figcaption span", { hasText: "160 cm in oil" }).waitFor();
+    await page.goto("http://localhost/pieces/study/145/smoked/");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await layout(page);
+    assert.match(await page.locator("figcaption").innerText(), /160 cm in oil.*Shared image/s);
+    const summary = await page.locator(".summary").innerText();
+    assert.match(summary, /Smoked · Length 145 cm/);
+    const mail = new URL(await page.locator(".cta").getAttribute("href"));
+    assert.ok(mail.searchParams.get("body").endsWith(summary));
+    await page.locator(".inspect").press("Enter");
+    assert.match(await page.locator("dialog[open] .closer").innerText(), /Shared image/);
+    await page.keyboard.press("Escape");
+    await page.emulateMedia({ media: "print" });
+    assert.ok(await page.locator("figcaption strong").isVisible());
+    await page.goto("http://localhost/pieces/dining/160/smoked/");
+    assert.equal(await page.locator("figcaption span").innerText(), "160 cm smoked");
+    assert.ok(await page.locator("figcaption strong").isHidden());
+  });
+
   test("Visiting Hours accepts a single destination without a default account or site badge", async t => {
     const href = "https://www.openstreetmap.org/";
     const dist = await build(t, "visiting-hours", false, dir => {
@@ -127,11 +173,14 @@ export function registerAccuracyOwners(build, visit, layout) {
       const owner = {
         name: "Jo", shop: "Print Walk", occupation: "Designer", bio: "I draw routes.", sticker: "gear",
         projects: [
-          { ...piece, id: "screen", image: { ...image, derivative: false }, flyer },
-          { ...piece, id: "withheld", image: { ...image, file: "rain.svg", display: false }, flyer },
+          { ...piece, id: "screen", image: { ...image, derivative: false }, flyer: { ...flyer, label: undefined } },
+          { ...piece, id: "withheld", image: { ...image, file: "rain.svg", display: false }, flyer: { ...flyer, label: " " } },
           { ...piece, id: "invalid", image, flyer: { ...flyer, destination: "https://example.org/" } },
           { ...piece, id: "disabled", image, flyer: { ...flyer, publish: false } },
           { ...piece, id: "approved", image, flyer },
+          { ...piece, id: "private", image, flyer: { ...flyer, destination: "https://dev.home.arpa/" } },
+          { ...piece, id: "overlong", image, flyer: { ...flyer, destination: "https://" + "a".repeat(64) + ".org/" } },
+          { ...piece, id: "malformed", image, flyer: { ...flyer, destination: "https:///developer.mozilla.org/" } },
         ],
       };
       writeFileSync(join(dir, "src/data/owner.ts"), "export const owner = " + JSON.stringify(owner));
@@ -139,7 +188,7 @@ export function registerAccuracyOwners(build, visit, layout) {
     assert.deepEqual(readdirSync(join(dist, "stock")), ["map.svg"]);
     const page = await visit(t, dist);
     const alt = id => page.locator("#" + id + " .page > img").getAttribute("alt");
-    for (const id of ["invalid", "disabled"]) {
+    for (const id of ["invalid", "disabled", "malformed", "private", "overlong"]) {
       await page.goto("http://localhost/#" + id);
       await page.locator("#" + id + " .make").press("Enter");
       assert.match(await alt(id), /Public preview. Export disabled/);
@@ -149,6 +198,15 @@ export function registerAccuracyOwners(build, visit, layout) {
       assert.ok(readFileSync(join(dist, "flyers", id + ".png")).includes('"destination":null'));
     }
     assert.equal(await page.locator("#screen .save, #approved .save").count(), 2);
+    for (const id of ["screen", "withheld"]) {
+      const label = "Destination · developer.mozilla.org";
+      const href = "https://developer.mozilla.org/";
+      const links = page.locator(`#${id} .intro a[href="${href}"], #case-${id} a[href="${href}"]`);
+      assert.deepEqual((await links.allTextContents()).map(text => text.trim()), [label, label]);
+      assert.ok((await alt(id)).endsWith(label + " · " + href));
+      const png = readFileSync(join(dist, "flyers", id + ".png"));
+      assert.ok(png.includes('"label":"' + label + '"', 0, "latin1"));
+    }
     // Identical titles and inks let us compare the centre of the actual generated
     // plates. Only the fully approved edition can contain the source illustration.
     const matches = await page.evaluate(async () => {
@@ -164,7 +222,7 @@ export function registerAccuracyOwners(build, visit, layout) {
       }
       return editions.map(data => data === editions[0]);
     });
-    assert.deepEqual(matches, [true, true, true, true, false]);
+    assert.deepEqual(matches, [true, true, true, true, false, true, true, true]);
     await layout(page);
   });
 }

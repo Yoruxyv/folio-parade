@@ -170,7 +170,7 @@ export function pavilion(reduce: MediaQueryList) {
       segment(-1.22 + j * 0.16, 0.69, 0.27, -1.07 + j * 0.16, 1.02, 0.27, "#fbecba91", 0.029);
     // A reflected strip of sky follows the viewer along the glazing.
     for (let j = 0; j < 5; j++) {
-      let x = -1.3 + j * 0.691 + tilt * 0.002;
+      const x = -1.3 + j * 0.691 + tilt * 0.002;
       plane(
         [
           [x, 0.57, 0.39],

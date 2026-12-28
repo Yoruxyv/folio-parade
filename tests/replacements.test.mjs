@@ -261,7 +261,9 @@ for (const slug of Object.keys(cases)) {
       case "daymark": {
         const open = page.locator(".open");
         assert.ok((await open.innerText()).includes(status));
+        assert.equal(await page.locator(".memo, .sequence:visible").count(), 0);
         await open.locator("[data-open]").press("Enter");
+        assert.equal(await page.locator("dialog[open] h3").count(), 0);
         assert.ok((await page.locator("dialog[open]").innerText()).includes(status));
         await page.locator(".permalink").click();
         await page.waitForURL("**/work/delivery/");
@@ -391,6 +393,71 @@ function updateRows(dir, name, change) {
   const data = JSON.parse(readFileSync(file, "utf8").split(" = ")[1]);
   writeFileSync(file, "export const " + name + " = " + JSON.stringify(change(data)));
 }
+test("Daymark previews the alternative when both opening facts fit on the desk", async (t) => {
+  const alternative = { heading: "Rejected approach", text: "A shared note sent visitors to the wrong door." };
+  const dist = await build(t, "daymark", false, (dir) =>
+    updateRows(dir, "projects", ([a]) => [{ ...a, sections: [...a.sections, alternative] }]),
+  );
+  const page = await visit(t, dist);
+  await page.setViewportSize({ width: 320, height: 740 });
+  await layout(page);
+  assert.equal(await page.locator(".facts > span:visible").count(), 2);
+  assert.equal(await page.locator(".sequence:visible").count(), 0);
+  await page.locator("[data-open]").press("Enter");
+  assert.deepEqual(await page.locator("dialog[open] h3").allTextContents(), [alternative.heading]);
+  assert.ok((await page.locator("dialog[open]").innerText()).includes(alternative.text));
+  await page.locator(".permalink").click();
+  await page.waitForURL("**/work/delivery/");
+  assert.equal(await page.locator("main h2").count(), 3);
+});
+
+test("Bitfield can lead with the first build and omit the model entirely", async (t) => {
+  const dist = await build(t, "bitfield", false, (dir) =>
+    updateRows(dir, "profile", (p) => ({ ...p, showModel: false })),
+  );
+  const page = await visit(t, dist);
+  assert.equal(await page.locator("canvas, #explore, .inspect, #sample, #instrument").count(), 0);
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await layout(page);
+    assert.match(await page.locator("details[open]").innerText(), /original receipt ID/);
+  }
+  await page.locator("summary").press("Enter");
+  assert.equal(await page.locator("details[open]").count(), 0);
+});
+
+test("Dailies omits unused Umbra media and prints the owner's fractional cuts accurately", async (t) => {
+  const dist = await build(t, "dailies", false, (dir) => {
+    const assets = join(dir, "public/assets");
+    writeFileSync(join(assets, "shore.webp"), readFileSync(join(assets, "f0.webp")));
+    const reel = {
+      slug: "shore", title: "Shore", role: "Lighting", poster: "shore.webp",
+      description: "A still from the edit.",
+      shots: [
+        { slug: "cloud", name: "Cloud", mine: "Lit the cloud.", supplied: "Plate" },
+        { slug: "land", name: "Land", mine: "Added shadows.", supplied: "Plate", range: [1.2, 3.3] },
+      ],
+    };
+    writeFileSync(join(dir, "src/data/reels.ts"), "export const reels = " + JSON.stringify([reel]));
+  });
+  for (const file of ["umbra.mp4", "umbra.webm", "f0.webp"]) {
+    assert.equal(existsSync(join(dist, "assets", file)), false);
+    assert.ok(existsSync(join(dist, "../public/assets", file)));
+  }
+  const page = await visit(t, dist);
+  assert.equal(await page.locator("video").count(), 0);
+  assert.equal(await page.locator(".frame img").getAttribute("src"), "/assets/shore.webp");
+  assert.match(await page.locator("article:visible").innerText(), /Lit the cloud/);
+  await page.locator('nav a[href="#shot-land"]').press("Enter");
+  await page.locator("#shot-land:visible").waitFor();
+  assert.equal(await page.locator("#shot-land small").innerText(), "00:01.2 – 00:03.3");
+  await page.locator('a[href="/breakdown/shore/"]').first().click();
+  await page.waitForURL("**/breakdown/shore/");
+  await page.emulateMedia({ media: "print" });
+  assert.equal(await page.locator("#shot-land small").innerText(), "00:01.2 – 00:03.3");
+  assert.match(await page.locator("#shot-cloud").innerText(), /Lit the cloud/);
+});
+
 test("Daymark preserves long note access and project navigation on a crowded desk", async (t) => {
   const explanation = "I tested the instructions again with two households. ".repeat(12).trim();
   const page = await visit(

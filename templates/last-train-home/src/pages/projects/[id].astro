@@ -24,14 +24,14 @@ const caption = project.image?.caption;
       {image ? (
         <figure>
           <a class="enlarge" href={image.src}>
-            <img {...image}/>
+            <img src={image.src} alt={image.alt}/>
             <span><Icon name="plus"/> Enlarge image</span>
           </a>
           {caption && <figcaption>{caption}</figcaption>}
           <dialog aria-label={project.title + " image"}>
             <form method="dialog"><span hidden>Scroll for detail</span><button>Close</button></form>
             <div tabindex="0" role="region" aria-label="Full-size image">
-              <img {...image}/>
+              <img src={image.src} alt={image.alt}/>
             </div>
             {caption && <p>{caption}</p>}
           </dialog>

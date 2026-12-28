@@ -1,6 +1,6 @@
 import { pieces, type Piece, type Variant, type Photo } from "./data/pieces";
 import { profile } from "./data/profile";
-import { existsSync } from "node:fs";
+import { statSync } from "node:fs";
 import { join } from "node:path";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 function validate(rows: { id: string }[], label: string) {
@@ -14,14 +14,14 @@ function validate(rows: { id: string }[], label: string) {
 function photo(name?: string) {
   return name &&
     /^[\w-][\w.-]*$/.test(name) &&
-    existsSync(join("public/assets", name))
+    statSync(join("public/assets", name), { throwIfNoEntry: false })?.isFile()
     ? base + "assets/" + name
     : undefined;
 }
-function resolvePhoto(pic?: Photo) {
+function resolvePhoto(pic?: Photo, general = false) {
   const src = photo(pic?.file);
   if (!pic || !src || !pic.caption.trim() || !pic.alt.trim()) return;
-  return { ...pic, src, thumbnail: photo(pic.small) };
+  return { ...pic, src, thumbnail: photo(pic.small), representative: general || pic.representative };
 }
 export const key = (p: Piece, v: Variant = p.variants[0], f = v.finishes[0]) =>
   [p.id, v.id, f.id].join("/");
@@ -29,12 +29,15 @@ export const url = (...args: Parameters<typeof key>) =>
   base + "pieces/" + key(...args) + "/";
 export const format = (n: number) => String(Number(n.toFixed(3)));
 validate(pieces, "pieces");
-export const options = pieces.flatMap((piece) => {
+const selections = pieces.flatMap((piece) => {
   validate(piece.variants, piece.title);
   if (!piece.title.trim() || !piece.material.trim())
     throw Error("Supply a title and material for " + piece.id);
-  const general = resolvePhoto(piece.image);
-  const selections = piece.variants.flatMap((size) => {
+  const general = resolvePhoto(
+    piece.image,
+    piece.variants.length > 1 || piece.variants.some((size) => size.finishes.length > 1),
+  );
+  return piece.variants.flatMap((size) => {
     const { length, depth, height, extended, unit } = size;
     const dims = [length, depth, height, extended ?? length];
     if (
@@ -98,33 +101,39 @@ export const options = pieces.flatMap((piece) => {
         "&body=" +
         encodeURIComponent(question);
       const image = resolvePhoto(finish.image) ?? general;
-      const openImage = extended
+      const openImage = image && extended
         ? resolvePhoto(finish.extendedImage)
         : undefined;
       return { piece, image, openImage, size, finish, spec, summary, mail };
     });
   });
-
-  // One finish can use another finish’s thumbnail as its full-size photo.
-  // Compare the actual files left after missing assets and fallbacks resolve.
-  function view(pic: typeof general) {
-    if (!pic) return;
-    const files = new Set([pic.src]);
-    if (pic.thumbnail) files.add(pic.thumbnail);
-    const matches = (other: typeof general) =>
-      other && (files.has(other.src) || (other.thumbnail && files.has(other.thumbnail)));
-    const shared = selections.length > 1 && (
-      !!matches(general) ||
-      selections.filter(({ image, openImage }) =>
-        matches(image) || matches(openImage),
-      ).length > 1
-    );
-    return { ...pic, shared };
-  }
-  return selections.map((selection) => ({
-    ...selection,
-    image: view(selection.image),
-    openImage: view(selection.openImage),
-  }));
 });
+
+// A thumbnail can be another product's full photo. Count each file once
+// per view across the whole catalogue, after missing photos fall back.
+const uses = new Map<string, number>();
+for (const { image, openImage } of selections) {
+  for (const pic of [image, openImage]) {
+    if (!pic) continue;
+    for (const file of new Set([pic.src, pic.thumbnail])) {
+      if (file) uses.set(file, (uses.get(file) ?? 0) + 1);
+    }
+  }
+}
+
+function view(pic: ReturnType<typeof resolvePhoto>) {
+  if (!pic) return;
+  const shared = [pic.src, pic.thumbnail].some(
+    (file) => file && (uses.get(file) ?? 0) > 1,
+  );
+  const label = shared ? "Shared image" : pic.representative ? "Representative image" : "";
+  const notice = label && label + ". Check piece and size. Selected finish may differ.";
+  return { ...pic, notice };
+}
+
+export const options = selections.map((selection) => ({
+  ...selection,
+  image: view(selection.image),
+  openImage: view(selection.openImage),
+}));
 export type Selection = (typeof options)[number];

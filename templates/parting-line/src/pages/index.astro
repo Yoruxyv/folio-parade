@@ -124,7 +124,7 @@ function matchResult(log: string, value: string) {
                     <pre><code>{item.source}</code></pre>
                   </details>
                 }
-                {shot && <img class="screenshot" {...shot} loading="lazy" />}
+                {shot && <img class="screenshot" src={shot.src} alt={shot.alt} srcset={shot.srcset} loading="lazy" />}
               </div>
             </div>
             <nav class="case-nav" aria-label={'More work after ' + title}>
@@ -143,7 +143,7 @@ function matchResult(log: string, value: string) {
       <div class="bio">
         <div class="micro">Profile</div>
         <div class="identity">
-          {portrait && <img {...portrait} loading="lazy"/>}
+          {portrait && <img src={portrait.src} alt={portrait.alt} srcset={portrait.srcset} loading="lazy"/>}
           <h2>{owner.name}</h2>
         </div>
         <p>{owner.bio}</p>

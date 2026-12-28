@@ -1,3 +1,4 @@
+/* exported paintLake, terrain */
 // Original engraving of a fictional lake. Coordinates are in a 1000 × 1000 square.
 // The UI and its optional wide stage use the same drawing routine at different crops.
 function paintLake(canvas, phase = 0, wide = false) {

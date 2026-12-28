@@ -30,6 +30,24 @@ export function registerThirty(visit, checkPage) {
     assert.match(decodeURIComponent(await download.getAttribute("href")), /Windows · ARM64 · Installer/);
   });
 
+  test("Callout keeps both words on the sign when the display font fails", async (t) => {
+    const p = await visit(t, "/demos/callout/", 320);
+    await p.route("**/*.woff2", route => route.abort("aborted"));
+    await p.reload();
+    await p.evaluate(() => document.fonts.ready);
+    assert.ok(await p.evaluate(() => [...document.fonts].some(f => f.family === "Sign" && f.status === "error")));
+    const words = p.locator(".mark span");
+    assert.deepEqual(await words.allTextContents(), ["Quick", "Spoke"]);
+    for (const width of [320, 360, 390, 768]) {
+      await p.setViewportSize({ width, height: 844 });
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+      assert.ok(await words.evaluateAll(nodes => nodes.every(node => {
+        const rect = node.getBoundingClientRect();
+        return rect.left >= 0 && rect.right <= innerWidth && rect.height > 0;
+      })), `Sign fits at ${width}px`);
+    }
+  });
+
   test("Callout keeps the enquiry specific to the job and district", async (t) => {
     const p = await visit(t, "/demos/callout/#visit-wheel.quay", 390);
     assert.equal(await p.locator("#decision").textContent(), "Ask first");
@@ -110,10 +128,13 @@ export function registerThirty(visit, checkPage) {
       return [...xml.querySelectorAll("channel > item")].map(item =>
         ["title", "link", "guid"].map(field => item.querySelector(field).textContent));
     }, feed);
-    const notes = await p.locator("article").evaluateAll(nodes => nodes.map(note => {
-      const url = "https://overtone.example/#" + note.id;
+    const site = process.env.SITE_URL
+      ? new URL("/demos/sidecar/", process.env.SITE_URL).href : "https://overtone.example/";
+    const notes = await p.locator("article").evaluateAll((nodes, site) => nodes.map(note => {
+      const url = site + "#" + note.id;
       return [note.querySelector("h2").textContent, url, url];
-    }));
+    }), site);
+    assert.equal(await p.locator("article button[data-url]").first().getAttribute("data-url"), notes[0][1]);
     assert.equal(notes.length, 7);
     assert.deepEqual(items, notes);
   });

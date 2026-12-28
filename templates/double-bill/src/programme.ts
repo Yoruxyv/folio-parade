@@ -57,7 +57,7 @@ export const catalogue = owner.archive !== false && owner.pairs.length>1
 export function typeSize(work:Work, index:number, phone=false) {
  const bold = (work.face || (index ? 'italic' : 'bold'))==='bold'
  const weight=(word:string) => Array.from(word).reduce((n,c)=>n+(
-   /[^\u0000-\u04ff]/.test(c)?1.04:bold?(/[MW]/i.test(c)?1:.764):/[iltrjI.]/.test(c)?.34:/[MW]/.test(c)?.9:/[A-Z]/.test(c)?.72:.526
+   /[\u0500-\uffff]/.test(c)?1.04:bold?(/[MW]/i.test(c)?1:.764):/[iltrjI.]/.test(c)?.34:/[MW]/.test(c)?.9:/[A-Z]/.test(c)?.72:.526
  ),0)
  const line = Math.max(...work.title.trim().split(/\s+/).map(weight))
  const columns=phone && Array.from(work.title).length<=11 ? 1 : .42

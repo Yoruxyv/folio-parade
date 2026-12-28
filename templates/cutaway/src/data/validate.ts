@@ -19,7 +19,7 @@ function parse(text: string, context: string) {
   const parts: Part[] = [];
   let offset = 0;
   const error = () => new Error(`${context} needs a complete [[id|phrase]] or a parts array for literal brackets.`);
-  for (const match of text.matchAll(/\[\[([^|\[\]]+)\|([\s\S]*?)\]\]/g)) {
+  for (const match of text.matchAll(/\[\[([^|[\]]+)\|([\s\S]*?)\]\]/g)) {
     const before = text.slice(offset, match.index);
     if (before.includes("[[") || before.includes("]]") || match[2].includes("[[")) throw error();
     if (before) parts.push(before);
