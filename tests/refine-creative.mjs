@@ -1,0 +1,140 @@
+import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+
+export function registerCreative(visit, checkPage) {
+  test("Sill identifies its independent pavilion before opening it on either plate", async t => {
+    const p = await visit(t, "/demos/sill/", 390);
+    for (const width of [390, 1440]) {
+      await p.setViewportSize({ width, height: 844 });
+      for (const title of ["Harbor House", "Cedar Retreat"]) {
+        await p.locator(".entries button").filter({ hasText: title }).press("Enter");
+        assert.equal(await p.locator("figure:visible h2").innerText(), title);
+        assert.match(await p.locator(".study:visible").innerText(), /separate from the listed spaces/);
+        assert.equal(await p.locator("figure .study, #pavilion[open]").count(), 0);
+      }
+    }
+    await checkPage(p);
+  });
+
+  test("Switchback reveals the unmarked image without losing the route or revision", async t => {
+    const p = await visit(t, "/demos/switchback/", 320);
+    await p.locator('.pin[href="#crossing"]').press("Enter");
+    await p.locator("#crossing .entry:visible").waitFor();
+    await p.getByRole("button", { name: "Hide pins" }).press("Enter");
+    await p.getByRole("button", { name: "Before" }).press("Enter");
+    assert.equal(await p.locator(".pin:visible").count(), 0);
+    assert.equal(await p.locator(".original").getAttribute("href"), await p.locator(".map").getAttribute("src"));
+    assert.match(await p.locator(".original").getAttribute("href"), /first\.svg$/);
+    assert.ok(await p.locator("#crossing .entry").isVisible());
+    await p.locator('h2 a[href="#signal"]').press("Enter");
+    await p.locator("#signal .entry:visible").waitFor();
+    await p.getByRole("button", { name: "Show pins" }).press("Enter");
+    assert.equal(await p.locator('.pin[aria-current="location"]:visible').getAttribute("href"), "#signal");
+    await checkPage(p);
+  });
+}
+
+export async function checkCreativeOwner(slug, page, width) {
+  if (slug === "bitfield") {
+    const result = page.locator(".actions .result:visible");
+    assert.match(await result.innerText(), /two copies of the same invoice/);
+    assert.match(await result.innerText(), /original receipt ID/);
+    assert.equal(await page.locator("details[open], #interrupt:visible").count(), 0);
+    assert.equal(await page.locator("#explore").getAttribute("aria-expanded"), "false");
+  }
+  if (slug === "noctilume" && await page.locator(".standalone").count()) {
+    const note = await page.locator(".description").boundingBox();
+    const launch = await page.locator(".actions a").boundingBox();
+    assert.ok(launch.y + launch.height < 844 && launch.height >= 44);
+    if (width === 1440) {
+      assert.ok(note.x > width / 5 && note.x + note.width <= launch.x);
+      assert.ok(launch.x > width * .7);
+    }
+  }
+}
+
+export function registerCreativeOwners(build, visit) {
+  test("Noctilume mounts a single local frame and keeps source and launch links after a missing file", async t => {
+    const study = {
+      title: "Ink intervals", year: "2026", medium: "Ink", brief: "Pen pressure",
+      note: "A pen lifts at each turn.", instruction: "Draw slowly.", file: "",
+      demo: "https://example.org/ink", source: "https://example.org/source",
+    };
+    const dist = await build(t, "noctilume", false, dir => {
+      const studies = [
+        study,
+        { ...study, title: "Station", file: "station.html", demo: "" },
+        { ...study, title: "Lost", file: "missing.html", still: { image: "lost.jpg", alt: "Ink on paper" } },
+      ];
+      writeFileSync(join(dir, "src/data/studies.ts"), "export const studies = " + JSON.stringify(studies));
+    });
+    const p = await visit(t, dist);
+    const selected = p.locator("article:visible");
+    const controls = p.locator("nav button");
+    assert.equal(await p.locator("iframe[src]").count(), 0);
+    await controls.first().press("ArrowRight");
+    assert.equal(await p.locator("iframe[src]").count(), 1);
+    assert.match(await selected.locator("iframe").getAttribute("src"), /station\.html$/);
+    await controls.nth(1).press("End");
+    assert.equal(await p.locator("iframe[src], .still").count(), 0);
+    assert.deepEqual(await selected.locator(".actions a").evaluateAll(as => as.map(a => a.href)),
+      [study.demo, study.source]);
+    await controls.last().press("Home");
+    assert.ok(await controls.first().evaluate(el => document.activeElement === el));
+  });
+
+  test("Witness Mark publishes a single observation and its limit without a fabricated comparison", async t => {
+    const study = {
+      slug: "label", title: "Label lift", part: "Paper seal", role: "Sample preparation",
+      question: "Does the corner lift?", method: "Chill a sealed jar overnight.",
+      runs: [{ slug: "dry", label: "Dry label", condition: "Cold glass", observation: "The paper curled at the seam." }],
+      uncertainty: "Only one jar.",
+    };
+    const p = await visit(t, await build(t, "witness-mark", false, dir => {
+      writeFileSync(join(dir, "src/data/trials.ts"), "export const trials = " + JSON.stringify([study]));
+    }));
+    for (const width of [320, 390, 1440]) {
+      await p.setViewportSize({ width, height: 844 });
+      const copy = await p.locator("main").innerText();
+      for (const fact of [study.question, study.runs[0].observation, study.uncertainty]) {
+        assert.equal(copy.split(fact).length, 2);
+      }
+      assert.equal(await p.locator(".value, .scale, figure img").count(), 0);
+      const limit = await p.locator(".field-note .limit").boundingBox();
+      assert.ok(limit.y + limit.height < 844);
+    }
+  });
+
+  const app = {
+    id: "supply", name: "Supply check", platform: "Android", summary: "Count supplies offline.",
+    scope: "I built the sync queue.", status: "confidential",
+    features: [{ id: "stock", title: "Inventory", steps: [{
+      id: "save", title: "Save a count", action: "Tap Save offline.",
+      contribution: "I queued one update per shelf.", result: "Sync sends the final count.",
+    }] }],
+  };
+  test("Screen Test identifies public text, withheld screens and responsibility at phone width", async t => {
+    const p = await visit(t, await build(t, "screen-test", false, dir => {
+      writeFileSync(join(dir, "src/data/apps.ts"), "export const apps = " + JSON.stringify([app]));
+    }));
+    await p.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await p.locator("main img, #viewer, [data-zoom], .stage").count(), 0);
+    assert.match(await p.locator(".intro").innerText(), /Public text\. Screenshots and artwork withheld/);
+    assert.equal(await p.locator(".scope").innerText(), app.scope);
+    const credit = p.locator("#supply-stock-save .credit");
+    assert.match(await credit.innerText(), /one update per shelf/);
+    const box = await credit.boundingBox();
+    assert.ok(box.y + box.height < 844);
+    assert.equal(await p.locator(".written .result").innerText(), app.features[0].steps[0].result);
+  });
+
+  test("Screen Test rejects a supplied screenshot on a text-only confidential project", async t => {
+    await assert.rejects(build(t, "screen-test", false, dir => {
+      writeFileSync(join(dir, "src/data/apps.ts"),
+        'import screen from "../screens/window.webp";\nexport const apps = ' + JSON.stringify([app]) +
+        ';\napps[0].features[0].steps[0].capture = { file: screen, alt: "A stock count" };');
+    }), /Confidential projects must be text only/);
+  });
+}
