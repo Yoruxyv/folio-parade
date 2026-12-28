@@ -13,6 +13,7 @@ import {
 import { dirname, resolve, sep, join } from "node:path";
 import { tmpdir } from "node:os";
 import { chromium } from "playwright";
+import { registerOwnerBoundaries } from "./owner-boundaries.mjs";
 import { registerAccuracyOwners } from "./refine-accuracy.mjs";
 import { registerCreativeOwners, checkCreativeOwner } from "./refine-creative.mjs";
 import { unzipSync } from "fflate";
@@ -33,19 +34,30 @@ async function build(t, slug, paired, customize) {
   const dir = join(tmp, slug);
   const files = unzipSync(readFileSync("showcase/dist/downloads/" + slug + ".zip"));
   for (const [name, contents] of Object.entries(files)) {
+    const parts = name.split("/");
+    assert.ok(parts[0] === slug && !/[\\:]/.test(name) &&
+      parts.every(part => part && ![".", "..", "node_modules", "dist"].includes(part)),
+      "Unexpected archive path " + name);
     const dest = resolve(tmp, name);
     assert.ok(dest.startsWith(dir + sep));
     mkdirSync(dirname(dest), { recursive: true });
-    writeFileSync(dest, contents);
+    writeFileSync(dest, contents, { flag: "wx" });
   }
   symlinkSync(resolve("templates", slug, "node_modules"), join(dir, "node_modules"), "junction");
   if (cases[slug]) await replaceContent(dir, slug, paired);
   else assert.ok(customize, "Provide the owner fixture for " + slug);
   await customize?.(dir);
-  execFileSync(process.execPath, ["node_modules/astro/bin/astro.mjs", "build"], {
-    cwd: dir,
-    env: { ...process.env, ASTRO_BASE: "/", ASTRO_TELEMETRY_DISABLED: "1" },
-  });
+  // Exercise the downloaded profile even when the parent is testing a hosted build.
+  const env = { ...process.env, ASTRO_BASE: "/", ASTRO_TELEMETRY_DISABLED: "1" };
+  for (const key of ["SITE_URL", "PUBLIC_REPOSITORY_URL", "PUBLIC_SOURCE_REF", "P4_OWNER", "P4_COUNT"])
+    delete env[key];
+  try {
+    execFileSync(process.execPath, ["node_modules/astro/bin/astro.mjs", "build"], {
+      cwd: dir, env, stdio: "pipe",
+    });
+  } catch (error) {
+    throw new Error(slug + " owner build failed: " + error.message, { cause: error });
+  }
   return join(dir, "dist");
 }
 
@@ -73,7 +85,12 @@ async function visit(t, dist) {
     }
     return r.fulfill({ path: file });
   });
-  await page.goto("http://localhost/");
+  try {
+    await page.goto("http://localhost/");
+  } catch (cause) {
+    const frames = page.frames().map(frame => frame.url()).join(", ");
+    throw new Error(`Owner navigation failed (frames: ${frames}, missing: ${errors.join(", ")})`, { cause });
+  }
   return page;
 }
 
@@ -670,6 +687,7 @@ test("Trestle falls back to one reference photo for missing size and extension i
 
 registerCreativeOwners(build, visit);
 registerAccuracyOwners(build, visit, layout);
+registerOwnerBoundaries(build, visit);
 
 test("Load-in carries a spoken roster, role and enquiry through to the advance", async (t) => {
   const dist = await build(t, "load-in", false, (dir) => {
