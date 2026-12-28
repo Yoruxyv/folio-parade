@@ -1,0 +1,128 @@
+---
+import type { Club } from "../club";
+interface Props {
+  clubs: Club[];
+}
+const { clubs } = Astro.props;
+---
+
+<div class="table" aria-hidden="true">
+  <svg class="oak" viewBox="0 0 1440 310" fill="none" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="table-top" x2="0" y2="1">
+        <stop stop-color="#b56837"></stop><stop offset=".025" stop-color="#f9ba79"></stop>
+        <stop offset=".32" stop-color="#e99553"></stop><stop offset=".67" stop-color="#f8be7f"></stop><stop
+          offset="1"
+          stop-color="#bb6f43"></stop>
+      </linearGradient>
+      <linearGradient id="table-front" x2="0" y2="1">
+        <stop stop-color="#fff3c1"></stop><stop offset=".05" stop-color="#dc8a45"></stop><stop
+          offset=".5"
+          stop-color="#a05a33"></stop><stop offset=".55" stop-color="#84482b"></stop><stop
+          offset=".61"
+          stop-color="#652d22"></stop><stop offset="1" stop-color="#8d4d32"></stop>
+      </linearGradient>
+      <pattern id="grain" width="320" height="60" patternUnits="userSpaceOnUse">
+        {
+          Array.from({ length: 22 }, (_, i) => (
+            <path
+              opacity={0.11 + Math.cos(i * 7) * 0.08}
+              stroke={i % 3 === 0 ? "#ffedb2" : "#733c22"}
+              stroke-width={i % 2 ? 1.2 : 0.8}
+              d={`M${-40 + ((i * 37) % 290)} ${i * 2.71}q${65 + (i % 8) * 4} ${(i % 8) - 4} ${100 + (i % 7) * 7} 0t${60 + (i % 8) * 3} 0`}
+            />
+          ))
+        }
+      </pattern>
+      <linearGradient id="desk-reflection" x2="1" y2=".15">
+        <stop stop-color="#ffd97a" stop-opacity=".1"></stop><stop offset=".23" stop-color="#fff6be"></stop><stop
+          offset=".8"
+          stop-color="#fee2b0"
+          stop-opacity=".32"></stop><stop offset="1" stop-color="#73352d" stop-opacity=".4"></stop>
+      </linearGradient>
+      <linearGradient id="cloth-weight" x2="0" y2="1">
+        <stop stop-color="#13091d" stop-opacity=".2"></stop><stop
+          offset=".72"
+          stop-color="#fff4a5"
+          stop-opacity=".22"></stop><stop offset=".77" stop-color="#ffe797" stop-opacity=".34"></stop><stop
+          offset=".8"
+          stop-color="#5e302a"
+          stop-opacity=".26"></stop><stop offset="1" stop-color="#0e1625" stop-opacity=".62"></stop>
+      </linearGradient>
+      <pattern id="check" width="56" height="35" patternUnits="userSpaceOnUse" patternTransform="skewX(-13)">
+        <path d="M0 0h27v35H0ZM0 0H56V17H0Z" fill="#fff4c5" opacity=".22" fill-rule="evenodd"></path>
+        <path d="M0 0h27v17H0Z" fill="#fff4c5" opacity=".54"></path><path
+          d="M41 0v35M0 26H56"
+          stroke="#fff4c5"
+          opacity=".68"
+          stroke-width="1"></path>
+      </pattern>
+      <pattern
+        id="star"
+        width="115"
+        height="65"
+        patternUnits="userSpaceOnUse"
+        patternTransform="skewX(-12)"
+        fill="#ffe5aa"
+        opacity=".81"
+      >
+        <path d="m21 12 2 6 8 2-8 1-2 7-2-7-8-1 8-2zM83 34l1 3 6 1-6 1-1 4-2-4-5-1 5-1Z"></path>
+        <path d="M47 37q-3 13 19 10-14 12-22 3-7-5 3-13Z"></path><circle cx="5" cy="43" r="1.9"></circle><circle
+          cx="68"
+          cy="13"
+          r="1.6"></circle><circle cx="103" cy="21" r="1.7"></circle>
+      </pattern>
+      <pattern id="stripe" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="skewX(-46)">
+        <path d="M12 0v40" stroke="#ffdf94" stroke-width="16"></path><path
+          d="M30 0v40"
+          stroke="#ecb475"
+          stroke-width="2"></path>
+      </pattern>
+      <pattern id="flower" width="90" height="50" patternUnits="userSpaceOnUse">
+        {
+          [0, 1].map((i) => (
+            <g transform={i ? "translate(68 35)" : "translate(23 13)"}>
+              {[0, 60, 120].map((angle) => (
+                <ellipse rx="14" ry="4" fill="#fff2c6" transform={`rotate(${angle})`} />
+              ))}
+              <circle r="4" fill="#e6ac52" />
+            </g>
+          ))
+        }
+      </pattern>
+      <pattern id="plain" width="5" height="5" patternUnits="userSpaceOnUse"
+        ><path d="M0 0h5v5" stroke="#e7ded1" stroke-width="1" opacity=".18"></path></pattern
+      >
+      <path id="runner" d="M258 10Q649 7 976 12L1149 239l-3 79H84l6-76Z"></path>
+    </defs>
+    <path fill="url(#table-top)" stroke="#8d4d32" stroke-width="5" d="M-4 4H1444V310H-4Z"></path>
+    <path fill="url(#grain)" d="M0 4H1440V290H0Z"></path>
+    <path d="M0 42H1440M0 91H1440M0 151H1440M0 240H1440" stroke="#7a351e" stroke-width="2" opacity=".6"></path>
+    <path d="M0 44H1440M0 93H1440M0 153H1440M0 242H1440" stroke="#ffe9b1" stroke-width="3" opacity=".6"></path>
+    <path
+      d="M0 26L170 6H645L1161 246H544ZM698 6H1033L1440 152V245H1232Z"
+      fill="url(#desk-reflection)"
+      opacity=".75"></path>
+    <path fill="url(#table-front)" d="M0 246H1440V310H0Z"></path>
+    <path fill="url(#grain)" d="M0 251H1440V310H0Z"></path>
+    <use href="#runner" fill="#362335" opacity=".45" transform="translate(9 4)"></use>
+    {
+      clubs.map((c, i) => (
+        <g class="cloth" data-set={i}>
+          <>
+            <use href="#runner" fill={c.fabric} />
+            <use href="#runner" fill={`url(#${c.cloth})`} />
+          </>
+          <use href="#runner" fill="url(#cloth-weight)" />
+          <path
+            d="M268 14L104 243 99 312M966 14L1134 241 1130 312"
+            stroke="#fbeac2"
+            stroke-dasharray="5 5"
+            stroke-width="2"
+            opacity=".72"
+          />
+        </g>
+      ))
+    }
+  </svg>
+</div>

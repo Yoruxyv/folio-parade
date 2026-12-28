@@ -1,0 +1,135 @@
+---
+import './style.css'
+import Print from './art/Print.astro'
+import Icon from './Icon.astro'
+import type { Pair } from './schema'
+import {owner, catalogue, address, base, find, route, typeSize, pick} from './programme'
+interface Props { pair:Pair; reversed:boolean }
+const {pair,reversed} = Astro.props
+const works=[find(pair.from),find(pair.to)]
+const direction=[false,true].map(back=>{
+ const first=works[back?1:0]!, target=works[back?0:1]!
+ const reason=back && typeof pair.reverse==='string'? pair.reverse:pair.reason
+ return {back,first,target,reason,title:first.title+' → '+target.title+' · '+owner.title, url:route(pair,back),address:address(pair,back)}
+})
+const active=direction[+reversed]!
+const desc=active.first.title+' → '+active.target.title+'. '+active.reason
+const issue=owner.pairs.indexOf(pair)
+const id=issue+1
+const archiveItems=owner.pairs.map((p,i)=>({p,i,a:find(p.from),b:find(p.to)}))
+const archiveURL=owner.pairs.length>1 && catalogue
+---
+<!DOCTYPE html>
+<html lang={owner.language || 'en'} data-reverse={String(reversed)} data-motif={pick(pair)} data-base={base}>
+ <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{active.title}</title>
+  {owner.sample && <meta name="robots" content="noindex" />}
+  <meta name="description" content={desc} />
+  <meta property="og:title" content={active.title} />
+  <meta property="og:description" content={active.reason} />
+  {active.address && <meta property="og:url" content={active.address} />}
+  {address(pair) && <link rel="canonical" href={address(pair)} />}
+  <link rel="icon" href={base+'mark.svg'} type="image/svg+xml" />
+ </head>
+ <body>
+  <a class="skip" href="#connection">Skip to recommendation</a>
+  <header class="mast">
+    <div class="identity">
+     <a class="logo" href={base} data-page>
+      <svg viewBox="0 0 56 36" aria-hidden="true" width="51" height="34"><path fill="currentColor" d="M0 0h16a18 18 0 0 1 0 36H0z"/><path fill="#e64025" d="M22 0h16a18 18 0 0 1 0 36H22z"/><path d="M22 1.03a18 18 0 0 1 0 33.94Z" fill="#fff6dc"/></svg>
+      <span dir="auto">{owner.title}</span>
+     </a>
+     <a class="by" href="#author">by <bdi>{owner.author}</bdi></a>
+    </div>
+    <nav aria-label="Publication">
+     {archiveURL && <a href="#archive" class="contents"><Icon name="index"/> All pairs</a>}
+     <a href="#share" class="share" data-share aria-label="Share pair"><Icon name="link"/>Share<span>&nbsp;pair</span></a>
+    </nav>
+  </header>
+  <main>
+   <article aria-label="Recommendation">
+    <div class="poster">
+     <Print pair={pair}/>
+     <h1 class="spread">
+      {works.map((work,i)=><span class={'side '+(i?'right':'left')} data-side={i}>
+       <span class="type">
+        <span class="prompt">
+          <span class="known">If you liked</span>
+          <span class="suggest">{work.verb || 'Try'} next</span>
+        </span>
+        <bdi lang={work.lang} class:list={['name', work.face || (i?'italic':'bold'), {native:/[\u0590-\u1fff\u2e80-\uffef]/u.test(work.title)}]} style={'--size:'+typeSize(work,i).toFixed(2)+'cqi;--compact:'+typeSize(work,i,true).toFixed(2)+'cqi'}>{work.title}</bdi>
+        <span class="info"><bdi>{work.medium}</bdi>{work.length && <><i aria-hidden="true">/</i><bdi>{work.length}</bdi></>}</span>
+       </span>
+      </span>)}
+     </h1>
+     {pair.reverse && <a data-reverse class="turn" href={route(pair,!reversed)} aria-label={'Reverse pairing. Start with '+active.target.title}><Icon name="reverse"/><span>Reverse<span class="long"> pairing</span></span></a>}
+    </div>
+    <section id="connection" class="connection" tabindex="-1" aria-label="Personal recommendation">
+     <div class="voice">
+      <p class="caption">{catalogue && <span class="number">Pair {String(id).padStart(2,'0')} <i></i></span>}<span class="line">Why I paired them</span><span class="signature">By <bdi>{owner.author}</bdi></span></p>
+      <div class="reasons">
+       {direction.map(d=><p class={'reason side-'+Number(d.back)} dir="auto">{d.reason}</p>)}
+      </div>
+      {pair.spoiler && <details class="spoiler">
+       <summary><Icon name="plus"/>Spoiler · {pair.spoiler.label}</summary>
+       <p dir="auto">{pair.spoiler.text}</p>
+      </details>}
+     </div>
+     <div class="target">
+      {direction.map(({back,target,first,url,address:fixed,title})=><div class={'goal side-'+Number(back)} data-goal data-next={target.title} data-from={first.title} data-path={url} data-fixed={fixed} data-title={title}>
+       {target.link && <a class="go" href={target.link.url}><span>{target.link.label}</span><Icon name="jump"/></a>}
+       {target.about && <details class="synopsis">
+           <summary class={target.link ? "additional" : "go"}><span>About <bdi>{target.title}</bdi></span><Icon name="plus"/></summary>
+           <p dir="auto">{target.about}</p>
+          </details>}
+       {!target.link && !target.about && <p class="pick"><span>Next <Icon name="arrow"/></span> <bdi>{target.title}</bdi></p>}
+       {target.creator && <p class="maker">by <bdi>{target.creator}</bdi></p>}
+      </div>)}
+     </div>
+     <span class="sr" role="status" id="status"></span>
+    </section>
+   </article>
+   {archiveURL && <section id="archive" class="archive" aria-labelledby="all">
+    <div class="archive-head"><h2 id="all">All pairs <sup>{owner.pairs.length}</sup></h2>
+      {owner.pairs.length>4 && <label class="search" hidden><span>Find a title</span> <input type="search" autocomplete="off" aria-controls="list" /></label>}
+    </div>
+    <ol id="list">
+     {archiveItems.map(({p,i,a,b})=><li><a class="entry" href={route(p)} data-page aria-current={i===issue && !reversed?'page':undefined}>
+       <span class="serial">{String(i+1).padStart(2,'0')}</span>
+       <div><bdi>{a.title}</bdi><small>{a.medium}</small></div>
+       <Icon name="arrow" />
+       <div><bdi>{b.title}</bdi><small>{b.medium}</small></div>
+       <Icon name="next" />
+      </a></li>)}
+    </ol>
+    <p id="count" role="status"></p>
+   </section>}
+  </main>
+  <footer>
+   <section id="author">
+    <h2>By <bdi>{owner.author}</bdi></h2>
+    {owner.bio && <p dir="auto">{owner.bio}</p>}
+    {owner.contact && <a href={owner.contact.url}>{owner.contact.label} <Icon name="jump"/></a>}
+    {pair.picture && <p>Image · {pair.picture.credit}</p>}
+    {owner.sample && <small>Sample site · The author and works are fictional.</small>}
+   </section>
+   <section id="share">
+    <h2>Share this pair</h2>
+    <div class="share-form" hidden>
+     <label>Link to this recommendation<input readonly type="text" id="permalink" /></label>
+     <button type="button" id="copy">Copy link</button>
+     <p role="status" id="result"></p>
+    </div>
+    <noscript><a href={active.url} data-page>Permanent link to this pairing</a></noscript>
+   </section>
+  </footer>
+  <dialog aria-label="Share this pair">
+   <form method="dialog"><button aria-label="Close" class="close"><Icon name="close"/></button></form>
+  </dialog>
+  <script>
+   import './interactions'
+  </script>
+ </body>
+</html>

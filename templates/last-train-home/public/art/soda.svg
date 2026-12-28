@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 264">
+ <defs>
+   <linearGradient id="metal" x2="1" y2="0">
+     <stop stop-color="#482c40"/><stop offset=".14" stop-color="#a45e54"/><stop offset=".24" stop-color="#fbaf6e"/><stop offset=".32" stop-color="#ffd08a"/><stop offset=".45" stop-color="#f09155"/><stop offset=".78" stop-color="#bf533a"/><stop offset=".95" stop-color="#883533"/><stop offset="1" stop-color="#ec9c63"/>
+   </linearGradient>
+   <linearGradient id="silver" x2="1" y2="0">
+     <stop stop-color="#81565a"/><stop offset=".19" stop-color="#fff6dd"/><stop offset=".28" stop-color="#c3997c"/><stop offset=".39" stop-color="#ffd499"/><stop offset=".48" stop-color="#fff4d3"/><stop offset=".66" stop-color="#a68079"/><stop offset=".85" stop-color="#645163"/><stop offset=".99" stop-color="#b78c7f"/>
+   </linearGradient>
+   <linearGradient id="wash" x2="1" y2="0">
+     <stop stop-color="#572638" stop-opacity=".92"/><stop offset=".23" stop-color="#ffc77a" stop-opacity=".45"/><stop offset=".5" stop-color="#ffba6f" stop-opacity=".15"/><stop offset="1" stop-color="#431b33" stop-opacity=".7"/>
+   </linearGradient>
+   <path id="wedge" d="M2-7 1-30Q7-32 21-23L5-4Z"/>
+   <g id="drop"><ellipse cx="0" cy="0" rx="3" ry="5" fill="#893239"/><ellipse cy="-2" rx="2" ry="1.3" fill="#ffc587"/><ellipse cy="3" rx="1.5" ry="1" fill="#f7a958"/></g>
+ </defs>
+ <ellipse cx="66" cy="251" rx="55" ry="8" fill="#402536" opacity=".6"/>
+ <path fill="url(#silver)" stroke="#492e45" stroke-width="2" d="M17 11h99v232q0 11-50 11t-49-10Z"/>
+ <path fill="url(#metal)" stroke="#51243a" stroke-width="1.5" d="M17 15Q12 28 8 33v196q0 19 58 19t58-17V34l-9-19Z"/>
+ <path fill="#f7d699" d="M9 83q32 19 114-16v99Q51 213 9 182Z"/>
+ <g transform="translate(58 136) rotate(-13)">
+   <ellipse rx="37" ry="40" stroke="#dc5934" stroke-width="5" fill="#fff9cb"/>
+   <g fill="#ed8526"><use href="#wedge"/><use href="#wedge" transform="rotate(45)"/><use href="#wedge" transform="rotate(90)"/><use href="#wedge" transform="rotate(135)"/><use href="#wedge" transform="rotate(180)"/><use href="#wedge" transform="rotate(225)"/><use href="#wedge" transform="rotate(270)"/><use href="#wedge" transform="rotate(315)"/></g>
+   <path fill="#286451" d="M14-35Q15-55 56-47Q45-27 14-35M7-38Q-6-63-20-58Q-21-38 7-38"/>
+   <path fill="none" stroke="#acc36f" stroke-width="2" d="M10-36l30-7m-32 6L-9-51"/>
+ </g>
+ <path fill="url(#wash)" d="M8 35q58 14 115 0v193q-2 19-57 19T8 227Z"/>
+ <path fill="url(#silver)" d="M14 11q0-8 52-8t52 8v6q-1 8-52 8t-52-9Z"/>
+ <ellipse cx="66" cy="11" rx="48" ry="6" fill="#ab7869" stroke="#ffda9c" stroke-width="1.9"/>
+ <ellipse cx="43" cy="10" rx="12" ry="4.5" fill="#352334"/>
+ <path d="M57 11q15-8 23-3t-22 5" fill="none" stroke="#ffda9c" stroke-width="2"/>
+ <path fill="none" stroke="#ffdb9c" stroke-width="2" d="M30 47v155m2-68v30M22 38q5-9 5-18"/>
+ <g opacity=".8"><use href="#drop" x="99" y="115"/><use href="#drop" x="42" y="56"/><use href="#drop" x="40" y="188"/><use href="#drop" x="83" y="213"/><use href="#drop" x="15" y="145"/></g>
+ <path fill="#ffd290" d="M83 39v1h3v-2zm9 159h1v-4h-1zm-27-8h2v3h-2zM33 75h2v3h-2zm73 86h2v3h-2zM42 149h1v2h-1z"/>
+ <path stroke="#fff8c4" stroke-width="2.2" fill="none" d="M24 10q7-6 48-5M36 50v32"/><circle cx="36" cy="53" r="2" fill="#fffcd2"/></svg>

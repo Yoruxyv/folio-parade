@@ -1,0 +1,67 @@
+---
+import Page from "../components/Page.astro";
+import Icon from "../components/Icon.astro";
+import Reason from "../components/Reason.astro";
+import Reservoir from "../components/Reservoir.astro";
+import { owner, work, date, earlier, successor } from "../site";
+const first = owner.projects[0];
+const current = successor(first) ?? first;
+const old = first.status === "retired" ? first : earlier(current);
+const closed = current.status === "retired";
+---
+<Page>
+  <div class="opening measure">
+    <div class="hello">
+      <h1 class:list={{ long: owner.name.length > 12 }}><bdi>{owner.name}</bdi></h1>
+      <p>{owner.role}</p>
+    </div>
+    <div class="feature">
+      <div class="summaries" aria-live="polite" aria-atomic="true">
+        <section data-current>
+          <p class="eyebrow">{closed ? date(current) : "Current project"}</p>
+          <h2 class:list={{ wide: current.title.length > 15 }}><a href={work(current.id)}><span>{current.title}</span><Icon kind="out"/></a></h2>
+          <p>{current.intro ?? current.summary}</p>
+        </section>
+        {old && <section data-previous hidden>
+          <p class="eyebrow">{date(old)}</p>
+          <h2 class:list={{ wide: old.title.length > 15 }}><a href={work(old.id)}><span>{old.title}</span><Icon kind="out"/></a></h2>
+          <p>{closed ? "This project ended without a successor." : <>{old.summary} Use <a href={work(current.id)}>{current.title}</a> instead.</>}</p>
+        </section>}
+      </div>
+      {old && <button type="button" data-toggle aria-controls="record" aria-expanded="false" hidden>
+        <Icon kind="down"/>
+        <span>{closed ? "Closure note" : "Earlier version"}</span>
+        <span hidden>{closed ? "Overview" : "Current version"}</span>
+      </button>}
+    </div>
+  </div>
+  <Reservoir broken={closed}/>
+  {old && <section class="record measure" id="record">
+    <div class="record-title">
+      <h2>{closed ? "Closing notes" : <>{old.title} <Icon/> {current.title}</>}</h2>
+      <a href={work(old.id)}>Read archive <Icon kind="out"/></a>
+    </div>
+    <Reason project={old}/>
+  </section>}
+  <section class="measure index" id="work">
+    <h2>Projects</h2>
+    <ul>
+      {owner.projects.map(p => <li>
+        <a href={work(p.id)}>
+          {p.year && <span class="year">{p.year}</span>}
+          <span class="title">{p.title}</span>
+          <span class="summary">{p.summary}</span>
+          <span class:list={["status",p.status]}>{date(p)}</span>
+          <Icon kind="out"/>
+        </a>
+      </li>)}
+    </ul>
+  </section>
+  {owner.about && <section class="measure about" id="about">
+    <h2>About</h2>
+    <p>{owner.about}</p>
+  </section>}
+</Page>
+<script>
+  import "../switch";
+</script>

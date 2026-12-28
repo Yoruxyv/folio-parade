@@ -1,0 +1,51 @@
+---
+import { owner, workURL } from "../lib/site.ts";
+import { storefront, describe, activity } from "../art/shops.ts";
+import { moon, glint, skyline } from "../art/sky.ts";
+import { garden, harborWall, skiff, smoke } from "../art/harbor.ts";
+import Icon from "./Icon.astro";
+const { projects } = owner;
+const steam = smoke();
+const twinkle = glint();
+const size = (n: number) => "calc(" + n + " * var(--u))";
+---
+<div class="scene" style={`--sky:url(${skyline()});--wall:url(${harborWall()})`}>
+  <div class="horizon" aria-hidden="true">
+    <img class="moon" src={moon()} alt="" />
+    {[[7, 39], [31, 16], [61, 43], [81, 28], [91, 49]].map(([x, y], i) =>
+      <img class="star" src={twinkle} alt="" style={`left:${x}%;top:${y}%;animation-delay:-${i * .8}s`} />)}
+  </div>
+  <div class="wall" aria-hidden="true"></div>
+  <nav class="district" aria-label="Choose a project by storefront">
+    <img class="park west" src={garden(true)} alt="" />
+    {projects.map((project, i) => {
+      const { chimney, shop } = describe(project);
+      const detail = activity(project);
+      return (
+        <a class="address" data-shop={project.id} data-kind={shop} href={workURL(project.id)}
+           aria-current={i === 0 ? "true" : undefined}
+           aria-label={"Select " + project.title} title={project.title}>
+          <img class="parcel closed" src={storefront(project, false)} alt="" />
+          <img class="parcel open" src={storefront(project, true)} alt="" />
+          <span class="activity" aria-hidden="true" style={{ left: size(detail.x), top: size(detail.y), width: size(detail.w), height: size(detail.h) }}>
+            <img alt="" src={detail.src} />
+          </span>
+          {chimney && <span class="chimney" style={{ left: size(chimney[0]), top: size(chimney[1]) }}>
+            {[0, 1, 2].map(i => <img src={steam} alt="" style={`animation-delay:-${i * 1.8}s`} />)}
+          </span>}
+          <span aria-hidden="true" class="marker"></span>
+          <span class="plate"><span>{project.title}</span></span>
+          <span class="ripple" aria-hidden="true"></span>
+        </a>
+      );
+    })}
+    <img class="park east" src={garden(false)} alt="" />
+  </nav>
+  <img class="skiff" src={skiff()} alt="" />
+  {projects.length > 1 && (
+    <div class="turns">
+      <button type="button" class="turn previous" data-prev aria-label="Previous project"><Icon name="left" /></button>
+      <button type="button" class="turn next" data-next aria-label="Next project"><Icon name="right" /></button>
+    </div>
+  )}
+</div>

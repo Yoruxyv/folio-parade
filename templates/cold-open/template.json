@@ -1,0 +1,14 @@
+{
+  "name": "Cold Open",
+  "number": 31,
+  "category": "Software development",
+  "description": "Choose a title and its artwork cuts through a red, black and ivory poster. Every project opens onto an individual case with the author's contribution and evidence.",
+  "focus": "Kinetic credits for working software",
+  "title": "A cut-paper developer portfolio with live project titles",
+  "audience": "Application developers, creative coders and tool authors",
+  "needs": "One project title and the part you built. Add an image, terminal output, source or a demo.",
+  "file": "profile.ts",
+  "example": "Replace the first drawing with a screenshot or a terminal line. The lettering and wipe follow the selected title automatically.",
+  "mobile": "The featured work sits above a compact list of titles. Use the arrows or tap any title to change the composition.",
+  "related": ["overprint", "copy-night", "bitfield"]
+}

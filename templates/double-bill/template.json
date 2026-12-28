@@ -1,0 +1,18 @@
+{
+  "name": "Double Bill",
+  "number": 37,
+  "category": "Personal websites",
+  "description": "Connect a game to a film, a novel to an album or any two works you know well. Show what you noticed and let the reader begin from either side.",
+  "focus": "Personal recommendations",
+  "title": "A reversible programme of paired works",
+  "audience": "Developers, film clubs, readers and anyone who sends friends recommendations",
+  "needs": "Two titles, their media and one observation. A second direction, links and artwork are optional.",
+  "file": "profile.ts",
+  "example": "A rooftop game lets you lose a kite. A short film follows a whale that keeps the lost ones. Write a different invitation for someone who saw the film first.",
+  "mobile": "The picture crosses one cut between the titles. Reverse the pairing, open the note and share the direction you chose.",
+  "related": [
+    "second-edition",
+    "sidecar",
+    "gutter"
+  ]
+}

@@ -1,0 +1,173 @@
+---
+import Page from "../layouts/Page.astro";
+import Icon from "../components/Icon.astro";
+import Coupling from "../components/Coupling.astro";
+import { owner, sequence, color, image, links } from "../data/site";
+const { projects } = owner;
+const portrait = image(owner.portrait);
+
+// A value may also occur among the inputs. Only highlight one exact result.
+function matchResult(log: string, value: string) {
+  if (!value.trim() || value.includes('\n')) return null;
+  const direct = log.split('\n').filter(line => line.endsWith('→ ' + value));
+  if (direct.length === 1) {
+    const at = log.indexOf(direct[0]!) + direct[0]!.length - value.length;
+    return [log.slice(0, at), log.slice(at + value.length)];
+  }
+  const parts = log.split(value);
+  return parts.length === 2 ? parts : null;
+}
+---
+<Page>
+  <header class="mast">
+    <div class="lockup">
+      <a class="brand" href="#top"><Icon name="mark"/><h1>{owner.name}</h1></a>
+      <span>{owner.role}</span>
+    </div>
+    <nav aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href={'mailto:' + owner.email}>Contact <Icon name="open"/></a>
+    </nav>
+  </header>
+  <main id="main">
+    <div id="work" class="work">
+      <nav aria-label="Selected projects" class="index">
+        <span class="micro">Work</span>
+        <div class:list={["numbers", { few: projects.length <= 3 }]}>
+          {projects.map(({title,id,shortTitle,plate},i) =>
+            <a href={'#' + id} data-project aria-current={i === 0 ? 'true' : undefined}>
+              <b style={'--swatch:' + color(plate || owner.plate)}>{sequence(i)}</b>
+              <span>{shortTitle || title}</span>
+            </a>
+          )}
+        </div>
+      </nav>
+      <div class="projects">
+      {projects.map((item,i) => {
+        const { id, title, input, output } = item;
+        const shot = image(item.screenshot);
+        const match = matchResult(item.evidence, output.sample);
+        const long = [...title].length > 16 || title.split(/\s/).some(word => [...word].length > 8);
+        const next = projects[(i + 1) % projects.length];
+        return (
+        <article data-work={id} id={id} aria-labelledby={id+'-title'} style={'--plate:' + color(item.plate || owner.plate)}>
+          <section class="hero">
+            <div class="headline">
+              <div class="eyebrow micro">
+                <span class="ordinal">Work {sequence(i)}</span>
+                {item.year && <span>{item.year}</span>}
+                {item.stack && <span>{item.stack}</span>}
+                {item.source && <a class="source-link" href={'#' + id + '-source'}>Source <Icon name="arrow" /></a>}
+              </div>
+              <h2 id={id+'-title'} tabindex="-1" class:list={{ long }}>{title}</h2>
+            </div>
+            <Coupling {item} priority={i === 0} />
+            <div class="copy">
+              <div class="summary" aria-live="polite" aria-atomic="true">
+                <p class="intro">{item.intro}</p>
+                <div class="my-part" id={id + '-part'} data-part>
+                  <span class="micro">My contribution</span>
+                  <p>{item.rule}</p>
+                </div>
+              </div>
+              <div class="actions">
+                <button id={id + "-toggle"} hidden data-extract aria-expanded="false" aria-controls={id + '-part'}>
+                  <Icon name="up"/>
+                  <span>Show my part</span>
+                </button>
+                <a data-case href={'#' + id + '-case'}>Read case <Icon name="arrow"/></a>
+              </div>
+            </div>
+            <div class="path">
+              <div class="terminal">
+                <div class="micro"><i></i>Input</div>
+                <h3>{input.from}</h3>
+                <code>{input.sample}</code>
+              </div>
+              <svg class="wire" viewBox="0 0 80 16" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+                <path d="M0 8h78m-6-6 6 6-6 6"/>
+              </svg>
+              <div class="owned">
+                <div class="micro"><Icon name="mark"/>My part</div>
+                <h3>{item.component}</h3>
+                <a href={'#' + id + '-proof'}>View evidence <Icon name="arrow" /></a>
+              </div>
+              <svg class="wire" viewBox="0 0 80 16" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+                <path d="M0 8h78m-6-6 6 6-6 6"/>
+              </svg>
+              <div class="terminal">
+                <div class="micro"><i></i>Output</div>
+                <h3>{output.to}</h3>
+                <code>{output.sample}</code>
+              </div>
+            </div>
+          </section>
+          <section id={id + '-case'} class="case" tabindex="-1">
+            <div class="detail-label micro">Case {sequence(i)} <span>/</span> {title}</div>
+            <div class="case-grid">
+              <div>
+                <h3>The constraint</h3>
+                <p>{item.constraint}</p>
+                <h3>My contribution</h3>
+                <p>{item.rule}</p>
+                {links(item.links).map(({title,href})=>
+                  <a class="text-link" href={href}>{title}<Icon name="open"/></a>
+                )}
+              </div>
+              <div id={id + '-proof'} tabindex="-1">
+                <h3>Evidence</h3>
+                <pre><code>{match ? <>{match[0]}<mark>{output.sample}</mark>{match[1]}</> : item.evidence}</code></pre>
+                {item.source &&
+                  <details id={id + '-source'}>
+                    <summary>Read source</summary>
+                    <pre><code>{item.source}</code></pre>
+                  </details>
+                }
+                {shot && <img class="screenshot" {...shot} loading="lazy" />}
+              </div>
+            </div>
+            <nav class="case-nav" aria-label={'More work after ' + title}>
+              <a href={'#'+id}><Icon name="back"/> Back to assembly</a>
+              {projects.length > 1 &&
+                <a href={'#'+next.id} class="next">Next <strong>{next.title}</strong> <Icon name="back"/></a>
+              }
+            </nav>
+          </section>
+        </article>
+        )
+      })}
+      </div>
+    </div>
+    <section id="about" class="about" tabindex="-1">
+      <div class="bio">
+        <div class="micro">Profile</div>
+        <div class="identity">
+          {portrait && <img {...portrait} loading="lazy"/>}
+          <h2>{owner.name}</h2>
+        </div>
+        <p>{owner.bio}</p>
+        <div class="socials">
+          <a href={'mailto:' + owner.email}>{owner.email} <Icon name="open"/></a>
+          {links(owner.links).map(({title,href}) => <a href={href}>{title}<Icon name="open"/></a>)}
+        </div>
+      </div>
+      {!!owner.experience?.length &&
+        <div class="experience">
+          <h3 class="micro">Experience</h3>
+          {owner.experience.map(({position,dates})=>
+            <div><p>{position}</p><span>{dates}</span></div>
+          )}
+        </div>
+      }
+    </section>
+  </main>
+  <footer>
+    <a href="#top"><Icon name="mark"/> Back to top <Icon name="arrow"/></a>
+    <span>{owner.name} <span>/</span> {owner.role}</span>
+  </footer>
+</Page>
+
+<script>
+  import "../interaction";
+</script>

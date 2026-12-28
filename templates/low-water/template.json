@@ -1,0 +1,14 @@
+{
+  "name": "Low Water",
+  "number": 39,
+  "category": "Software development",
+  "description": "Lower a reservoir to reveal an older crossing and the work that survived a rewrite. Old project links stay useful.",
+  "focus": "Project history and migrations",
+  "title": "An engineering portfolio with a living project archive",
+  "audience": "Engineers, maintainers and researchers",
+  "needs": "One project. A retired tool, experiment or migration gives the landscape a second state.",
+  "file": "profile.ts",
+  "example": "Give the retired tool a stable ID, name its replacement and explain what you kept.",
+  "mobile": "The bridge fills a narrower frame. The same control opens the earlier entry, with direct links below.",
+  "related": ["sidecar", "upstream", "estuary"]
+}

@@ -1,0 +1,53 @@
+---
+import type { Project } from "../../types";
+import Page from "../../components/Page.astro";
+import Reason from "../../components/Reason.astro";
+import Icon from "../../components/Icon.astro";
+import Reservoir from "../../components/Reservoir.astro";
+import { owner, home, projectIds, successor, date, work } from "../../site";
+export function getStaticPaths() {
+  return owner.projects.flatMap(project => projectIds(project).map(id => ({
+    params: { id }, props: { project }
+  })));
+}
+interface Props { project: Project }
+const { project } = Astro.props;
+const retired = project.status === "retired";
+const next = successor(project);
+const previous = owner.projects.filter(p => successor(p)?.id === project.id);
+---
+<Page title={project.title} summary={project.summary} low={retired}>
+  <article>
+    <div class="measure description">
+      <div>
+        <p class="eyebrow">{date(project)}</p>
+        <h1>{project.title}</h1>
+        {project.role && <p>{project.role} · {owner.name}</p>}
+      </div>
+      <div>
+        <p>{project.summary}</p>
+        {next && <a href={work(next.id)}>Use {next.title} instead <Icon/></a>}
+        {retired && !next && <p class="closed">Closed without a successor.</p>}
+        {project.links?.map(l => <a href={l.href}>{l.label} <Icon kind="out"/></a>)}
+      </div>
+    </div>
+    <Reservoir broken={retired && !next}/>
+    <div class="measure">
+      <Reason project={project}/>
+      {(project.notes?.length || project.sample) && <section class="notes">
+        <h2>{retired ? "Archive" : "Documentation"}</h2>
+        <div>
+          {project.notes?.map(note => <p>{note}</p>)}
+          {project.sample && <figure>
+            <figcaption>{project.sample.caption}</figcaption>
+            <pre><code>{project.sample.text}</code></pre>
+          </figure>}
+        </div>
+      </section>}
+      <div class="more">
+        {previous.map(p => <a href={work(p.id)}>Earlier version · {p.title} <Icon/></a>)}
+        <a href={home + "#work"}>All projects <Icon/></a>
+      </div>
+    </div>
+  </article>
+</Page>

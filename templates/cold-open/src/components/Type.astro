@@ -1,0 +1,11 @@
+---
+interface Props { text: string; mast?: boolean }
+const { text, mast = false } = Astro.props;
+const letters = Array.from(text);
+// Preserve shaping for connected scripts, combining marks and long words.
+const cut = letters.length <= (mast ? 14 : 15) && /^[\p{Script=Latin}0-9 &.'!_-]+$/u.test(text);
+const size = letters.reduce((sum, letter) => sum + (/\s/.test(letter) ? .55 : /[iIl1]/.test(letter) ? .68 : /[WMwm]/.test(letter) ? 1.35 : /[\u3000-\u9fff]/.test(letter) ? 1.9 : 1), 0);
+---
+<span class:list={['type', { mast, cut }]} style={`--length:${Math.max(2, size).toFixed(1)}`}>
+  {cut ? letters.map((letter, n) => <span class:list={['glyph', { gap: letter === ' ', narrow: /[iI]/.test(letter) }]} style={`--n:${n}`}>{letter}</span>) : <bdi>{text}</bdi>}
+</span>

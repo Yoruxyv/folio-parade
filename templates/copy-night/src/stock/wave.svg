@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="680" viewBox="0 0 1440 680"><title>Rotor editor</title>
+<rect width="1440" height="680" fill="#203239"/><g font-family="sans-serif" font-weight="bold" font-size="36" fill="white">
+<text x="58" y="84" font-size="59">Rotor</text><text x="1139" y="78">Loop editor</text>
+<text x="58" y="239">01 · Belt</text><text x="58" y="408">02 · Crank</text><text x="58" y="577">03 · Drive</text>
+</g><defs><path id="samples" d="M0 0L21 -60L34 30L45 -14L59 38L71 -64L88 51L100 -17L115 29L142 -29L159 9L164 -13L177 6L193 -4L210 0" fill="none" stroke="currentColor" stroke-width="9"/></defs>
+<path d="M54 135H1393M400 137V638M1110 137V638" stroke="#e8ffe2" stroke-width="3"/>
+<rect x="401" y="138" width="708" height="500" fill="#d9ffc4" opacity=".1"/>
+<g color="#d4ff58" transform="translate(301 219)">
+<use href="#samples"/><use href="#samples" x="211"/><use href="#samples" x="422"/><use href="#samples" x="633"/><use href="#samples" x="844"/>
+</g>
+<g color="#f8997d" transform="translate(301 389) scale(1.71 .69)">
+<use href="#samples"/><use href="#samples" x="211"/><use href="#samples" x="422"/>
+</g>
+<g color="#88dde6" transform="translate(301 561) scale(.71 1)">
+<use href="#samples"/><use href="#samples" x="211"/><use href="#samples" x="422"/><use href="#samples" x="633"/><use href="#samples" x="844"/><use href="#samples" x="1055"/><use href="#samples" x="1266"/>
+</g></svg>

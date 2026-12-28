@@ -1,0 +1,178 @@
+---
+import Banks from "./Banks.astro";
+import Underpass from "./Underpass.astro";
+import Crossing from "./Crossing.astro";
+interface Props { broken?: boolean }
+const { broken = false } = Astro.props;
+---
+<div class="basin" aria-hidden="true">
+<svg viewBox="0 0 1600 464" preserveAspectRatio="xMidYMid slice" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#f7f5ee"/><stop offset=".25" stop-color="#f8ebd8"/><stop offset="1" stop-color="#f5c78e"/>
+    </linearGradient>
+    <linearGradient id="sunrise" x2="0" y2="1">
+      <stop stop-color="#f2a063"/><stop offset="1" stop-color="#f7d39a"/>
+    </linearGradient>
+    <linearGradient id="range" x2="0" y2="1">
+      <stop stop-color="#bec8c3"/><stop offset="1" stop-color="#ded8c6"/>
+    </linearGradient>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#ffead0" stop-opacity="0"/><stop offset="1" stop-color="#f7ddbc"/>
+    </linearGradient>
+    <linearGradient id="lowMist" x2="0" y2="1">
+      <stop stop-color="#ffe8c9" stop-opacity="0"/><stop offset="1" stop-color="#f6debb"/>
+    </linearGradient>
+    <linearGradient id="distance" x2="0" y2="1">
+      <stop stop-color="#d6dfd3" stop-opacity="0"/><stop offset="1" stop-color="#d6dfd3" stop-opacity=".6"/>
+    </linearGradient>
+    <linearGradient id="farLake" x2="0" y2="1">
+      <stop stop-color="#9cafa6"/><stop offset=".12" stop-color="#839e99"/><stop offset="1" stop-color="#304f57"/>
+    </linearGradient>
+    <linearGradient id="deck" x2="0" y2="1">
+      <stop stop-color="#dbc195"/><stop offset="1" stop-color="#bbab8c"/>
+    </linearGradient>
+    <linearGradient id="sunColumn" x2="0" y2="1">
+      <stop stop-color="#edd09e"/><stop offset=".55" stop-color="#b6a986"/><stop offset="1" stop-color="#617475"/>
+    </linearGradient>
+    <linearGradient id="shadow" x2="0" y2="1">
+      <stop stop-color="#193744"/><stop offset=".45" stop-color="#345460"/><stop offset="1" stop-color="#829087"/>
+    </linearGradient>
+    <linearGradient id="masonry" x2="0" y2="1">
+      <stop stop-color="#ad8e6c"/><stop offset=".4" stop-color="#796f59"/><stop offset="1" stop-color="#354e50"/>
+    </linearGradient>
+    <pattern id="mortar" patternUnits="userSpaceOnUse" width="36" height="22">
+      <path fill="none" stroke="#44392f" stroke-width="1.5" opacity=".58" d="M0 0h36M0 11h36M12 0v10m17 0v11"/>
+      <path fill="#dabd95" opacity=".44" d="M0 1h12v1H0zm16 0h7l-6 2zM2 12h26l-16 1z"/>
+    </pattern>
+    <path id="fir" d="M0-100l1 10 3 7-2-1 3 5-3-2 1 6 5 6-5-2 3 6 2 3-4-2 3 5 5 4-7-2 5 5-3-1 3 6 6 4-8-2 1 3 5 7-6-3 1 4 10 6-7-1 6 6-12-4 5 6 5 1 6 5-13-3 8 7-10-5 1 6-3-1-3-4v17h-4l1-21-7 6-7 1 6-6-15 6 6-6 10-7-8 3 3-5-7 3 9-9 4-2h-8l7-7-10 4 11-11-8 3 6-7 3-5-6 2 7-8-6 1 7-10-4 2 4-7-4 4 5-10-2 2z"/>
+    <g id="wood">
+      <use href="#fir" transform="translate(1 1) scale(.52)"/>
+      <use href="#fir" transform="translate(9 6) scale(.7)"/>
+      <use href="#fir" transform="translate(15 9) scale(.46)"/>
+      <use href="#fir" transform="translate(25 12) scale(.72)"/>
+      <use href="#fir" transform="translate(36 4) scale(.6)"/>
+      <use href="#fir" transform="translate(44 9) scale(.52)"/>
+      <use href="#fir" transform="translate(55 14) scale(.69)"/>
+      <use href="#fir" transform="translate(62 14) scale(.61)"/>
+      <use href="#fir" transform="translate(71 14) scale(.49)"/>
+      <use href="#fir" transform="translate(78 18) scale(.38)"/>
+    </g>
+    <g id="house">
+      <path fill="#ffe6b0" d="M0 0v-12l9-5h21L28 0z"/>
+      <path fill="#334f54" d="M-3-10l10-7 21-1 8 7-5-1-1 12H13v-10zm6 5h3v5H3zm5 0h2v3H8z"/>
+      <path fill="#e3985d" d="M14-7h4v2h-4zM24-7h3v2h-3z"/>
+    </g>
+    <g id="staff">
+      <path fill="#973e26" d="M1016 406l2-194h10l-1 194z"/>
+      <path fill="#c45731" d="M1017 409l1-197h7l-2 191z"/>
+      <path stroke="#fff3d8" stroke-width="5" d="M1021 219v186" stroke-dasharray="12 14"/>
+      <path fill="#712a21" d="M1016 209h14v7h-14z"/>
+      <path fill="#ce492b" d="M1017 209l-20 1-15-4-18 4 12 4-7 5 13-1 11 3 21-3z"/>
+      <path fill="#f08c4d" d="M1015 209h-17l-16-4-22 6 19-1 16 4 20-2z"/>
+    </g>
+    <g id="ripple">
+      <path fill="#f8ecce" d="M7 16l59-1 24 2 37 1-90-.3zm51-12 59-2 74 1-58 .4-9 2zm124 15 41-1 20 2 52 .6-74 1zM3 38l41-2 12 2 70 .3-44 1zm111-5h47l56 1-44 1zm23 10 28-1 54 .8-26 1zm112-36h63l-14 1h-56z"/>
+      <path fill="#284f57" d="M0 6l66 1H8zm38 23 32-2 27 1-13 1zm73-14h91l-68 2zm26 9 30-.6 17 1.4-16 .8zm115 9 31-1 36 2-35 2-42-1zm-15-5 27 1h-56zM0 43l48 2 50-1-18 2-80-.4z"/>
+    </g>
+    <g id="bird">
+      <path fill="#3b4a49" d="M-23-8q8-3 15 2l6 4Q6-12 19-14L7-7 1-1l-1 4-6-2-8-6z"/>
+    </g>
+    <g id="bridge">
+      <clipPath id="far-bank"><rect width="1600" height="286"/></clipPath>
+      <g clip-path="url(#far-bank)"><Crossing/></g>
+      <Underpass broken={broken}/>
+      <use href="#staff"/>
+    </g>
+  </defs>
+
+  <Banks/>
+  <use href="#bird" transform="translate(460 63) scale(.67) rotate(8)" />
+  <use href="#bird" transform="translate(504 51) scale(.40) rotate(2)" />
+  <use href="#bird" transform="translate(530 64) scale(.31) rotate(14)" />
+  <use href="#bridge"/>
+</svg>
+<!-- The nested sheets move together. One clips at the waterline. The other
+     offsets a flipped copy by twice the distance, without animating paths. -->
+<div class="surface">
+  <div class="water">
+    <div class="mirror">
+      <svg viewBox="0 0 1600 464" preserveAspectRatio="xMidYMid slice" focusable="false" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(0 532) scale(1 -1)">
+          <use href="#banks" opacity=".27"/>
+          <use href="#bridge" opacity=".63"/>
+        </g>
+      </svg>
+    </div>
+    <svg viewBox="0 0 1600 464" preserveAspectRatio="xMidYMid slice" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      <g opacity=".35">
+        <path fill="#9cbdba" d="M0 3h1600v1H0zm0 19h1600v2H0zm0 68h1600v2H0zm0-12h1600v.8H0z"/>
+        <path fill="#41646c" d="M0 7h1600v1H0zm0 32h1600v3H0zm0 33h1600v1H0zM0 104h1600v5H0zm0 26h1600v1H0z"/>
+      </g>
+    </svg>
+  </div>
+</div>
+<svg viewBox="0 0 1600 464" preserveAspectRatio="xMidYMid slice" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <!-- The ripples stay fixed in world space across a change in level. -->
+  <g opacity=".47">
+    <use href="#ripple" transform="translate(201 252) scale(.8 .58)"/>
+    <use href="#ripple" transform="translate(420 252) scale(1 .42)"/>
+    <use href="#ripple" transform="translate(682 250) scale(1.4 .69)"/>
+    <use href="#ripple" transform="translate(1122 258) scale(.9 .5)"/>
+  </g>
+</svg>
+<div class="sheen">
+<svg viewBox="0 0 1600 464" preserveAspectRatio="xMidYMid slice" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <g opacity=".48">
+    <use href="#ripple" transform="translate(150 281) scale(1 .9)"/>
+    <use href="#ripple" transform="translate(466 276) scale(1.2 .8)"/>
+    <use href="#ripple" transform="translate(861 281) scale(1.5 .81)"/>
+    <use href="#ripple" transform="translate(1296 277) scale(.73 1)"/>
+    <use href="#ripple" transform="translate(32 333) scale(1.8 1.3)"/>
+    <use href="#ripple" transform="translate(641 324) scale(1.1 1.65)"/>
+    <use href="#ripple" transform="translate(1012 333) scale(1.8 1.3)"/>
+    <path fill="#f9d398" d="M535 255l156-2 29 4h-57zm33 11 78 1 52-2-16 3 40 2h-82zm12 9h126l-66 2-37-.5zm-32 5 107-1 46 2-63 1zm15 13 55-3 41 1 57-2-26 5zm43 12 107-4-10 3-67 3zm-52 8h186l-94 5zm8 29 108-3 53 3-56 1-56 1zm-50 10 143-2 32 2-70 1zm103 29 77-3 47 1zm-14 19 88-7 56 3-91 2z"/>
+  </g>
+</svg>
+</div>
+<svg viewBox="0 0 1600 464" preserveAspectRatio="xMidYMid slice" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <g opacity=".54">
+    <use href="#ripple" transform="translate(37 398) scale(1.65 1.7)"/>
+    <use href="#ripple" transform="translate(555 411) scale(1.25 1.4)"/>
+    <use href="#ripple" transform="translate(994 399) scale(1.6 1.4)"/>
+  </g>
+  <!-- A short, broken highlight glances off the exposed rail. -->
+  <path fill="#e3d2a8" opacity=".55" d="M418 412l167 1-112 1zm85 10h135l-77 1-40 1zm178 17 62 1h-94zm215-24 92 1h-152l6-2zm138-1 79 1-35 .5zm192-9 37 1 16 1-63 .4z"/>
+  <path fill="url(#deep)" d="M0 274h1600v200H0z"/>
+  <defs>
+    <linearGradient id="deep" x2="0" y2="1">
+      <stop stop-color="#183844" stop-opacity="0"/><stop offset="1" stop-color="#183844" stop-opacity=".48"/>
+    </linearGradient>
+  </defs>
+  <!-- Dark, close shore. -->
+  <g fill="#1f3941">
+    <path d="M0 287l45 15 34 4 19 5 21 27 18 6 61 17 28 19 22 6 51 32 52 14 20 17 34 6 58 12H0zM1600 233l-19 5-26 15-32 23-27 3-45 41-17 31-31 1-35 35-26 6-38 22-55 12-28 23-33 2-20 16h432z"/>
+    <use href="#fir" transform="translate(22 345) scale(1.9 2.3)"/>
+    <use href="#fir" transform="translate(62 358) scale(1.4 1.65)"/>
+    <use href="#fir" transform="translate(106 377) scale(1.1 1.88)"/>
+    <use href="#wood" transform="translate(99 369) scale(.95 1.28)"/>
+    <use href="#wood" transform="translate(163 396) scale(.87 .88)"/>
+    <use href="#fir" transform="translate(1570 320) scale(2.05 2.64)"/>
+    <use href="#fir" transform="translate(1494 333) scale(1.32 1.58)"/>
+    <use href="#fir" transform="translate(1460 357) scale(1.1 2.12)"/>
+    <use href="#wood" transform="translate(1454 363) scale(-1.15 1.28)"/>
+    <path d="M1353 388l18-21 28-10 44-29 15 40-59 43-46-5z"/>
+  </g>
+  <path fill="#53645b" d="M1343 410l43-32 39-7 49-44 18-7 28-35-23 44-22 5-29 34-36 12-20 20zm-79 27 54-25 37-6-7 5-26 4-20 13zM142 359l81 27 13 7 50 27 50 12 23 15-24-2-36-18-40-8-53-27z"/>
+  <path fill="#9b926e" d="M1298 429l58-26 21-2-30 14zm99-59 36-8 17-21-12 25-39 12-16 10zm-113 56-24 9-23 15-7-3zM205 379l25 5 41 24z"/>
+  <g fill="#142d36">
+    <use href="#fir" transform="translate(8 375) scale(2.3 2.18)"/>
+    <use href="#fir" transform="translate(54 411) scale(1.47 1.68)"/>
+    <use href="#fir" transform="translate(155 398) scale(1 1.27)"/>
+    <use href="#fir" transform="translate(1536 380) scale(1.64 2.43)"/>
+    <use href="#fir" transform="translate(1447 408) scale(1.8 1.73)"/>
+    <use href="#fir" transform="translate(1590 364) scale(2.3 2.14)"/>
+    <path d="M0 312l75 32 50 27 34 7 65 32 54 14 30 29 71 17H0zm1600-67-66 71-50 35-22 2-16 24-48 22-9 14-41 14-40 37h292z"/>
+  </g>
+</svg>
+</div>

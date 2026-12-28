@@ -1,0 +1,98 @@
+---
+import { readFileSync } from 'node:fs';
+import { plan, update } from '../data/examples';
+import type { Project } from '../data/schema';
+interface Props { example: Project['example'] }
+const { example } = Astro.props;
+const horn = example === 'ink' ? readFileSync('public/art/horn.svg', 'utf8') : '';
+---
+<div class="demo" id="demo" data-example={example}>
+  {example === 'ink' && <>
+    <div class="sample" set:html={horn}></div>
+    <fieldset>
+      <legend>Mix the inks</legend>
+      <label>Dark <input name="dark" type="color" value="#111013"/></label>
+      <label>Spot <input name="spot" type="color" value="#ed1837"/></label>
+      <label>Paper <input name="paper" type="color" value="#fff9e8"/></label>
+    </fieldset>
+  </>}
+  {example === 'rail' && <>
+    <fieldset>
+      <legend>Compare departures</legend>
+      <label>Plan<textarea name="plan" rows="6">{plan}</textarea></label>
+      <label>Revision<textarea name="update" rows="6">{update}</textarea></label>
+    </fieldset>
+    <pre><output></output></pre>
+  </>}
+  {example === 'shows' && <>
+    <div class="app shows">
+      <h3>After Hours</h3>
+      <div class="cinema">
+        <div><strong>Thursday screenings</strong><br/>15 min walk to the train</div>
+        <label>Last train <input name="last" type="time" value="23:00" /></label>
+      </div>
+      <ol aria-live="polite"></ol>
+    </div>
+  </>}
+  {example === 'contrast' && <>
+    <div class="app colors">
+      <h3>Spectrum</h3>
+      <div class="letterpair" aria-hidden="true">Aa<span>123</span></div>
+      <output></output>
+      <div class="duo">
+        <label>Text <input type="color" name="front" value="#f4ff3a" /></label>
+        <label>Page <input type="color" name="back" value="#3522ba" /></label>
+      </div>
+    </div>
+  </>}
+</div>
+<script>
+  import { printProof } from '../data/examples/ink';
+  import { schedule } from '../data/examples/shows';
+  import { contrast } from '../data/examples/contrast';
+  import { reconcile } from '../data/examples/rail';
+
+  const demo = document.querySelector<HTMLElement>('[data-example]');
+  if (demo) {
+    const value = (key: string) => demo.querySelector<HTMLInputElement>(`[name="${key}"]`)!.value;
+    function update() {
+      if (!demo) return;
+      switch (demo.dataset.example) {
+        case 'ink':
+          printProof(demo.querySelector('svg')!, value('dark'), value('paper'), value('spot'));
+          break;
+        case 'rail':
+          demo.querySelector('output')!.textContent = reconcile(value('plan'), value('update'));
+          break;
+        case 'contrast': {
+          const pair = demo.querySelector<HTMLElement>('.letterpair')!;
+          pair.style.color = value('front');
+          pair.style.background = value('back');
+          demo.querySelector('output')!.textContent = contrast(value('front'), value('back'));
+          break;
+        }
+        case 'shows': {
+          const list = demo.querySelector('ol')!;
+          list.replaceChildren();
+          if (!value('last')) {
+            list.textContent = 'Enter a departure time.';
+            return;
+          }
+          for (const show of schedule(value('last'))) {
+            const row = document.createElement('li');
+            for (const text of [show.start, show.title, show.reachable ? show.left + ' min spare' : -show.left + ' min late']) {
+              const cell = document.createElement('span');
+              cell.textContent = text;
+              row.append(cell);
+            }
+            row.dataset.fits = String(show.reachable);
+            list.append(row);
+          }
+        }
+      }
+    }
+    demo.addEventListener('input', update);
+    update();
+    demo.classList.add('live');
+  }
+</script>

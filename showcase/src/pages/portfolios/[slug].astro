@@ -1,6 +1,6 @@
 ---
 import PreviewImage from "../../PreviewImage.astro";
-import { comparisons, demoNotes, ownerNotes } from "../../guide";
+import { comparisons, demoNotes, ownerNotes, singleFile } from "../../guide";
 import Layout from "../../Layout.astro";
 import { catalog, repository } from "../../catalog";
 export function getStaticPaths() {
@@ -8,6 +8,8 @@ export function getStaticPaths() {
 }
 const { item } = Astro.props;
 const { name, slug } = item;
+const setup = singleFile[slug];
+const content = (setup?.directory ?? "src/data") + "/" + item.file;
 const source = repository && repository + "/tree/" + (import.meta.env.PUBLIC_SOURCE_REF || "main") + "/templates/" + slug;
 const alternatives = item.related.map((key: string) => catalog.find(d => d.slug === key)!);
 ---
@@ -50,14 +52,24 @@ const alternatives = item.related.map((key: string) => catalog.find(d => d.slug 
       <p>{item.example}</p>
       <h3>On a phone</h3><p>{item.mobile}</p>
       <h3>About the demo</h3><p>{demoNotes[slug]}</p>
+      <h3>Asset rights</h3>
+      <p>
+        Keep the MIT license and the supplied font and media notices.
+        See <code>{setup?.credits ?? "README.md"}</code> in the ZIP for credits.
+        Check the rights to any material you add.
+      </p>
     </section>
     <section>
       <h2>Set up <em>{name}.</em></h2>
       <p>Install Node.js 24 LTS. Unzip {slug}.zip and open the folder containing <code>package.json</code> in your terminal.</p>
       <pre>npm ci<br/>npm run dev</pre>
-      <p>Edit <code>src/data/profile.ts</code> and <code>{"src/data/" + item.file}</code>. The README covers optional fields and sample assets.</p>
+      {setup ? (
+        <p>Edit your details and content in <code>{content}</code>. The README explains the optional fields and sample assets.</p>
+      ) : (
+        <p>Edit your details in <code>src/data/profile.ts</code> and your work in <code>{content}</code>. Follow the README to add another entry or remove optional fields.</p>
+      )}
       {ownerNotes[slug] && <p>{ownerNotes[slug]}</p>}
-      <p>Run <code>npm run build</code> and upload <code>dist/</code> to your static host. For a subfolder, set <code>ASTRO_BASE</code> to its path before building.</p>
+      <p>Run <code>npm run check</code>, then <code>npm run build</code>. For a subfolder, set <code>ASTRO_BASE</code> to its path before building. Inspect the result with <code>npm run preview</code> and upload the contents of <code>dist/</code> to your static host.</p>
     </section>
   </div>
   <section class="related">

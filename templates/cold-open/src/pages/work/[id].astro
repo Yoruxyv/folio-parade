@@ -1,0 +1,57 @@
+---
+import Page from '../../layouts/Page.astro';
+import Proof from '../../components/Proof.astro';
+import Demo from '../../components/Demo.astro';
+import Arrow from '../../components/Arrow.astro';
+import { asset, imageFor, links, owner, safe, work } from '../../data/site';
+import '../../styles/case.css';
+
+export function getStaticPaths() {
+  return owner.projects.map((item, index) => ({ params: { id: item.id }, props: { item, index } }));
+}
+const { item, index } = Astro.props;
+const next = owner.projects[(index+1) % owner.projects.length];
+const resources = links(item);
+const hasProof = Boolean(item.output || imageFor(item));
+const example = item.example === 'ink' && !imageFor(item) ? undefined : item.example;
+---
+<Page title={item.title} description={item.contribution}>
+  <div class="case">
+    <header>
+      <a data-home href={asset() + '#work-' + item.id}><Arrow/> All projects</a>
+      <a href={asset() + '#about'}>{owner.name}</a>
+    </header>
+    <main id="main">
+      <div class:list={['lead', { plain: !hasProof }]}>
+        <div class="headline">
+          <h1>{item.title}</h1>
+          <p>{item.contribution}</p>
+          {(example || item.source || resources.length > 0 || safe(item.demo)) && <div class="links">
+            {(safe(item.demo) || example) && <a class:list={{ local: !safe(item.demo) }} href={safe(item.demo) || '#demo'}>Live demo {safe(item.demo) ? <Arrow/> : '↓'}</a>}
+            {item.source && <a href="#source">Source code ↓</a>}
+            {resources.map(link => <a href={link.url}>{link.label} <Arrow/></a>)}
+          </div>}
+        </div>
+        {hasProof && <figure><Proof item={item} first /></figure>}
+      </div>
+      <section class="story" aria-label="Project details">
+        <div class="details">
+          <h2>My role</h2>
+          <p>{item.role || owner.role}</p>
+          {item.year && <p>{item.year}</p>}
+          {item.stack?.length ? <p>{item.stack.join(' / ')}</p> : null}
+        </div>
+        <div class="notes">
+          {item.problem && <><h2>The brief</h2><p>{item.problem}</p></>}
+          {item.notes && <><h2>How it works</h2><p>{item.notes}</p></>}
+          {example && <Demo example={example}/>}
+          {item.source && <div id="source"><h2>Source code</h2><pre><code>{item.source}</code></pre></div>}
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a href={'mailto:' + owner.email}>{owner.email}</a>
+      {next.id !== item.id && <a href={work(next.id)}>Next · {next.title} <Arrow/></a>}
+    </footer>
+  </div>
+</Page>

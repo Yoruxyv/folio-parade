@@ -1,0 +1,18 @@
+---
+const glyphs = {
+  forward:'M4 12H20M13 5L20 12L13 19',
+  diagonal:'M4.5 19.5L19.5 4.5M5 4.5H19.5V19',
+  page:'M6 8V2H18V8M5 17H2V8H22V17H19M6 14H18V22H6ZM5 11H6',
+  save:'M12 2V16M5 9L12 16L19 9M3 17V22H21V17',
+  roll:'M9 2V11H4L12 19L20 11H15V2ZM4 22H20',
+  up:'M12 4V21M4 12L12 4L20 12',
+  close:'M4 4L20 20M20 4L4 20',
+  grid:'M2 3H9V10H2ZM15 3H22V10H15ZM2 15H9V22H2ZM15 15H22V22H15Z',
+  reset:'M3 11A9 9 0 1 1 6 19M3 4V11H10',
+  notes:'M3 3H21V15L15 21H3ZM15 21V15H21M7 8H17M7 12H11',
+}
+interface Props {name: keyof typeof glyphs}
+---
+<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="round">
+ <path d={glyphs[Astro.props.name]}/>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 392" role="img" aria-label="Page of five test panels. A, B, C on the first row and D, E on the second row.">
+  <rect width="680" height="392" fill="#ffedc1"/>
+  <g stroke="#342044" stroke-width="6">
+    <path d="M20 20h218v158H20Z" fill="#e39e91"/>
+    <path d="M256 20h202v158H256Z" fill="#745798"/>
+    <path d="M476 20h184v158H476Z" fill="#516b96"/>
+    <path d="M20 196h318v176H20Z" fill="#565489"/>
+    <path d="M356 196h304v176H356Z" fill="#232146"/>
+  </g>
+  <g fill="#ffdf9c">
+    <circle cx="154" cy="126" r="36"/><circle cx="340" cy="141" r="21"/>
+    <path d="M500 97h4v-5h4v5h4v4h-4v5h-4v-5h-4ZM610 57h6v6h-6ZM582 117h4v4h-4ZM644 85h5v5h-5ZM546 74h4v4h-4Z"/>
+  </g>
+  <path fill="#372147" d="M21 147h39v-29h19v24h15v-16h13v15h101v-27h30v64H21ZM258 120h29v13h32v10h110v-20h26v55H258ZM478 141h36v-24h12v26h53v-14h9v10h45v-29h25v68H478ZM22 303h114v-39h75v48h124v57H22Z"/>
+  <path d="M42 338h260M174 312h94M211 333h83" fill="none" stroke="#a7798f" stroke-width="4"/>
+  <path d="M179 354v-45M152 309h55M190 340h32" fill="none" stroke="#ffd789" stroke-width="3"/>
+  <path d="M492 302h76v49h-76z" fill="#ffdc86"/>
+  <path d="M482 299h96M530 297v57M486 319h85" stroke="#765489" stroke-width="6"/>
+  <g fill="#242042">
+    <path d="M21 21h40v40H21ZM257 21h40v40h-40ZM477 21h40v40h-40ZM21 197h40v40H21ZM357 197h40v40h-40Z"/>
+  </g>
+  <g fill="none" stroke="#fff1cb" stroke-width="4">
+    <path d="M34 51V38l7-8 7 8v13M34 42h14M270 51V30h10l4 4v4l-4 3h-10 10l4 3v4l-4 3h-10M504 31h-10l-4 4v12l4 4h10M34 207h10l4 5v10l-4 5H34ZM384 207h-14v20h14M370 217h12"/>
+  </g>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2200 260" fill="#323450">
+ <defs>
+  <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#77728b"/><stop offset="1" stop-color="#3e405d"/></linearGradient>
+  <linearGradient id="side" x2="0" y2="1"><stop stop-color="#ee9a7d"/><stop offset=".85" stop-color="#766075"/></linearGradient>
+  <pattern id="sq" width="21" height="26" patternUnits="userSpaceOnUse"><path d="M3 1h13v19H3z" fill="#343950"/><path d="M4 2h11v2H4z" fill="#202941"/><path d="M5 3h3v15H5zm6 1h3v13h-3z" opacity=".16" fill="#fdc187"/></pattern>
+  <path id="trees" d="M0 1v-25l6-2 9-6 6 1 5-3-1-6 7-6 1-8 6-6-1-4 7-4 5 1 7-1 5-6 12 1 10 5 9-2 5 3 1 6 9 3 6-1 6 3 2 6 8 4 5 6 7 2 1 6 9 3 3 5 11 2 3 7 9 2 1 13z"/>
+  <g id="flat">
+   <path d="M0 0v-95h28v-19h23v19h70l10 3V0" fill="url(#wall)"/>
+   <path d="M0-90h120v90H0" fill="url(#sq)"/>
+   <path d="M121-95l11 4V0h-11M51-114l8 2v17h-8z" fill="url(#side)"/>
+   <path fill="#ffbd7c" d="M6-72h9v11H6zm40 27h8v11h-8zm63-27h9v9h-9zM32-87h5v4h-5"/>
+   <path stroke="#39364d" stroke-width="6" d="M-2-52h125M-2-26h125M-2-78h125"/>
+   <path stroke="#f1a787" stroke-width="2" d="M-2-55h126M-2-29h126M-2-81h126M-2-95h126"/>
+   <path stroke="#48435d" d="M37-114v-23m-7 2h16m-14-4v8m4-8v8m4-8v8m4-8v8M3-95v-9h20v9m41 0v-9h53v9M75-104v9m12-9v9m11-9v9m13-9v9"/>
+  </g>
+  <g id="bungalow">
+   <path d="M0-43h75V0H0" fill="#79697a"/>
+   <path d="M5-40h63V0H5" fill="url(#sq)"/>
+   <path d="M56-38h5v8h-5M7-36h9v6H7" fill="#eda68a"/>
+   <path d="M-8-41 16-61h55l11 20"/><path d="M-8-41h90M16-61h55" stroke="#d9897e" stroke-width="1.5"/>
+  </g>
+ </defs>
+ <g transform="translate(1250 260)">
+  <use href="#trees" x="-50"/>
+  <use href="#flat" y="-38" x="99"/>
+  <use href="#flat" x="258"/><use href="#flat" y="-87" x="465"/>
+  <use href="#trees" x="137" y="-82"/>
+  <use href="#trees" x="20" y="-30"/>
+  <use href="#trees" x="325" y="-47"/>
+  <use href="#bungalow" x="71" y="-20"/>
+  <use href="#bungalow" x="211" y="-9"/>
+  <use href="#bungalow" x="410" y="-54"/>
+  <use href="#flat" x="544" y="-15"/>
+  <use href="#bungalow" x="667"/>
+  <use href="#trees" x="160" y="-1"/>
+  <use href="#trees" x="321"/>
+  <use href="#trees" x="484" y="-45"/>
+  <use href="#trees" x="576"/>
+  <path d="M31-34h552v60H31"/>
+ </g>
+ <g transform="translate(390 260)">
+  <use href="#trees" x="-35" y="-14"/><use href="#trees" x="28" y="-17"/>
+  <use href="#bungalow" x="155" y="-12"/>
+  <use href="#trees" x="197"/>
+ </g>
+</svg>

@@ -1,0 +1,170 @@
+---
+import {game as g, assets, image, fileUrl} from '../press'
+import Icon from '../Icon.astro'
+import '../launch.css'
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/'
+const poster = g.artwork
+const shots = g.shots.map(s=>({...s,...image(s.file)}))
+const views = [...(poster ? [{title:'Launch poster',url:fileUrl(poster.background)}] : []), ...shots]
+const store = g.stores?.find(s=>!s.preview)
+const localList = !!g.sample && !store && g.status === 'Wishlist available'
+const verbs = {'Coming soon':'Follow','Wishlist available':'Wishlist','Demo available':'Get demo','Free download':'Download','Early access':'Get early access','Released':'Buy'}
+const primary = store ? verbs[g.status]+' on '+store.name : localList ? 'Add to wishlist' : !g.sample ? 'Release details' : g.status==='Free download' ? 'Download preview' : 'Store preview'
+const pad = (i:number)=>String(i+1).padStart(2,'0')
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="description" content={g.summary}/>
+  <meta property="og:title" content={g.title}/>
+  <meta property="og:description" content={g.summary}/>
+  <meta property="og:url" content={g.kitUrl}/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:image" content={shots[0].source}/>
+  <meta property="og:image:alt" content={shots[0].alt}/>
+  <title>{g.title} · {g.studio}</title>
+  {g.racing && <link rel="icon" href={base+'mark.svg'}/>}
+</head>
+<body class={g.style}>
+  <a class="skip" href="#game">Skip to game</a>
+  <header><div class="inner">
+    <a href="#studio" class="studio">
+      {g.racing && <svg aria-hidden="true" width="46" height="30" viewBox="0 0 66 40"><path fill="currentColor" d="M15 2h13L13 38H0zm19 0h13L35 31H22zm19 0h13l-9 22H44z"/></svg>}
+      {g.studio}
+    </a>
+    <nav aria-label="Main">
+      <a href="#guide">Gameplay</a>
+      <a href="#release">Release</a>
+      {!!assets.length && <a class="kit" href={base+'press/'}>Press kit <Icon name="link"/></a>}
+    </nav>
+  </div></header>
+  <main id="game" tabindex="-1">
+    <section class:list={['hero', {layered:poster, single:views.length===1}]} aria-labelledby="identity">
+      <div class="horizon" aria-hidden="true">
+        {poster && <img src={fileUrl(poster.background)} fetchpriority="high" alt=""/>}
+      </div>
+      <div class="spread">
+        <div class="name">
+          <h1 class:list={{long:g.title.length>17}} id="identity">
+            {poster?.title ? <img class="lettering" alt={g.title} src={fileUrl(poster.title)} fetchpriority="high"/> : g.title}
+          </h1>
+        </div>
+        <div class="scene" data-swipe>
+          {poster && <div class="vehicle" data-view role="img" aria-label={poster.alt}>
+            {poster.subject && <>
+              <i aria-hidden="true" class="thrust"></i>
+              <img fetchpriority="high" src={fileUrl(poster.subject)} alt=""/>
+              <svg aria-hidden="true" class="glint" width="110" height="100" viewBox="0 0 100 100"><path fill="white" d="M0 67 47 47 57 5 53 44 100 27 53 52 43 96 46 54Z"/></svg>
+            </>}
+          </div>}
+          {shots.map((shot,i)=>
+            <figure data-view hidden={!!poster||i!==0}>
+              <div class="window"><img alt={shot.alt} src={shot.url} width={shot.width} height={shot.height}/></div>
+              <figcaption><span>{shot.title}</span><button hidden data-js data-zoom={i}><Icon name="expand"/>Enlarge</button></figcaption>
+            </figure>
+          )}
+        </div>
+        <div class="offer">
+          <p class="state"><b>{g.status}</b> {g.date || ''}<span>{g.platforms.join(' / ')}</span></p>
+          <div class="copy">
+            <p class="desc">{g.summary}</p>
+            {views.length>1 && shots.map((s,i)=> (poster || i>0) && <p class="desc" aria-hidden="true">{s.caption}</p>)}
+          </div>
+          <div class="actions">
+            {localList && <button class="cta" hidden data-js data-wish aria-pressed="false"><Icon name="star"/><span>{primary}</span></button>}
+            <a class="cta" href={store?.url ?? '#release'} data-default={localList || undefined}>
+              {localList ? 'Wishlist details' : primary} <Icon name={store?'link':'right'}/>
+            </a>
+            {g.trailer && <a class="trailer" href={g.trailer}><Icon name="play"/>Trailer</a>}
+          </div>
+          {g.sample && <p class="sample" role="status" data-sample>Fictional game · {localList?'Local wishlist only':store?'Example link':'Preview only'}</p>}
+        </div>
+        {views.length>1 && <div class="selector" hidden data-js role="group" aria-label="Change view">
+          <button class="arrow" data-prev aria-label="Previous view"><Icon name="left"/></button>
+          <div class="strip">
+            {views.map((v,i)=><button class="tile" data-pick={i} aria-label={(poster && i===0 ? '★' : pad(i-Number(!!poster)))+' · '+v.title} aria-pressed={i===0?'true':'false'}>
+              <img src={v.url} alt=""/>
+              {i===0&&poster?.subject && <img class="mini" src={fileUrl(poster.subject)} alt=""/>}
+              <span>{poster && i===0 ? "★" : pad(i-Number(!!poster))}</span>
+            </button>)}
+          </div>
+          <button class="arrow" data-next aria-label="Next view"><Icon name="right"/></button>
+          <span class="sr" aria-live="polite" data-live></span>
+        </div>}
+      </div>
+    </section>
+    <section id="guide" class="guide inner" aria-labelledby="how">
+      <div class="pitch">
+        <span class="kicker">{g.genre}</span>
+        <h2 id="how">{g.headline}</h2>
+        <p>{g.about}</p>
+        {g.racing && shots.length===3 && <svg class="course" viewBox="0 0 446 177" aria-hidden="true">
+          <g transform="translate(0 177) scale(1 -1)"><path d="M22 155 191 70C259 35 332 19 403 25" stroke="currentColor" opacity=".12" stroke-width="28" fill="none"/>
+          <path d="M44 143 266 126Q377 117 390 69C402 13 300 25 235 54L75 124Q34 148 95 152L312 139" fill="none" stroke="#bacbdf" stroke-width="2"/>
+          <path d="M8 149 259 110Q339 104 353 69C367 25 307 19 240 38L23 87" stroke="currentColor" stroke-width="11" fill="none"/>
+          <path d="M225 113Q339 104 353 69C367 25 307 19 240 38" stroke="#0082ae" stroke-width="5" stroke-dasharray="6 5" fill="none"/>
+          <path fill="currentColor" d="M146 39l-23 12 28 5-9-6zM150 144l23 7-19 14 2-12z"/></g>
+          {[[238,65],[351,120],[113,110]].map(([x,y],i)=><g data-turn transform={'translate('+x+' '+y+')'}>
+            <circle r="21" stroke="var(--paper)" stroke-width="4"/><text y="7" fill="white" text-anchor="middle">{i+1}</text>
+          </g>)}
+        </svg>}
+        <a class="link" href="#release">Availability <Icon name="right"/></a>
+      </div>
+      <div class:list={["reel", {alone:shots.length===1}]}>
+        <h3>{shots.length===1?'Closer look':g.mediaLabel}</h3>
+        {shots.map((s,i)=>
+          <figure class="shot">
+            {shots.length===1 ? <a data-zoom={i} href={s.url} class="revisit"><Icon name="expand"/> Inspect image</a> : <a data-zoom={i} href={s.url} aria-label={'Enlarge '+s.title}>
+              <img alt={s.alt} src={s.url} width={s.width} height={s.height}/>
+              <span aria-hidden="true"><Icon name="expand"/></span>
+            </a>}
+            <figcaption><h4>{shots.length>1 && <b>{pad(i)} </b>}{s.title}</h4><p>{s.caption}</p></figcaption>
+          </figure>
+        )}
+      </div>
+    </section>
+    <section id="release" aria-labelledby="availability">
+      <div class="inner split">
+        <div>
+          <p class="kicker">{g.title}</p>
+          <h2 id="availability">{g.status}</h2>
+          <p class="platform">{[g.price,g.date,...g.platforms].filter(Boolean).join(' · ')}</p>
+          {g.requirements && <p>{g.requirements}</p>}
+        </div>
+        <div class="destinations">
+          {g.sample && <p>{localList ? 'This is a fictional game. Your wishlist stays in this browser. No store account is connected.' : 'Fictional release. This preview has no game files or checkout. Save the release details as a text file.'}</p>}
+          {localList && <button class="cta" hidden data-js data-wish aria-pressed="false"><Icon name="star"/><span>{primary}</span></button>}
+          {g.sample && <a class="download" download="game-details.txt" href={'data:text/plain;charset=utf-8,'+encodeURIComponent([g.title,g.studio,g.summary,g.status,g.price,g.date,g.platforms.join(', '),'Fictional game. Preview only.'].filter(Boolean).join('\n'))}><Icon name="download"/>Save release details</a>}
+          {g.stores?.map(s=><a class:list={s.preview?'download':'cta'} href={s.url}>{s.preview ? s.name : verbs[g.status]+' on '+s.name}{s.platforms && ' · '+s.platforms} <Icon name="link"/></a>)}
+          {!g.sample&&!g.stores?.length&&!localList&&<a href={'mailto:'+g.press}>Contact {g.studio}</a>}
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="studio">
+    <div class="inner split">
+      <div><h2>{g.studio}</h2>{g.studioBio&&<p>{g.studioBio}</p>}</div>
+      <div class="foot">
+        <a href={'mailto:'+g.press}>{g.press}</a>
+        {g.community && <a href={g.community.url}>{g.community.name} <Icon name="link"/></a>}
+        {!!assets.length && <a href={base+'press/'}>Press kit <Icon name="link"/></a>}
+        <a href="#game">Back to top <Icon name="up"/></a>
+      </div>
+    </div>
+  </footer>
+  <dialog aria-labelledby="zoom-title">
+    <div class="viewer">
+      <div class="rail"><h2 id="zoom-title"></h2><button data-close>Close <Icon name="close"/></button></div>
+      <div class="light" data-swipe><img alt=""/><p hidden></p></div>
+      <div class="rail">
+        {shots.length>1 && <button data-back aria-label="Previous image"><Icon name="left"/></button>}
+        <p aria-live="polite" data-caption></p>
+        {shots.length>1 && <button data-forward aria-label="Next image"><Icon name="right"/></button>}
+      </div>
+    </div>
+  </dialog>
+  <script>import '../launch'</script>
+</body>
+</html>

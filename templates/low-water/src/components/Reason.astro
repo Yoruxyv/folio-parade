@@ -1,0 +1,11 @@
+---
+import type { Project } from "../types";
+interface Props { project: Project }
+const { project } = Astro.props;
+---
+{project.status === "retired" &&
+  <dl class="lessons">
+    <div><dt>Why I stopped</dt><dd>{project.reason}</dd></div>
+    {project.replacement && <div><dt>What carried over</dt><dd>{project.replacement.kept}</dd></div>}
+    <div><dt>What I learned</dt><dd>{project.lesson}</dd></div>
+  </dl>}

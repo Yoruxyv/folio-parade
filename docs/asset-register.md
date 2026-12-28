@@ -45,9 +45,28 @@ The drawings, code and sample writing below were made for these examples and fal
 
 Templates 21–30 reuse unmodified WOFF2 files from templates 01–20. Upstream, First Run and Cutaway keep the fonts in `public/assets/`. The others import them from `src/fonts/`. The notices live in `public/assets/` except in Right Build, which uses `public/fonts/`.
 
+## Templates 31–40
+
+Each linked register travels with its starter. It identifies the files, authors, font sources and permissions for redistribution. Keep the project license, font notices and applicable credits. Clear replacement material for its intended uses, including any public source archive. The credits and permissions shown inside fictional examples describe the example projects only.
+
+| Starter and register | What ships | Font notices |
+| --- | --- | --- |
+| [31 · Cold Open](../templates/cold-open/ARTWORK.md) | Original SVG horn and paper cuts, live typography, four interactive examples and two WebP captures of those examples. | [Anton, Archivo Black, Alfa Slab One, DM Sans](../templates/cold-open/public/fonts) |
+| [32 · Pocket Borough](../templates/pocket-borough/ASSETS.md) | Original shopfronts, street sprites and signs drawn in TypeScript. The build renders the pixel art locally. | [Jersey 10, Atkinson Hyperlegible](../templates/pocket-borough/public/fonts) |
+| [33 · Last Train Home](../templates/last-train-home/ASSETS.md) | Coastal paintings and a separate town layer generated with OpenAI image generation. Original SVG carriage, landscape layers, belongings and fictional tide chart. | [Newsreader, Hanken Grotesk](../templates/last-train-home/public/fonts) |
+| [34 · Parting Line](../templates/parting-line/src/art-source/README.md) | Procedural Blender source, three coupling layers in two sizes, original drafting marks and software examples. | [Barlow Condensed, Archivo, DM Mono](../templates/parting-line/public/fonts) |
+| [35 · Copy Night](../templates/copy-night/src/ARTWORK.md) | Original scanner and sticker artwork, SVG mock screens and a build-time flyer renderer. Clear display, derivative and distribution rights individually. | [Anton, Archivo Black, Archivo, DM Mono, Noto Sans JP](../templates/copy-night/public/licenses) |
+| [36 · Press Start Here](../templates/press-start-here/ARTWORK.md) | Original Slipjet racing renders, harbor art, wordmarks, puzzle and wetland illustrations. Each owner sets press permissions for their own game files. | [Barlow Condensed, Archivo Black, DM Sans](../templates/press-start-here/public/fonts) |
+| [37 · Double Bill](../templates/double-bill/ARTWORK.md) | Editable vector whale, kite, harbor, flower, moth and abstract prints. The sample works and recommendations are fictional. | [DM Sans, Archivo Black, Newsreader](../templates/double-bill/public/fonts) |
+| [38 · Visiting Hours](../templates/visiting-hours/ARTWORK.md) | Original two-ink engraving, paper texture and postmark. An optional SVG site button has its own miniature drawing. | [Fraunces, Manrope](../templates/visiting-hours/public/fonts) |
+| [39 · Low Water](../templates/low-water/ASSETS.md) | Original reservoir, bridges, banks and reflections drawn as inline vectors. The log excerpts use fictional data. | [Source Serif 4, IBM Plex Sans](../templates/low-water/public/fonts) |
+| [40 · One-Person Club](../templates/one-person-club/public/assets/ORIGINS.md) | Empty clubroom background generated with OpenAI image generation. Original SVG paper bird, sky, props and prints, with CSS animation. | [Caveat, DM Sans, Newsreader](../templates/one-person-club/public/assets) |
+
+The generated paintings are subject to the same limits on exclusivity and trademark clearance as the first set of examples. Copy Night uses the full Japanese print font during the build. Keep its notice with the smaller browser font too.
+
 ## Fonts
 
-All bundled WOFF2 files use the [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/). Keep the matching copyright and license text beside the fonts, including when moving the files to another site. Do not sell a font on its own. Review reserved names before modifying a font.
+All bundled WOFF2 and TTF files use the [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/). Keep the matching copyright and license text beside the fonts, including when moving the files to another site. Do not sell a font on its own. Review reserved names before modifying a font.
 
 The first ten starters’ family files come from open-source Google Fonts distributions compressed for web use, with one exception. Noctilume bundles the Latin italic file from [Fontsource Instrument Serif](https://fontsource.org/fonts/instrument-serif) 5.3.1. Its matching license is included. See the [OFL guidance on WOFF compression](https://openfontlicense.org/ofl-faq/).
 
@@ -57,8 +76,8 @@ The source ZIPs include manifests and lockfiles. Astro builds the sites. The col
 
 ## Collection presentation
 
-The [responsive previews](../showcase/public/previews) come from 60 browser captures, one desktop and one phone view of each of the 30 starters. The gallery uses seven desktop files and six phone files per starter, including AVIF sizes and WebP or JPEG fallbacks. See the [capture settings and filenames](../README.md#refresh-the-hidpi-screenshots).
+The [responsive previews](../showcase/public/previews) come from two browser captures per starter, one desktop and one phone view. The gallery uses seven desktop files and six phone files per starter, including AVIF sizes and WebP or JPEG fallbacks. See the [capture settings and filenames](../README.md#refresh-the-hidpi-screenshots).
 
-The [fan mark](../showcase/public/fan.svg) is an original SVG. The [cover](../showcase/public/folio-parade.jpg) uses screenshots from the collection. The [two short captures](motion) show the working notebook and skating interactions. The [Looseleaf](looseleaf-example.webp) and [Bitfield](bitfield-example.webp) examples show each starter with a single project. Both were captured at 1120 × 900 and 2× density, then reduced to 1568 pixels wide.
+The [fan mark](../showcase/public/fan.svg) is an original SVG. The [cover](../showcase/public/folio-parade.jpg) combines the mark, gallery fonts and browser captures of five starters. The [banner script](../scripts/banner.mjs) recreates the composition. The [two short captures](motion) show the working notebook and skating interactions. The [Looseleaf](looseleaf-example.webp) and [Bitfield](bitfield-example.webp) examples show each starter with a single project. Both were captured at 1120 × 900 and 2× density, then reduced to 1568 pixels wide.
 
 The gallery reuses DM Sans and Instrument Serif. Both licenses are in [the gallery type folder](../showcase/public/type). Preserve those notices with the fonts.

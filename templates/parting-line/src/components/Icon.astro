@@ -1,0 +1,12 @@
+---
+interface Props { name: 'mark' | 'up' | 'arrow' | 'open' | 'menu' | 'back' }
+const { name } = Astro.props;
+---
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+  {name === 'mark' && <path d="M6.5 1H14L7.5 23H0zM16.5 1H24l-6.5 22H10z" stroke="none" fill="currentColor" />}
+  {name === 'up' && <path d="M12 16V3M6 9l6-6 6 6M3 14v6h18v-6" />}
+  {name === 'arrow' && <path d="M12 2v19m-7-7 7 7 7-7" />}
+  {name === 'open' && <path d="M4 20 20 4M6 4h14v14" />}
+  {name === 'menu' && <path d="M2 5h20M2 12h20M2 19h20" />}
+  {name === 'back' && <path d="M20 12H4m7 7-7-7 7-7" />}
+</svg>

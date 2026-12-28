@@ -1,0 +1,79 @@
+---
+import { asset } from '../data/site';
+import type { Project } from '../data/schema';
+import Icon from './Icon.astro';
+interface Props { item: Project; priority: boolean }
+const { item, priority } = Astro.props;
+// A very wide literal stays in the reading copy. Keep each side independent.
+const compact = (s: string) => !!s.trim() && !/[\n\r\t]/.test(s)
+  && [...s].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 2 : 1), 0) <= 19;
+const path = (name: string, width: number) => asset('art/' + name + '-' + width + '.webp');
+const ports = [
+  { side:'incoming', tag:'IN', name:item.input.from, sample:item.input.sample },
+  { side:'outgoing', tag:'OUT', name:item.output.to, sample:item.output.sample }
+];
+---
+<div class="studio">
+  <div class="sheet"></div>
+  <!-- End elevation of the insert behind the oblique view. Units below are
+       1000 × the model dimensions in coupling.py, seen from the inlet. -->
+  <svg class="section-view" viewBox="-1300 -1300 2600 2600" fill="none" stroke="currentColor" stroke-width="5.5" aria-hidden="true">
+    <path d="M-1137-745-764-1118H764L1137-745V745L764 1118H-764L-1137 745Z"/>
+    <path d="M-1036-715-731-1020H731L1036-715V715L731 1020H-731L-1036 715Z"/>
+    <circle r="795"/><circle r="465" stroke-dasharray="22 18"/>
+    <path d="M-1290 0H1290M0-1290V1290" stroke-dasharray="80 14 8 14"/>
+    <path d="M174 0 87 151H-87L-174 0-87-151H87Z"/>
+    {Array.from({length:6},(_,i)=>
+      <g transform={'rotate(' + 60*i + ') translate(465 0)'}>
+        <circle r="145"/><circle r="111"/><circle r="74"/>
+        <path d="M-175 0H175M0-175V175" stroke-width="2.5"/>
+      </g>
+    )}
+  </svg>
+  <div class="geometry">
+    <!-- Leaders terminate behind their housings in both camera positions. -->
+    <svg class="leaders" viewBox="0 0 1000 700" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M119 100V273L269 423M865 600V505L682 322" vector-effect="non-scaling-stroke"/>
+      <path class="extension" d="M119 22V102M865 678V598" vector-effect="non-scaling-stroke"/>
+      <path class="lead-in" d="M110 105h18v9h-18z" fill="currentColor"/>
+      <path class="lead-out" d="M856 586h18v9h-18z" fill="currentColor"/>
+    </svg>
+    <div class="assembly" aria-hidden="true">
+      <svg class="draft" viewBox="0 0 1000 700" fill="none" stroke="currentColor" stroke-width="1.15">
+        <path d="M22 501 978 199" stroke-dasharray="22 5 3 5"/>
+        <path d="M368 86V557 M618 86V557" stroke-dasharray="7 7"/>
+        <path d="M339 109H647M339 537H647M368 97v24m250-24v24M368 525v24m250-24v24"/>
+        <path d="M376 105l-8 4 8 4m234-8 8 4-8 4M376 533l-8 4 8 4m234-8 8 4-8 4" stroke-width="2"/>
+      </svg>
+      <div class="shadow"></div>
+      <svg class="witness" viewBox="0 0 1000 700" fill="none" stroke="currentColor" stroke-width="1.75">
+        <path d="M274 418H354L415 357H566L638 285H714" stroke-width="3" />
+        <path class="current" d="M274 418H354L415 357H566L638 285H714" pathLength="1" stroke="#c12b08" stroke-width="6" />
+        <path d="M452 193v143m92-160v160" stroke-dasharray="5 6" />
+      </svg>
+      {['outlet','core','inlet'].map(name =>
+        <img
+          class={'piece ' + name}
+          src={path(name, 1080)}
+          srcset={path(name, 1080) + ' 1080w, ' + path(name, 2400) + ' 2400w'}
+          sizes="(max-width: 780px) 108vw, 68vw"
+          alt="" width="2400" height="1680" fetchpriority={priority ? 'high' : 'auto'}
+        />
+      )}
+    </div>
+    <label class="handle" aria-hidden="true" for={item.id + '-toggle'}></label>
+    <div class="part-label">
+      {ports.map(({side, tag, name, sample}) =>
+        <div class:list={['callout', side, { swap: compact(name) && compact(sample) }]} aria-hidden="true">
+          <span>{tag}</span>
+          {compact(name) && <b>{name}</b>}
+          {compact(sample) && <code>{sample}</code>}
+        </div>
+      )}
+      <a href={'#' + item.id + '-proof'}>
+        {compact(item.component) && <strong>{item.component}</strong>}
+        <span>Evidence <Icon name="arrow"/></span>
+      </a>
+    </div>
+  </div>
+</div>

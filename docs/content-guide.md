@@ -2,7 +2,7 @@
 
 [Choose a template](../README.md#which-template-should-i-choose) · [Run it locally](../README.md#run-one-template) · [Check asset credits](asset-register.md)
 
-In the extracted folder, replace the identity and contact details in `src/data/profile.ts`, then open the content file below. Start with one complete example and remove the unused ones. Each template name links to its full editing guide.
+Open the extracted starter folder. In templates 01–30, replace the identity and contact details in `src/data/profile.ts`, then open the content file listed below. In templates 31–40, edit both in the single file listed for the starter. Each template name links to its editing guide. Start with one complete example and remove the unused ones.
 
 Keep published IDs and slugs stable. Remove sample downloads and private metadata, including files left in `public/`. When the starter has an example or demo setting, follow its guide to switch it off after replacing the samples.
 
@@ -50,5 +50,20 @@ Keep published IDs and slugs stable. Remove sample downloads and private metadat
 | [Aftertalk](../templates/aftertalk/README.md) · [`events.ts`](../templates/aftertalk/src/data/events.ts) | An edition, venue, time zone, dated session, speaker and stable calendar domain. | Compare a saved talk with venue time. Rebuild for schedule changes and notify attendees separately. |
 | [Cutaway](../templates/cutaway/README.md) · [`samples.ts`](../templates/cutaway/src/data/samples.ts) | Recorded input and output, source phrases and a reason for each result. | Test a phrase that occurs twice. The page shows prewritten examples and accepts no uploads. |
 | [Bench Check](../templates/bench-check/README.md) · [`workshops.ts`](../templates/bench-check/src/data/workshops.ts) | A dated class, equipment choices, observable checks, fallbacks and a help contact. | Switch kits and print the handout. Participants mark their own checks and reloading clears them. |
+
+## Templates 31–40
+
+| Starter and content file | What to prepare | What to check |
+| --- | --- | --- |
+| [Cold Open](../templates/cold-open/README.md) · [`src/data/profile.ts`](../templates/cold-open/src/data/profile.ts) | One project with a stable ID, title and your contribution. Add a screenshot or a short terminal result if useful. | Change titles, open a case and follow its next link. Remove the sample `example` field when replacing the demo. |
+| [Pocket Borough](../templates/pocket-borough/README.md) · [`src/profile.ts`](../templates/pocket-borough/src/profile.ts) | A name, role, contact and project with a summary and your part in it. Shop and paint choices are optional. | Open a storefront by keyboard, then follow its entry in All projects. Keep the ID when renaming a shop. |
+| [Last Train Home](../templates/last-train-home/README.md) · [`src/profile.ts`](../templates/last-train-home/src/profile.ts) | A name, role, biography, email and project summary. Add a personal interest and connect it to a project if relevant. | Change the light, pause the view and open the linked project. Read the page with images turned off. |
+| [Parting Line](../templates/parting-line/README.md) · [`src/data/profile.ts`](../templates/parting-line/src/data/profile.ts) | An input, your rule, the output and evidence that is safe to publish. Name the sender and recipient. | Select Show my part and open Evidence. Check the displayed values against your example and credit other contributors. |
+| [Copy Night](../templates/copy-night/README.md) · [`src/data/owner.ts`](../templates/copy-night/src/data/owner.ts) | A project, your role, a summary and a note. For a flyer, add a public HTTPS destination and clear all print rights. | Check permission to display each image and distribute the halftone version separately. Download the PNG and verify its printed address. |
+| [Press Start Here](../templates/press-start-here/README.md) · [`src/profile.ts`](../templates/press-start-here/src/profile.ts) | Your game, one still, a player decision, release status, platforms and public contact. Add the store link when available. | Swipe between stills and follow the release action. If you supply press files, match each download to its credit and permitted uses. |
+| [Double Bill](../templates/double-bill/README.md) · [`src/profile.ts`](../templates/double-bill/src/profile.ts) | A byline, publication title, two works, their media, one stable slug and your reason for recommending the second. Art is optional. | If you add a reverse note, read it from the second work’s point of view. Open the shared address and check the destination and closed spoiler. |
+| [Visiting Hours](../templates/visiting-hours/README.md) · [`src/profile.ts`](../templates/visiting-hours/src/profile.ts) | A name, one sentence and a public link. Add `linkBack` with the full public directory URL to offer a site button. | Check each destination and the postmark. Try the copied HTML on another page and follow the button back. |
+| [Low Water](../templates/low-water/README.md) · [`src/profile.ts`](../templates/low-water/src/profile.ts) | Your name, role and one project with a summary. For a retirement, add a reason, a lesson and an optional current successor. | Open a saved project URL and any aliases. Confirm the successor still works or leave a final note if there is none. |
+| [One-Person Club](../templates/one-person-club/README.md) · [`src/data/owner.ts`](../templates/one-person-club/src/data/owner.ts) | Contact details, one club, one work, a short note and the story behind a decision. A text sample can replace an image. | With two clubs, match the order of the notes to the clubs. Switch perspectives, inspect the print and read the story on its back. |
 
 After editing, run `npm run check`, `npm run build` and `npm run preview`. Try the check for your starter in the preview. Open a saved link on a narrow screen, tab through the main controls and verify external links and contact details.

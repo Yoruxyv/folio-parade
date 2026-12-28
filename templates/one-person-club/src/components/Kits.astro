@@ -1,0 +1,296 @@
+---
+import type { Club } from "../club";
+interface Props {
+  clubs: Club[];
+}
+const { clubs } = Astro.props;
+---
+
+<div class="tools" aria-hidden="true">
+  <svg width="0" height="0" class="definitions">
+    <defs>
+      <linearGradient id="cup" x2="1" y2=".08">
+        <stop stop-color="#7da493"></stop><stop offset=".15" stop-color="#d6e4bf"></stop><stop
+          offset=".4"
+          stop-color="#a8d5be"></stop><stop offset=".76" stop-color="#538389"></stop><stop
+          offset=".96"
+          stop-color="#4f7275"></stop><stop offset="1" stop-color="#ecd5b3"></stop>
+      </linearGradient>
+      <linearGradient id="flowerpot" x2="1" y2=".05"
+        ><stop stop-color="#ffbf84"></stop><stop offset=".57" stop-color="#d17653"></stop><stop
+          offset=".84"
+          stop-color="#a95244"></stop><stop offset="1" stop-color="#8b4536"></stop></linearGradient
+      >
+      <linearGradient id="brass" x2="0" y2="1"
+        ><stop stop-color="#865230"></stop><stop offset=".28" stop-color="#fff3a8"></stop><stop
+          offset=".47"
+          stop-color="#ecb155"></stop><stop offset=".77" stop-color="#8d492a"></stop><stop
+          offset="1"
+          stop-color="#e89848"></stop></linearGradient
+      >
+      <linearGradient id="blue-black" x2="0" y2="1"
+        ><stop stop-color="#91aaa9"></stop><stop offset=".28" stop-color="#466888"></stop><stop
+          offset=".5"
+          stop-color="#294761"></stop><stop offset=".84" stop-color="#162943"></stop><stop
+          offset="1"
+          stop-color="#325266"></stop></linearGradient
+      >
+      <g id="book">
+        <path d="M14 0H139L162 26H25L10 18Z" fill="currentColor"></path>
+        <path d="M25 28H159V39H25Z" fill="#ffe2ab"></path>
+        <path d="M27 32H148M83 36H156" stroke="#bc8261" stroke-width="1.1"></path>
+        <path fill="currentColor" d="M160 41H28Q20 35 25 26L14 0Q2 4 7 17L17 40Q19 45 25 45H161Z"></path>
+        <path d="M14 4L23 26Q20 34 26 40H157" fill="none" stroke="#fff3c4" opacity=".54"></path>
+        <path d="M37 26v20l11-4 11 5V27" fill="#d44837"></path>
+      </g>
+      <g id="postcard">
+        <path d="M5 27L135 9 178 69 42 93Z" fill="#ceb088"></path>
+        <path d="M5 23L135 5 178 65 42 89Z" fill="#fff2d1"></path>
+        <path d="M19 28L132 12 164 58 46 77Z" fill="#66a7b1" stroke="#a4895b"></path>
+        <path d="M43 39q7-13 24-9 6-7 20-2zM104 30q6-7 16-5l10 1z" fill="#fff8cc" stroke="none"></path>
+        <path d="M35 53l34-16 25 5 25-13 36 17 9 12L46 77Z" fill="#3c6962" stroke="none"></path>
+        <path d="M40 61l55-13 62-1 7 11L46 77Z" fill="#78b6ac" stroke="none"></path>
+        <path d="M105 33l17 11-15 1zM103 35l-7 10h8Z" fill="#ffecbf" stroke="none"></path>
+        <path d="M96 48l28-4-6 6-16 2z" fill="#ac3d2a" stroke="none"></path>
+      </g>
+      <g id="leaf" stroke="#35594b" stroke-width="1">
+        <path fill="#516b40" d="M0 0Q-37-8-15-53Q11-57 15-36Q15-12 0 0Z"></path>
+        <path fill="#98ab52" d="M1-2Q-37-8-15-53C-2-35-6-21 1-2Z"></path>
+        <path d="M0 0Q-3-24-15-53M-5-15l-12-7M-7-25l12-15" fill="none" stroke="#efdb74"></path>
+      </g>
+      <g id="plant">
+        <path
+          fill="none"
+          stroke="#5d6b35"
+          stroke-width="5"
+          d="M110 174Q140 106 105 54M123 138Q157 78 189 71M125 147Q100 102 62 111M111 135Q77 75 56 67"></path>
+        {
+          [
+            [111, 60, -7],
+            [91, 89, -38],
+            [65, 72, -57],
+            [62, 111, -115],
+            [140, 105, 47],
+            [158, 88, 17],
+            [182, 74, 86],
+            [121, 112, -4],
+            [151, 123, 85],
+            [98, 137, -80],
+          ].map(([x, y, r]) => <use href="#leaf" transform={`translate(${x} ${y}) rotate(${r})`} />)
+        }
+        <path d="M64 164l14 84q32 18 86 0l14-84" fill="url(#flowerpot)"></path>
+        <path d="M61 149v18q59 26 120 0v-18" fill="#de8856"></path>
+        <ellipse cx="121" cy="149" rx="60" ry="14" fill="#6c472b" stroke="#f5ac70" stroke-width="5"></ellipse>
+        <path stroke="#51644a" stroke-width="5" d="M116 154l7-24m-2 20 13-20"></path><use
+          href="#leaf"
+          transform="translate(115 136) rotate(-142) scale(.9)"></use>
+        <use href="#leaf" transform="translate(130 132) rotate(145)"></use>
+      </g>
+      <g id="pencil">
+        <path d="M0 0L7-27 14 0V143H0Z" fill="#ffe2ac"></path>
+        <path d="M0 0L7-3 14 0V143H0Z" fill="currentColor"></path>
+        <path d="M7-3L14 0V143H7Z" fill="#472527" opacity=".32" stroke="none"></path>
+        <path d="M5-19L7-27 9-19Z" fill="#18212c"></path>
+        <path stroke="#fff7d8" d="M2 0V132"></path>
+      </g>
+      <g id="tape">
+        <rect x="4" y="5" width="180" height="112" rx="9" fill="#274250"></rect>
+        <rect width="180" height="112" rx="8" fill="#e9a05f"></rect>
+        <rect x="13" y="11" width="154" height="70" rx="6" fill="#ffefbe"></rect>
+        <path fill="#ab443b" stroke="none" d="M13 53H167V72Q167 81 159 81H19Q13 81 13 73Z"></path>
+        <path stroke="#9d614c" stroke-width="2" d="M28 26H148M52 32H101"></path>
+        <rect x="35" y="39" width="110" height="32" rx="16" fill="#322b3b"></rect>
+        {
+          [53, 127].map((x) => (
+            <g>
+              <circle cx={x} cy="55" r="11" stroke="#71614b" fill="#fff4d1" />
+              {[0, 60, 120].map((a) => (
+                <path
+                  d={`M${x - 9} 55h18`}
+                  transform={`rotate(${a} ${x} 55)`}
+                  stroke-width="3"
+                  stroke="#b99770"
+                />
+              ))}
+              <circle cx={x} cy="55" r="6" fill="#202b38" />
+            </g>
+          ))
+        }
+        <path fill="#dfa264" d="M24 112l8-26h116l8 26Z"></path>
+        <g fill="#554147">{[45, 71, 109, 135].map((x) => <circle cx={x} cy="100" r="5" />)}</g>
+      </g>
+    </defs>
+  </svg>
+  {
+    clubs.map((c, i) => (
+      <div class={"kit " + c.props} data-set={i}>
+        <svg
+          class="prop west"
+          viewBox="0 0 260 300"
+          stroke="#67452f"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        >
+          <ellipse cx="135" cy="264" rx="124" ry="23" fill="#4a2429" opacity=".32" stroke="none" />
+          {c.props === "drawing" && (
+            <>
+              <use href="#book" color="#334c57" transform="translate(1 213) scale(1.32)" />
+              <use href="#book" color="#b4523a" transform="translate(9 168) scale(1.13)" />
+              <path d="M68 115l10 109q34 13 74-4l11-106Z" fill="#3c5a67" />
+              <ellipse cx="115" cy="116" rx="47" ry="11" fill="#4b5350" />
+              <g transform="translate(91 136) rotate(-21)">
+                <rect x="-27" y="-127" width="42" height="164" fill="#e4b25a" />
+                <path stroke="#ffec9e" stroke-width="4" d="M-23-124V27" />
+                {Array.from({ length: 18 }, (_, j) => (
+                  <path d={`M14 ${j * 7 - 119}h-${j % 5 ? 7 : 19}`} stroke-width="1" />
+                ))}
+                <circle cx="-14" cy="-112" r="4" fill="#c28b45" />
+              </g>
+              <g transform="translate(110 169) rotate(8)">
+                <rect x="-6" y="-109" width="13" height="121" fill="#316986" />
+                <rect x="-7" y="-125" width="15" height="50" rx="3" fill="#2e546f" />
+                <path d="M-7-120v34" stroke="#f4bf89" stroke-width="4" />
+              </g>
+              <use href="#pencil" color="#d55736" transform="translate(123 38) rotate(-9)" />
+              <use href="#pencil" color="#f7bb43" transform="translate(182 65) rotate(24)" />
+              <path d="M65 114Q113 136 165 114L154 221Q126 246 77 224Z" fill="url(#cup)" />
+              <path d="M65 114Q113 136 165 114" stroke="#fff2b7" stroke-width="5" fill="none" />
+              <path fill="#fff6d1" opacity=".68" stroke="none" d="M73 121l20 4 8 104-16-6z" />
+              <circle cx="121" cy="179" r="19" fill="#fff4cb" />
+              <path d="M106 175L121 178 134 165 132 183 115 190Z" fill="#c55b43" stroke-width="1" />
+            </>
+          )}
+          {c.props === "orbit" && (
+            <>
+              <g fill="url(#brass)" stroke="#513d38" stroke-width="2.6">
+                <path d="M116 103L32 272 48 276 127 122ZM116 103L133 290 146 290 134 103ZM138 102L232 258 217 258 127 122Z" />
+                <path d="M91 173L172 173 132 194Z" fill="#c99151" />
+                <path d="M98 106H158V130H98Z" />
+                <g transform="translate(124 85) rotate(25)">
+                  <rect x="-117" y="-32" width="187" height="65" rx="6" fill="url(#blue-black)" />
+                  <path d="M60-21h27v42H60ZM89-10h38v21H89Z" />
+                  <rect x="115" y="-17" width="22" height="35" rx="3" fill="#313745" />
+                  <rect x="-120" y="-37" width="29" height="74" rx="4" />
+                  <rect x="-78" y="-32" width="6" height="65" />
+                  <rect x="-13" y="-37" width="20" height="75" rx="3" />
+                  <rect x="37" y="-33" width="9" height="67" rx="2" />
+                  <path d="M0-33v-18h18v17" fill="#9c613f" />
+                  <rect x="-37" y="-61" width="80" height="19" rx="2" fill="url(#blue-black)" />
+                  <path d="M-37-63h7v23h-7Z" />
+                  <path d="M-67-25H-18M10-25H36" stroke="#fae9b2" stroke-width="2" />
+                  <circle cx="84" cy="21" r="8" fill="#e89e5e" />
+                </g>
+                {[
+                  ["33", "268"],
+                  ["138", "283"],
+                  ["215", "251"],
+                ].map(([x, y]) => (
+                  <rect x={x} y={y} height="10" width="18" rx="2" fill="#29374e" />
+                ))}
+              </g>
+            </>
+          )}
+          {c.props === "botany" && <use href="#plant" transform="translate(5 12)" />}
+          {c.props === "sound" && (
+            <g transform="translate(10 40)">
+              <rect x="0" y="45" width="227" height="183" rx="13" fill="#974d37" />
+              <rect x="4" y="32" width="210" height="190" rx="10" fill="#f4ce8c" />
+              <path d="M28 32V8Q28 1 35 1H183Q193 1 193 10V32H183V13H39V32Z" fill="#514035" />
+              <rect x="14" y="45" width="188" height="36" rx="4" fill="#324e48" />
+              {Array.from({ length: 21 }, (_, j) => (
+                <path stroke="#ffdb88" d={`M${j * 8 + 27} 54v${j % 5 ? 8 : 17}`} />
+              ))}
+              <path stroke="#fb7858" stroke-width="4" d="M88 47V79" />
+              <circle cx="78" cy="149" r="57" fill="#49392f" />
+              {Array.from({ length: 13 }, (_, j) => {
+                const w = Math.sqrt(51 ** 2 - ((j - 6) * 8) ** 2);
+                return <path d={`M${78 - w} ${j * 8 + 101}h${w * 2}`} stroke="#cea166" stroke-width="4" />;
+              })}
+              {[123, 181].map((y) => (
+                <g>
+                  <circle cx="171" cy={y} r="19" fill="#74553b" />
+                  <circle cx="168" cy={y - 4} r="17" fill="#e09d6b" />
+                  <path d={`M169 ${y - 21}v11`} stroke="#ffe7ad" stroke-width="3" />
+                </g>
+              ))}
+            </g>
+          )}
+          {c.props === "letters" && (
+            <g transform="translate(-2 106)">
+              <use href="#book" color="#345359" transform="translate(0 103) scale(1.2)" />
+              <use href="#book" color="#c26847" transform="translate(16 49) scale(1.25)" />
+              <use href="#postcard" transform="translate(6 2) scale(1.24 .8)" />
+            </g>
+          )}
+        </svg>
+        <svg
+          class="prop east"
+          viewBox="0 0 240 168"
+          stroke="#67452f"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        >
+          <ellipse cx="124" cy="128" rx="108" ry="19" fill="#532437" opacity=".29" stroke="none" />
+          {c.props === "drawing" && (
+            <g>
+              <use href="#postcard" transform="translate(0 54) rotate(3)" />
+              <use href="#pencil" color="#e69b43" transform="translate(56 145) rotate(-114)" />
+              <g transform="translate(144 92) rotate(-17)">
+                <ellipse rx="42" ry="16" fill="#be7c40" />
+                <path d="M-42-26V0a42 16 0 0 0 84 0v-26" fill="url(#flowerpot)" />
+                <ellipse cy="-25" rx="42" ry="16" fill="#ffcb8a" />
+                <ellipse cy="-25" rx="24" ry="9" fill="#a56642" />
+                <path d="M-17-20Q0-26 17-20Q0-11-17-20Z" fill="#fbcf8c" stroke="none" />
+                {[-25, -9, 9, 25].map((x) => (
+                  <circle cx={x} cy={3 - Math.abs(x) * 0.21} r="3.7" fill="#ffda9f" stroke="none" />
+                ))}
+              </g>
+            </g>
+          )}
+          {c.props === "orbit" && (
+            <>
+              <use href="#book" color="#596588" transform="translate(0 88) scale(1.24)" />
+              <g transform="translate(108 70) rotate(-17)">
+                <circle r="59" fill="url(#blue-black)" stroke="#d8a46e" stroke-width="4" />
+                <ellipse rx="30" ry="59" fill="none" stroke="#edc17a" />
+                <ellipse rx="58" ry="19" fill="none" stroke="#edc17a" />
+                <path d="M-30-11L-9-28L13 4L32 6L39 31" fill="none" stroke="#ffcb91" />
+                {[
+                  [-30, -11],
+                  [-9, -28],
+                  [13, 4],
+                  [32, 6],
+                  [39, 31],
+                ].map(([x, y]) => (
+                  <circle cx={x} cy={y} r="3" fill="#fff3a1" stroke="none" />
+                ))}
+              </g>
+            </>
+          )}
+          {c.props === "sound" && <use href="#tape" transform="translate(12 40) rotate(-7) skewX(14)" />}
+          {c.props === "botany" && (
+            <g transform="translate(75 105) rotate(-27)">
+              <use href="#postcard" transform="translate(-50 -49) rotate(10)" />
+              {[
+                ["#638645", 40],
+                ["#ae5c39", 60],
+                ["#6d7a41", 87],
+              ].map(([color, r]) => (
+                <use href="#leaf" color={String(color)} transform={`rotate(${r}) scale(1.85)`} />
+              ))}
+            </g>
+          )}
+          {c.props === "letters" && (
+            <g transform="translate(11 8) rotate(6)">
+              <rect x="0" y="8" width="199" height="116" fill="#f6cf8b" />
+              <path d="M0 124L90 49Q98 39 110 49L199 124Z" fill="#ffdea8" />
+              <path d="M0 8L92 87Q99 90 107 87L199 8Z" fill="#ffefc8" />
+              <circle cx="100" cy="78" r="17" fill="#bc5043" />
+              <path d="M92 76l8 2 10-10-2 15H95Z" fill="#ffd580" />
+            </g>
+          )}
+        </svg>
+      </div>
+    ))
+  }
+</div>

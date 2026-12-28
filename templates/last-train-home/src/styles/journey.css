@@ -1,0 +1,277 @@
+.journey{
+  --running:paused;
+  --gold:#ffb574;
+  --tint:#dc8158;
+  --mount:#b67a5b;
+  --window:clamp(30vw,59svh,43vw);
+  --radius:clamp(1.7rem,4.1vw,5rem);
+  --edge:clamp(.72rem,1.32vw,1.6rem);
+  --shade:.09;
+  --glass:.21;
+  --depth:brightness(1) saturate(1);
+  --interior:brightness(1);
+  --grass:brightness(1);
+  background-color:var(--wall);
+  transition:background-color 1s;
+}
+[data-journey][data-paused=false]{--running:running}
+[data-light=night] .journey{
+  --gold:#c09680;--tint:#844b52;--mount:#64595d;--shade:.2;--glass:.31;
+  --depth:brightness(.74) saturate(.9) contrast(1.25);
+  --grass:brightness(.54);
+  --interior:brightness(.77) hue-rotate(-17deg);
+}
+[data-light=day] .journey{
+  --gold:#ffe6b5;--tint:#cea98d;--mount:#af9579;--shade:.04;--glass:.13;
+  --depth:brightness(1.34) hue-rotate(-23deg) saturate(.8);
+  --grass:brightness(1.38) hue-rotate(-39deg);
+  --interior:brightness(1.23) saturate(.85);
+}
+.car{position:relative;isolation:isolate;overflow:clip;padding:.8vw 5.7% 1.35vw;
+  background-color:var(--glaze);
+  background-image:
+   var(--dust,none),
+   linear-gradient(90deg,#11131f99,transparent 1.3%,#070b1488 1.4%,#fcce9a30 1.5%,transparent 1.6% 98.37%,#141416cc 98.4%,#ffcd8830 98.5%,#0a0d1699),
+   linear-gradient(#141723 0%,transparent 7%,#b3664e35 93%,#191320);
+  transition:background-color 1s;
+}
+.jamb{
+  position:relative;
+  padding:var(--edge);
+  border-radius:calc(var(--radius) + var(--edge));
+  background:linear-gradient(175deg,#332536 3%,#674654 29%,#d38668 73%,#f8bc81 90%,#bb7051);
+  box-shadow:
+    0 0 0 2px #140f20,
+    0 -4px 0 2px #35212b,
+    0 2px 1px 4px #c97d60,
+    0 8px 0 7px #150e1b,
+    0 -6px 11px 1px #e3bc822b,
+    inset 0 1px 2px 2px #e49a68,
+    inset 0 0 0 4px #301c2c;
+}
+.pane{
+  position:relative;
+  isolation:isolate;
+  container-type:size;
+  height:var(--window);
+  overflow:hidden;
+  border-radius:var(--radius);
+  background:#665678;
+  box-shadow:0 0 0 5px #201b2c, 0 4px 0 6px #f6be89;
+  /* Keep the clip in effect even when a child gets its own compositor layer. */
+  transform:translateZ(0);
+}
+.pane img,.belt,.ghost,.glass{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
+.pane .vista{object-fit:cover;object-position:59% 75%;transition:opacity 1.4s ease}
+.vista.day{opacity:0}
+.vista.night{opacity:0}
+[data-light=night] .vista.night,[data-light=day] .vista.day{opacity:1}
+.belt{
+  display:flex;
+  height:auto;right:auto;top:auto;
+  width:var(--length);
+  animation:travel var(--duration) linear var(--lead,0s) infinite;
+  filter:var(--depth);
+  transition:filter 1.3s;
+}
+.belt .span{position:relative;flex:0 0 100%;height:100%;background-size:100% 100%;background-repeat:no-repeat}
+.islets{--length:360cqh;--duration:534s;--lead:-13s;bottom:15%;height:18%}
+.islets .span{background-image:url(../art/islets.svg)}
+.quay{--length:440cqh;--duration:93s;--lead:-62.8s;height:52%;bottom:-3.8%;opacity:.87}
+.quay .span{background-image:url(../art/quay.svg)}
+.town{--length:470cqh;--duration:37s;--lead:-4.2s;height:61%}
+.town .roofs{left:0;top:auto;bottom:-12%;width:155cqh;height:auto}
+.pane .post{
+  position:absolute;inset:auto auto 0 -13cqh;height:100%;width:26cqh;
+  animation:pass 32.1s linear infinite;
+  filter:var(--grass);transition:filter 1.2s;
+}
+.pane .cedar{animation-delay:-3.65s}
+.pane .transformer{animation-delay:-25.05s}
+.pane .lamp{animation-delay:-14.35s}
+@keyframes pass{
+  from{transform:translate3d(383cqh,0,0)}
+  to{transform:translate3d(-826.6cqh,0,0)}
+}
+.line{--length:403.2cqh;--duration:10.7s;--lead:-3.65s;height:100%;filter:var(--grass)}
+.line .span{background-image:url(../art/line.svg)}
+.bank{--length:540cqh;--duration:6.1s;height:29.2%;bottom:-7%;filter:var(--grass) blur(.8px)}
+.bank .span{background-image:url(../art/bank.svg)}
+@keyframes travel{to{transform:translate3d(-100%,0,0)}}
+.ghost{
+  background:url(../art/glass.svg) no-repeat center/cover;opacity:var(--glass);
+  transition:opacity 1.1s;
+}
+.glass{
+  background:linear-gradient(111deg,transparent 3%,#fbd2b70e 3.2% 7%,transparent 7.2% 8%,#fbd2b722 8.2% 9%,transparent 9.2% 71%,#fff8d00b 71.2% 78%,transparent 78.2%);
+  box-shadow:inset 0 18px 28px #1b142851,inset 0 -13px 14px #1a132884,inset 0 0 6px 3px #453047;
+}
+.glass::after{content:"";position:absolute;inset:0;background-image:var(--dust,none);opacity:.6}
+.shade{
+  position:absolute;left:9%;right:9%;top:-.18rem;height:.67rem;
+  background:linear-gradient(#1d1825,#bc7655 23%,#e8ac6e 38%,#7f453d 64%,#2b192c);
+  border:1px solid #1b1821;border-radius:0 0 .24rem .24rem;
+  box-shadow:0 3px 6px #1c0b23;
+}
+.hardware i{position:absolute;height:.5rem;width:.5rem;left:calc(-3.25vw - .25rem);background:linear-gradient(122deg,#a98167 36%,#452934 42% 52%,#775048 57% 80%,#2a1d27);box-shadow:0 1px #e2976a,0 -1px #0a1323;border-radius:50%;top:13%}
+.hardware i:nth-child(2n){left:auto;right:calc(-3.25vw - .25rem);transform:rotate(80deg)}
+.hardware i:nth-child(n+3){top:73%}
+.ledge{
+  position:absolute;left:1.5%;right:1.5%;height:clamp(2.5rem,4.2vw,5rem);bottom:0;
+  background-color:var(--mount);
+  background-image:
+   var(--dust,none),
+   linear-gradient(93deg,#170f23 4%,#3b212d75 21%,transparent 48%,#ffe68566 67%,#2d162566 79%,#160f1c 95%),
+   repeating-linear-gradient(0deg, transparent 0 4px,#a4604540 4px 5px,transparent 5px 8px),
+   linear-gradient(#42283a,#c77351 4%,var(--gold) 8%,var(--tint) 46%,var(--mount) 58%,#863f37 60%,#f4a766 65%,#8a4738 69%,#432632 76%,#663535 81%,#221a2c 84%,#141622 94%);
+  border-radius:.2rem;
+  filter:var(--interior);
+  box-shadow:0 -1px 2px #21152177,0 .35rem .8rem #07151c88;
+}
+/* A pole darkens a thin part of the sill, never the sea behind it. */
+.door-light{
+  position:absolute;inset:auto auto .55vw calc(5.7% + var(--edge) - var(--window) * .16);
+  width:calc(var(--window)*.32);
+  height:clamp(1.8rem,3.5vw,4.2rem);
+  background:radial-gradient(ellipse 40% 120% at 50% 52%,#130f24ab,transparent);
+  animation:shadow 10.7s linear -3.65s infinite;
+  pointer-events:none;
+}
+@keyframes shadow{
+  from{transform:translate3d(calc(var(--window) * 3.83),0,0) skew(-18deg)}
+  to{transform:translate3d(calc(var(--window) * -.202),0,0) skew(-18deg)}
+}
+.camera,.soda,.seat,.ledge{transition:filter 1.2s}
+.camera,.soda,.seat{
+  position:absolute;bottom:1.2vw;
+  filter:var(--interior);pointer-events:none;
+}
+.camera{right:11.8%;width:clamp(9rem,17.7vw,24rem);height:auto}
+.soda{left:12.45%;width:clamp(3.2rem,5.04vw,7.3rem);height:auto}
+.seat{
+  width:clamp(5rem,10vw,13rem);aspect-ratio:158/420;bottom:-1px;
+  background:url(../art/seat.svg) no-repeat bottom/100% auto;
+}
+.seat.left{left:-1.4vw;clip-path:inset(0 0 0 1.4vw)}
+.seat.right{bottom:-12%;right:0;transform:scaleX(-1);background-position:-2vw bottom;background-size:101% auto}
+.belt,.door-light,.pane .post{animation-play-state:var(--running)}
+.sill-panel{
+  position:relative;
+  display:flex;gap:2rem 4.2vw;
+  align-items:flex-start;justify-content:space-between;
+  padding:clamp(1.7rem,3.8vh,3.1rem) var(--pad) clamp(1.65rem,3.2vh,3rem);
+  background-color:var(--wall);
+  background-image:var(--dust,none),linear-gradient(#11112126,transparent 18%,#0a171b27);
+  box-shadow:0 1px #201d2b,inset 0 -2px #020c11;
+  transition:background-color 1s;
+}
+.sill-panel{container-type:inline-size}
+.current{min-width:0;width:100%}
+.current>p{font:450 clamp(1.7rem,2.36vw,3.15rem)/1.28 var(--display);letter-spacing:-.03em;text-wrap:pretty}
+.feature{font-weight:630;color:var(--sun);text-underline-offset:.13em}
+.feature .icon{width:.68em;height:.68em;vertical-align:baseline;stroke-width:2.1}
+.feature:hover{color:#fff3ca}
+.current em{font-weight:450;color:#ffdfc2}
+summary,.single{
+  margin-top:.4rem;min-height:44px;
+  display:inline-flex;width:fit-content;align-items:center;gap:.44rem;
+  color:var(--muted);font-size:clamp(1rem,1.22vw,1.3rem);font-weight:570;
+}
+summary:hover{color:var(--sun)}
+summary::-webkit-details-marker{display:none}
+summary .down{width:1.1em}
+[open] summary .down{transform:rotate(180deg)}
+.reply{padding:.7rem 0;max-width:36em;font-size:1.14rem;line-height:1.65;color:var(--light)}
+.reply a{display:inline-block;color:var(--sun);margin-top:1rem}
+.switches:not([hidden]){display:flex;align-items:stretch;gap:clamp(.5rem,1vw,1.12rem);flex:none}
+.switches>div,.switches>[data-pause]{
+  display:flex;padding:.22rem;border-radius:.52rem;
+  background:#0b1921;
+  box-shadow:0 1.5px #817462,0 -2px #071013,inset 0 1px 4px #081014;
+}
+.switches button{
+  position:relative;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:.15rem;
+  min-width:clamp(4.3rem,5.7vw,6.8rem);
+  min-height:clamp(4rem,5.05vw,5.6rem);
+  border:1px solid #0a171f;
+  background-color:#22373d;
+  background-image:linear-gradient(#30494c,#22373d);
+  box-shadow:inset 0 1px 1px #a7bbb970,inset 0 -3px 1px #0e222a;
+  font-size:clamp(.95rem,1vw,1.15rem);font-weight:640;letter-spacing:.01em;
+  text-transform:capitalize;
+}
+.switches button:first-child{border-radius:.32rem 0 0 .32rem}
+.switches button:last-child{border-radius:0 .32rem .32rem 0}
+.switches .icon{width:1.55em;height:1.55em}
+.switches [data-time][aria-pressed=true]{
+  color:#2e2221;
+  background-color:#ffca86;
+  background-image:linear-gradient(#f5a966,#ffca86);
+  box-shadow:inset 0 2px 3px #955032,0 0 1rem #ff9c432a;
+}
+.switches>[data-pause]{border:3px solid #09151c;border-radius:.56rem!important;box-shadow:0 1px #7a6e61,inset 0 1px 1px #8ea19899,inset 0 -3px #0e222a}
+.switches button:is(:hover,:focus-visible){filter:brightness(1.17);outline-color:var(--sun);z-index:2}
+[data-pause][data-still=true] .pause,[data-pause][data-still=false] .play{display:none}
+@media(max-width:62rem){
+  .journey{--window:clamp(20rem,47vw,29rem);--edge:.7rem}
+  .sill-panel{display:grid;gap:1rem}
+  .switches:not([hidden]){grid-row:1;justify-self:center}
+  .current{max-width:42rem;justify-self:center}
+  .seat{width:10%}
+}
+@media(max-width:42rem){
+  .journey{--window:clamp(230px,72vw,390px);--edge:.57rem}
+  .car{padding:1rem 4% 1.7rem}
+  .quay{--lead:-68.2s}
+  .town{--lead:-8.25s}
+  .ghost{background-position:60% center}
+  .islets{--lead:-19s}
+  .door-light{bottom:.27rem;height:1.65rem}
+  .seat.right{bottom:-5%}
+  .ledge{height:2rem;left:0;right:0}
+  .shade{left:17%;right:17%;height:.52rem}
+  .camera{bottom:.6rem;right:7%;width:29.6%}
+  .soda{bottom:.4rem;left:10.8%;width:9.9%}
+  .seat{width:10.8%}
+  .seat.left{left:-2vw;clip-path:inset(0 0 0 2vw)}
+  .hardware{display:none}
+  .sill-panel{padding:1rem var(--pad) 1.5rem;gap:1.6rem}
+  .current>p{font-size:clamp(1.65rem,6.75vw,2.15rem);line-height:1.28;letter-spacing:-.03em}
+  .switches:not([hidden]){width:100%;justify-content:space-between;gap:3%}
+  .switches>div{width:74%;flex-wrap:wrap}
+  .switches>[data-pause]{width:23%}
+  .switches button{padding:.25em;min-width:0;flex:1 1 32%;min-height:3.7rem}
+  .switches button[data-pause]{flex:0 0 23%}
+  .switches .icon{width:1.35em;height:1.35em}
+  .glass{box-shadow:inset 0 10px 14px #1b142833,inset 0 -7px 10px #1a132864,inset 0 0 4px 2px #453047}
+}
+
+@container (max-width: 17.5em){
+  .switches:not([hidden]){display:grid;grid-template-columns:1fr;gap:.4rem}
+  .switches>div,.switches button[data-pause]{width:100%}
+  .switches button{flex-direction:row;gap:.35em;min-height:max(44px,2.6rem);flex-basis:100%}
+  .switches button[data-time]{border-radius:.23rem}
+}
+@container (min-width:17.51em) and (max-width:22em){
+  .switches button{font-size:.9rem}
+}
+@media(max-width:42rem){
+  .journey{--edge:clamp(8px,2.2vw,12px)}
+  .car{padding:14px 4% 26px}
+  .ledge{height:32px}
+  .camera{bottom:10px}
+  .soda{bottom:7px}
+  .hardware{display:none}
+}
+/* Opening the explanation brings the whole annotation into view. */
+#connection{scroll-margin-block:1rem}
+.reply{position:relative;border-inline-start:2px solid #d19a63;padding-inline-start:1.2rem;margin-top:.3rem}
+.reply::before{position:absolute;content:"";left:-5px;top:1.45rem;width:8px;height:8px;background:var(--sun);border-radius:50%}
+.reply p{font:450 1.25rem/1.48 var(--display);letter-spacing:.005em}
+@media(max-width:62rem) and (min-width:42.01rem){
+  .journey{--window:clamp(310px,47vw,470px)}
+  .switches:not([hidden]){max-width:100%;gap:1.5%}
+  .switches button{min-width:2.4em;width:15vw;padding:.3rem}
+}

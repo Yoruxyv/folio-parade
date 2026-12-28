@@ -7,10 +7,13 @@ const folders = readdirSync("templates", { withFileTypes: true })
   .map((entry) => entry.name);
 
 function npm(cwd, args, base = "/") {
+  const env = { ...process.env, ASTRO_BASE: base };
+  // Demos that generate links to themselves need their own address within the gallery.
+  if (base !== "/" && env.SITE_URL) env.SITE_URL = new URL(base, env.SITE_URL).href;
   execFileSync(process.execPath, [process.env.npm_execpath, ...args], {
     cwd,
     stdio: "inherit",
-    env: { ...process.env, ASTRO_BASE: base },
+    env,
   });
 }
 
@@ -24,12 +27,15 @@ function archive(folder, slug) {
       "--",
       "public",
       "src",
+      "tests",
       "package.json",
       "package-lock.json",
       "astro.config.mjs",
       "tsconfig.json",
       "LICENSE",
       "README.md",
+      "ARTWORK.md",
+      "ASSETS.md",
       "template.json",
       ".gitignore",
     ],
@@ -42,7 +48,9 @@ function archive(folder, slug) {
   const entries = Object.fromEntries(
     files.map((file) => [slug + "/" + file, readFileSync(folder + "/" + file)]),
   );
-  writeFileSync("showcase/dist/downloads/" + slug + ".zip", zipSync(entries, { level: 6 }));
+  // The same tracked files should produce the same ZIP across local and production builds.
+  const zip = zipSync(entries, { level: 6, mtime: new Date(1980, 0, 1) });
+  writeFileSync("showcase/dist/downloads/" + slug + ".zip", zip);
 }
 
 if (process.argv[2] === "install") {

@@ -1,0 +1,289 @@
+/* All choreography happens outside the unmoving work mount. */
+@media (prefers-reduced-motion: no-preference) {
+  .sky,
+  .oak,
+  .tools {
+    transition: filter 0.81s ease;
+  }
+  .light {
+    transition: background-color 0.8s;
+  }
+  .ready .dust i {
+    animation: drift 7s ease-in-out infinite;
+  }
+  .paused .dust i {
+    animation-play-state: paused;
+  }
+  .cloth {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 0.56s 0.17s cubic-bezier(0.63, 0, 0.17, 1);
+  }
+  [data-view="1"] [data-set="0"].cloth {
+    clip-path: inset(0 0 0 100%);
+  }
+  [data-view="0"] [data-set="1"].cloth {
+    clip-path: inset(0 100% 0 0);
+  }
+  .prop {
+    transition:
+      opacity 0.35s 0.27s,
+      transform 0.56s 0.23s cubic-bezier(0.23, 0.8, 0.3, 1.24);
+  }
+  [data-view="1"] [data-set="0"].kit .prop,
+  [data-view="0"] [data-set="1"].kit .prop {
+    transition:
+      opacity 0.23s 0.06s,
+      transform 0.29s 0.04s cubic-bezier(0.64, 0.01, 0.89, 0.3);
+  }
+  .choices a,
+  .actions a:first-child {
+    transition:
+      background-color 0.16s,
+      translate 0.18s,
+      transform 0.22s;
+  }
+  .show-print {
+    animation: print 0.42s cubic-bezier(0.18, 0.74, 0.32, 1);
+  }
+  .speak .voice {
+    animation: voice 0.55s both;
+  }
+  .bird-body,
+  .bird-head,
+  .bird-wing,
+  .tail,
+  .bird-eye {
+    transform-box: view-box;
+  }
+  .bird-body {
+    transform-origin: 112px 168px;
+  }
+  .bird-head {
+    transform-origin: 103px 93px;
+  }
+  .bird-wing {
+    transform-origin: 110px 118px;
+  }
+  .bird-eye {
+    transform-origin: 67px 72px;
+  }
+  .tail {
+    transform-origin: 155px 105px;
+  }
+  .mugi.brace .bird-body {
+    animation: brace 0.95s ease-in-out;
+  }
+  .mugi.brace .bird-head {
+    animation: nod 0.95s ease-in-out;
+  }
+  .mugi.brace .bird-wing {
+    animation: lift 0.95s ease-in-out;
+  }
+  .mugi.brace .tail {
+    animation: tail 0.95s ease-in-out;
+  }
+  .mugi.hop .bird-body {
+    animation: hop 0.96s ease-in-out;
+  }
+  .mugi.hop .feet {
+    animation: feet 0.96s ease-in-out;
+  }
+  .mugi.hop .bird-wing {
+    animation: flutter 0.33s 0.13s 2;
+  }
+  .mugi.hop .tail {
+    animation: tail 0.79s ease-in-out;
+  }
+  .mugi.hop .chirp {
+    animation: chirp 0.54s 0.29s both;
+  }
+  .mugi.hop .bird-eye,
+  .mugi.brace .bird-eye {
+    animation: blink 0.35s 0.28s;
+  }
+  .mugi:not(.brace, .hop):hover .bird-head {
+    transform: rotate(6deg);
+    transition: transform 0.21s;
+  }
+  .exhibits a {
+    transition: color 0.18s;
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: translate(0);
+  }
+  42% {
+    opacity: 0.87;
+  }
+  55% {
+    opacity: 0.6;
+    transform: translate(22px, -32px);
+  }
+}
+@keyframes voice {
+  0%,
+  14% {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes print {
+  from {
+    opacity: 0.72;
+    transform: translateY(-10px);
+  }
+}
+@keyframes brace {
+  0%,
+  100% {
+    transform: none;
+  }
+  11% {
+    transform: rotate(7deg) translateY(-3px);
+  }
+  27%,
+  56% {
+    transform: rotate(-16deg) translateY(2px);
+  }
+  74% {
+    transform: rotate(5deg);
+  }
+  86% {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes nod {
+  0%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: rotate(7deg);
+  }
+  26%,
+  55% {
+    transform: rotate(-28deg) translate(-8px, 9px);
+  }
+  76% {
+    transform: rotate(9deg);
+  }
+  89% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes lift {
+  0%,
+  100% {
+    transform: none;
+  }
+  11% {
+    transform: rotate(7deg);
+  }
+  30%,
+  52% {
+    transform: rotate(-35deg);
+  }
+  75% {
+    transform: rotate(9deg);
+  }
+  86% {
+    transform: rotate(-9deg);
+  }
+}
+@keyframes tail {
+  0%,
+  100% {
+    transform: none;
+  }
+  24% {
+    transform: rotate(-15deg);
+  }
+  63% {
+    transform: rotate(17deg);
+  }
+  78% {
+    transform: rotate(-7deg);
+  }
+  89% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  13% {
+    transform: scale(1.03, 0.91) rotate(-7deg);
+  }
+  41% {
+    transform: translateY(-51px) rotate(8deg);
+  }
+  61% {
+    transform: scale(1.05, 0.86) rotate(-4deg);
+  }
+  78% {
+    transform: translateY(-12px) rotate(3deg);
+  }
+  88% {
+    transform: scale(1.01, 0.95);
+  }
+}
+@keyframes feet {
+  0%,
+  15%,
+  60%,
+  89%,
+  100% {
+    transform: none;
+  }
+  41% {
+    transform: translateY(-43px);
+  }
+  78% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes flutter {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: rotate(-64deg);
+  }
+  75% {
+    transform: rotate(16deg);
+  }
+}
+@keyframes blink {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes chirp {
+  0% {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+  20%,
+  62% {
+    opacity: 1;
+    transform: translate(-4px, -51px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-8px, -60px);
+  }
+}

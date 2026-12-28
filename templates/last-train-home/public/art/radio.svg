@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 231">
+ <defs>
+   <linearGradient id="foil"><stop stop-color="#71484b"/><stop offset=".12" stop-color="#a97967"/><stop offset=".16" stop-color="#ffd395"/><stop offset=".26" stop-color="#ffe9bf"/><stop offset=".79" stop-color="#c58a69"/><stop offset="1" stop-color="#7c4549"/></linearGradient>
+   <linearGradient id="case" x2="0" y2="1"><stop stop-color="#e48864"/><stop offset=".1" stop-color="#b84632"/><stop offset=".68" stop-color="#8f3540"/><stop offset="1" stop-color="#58263b"/></linearGradient>
+   <radialGradient id="cone"><stop stop-color="#100e24"/><stop offset=".25" stop-color="#242439"/><stop offset=".9" stop-color="#463047"/><stop offset="1" stop-color="#231729"/></radialGradient>
+   <pattern id="mesh" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.8" fill="#cc916d"/><circle cx="6" cy="6" r="1.8" fill="#976658"/></pattern>
+   <pattern id="ticks" width="12" height="22" patternUnits="userSpaceOnUse"><path stroke="#844240" d="M3 0v12M7 0v7m4-7v7"/></pattern>
+ </defs>
+ <ellipse cx="242" cy="203" rx="226" ry="21" fill="#1a1022" opacity=".69"/>
+ <g transform="rotate(1 265 120)" stroke-linejoin="round">
+  <path d="M169 39L462 9" stroke="#2d2332" stroke-width="9"/><path d="M169 37L461 7" stroke="#ffc68b" stroke-width="3"/>
+  <circle cx="463" cy="9" r="7" fill="#795158"/>
+  <path d="M126 207v8h36v-8m194-2v6h42v-9" fill="#231323"/>
+  <path d="M82 49L111 31h305l23 14v142l-26 21H98z" fill="#3f2333" stroke="#2f1725" stroke-width="4"/>
+  <rect x="78" y="43" width="338" height="165" rx="17" fill="url(#case)" stroke="url(#foil)" stroke-width="4"/>
+  <rect x="97" y="59" width="150" height="135" rx="10" fill="url(#cone)" stroke="#442131" stroke-width="3"/>
+  <circle cx="172" cy="128" r="56" fill="url(#cone)" stroke="#100d19" stroke-width="6"/>
+  <rect x="98" y="60" width="148" height="133" fill="url(#mesh)"/>
+  <rect x="260" y="58" width="136" height="72" rx="3" fill="#302138" stroke="url(#foil)" stroke-width="3"/>
+  <rect x="268" y="66" width="121" height="47" fill="#ffbe72"/>
+  <rect x="268" y="66" width="121" height="47" fill="url(#ticks)"/>
+  <path d="M351 66v47" stroke="#a12720" stroke-width="3"/>
+  <circle cx="274" cy="122" r="3" fill="#ffbb66"/>
+  <g stroke="#4d2537" stroke-width="3" fill="url(#foil)">
+    <circle cx="288" cy="164" r="18"/><circle cx="366" cy="165" r="25"/>
+    <path d="M164 38v-9h27v9m84-1V26h48v11m17 0V26h42v11Z"/>
+  </g>
+  <path d="M288 164l-6-11m84 12 11-15" stroke="#5d3340" stroke-width="4"/>
+  <path d="M96 46h187M98 51h166" stroke="#ffdaa0" stroke-width="2"/>
+ </g>
+</svg>

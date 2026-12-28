@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 90" fill="#434361">
+ <defs>
+  <linearGradient id="cape" x2="0" y2="1">
+    <stop stop-color="#484773"/><stop offset=".95" stop-color="#474768"/><stop offset="1" stop-color="#8c7980"/>
+  </linearGradient>
+  <g id="hut"><path d="M0 0v-6h3v-1h7v2h4v5"/><path d="M1-4h3v2H1zm5 0h1v2H6zm3 0h1v2H9z" fill="#ffc389"/></g>
+ </defs>
+ <path fill="url(#cape)" d="M60 53l33-5 9-5 6-1 4-4 5-1 4-4 7 1 4-3 4 1 2-3 3 1 8-3 2-4 2 2 5-1 7-4 3 2 6-4 5 2 5-2 9 4 10 1 27 7 12 5 7-2 4 3 7-2 4 2 8-1 3-4 12 1 6-3 3 2 3-1 11 2 4 2 2-2 8 3 2-1 8 4 4-2 5 3 3-1 8 4 20 3 6 3 50 5H60"/>
+ <g transform="translate(201 50)"><use href="#hut"/><use href="#hut" x="13" y="-3"/><use href="#hut" x="28"/><use href="#hut" x="41" y="-2"/><use href="#hut" x="66"/><use href="#hut" x="88" y="-3"/><use href="#hut" x="96"/><use href="#hut" x="119"/><use href="#hut" x="127" y="-4"/><use href="#hut" x="143"/></g>
+ <path d="M73 58l210-2-15 1 102 2h-73l-37 3-54-1 19-1zm111 7 110-1-85 2m121 2 14-1-5 2" opacity=".39"/>
+ <path d="M1070 47l23-2 9-4 6 2 10-4 3-1 5 1 4-1 8 1 10-5 2 2 5-1 4 2 9-1 2 2 10 3 23 1 17 5z"/>
+ <path d="M1129 40l2-14h-2v-2h2v-6h6v6h2v2h-2l1 13z"/><path d="M1132 21h4v2h-4z" fill="#ffdc9a"/>
+ <path d="M1101 50l88 1-68 1zm28 5 32-1-10 2" opacity=".52"/>
+ <g transform="translate(735 61)">
+   <path d="M-126 7l126-5 20 2-87 2 6-1-65 3m119 2 25-2 14 1-27 1" fill="#ffc79f" opacity=".6"/>
+   <path d="M-7-3h44l-6 6H-4zm4-6h25v-4h5v4h2v6H-3zM5-15h2v6H5z"/>
+   <path d="M-2-7h29v2H-2z" fill="#ffc078"/>
+ </g>
+</svg>

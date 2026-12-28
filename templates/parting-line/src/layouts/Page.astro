@@ -1,0 +1,20 @@
+---
+import { owner, asset } from '../data/site';
+import '../styles/site.css';
+interface Props { title?: string; description?: string; }
+const { title = owner.name + ' — ' + owner.role, description = owner.bio } = Astro.props;
+---
+<!doctype html>
+<html lang={owner.lang || 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={asset('mark.svg')} />
+    <title>{title}</title>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

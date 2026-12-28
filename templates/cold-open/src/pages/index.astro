@@ -1,0 +1,91 @@
+---
+import Page from '../layouts/Page.astro';
+import Type from '../components/Type.astro';
+import Proof from '../components/Proof.astro';
+import Arrow from '../components/Arrow.astro';
+import { owner, work, links, number } from '../data/site';
+import '../styles/poster.css';
+import '../styles/motion.css';
+const { projects } = owner;
+const count = projects.length;
+---
+<Page>
+  <main id="main" tabindex="-1">
+    <div class:list={['poster', { solo: count === 1, packed: count > 4 }]} data-poster>
+      <div class="inkscape" aria-hidden="true">
+        <div class="field"></div><div class="pulse"></div>
+        <div class="spikes"></div><div class="spray"></div>
+      </div>
+      <header class="identity">
+        <h1><span class="sr">{owner.name}</span><span aria-hidden="true"><Type text={owner.name} mast /></span></h1>
+        <p>{owner.role}</p>
+      </header>
+      <nav class="utilities" aria-label="Contact">
+        <a href="#about">About</a>
+        <a href={'mailto:' + owner.email}>Email me <Arrow/></a>
+      </nav>
+      <nav class="bill" aria-label="Projects" data-index>
+        <h2>{count > 1 && <span class="more">More </span>}{count === 1 ? 'Project' : 'Projects'}</h2>
+        <ol>
+          {projects.map((item, index) => (
+            <li>
+              <a class="pick" data-project={item.id} href={work(item.id)}
+                 data-title={item.title} aria-current={index === 0 ? 'true' : undefined}>
+                <span class="sr">{item.title}</span>
+                <div class="slip" aria-hidden="true">
+                  <span class="position" aria-hidden="true">{number(index)}</span>
+                  <Type text={item.title} />
+                  <svg class="point" aria-hidden="true" viewBox="0 0 138 129">
+                    <path fill="var(--ink)" d="M3 42 55 49 41 10 77 43 100 2 96 50 137 43 101 73 131 107 86 88 82 128 63 92 12 113 45 81 0 79 35 64Z"/>
+                    <path fill="var(--spot)" d="M34 57 65 60 57 36 78 58 93 27 89 62 114 56 89 71 113 94 80 79 78 106 67 84 37 98 59 75 34 74 49 67Z"/>
+                    <path fill="var(--paper)" d="M50 62 76 65 76 54 96 70 72 85 74 75 48 75Z"/>
+                  </svg>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      {projects.map((item, index) => (
+        <article class="feature" hidden={index !== 0} data-panel={item.id} aria-label={item.title}>
+          <div class="art">
+            <Proof item={item} first={index === 0} home />
+          </div>
+          <div class="mobile-title">
+            {count > 1 && <button type="button" data-prev aria-label="Previous project"><Arrow/></button>}
+            {count > 1 && <button type="button" data-next aria-label="Next project"><Arrow/></button>}
+          </div>
+          <div class="credit">
+            <div class="words">
+              <p>{item.contribution}</p>
+            </div>
+            <a href={work(item.id)} class="read" data-case>View project <Arrow/></a>
+          </div>
+        </article>
+      ))}
+      <div class="strike" aria-hidden="true">
+        <div class="rush"></div>
+        <div class="rake"></div>
+        <div class="echo" data-echo></div>
+      </div>
+      <div class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+    </div>
+    <section class="about" id="about" aria-labelledby="about-title">
+      <h2 id="about-title">About</h2>
+      <div>
+        <h3>{owner.name}</h3>
+        <p>{owner.role}</p>
+        {owner.bio && <p>{owner.bio}</p>}
+        {owner.experience?.map(entry => <p class="job"><strong>{entry.when}</strong> {entry.work}</p>)}
+        <div class="links">
+          <a href={'mailto:' + owner.email}>{owner.email} <Arrow/></a>
+          {links(owner).map(link => <a href={link.url}>{link.label} <Arrow/></a>)}
+        </div>
+        <a class="back" href="#main">↑ Back to work</a>
+      </div>
+    </section>
+  </main>
+</Page>
+<script>
+  import '../switch';
+</script>
