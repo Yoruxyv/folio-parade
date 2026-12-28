@@ -55,17 +55,20 @@ export function photography() {
     }
   }
   if (!expanded) return;
+  // Views can share one original while using different metadata or mobile crops.
+  let showingOpen = false;
   let request = 0;
   return (open: boolean) => {
     const ticket = ++request;
     const next = open ? expanded : closed;
     const { file, alt, caption: note } = next;
-    if (!file || !alt || !note || file === photo.getAttribute("src")) return;
+    if (!file || !alt || !note || open === showingOpen) return;
     const small = next.small || file;
     // Keep the previous picture and its honest caption while the new one loads.
     const pending = new Image();
     pending.onload = () => {
       if (ticket !== request) return;
+      showingOpen = open;
       source.setAttribute("srcset", small);
       if (frame) frame.dataset.fit = next.fit || "contain";
       photo.src = file;

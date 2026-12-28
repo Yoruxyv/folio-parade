@@ -117,8 +117,12 @@ export function registerAccuracyOwners(build, visit, layout) {
           finishes: [{ id: finish.toLowerCase(), name: finish, image }],
         }],
       });
+      const field = table("field", 160, "Oil");
+      field.image = sample;
+      field.variants[0].extended = 190;
+      field.variants[0].finishes[0].extendedImage = { ...sample, caption: "Extension reference" };
       const items = [
-        { ...table("field", 160, "Oil"), image: sample },
+        field,
         table("study", 145, "Smoked", sample),
         table("dining", 160, "Smoked", exact),
       ];
@@ -126,6 +130,10 @@ export function registerAccuracyOwners(build, visit, layout) {
     });
     const page = await visit(t, dist);
     assert.ok(await page.locator("figcaption strong").isVisible());
+    await page.locator('[data-view="extended"]').click();
+    await page.locator("figcaption span", { hasText: "Extension reference" }).waitFor();
+    await page.locator('[data-view="closed"]').click();
+    await page.locator("figcaption span", { hasText: "160 cm in oil" }).waitFor();
     await page.goto("http://localhost/pieces/study/145/smoked/");
     await page.setViewportSize({ width: 390, height: 844 });
     await layout(page);
@@ -170,6 +178,8 @@ export function registerAccuracyOwners(build, visit, layout) {
           { ...piece, id: "invalid", image, flyer: { ...flyer, destination: "https://example.org/" } },
           { ...piece, id: "disabled", image, flyer: { ...flyer, publish: false } },
           { ...piece, id: "approved", image, flyer },
+          { ...piece, id: "private", image, flyer: { ...flyer, destination: "https://dev.home.arpa/" } },
+          { ...piece, id: "overlong", image, flyer: { ...flyer, destination: "https://" + "a".repeat(64) + ".org/" } },
           { ...piece, id: "malformed", image, flyer: { ...flyer, destination: "https:///developer.mozilla.org/" } },
         ],
       };
@@ -178,7 +188,7 @@ export function registerAccuracyOwners(build, visit, layout) {
     assert.deepEqual(readdirSync(join(dist, "stock")), ["map.svg"]);
     const page = await visit(t, dist);
     const alt = id => page.locator("#" + id + " .page > img").getAttribute("alt");
-    for (const id of ["invalid", "disabled", "malformed"]) {
+    for (const id of ["invalid", "disabled", "malformed", "private", "overlong"]) {
       await page.goto("http://localhost/#" + id);
       await page.locator("#" + id + " .make").press("Enter");
       assert.match(await alt(id), /Public preview. Export disabled/);
@@ -212,7 +222,7 @@ export function registerAccuracyOwners(build, visit, layout) {
       }
       return editions.map(data => data === editions[0]);
     });
-    assert.deepEqual(matches, [true, true, true, true, false, true]);
+    assert.deepEqual(matches, [true, true, true, true, false, true, true, true]);
     await layout(page);
   });
 }

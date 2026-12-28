@@ -13,10 +13,10 @@ function publicLink(address:string) {
     const url=new URL(address)
     const host=url.hostname.toLowerCase().replace(/\.$/,'')
     const parts=host.split('.')
-    const valid = parts.length>1 &&
-      parts.every(label=>/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label)) &&
+    const valid = host.length<=253 && parts.length>1 &&
+      parts.every(label=>label.length<=63 && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label)) &&
       /^[a-z]/.test(parts.at(-1) ?? '') &&
-      !/(^|\.)(localhost|example|invalid|test|internal|local|home|lan|example\.(com|org|net))$/.test(host)
+      !/(^|\.)(localhost|example|invalid|test|internal|local|home|home\.arpa|lan|example\.(com|org|net))$/.test(host)
     return valid ? url : undefined
   } catch {return undefined}
 }
@@ -39,9 +39,9 @@ function stock(p:Piece) {
 // One spelling drives the project key, press, exhibition and credits.
 // Only shorten multi-part titles on the physical controls and type plate.
 function keyFor(p:Piece){
-  if (p.key?.trim()) return p.key.trim()
   const name=p.name.trim()
   if(!name) throw new Error('Enter a project name for '+p.id)
+  if (p.key?.trim()) return p.key.trim()
   const letters=Array.from(new Intl.Segmenter().segment(name),s=>s.segment)
   if(letters.length<=14) return name
   const stub=letters.slice(0,14).join('').split(/ [—–-] /)[0].trim()

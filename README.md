@@ -127,7 +127,7 @@ If your site lives in a subdirectory, set `ASTRO_BASE` before building and previ
 
 ## Preview the collection
 
-One build creates a gallery with working previews, guides and individual ZIP downloads. Use a Git clone because the packager reads tracked files. A source archive without Git history still works for [an individual starter](#run-one-template).
+Use Node.js 24 LTS (24.16 or later in the 24.x line) for the repository tools. One build creates a gallery with working previews, guides and individual ZIP downloads. Use a Git clone because the packager reads tracked files. A source archive without Git history still works for [an individual starter](#run-one-template).
 
 ```sh
 git clone https://github.com/Yoruxyv/folio-parade.git
@@ -146,7 +146,7 @@ Open the local address, choose a template and select **Download ZIP**. [The comb
 
 ### Check an edit
 
-Each starter has its own dependencies, lockfile and strict TypeScript configuration. Stage new source files before building the collection. Run `npm run lint` at the root for JavaScript, TypeScript, Astro markup, embedded scripts and selected accessibility rules. `npm run lint:fix` applies automatic fixes. Review its diff. These tools are optional for an extracted starter. Keep using `npm run check` for type-aware Astro diagnostics. After `npm run build` run `npx playwright install chromium` and `npm test`. Extract the changed ZIP from `showcase/dist/downloads/` outside the clone and run `npm ci`, `npm run check` and `npm run build` there too.
+Each starter has its own dependencies, lockfile and strict TypeScript configuration. Stage new source files before building the collection. Remove ignored files from `public/` and `src/`, including local environment files. Run `npm run lint` at the root for JavaScript, TypeScript, Astro markup, embedded scripts and selected accessibility rules. `npm run lint:fix` applies automatic fixes. Review its diff. These tools are optional for an extracted starter. Keep using `npm run check` for type-aware Astro diagnostics. After `npm run build` run `npx playwright install chromium` and `npm test`. Extract the changed ZIP from `showcase/dist/downloads/` outside the clone and run `npm ci`, `npm run check` and `npm run build` there too.
 
 ### Build for production
 
@@ -154,9 +154,11 @@ By default, the gallery requests no indexing and has an empty sitemap when `SITE
 
 Production builds need both URLs. Source links use the full checked-out commit. For local changes use `npm run build` without `PUBLIC_REPOSITORY_URL`. Commit the showcase and starter inputs before building with source links. A standalone starter still builds directly to its own `dist/`.
 
+Run `node --env-file=production.env --test tests/*.test.mjs` against production output. The build command sets its own environment only. Use `npm test` after a default build.
+
 ### Recover an interrupted collection build
 
-The root commands build into `showcase/.collection-build/next/` and replace `showcase/dist/` only after all demos and ZIPs succeed. They ignore old per-starter output. A failed command can leave the **previous** good site at `showcase/dist/`. Only release after a successful command, never from staging. A ZIP includes tracked starter sources and their sample media even when those files are absent from a rendered site.
+The root commands build into a unique folder under `showcase/.collection-build/` and replace `showcase/dist/` only after all demos and ZIPs succeed. They ignore old per-starter output. A failed command can leave the **previous** good site at `showcase/dist/`. Only release after a successful command, never from staging. A ZIP includes tracked starter sources and their sample media even when those files are absent from a rendered site.
 
 Run one collection build at a time. After a hard stop, first make sure no build is still running. If `showcase/dist/` is missing and `showcase/.collection-build/previous/` exists, move that previous directory back to `showcase/dist/`. Move the remaining `.collection-build` directory outside the repository and build again. Close preview tools that hold files open if a rename fails on Windows.
 

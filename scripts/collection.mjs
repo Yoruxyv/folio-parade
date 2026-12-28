@@ -34,6 +34,12 @@ function checkSource(production) {
     throw new Error("Production requires SITE_URL and PUBLIC_REPOSITORY_URL. See production.env.");
   if (PUBLIC_REPOSITORY_URL && !/^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/?$/.test(PUBLIC_REPOSITORY_URL))
     throw new Error("Use a GitHub repository URL such as https://github.com/owner/repository");
+  // Do not let a showcase-local .env silently opt a local build into source links.
+  process.env.PUBLIC_REPOSITORY_URL = PUBLIC_REPOSITORY_URL || "";
+  // Astro copies public files even when Git ignores them. Check source globs too.
+  const untracked = git("ls-files", "--others", "--", "templates/*/public/**", "templates/*/src/**",
+    "showcase/public/**", "showcase/src/**");
+  if (untracked) throw new Error("Untracked or ignored build inputs. Inspect these files before building:\n" + untracked);
   const head = git("rev-parse", "HEAD");
   if (PUBLIC_SOURCE_REF && PUBLIC_SOURCE_REF !== head)
     throw new Error("Remove PUBLIC_SOURCE_REF or set it to the full checked-out commit.");
@@ -97,6 +103,7 @@ function checkGallery(root, slug) {
   if (!guide.includes(`href="/downloads/${slug}.zip"`) || !preview.includes(`src="/demos/${slug}/"`)
       || (repo && (!guide.includes(source) || !preview.includes(source))))
     throw new Error("Check download, preview and source links for " + slug);
+  // Related starters also have thumbnails on each guide.
   const images = new Set(guide.match(new RegExp(`/previews/${slug}[\\w.-]*\\.(?:avif|webp|jpg)`, "g")));
   if (images.size !== 13) throw new Error("Expected desktop and phone previews for " + slug);
   for (const image of images) {

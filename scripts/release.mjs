@@ -1,11 +1,10 @@
-import { lstatSync, mkdirSync, renameSync, rmSync } from "node:fs";
+import { lstatSync, mkdirSync, mkdtempSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 // Keep staging on the same filesystem as dist. Exclusive creation also serializes
 // collection builds, including the per-project Astro caches they would share.
 export async function assemble(showcase, build) {
   const work = join(showcase, ".collection-build");
-  const next = join(work, "next");
   const previous = join(work, "previous");
   const dist = join(showcase, "dist");
   try {
@@ -25,6 +24,8 @@ export async function assemble(showcase, build) {
   process.on("SIGTERM", stop);
   let keep = false;
   try {
+    // An orphaned compiler from a killed npm process must never write to a later build.
+    const next = join(mkdtempSync(join(work, "run-")), "next");
     await build(next, check);
     check();
     const old = lstatSync(dist, { throwIfNoEntry: false });
