@@ -4,7 +4,7 @@
 
 **Start with** one build, the stack, a problem and an observed outcome. No 3D files.
 
-[Live preview](https://templates.yoruxyv.dev/templates/bitfield/) · [Download ZIP](https://templates.yoruxyv.dev/downloads/bitfield.zip) · [Desktop and phone guide](https://templates.yoruxyv.dev/portfolios/bitfield/)
+In the local Folio Parade gallery, open `/templates/bitfield/` for the demo or `/portfolios/bitfield/` for the guide and ZIP.
 
 ## Run locally
 

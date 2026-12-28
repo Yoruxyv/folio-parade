@@ -4,7 +4,7 @@
 
 **Start with** one piece, its medium, category and brief. Add the artwork and alt text.
 
-[Live preview](https://templates.yoruxyv.dev/templates/jam-parade/) · [Download ZIP](https://templates.yoruxyv.dev/downloads/jam-parade.zip) · [Desktop and phone guide](https://templates.yoruxyv.dev/portfolios/jam-parade/)
+In the local Folio Parade gallery, open `/templates/jam-parade/` for the demo or `/portfolios/jam-parade/` for the guide and ZIP.
 
 ## Run locally
 
