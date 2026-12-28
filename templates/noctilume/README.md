@@ -4,7 +4,7 @@
 
 **Start with** one self-contained HTML sketch or an HTTPS demo link, plus instructions.
 
-[Live preview](https://templates.yoruxyv.dev/templates/noctilume/) · [Download ZIP](https://templates.yoruxyv.dev/downloads/noctilume.zip) · [Desktop and phone guide](https://templates.yoruxyv.dev/portfolios/noctilume/)
+In the local Folio Parade gallery, open `/templates/noctilume/` for the demo or `/portfolios/noctilume/` for the guide and ZIP.
 
 ## Run locally
 

@@ -4,7 +4,7 @@
 
 **Start with** one paper with authors, title, year, venue and a checked reference.
 
-[Live preview](https://templates.yoruxyv.dev/templates/estuary/) · [Download ZIP](https://templates.yoruxyv.dev/downloads/estuary.zip) · [Desktop and phone guide](https://templates.yoruxyv.dev/portfolios/estuary/)
+In the local Folio Parade gallery, open `/templates/estuary/` for the demo or `/portfolios/estuary/` for the guide and ZIP.
 
 ## Run locally
 

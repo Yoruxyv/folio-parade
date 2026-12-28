@@ -4,7 +4,7 @@
 
 **Start with** at least one photograph, a caption and descriptive alt text.
 
-[Live preview](https://templates.yoruxyv.dev/templates/northfall/) · [Download ZIP](https://templates.yoruxyv.dev/downloads/northfall.zip) · [Desktop and phone guide](https://templates.yoruxyv.dev/portfolios/northfall/)
+In the local Folio Parade gallery, open `/templates/northfall/` for the demo or `/portfolios/northfall/` for the guide and ZIP.
 
 ## Run locally
 

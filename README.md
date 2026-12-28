@@ -1,117 +1,190 @@
-[![Preview Folio Parade. Forty free Astro website templates. A print stall overlaps a notebook, an essay archive, a cassette and an engineering portfolio.](showcase/public/folio-parade.jpg)](docs/previews.md)
+[![Folio Parade — Forty free Astro website templates. Jam Parade prints, a Looseleaf notebook and the view from Last Train Home.](showcase/public/folio-parade.jpg)](#which-template-should-i-choose)
 
 # Folio Parade
 
-**40 free Astro templates** for portfolios, publications, products and communities. Choose one folder, edit its TypeScript data and build a static site. Each starter includes local fonts, source files and an editing guide.
+**40 free Astro starters.** Turn class projects into a printable résumé, help someone pick the right installer or publish a café’s supper menu. Each folder is a complete static website with local fonts, editable TypeScript data and its own setup guide.
 
-[Desktop and phone previews](docs/previews.md) · [Choose a starter](#which-template-should-i-choose) · [Run one locally](#run-one-template) · [Preview the collection](#preview-the-collection) · [License](#license-and-example-content)
+**[Browse all 40](#which-template-should-i-choose)** · [Run one](#run-one-template) · [See two edits](#one-project-two-ways) · [Run the gallery](#preview-the-collection) · [License](#license-and-example-content)
 
-| [Press Start Here](templates/press-start-here/) | [Double Bill](templates/double-bill/) |
+| [Looseleaf](templates/looseleaf/) | [Jam Parade](templates/jam-parade/) |
 | --- | --- |
-| [![Slipjet’s racing craft banking over a blue port](showcase/public/previews/press-start-here.jpg)](docs/previews.md#press-start-here--games) | [![A red kite and a whale crossing the same sun above a city](showcase/public/previews/double-bill.jpg)](docs/previews.md#double-bill--personal-websites) |
-| Browse the Slipjet racing stills, save the game to a local wish list or open the printable press kit. | Find out why a player of Kite Days might enjoy Sky Whale. Reverse the pairing to start with the film. |
+| <a href="docs/motion/looseleaf.webp"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="docs/motion/looseleaf.webp"><img src="showcase/public/previews/looseleaf-small.webp" alt="Looseleaf notebook opening into a printable résumé"></picture></a> | <a href="docs/motion/jam-parade.webp"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="docs/motion/jam-parade.webp"><img src="showcase/public/previews/jam-parade-small.webp" alt="Pippa skating across the print stall as the illustration filter changes"></picture></a> |
+| Turn the page, then print the same projects as a résumé. [Replay](docs/motion/looseleaf.webp) | Pick a print category and follow Pippa across the sign. [Replay](docs/motion/jam-parade.webp) |
 
-## Which template should I choose?
-
-| Audience | Starting points |
-| --- | --- |
-| Developer portfolios | [Looseleaf](templates/looseleaf/) · [Bitfield](templates/bitfield/) · [Parting Line](templates/parting-line/) |
-| Creative portfolios | [Jam Parade](templates/jam-parade/) · [Northfall](templates/northfall/) · [Noctilume](templates/noctilume/) |
-| Software and developer tools | [Right Build](templates/right-build/) · [Cutaway](templates/cutaway/) · [Low Water](templates/low-water/) |
-| Games and game design | [Press Start Here](templates/press-start-here/) · [Switchback](templates/switchback/) · [Footfall](templates/footfall/) |
-| Personal websites | [Visiting Hours](templates/visiting-hours/) · [Last Train Home](templates/last-train-home/) · [One-Person Club](templates/one-person-club/) |
-| Writing and publishing | [Second Edition](templates/second-edition/) · [Sidecar](templates/sidecar/) · [Double Bill](templates/double-bill/) |
-| Freelancers and studios | [In Scope](templates/in-scope/) · [Overprint](templates/overprint/) · [Sill](templates/sill/) |
-| Local businesses | [Half Past](templates/half-past/) · [Callout](templates/callout/) |
-| Academic and research | [Estuary](templates/estuary/) · [Witness Mark](templates/witness-mark/) |
-| Events and communities | [Aftertalk](templates/aftertalk/) · [Load-in](templates/load-in/) · [Bench Check](templates/bench-check/) |
-
-<details>
-<summary>Complete directory with source code, editing guides and previews</summary>
-
-Choose a name to open the source and editing guide. **Preview** shows both desktop and phone views.
-
-| Starter | Who it’s for |
-| --- | --- |
-| [Looseleaf](templates/looseleaf/) | Students turning projects into a printable résumé · [Preview](docs/previews.md#looseleaf--students--early-careers) |
-| [Daymark](templates/daymark/) | Product and UX designers explaining a decision · [Preview](docs/previews.md#daymark--product--ux-design) |
-| [Bitfield](templates/bitfield/) | Engineers showing how they solved a technical problem · [Preview](docs/previews.md#bitfield--software-engineering) |
-| [Noctilume](templates/noctilume/) | Creative coders sharing a playable sketch · [Preview](docs/previews.md#noctilume--creative-coding) |
-| [Northfall](templates/northfall/) | Photographers sequencing full-frame prints · [Preview](docs/previews.md#northfall--photography) |
-| [Sill](templates/sill/) | Architects and interior designers pairing photos with drawings · [Preview](docs/previews.md#sill--architecture--interiors) |
-| [Jam Parade](templates/jam-parade/) | Illustrators taking commissions for a specific piece · [Preview](docs/previews.md#jam-parade--illustration) |
-| [Second Edition](templates/second-edition/) | Writers publishing essays and back issues · [Preview](docs/previews.md#second-edition--writing--essays) |
-| [Estuary](templates/estuary/) | Researchers sharing papers and citations · [Preview](docs/previews.md#estuary--research--academia) |
-| [Overprint](templates/overprint/) | Brand designers showing one identity in different settings · [Preview](docs/previews.md#overprint--brand--graphic-design) |
-| [Counterform](templates/counterform/) | Type designers showing how a font works in print · [Preview](docs/previews.md#counterform--type--lettering) |
-| [Switchback](templates/switchback/) | Level designers showing what changed after a playtest · [Preview](docs/previews.md#switchback--level-design) |
-| [Footfall](templates/footfall/) | Game audio and Foley artists comparing sound cues · [Preview](docs/previews.md#footfall--game-audio) |
-| [Dailies](templates/dailies/) | Visual effects artists crediting each shot in a reel · [Preview](docs/previews.md#dailies--visual-effects) |
-| [Witness Mark](templates/witness-mark/) | Hardware engineers documenting a prototype and retest · [Preview](docs/previews.md#witness-mark--prototyping) |
-| [Selvedge](templates/selvedge/) | Fashion and costume designers explaining construction · [Preview](docs/previews.md#selvedge--garments--construction) |
-| [Half Past](templates/half-past/) | Cafés and restaurants with menus by branch and service · [Preview](docs/previews.md#half-past--cafés--restaurants) |
-| [Gutter](templates/gutter/) | Comic and manga artists publishing sequential pages · [Preview](docs/previews.md#gutter--comics) |
-| [Trestle](templates/trestle/) | Furniture makers showing sizes and available finishes · [Preview](docs/previews.md#trestle--furniture--objects) |
-| [Load-in](templates/load-in/) | Performers sharing lineups and stage requirements · [Preview](docs/previews.md#load-in--concerts--bookings) |
-| [Upstream](templates/upstream/) | Open source authors, reviewers and translators sharing credit · [Preview](docs/previews.md#upstream--open-source-contributions) |
-| [Right Build](templates/right-build/) | App publishers offering compatible downloads · [Preview](docs/previews.md#right-build--software-releases) |
-| [Callout](templates/callout/) | Mobile tradespeople explaining where they work · [Preview](docs/previews.md#callout--mobile-services) |
-| [First Run](templates/first-run/) | Tool maintainers explaining how to fix a command error · [Preview](docs/previews.md#first-run--command-line-tools) |
-| [Sidecar](templates/sidecar/) | Engineers and technical writers keeping a project journal · [Preview](docs/previews.md#sidecar--technical-journals) |
-| [In Scope](templates/in-scope/) | Freelancers and studios defining a project brief · [Preview](docs/previews.md#in-scope--freelance-and-studio-services) |
-| [Screen Test](templates/screen-test/) | Mobile developers showing one feature step by step · [Preview](docs/previews.md#screen-test--mobile-development) |
-| [Aftertalk](templates/aftertalk/) | Meetup organisers publishing talks and materials · [Preview](docs/previews.md#aftertalk--meetups-and-talk-archives) |
-| [Cutaway](templates/cutaway/) | Tool developers tracing output back to source text · [Preview](docs/previews.md#cutaway--software-demonstrations) |
-| [Bench Check](templates/bench-check/) | Instructors tailoring checklists to each participant’s kit · [Preview](docs/previews.md#bench-check--workshop-preparation) |
-| [Cold Open](templates/cold-open/) | Developers crediting their part in a project with a playable example · [Preview](docs/previews.md#cold-open--software-development) |
-| [Pocket Borough](templates/pocket-borough/) | Developers arranging projects as shops along a canal · [Preview](docs/previews.md#pocket-borough--software-engineering) |
-| [Last Train Home](templates/last-train-home/) | Developers connecting a personal interest to a project · [Preview](docs/previews.md#last-train-home--developer-portfolio) |
-| [Parting Line](templates/parting-line/) | Engineers isolating the rule they own in a larger system · [Preview](docs/previews.md#parting-line--software-engineering) |
-| [Copy Night](templates/copy-night/) | Creative coders offering a printable flyer for a software release · [Preview](docs/previews.md#copy-night--software-engineering) |
-| [Press Start Here](templates/press-start-here/) | Game developers launching a game with stills and an optional press kit · [Preview](docs/previews.md#press-start-here--games) |
-| [Double Bill](templates/double-bill/) | Readers, players and film clubs recommending one work through another · [Preview](docs/previews.md#double-bill--personal-websites) |
-| [Visiting Hours](templates/visiting-hours/) | Anyone sharing a name, an introduction and a few links · [Preview](docs/previews.md#visiting-hours--personal-websites) |
-| [Low Water](templates/low-water/) | Maintainers explaining a retirement or a migration to a successor · [Preview](docs/previews.md#low-water--software-development) |
-| [One-Person Club](templates/one-person-club/) | Makers showing the work and the personal story behind it · [Preview](docs/previews.md#one-person-club--personal-websites) |
-
-</details>
+Prefer something mechanical? [Parting Line](docs/previews.md#parting-line--software-engineering) pulls apart a coupling to explain one contribution. [Right Build](docs/previews.md#right-build--software-releases) turns a cassette into an installer picker.
 
 ## Run one template
 
-Use **Node.js 24 LTS** and npm. Copy a folder from [templates/](templates/) or extract one starter ZIP from the [local gallery](#preview-the-collection). Run these commands in the folder containing the starter’s `package.json`.
+Use **Node.js 24 LTS** and npm. To check out one starter with Git, replace `looseleaf` below with the [folder name](templates/) you want.
+
+```sh
+git clone --filter=blob:none --depth 1 --sparse https://github.com/Yoruxyv/folio-parade.git
+cd folio-parade
+git sparse-checkout set templates/looseleaf
+cd templates/looseleaf
+```
+
+Already have a ZIP from the [local gallery](#preview-the-collection)? Extract it and open the folder containing `package.json`. From either starter folder, run
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the address Astro prints. For a first edit, use [the content guide](docs/content-guide.md) to find the file that holds your work. Replace one entry and keep the field names and value types. The starter README covers optional sections and what to do with missing media.
+Open the address Astro prints. Replace the first example in the starter’s [content file](docs/content-guide.md), then [build and deploy](#deploy).
 
-### What happens with just one project?
+## Which template should I choose?
 
-In [Looseleaf](templates/looseleaf/), set `campus: []` in [the profile](templates/looseleaf/src/data/profile.ts) to hide the extra page. Replace [the project list](templates/looseleaf/src/data/projects.ts) with a single entry. The notebook and printable résumé use the same data.
+Select a **name** for its source and editing guide, or a **screenshot** for desktop and phone views. To try the controls, [run the gallery](#preview-the-collection).
+
+<!-- catalogue:start -->
+
+[Developer portfolios](#developer-portfolios) · [Creative portfolios](#creative-portfolios) · [Software and tools](#software-and-tools) · [Games and creative coding](#games-and-creative-coding) · [Local businesses and services](#local-businesses-and-services) · [Writing and research](#writing-and-research) · [Personal sites](#personal-sites) · [Events and workshops](#events-and-workshops)
+
+### Developer portfolios
+
+| 01 · [Looseleaf](templates/looseleaf/) | 34 · [Parting Line](templates/parting-line/) |
+| --- | --- |
+| [![Looseleaf desktop and phone comparison](showcase/public/previews/looseleaf-small.webp)](docs/previews.md#looseleaf--students--early-careers) | [![Parting Line desktop and phone comparison](showcase/public/previews/parting-line-small.webp)](docs/previews.md#parting-line--software-engineering) |
+| Turn student projects into a notebook and a printable résumé. | Pull a system apart to show the engineering rule you wrote. |
+
+| 32 · [Pocket Borough](templates/pocket-borough/) | 31 · [Cold Open](templates/cold-open/) |
+| --- | --- |
+| [![Pocket Borough desktop and phone comparison](showcase/public/previews/pocket-borough-small.webp)](docs/previews.md#pocket-borough--software-engineering) | [![Cold Open desktop and phone comparison](showcase/public/previews/cold-open-small.webp)](docs/previews.md#cold-open--software-development) |
+| Give each coding project its own shop on a pixel-art street. | Pair a playable app demo with your development credits. |
+
+| 03 · [Bitfield](templates/bitfield/) | 21 · [Upstream](templates/upstream/) |
+| --- | --- |
+| [![Bitfield desktop and phone comparison](showcase/public/previews/bitfield-small.webp)](docs/previews.md#bitfield--software-engineering) | [![Upstream desktop and phone comparison](showcase/public/previews/upstream-small.webp)](docs/previews.md#upstream--open-source-contributions) |
+| Explain an engineering constraint, your decision and the result. | Show your open source work across code, reviews and translations. |
+
+### Creative portfolios
+
+| 07 · [Jam Parade](templates/jam-parade/) | 05 · [Northfall](templates/northfall/) |
+| --- | --- |
+| [![Jam Parade desktop and phone comparison](showcase/public/previews/jam-parade-small.webp)](docs/previews.md#jam-parade--illustration) | [![Northfall desktop and phone comparison](showcase/public/previews/northfall-small.webp)](docs/previews.md#northfall--photography) |
+| Take illustration enquiries for a particular print or commission. | Sequence a photo series and let visitors magnify the details. |
+
+| 02 · [Daymark](templates/daymark/) | 10 · [Overprint](templates/overprint/) |
+| --- | --- |
+| [![Daymark desktop and phone comparison](showcase/public/previews/daymark-small.webp)](docs/previews.md#daymark--product--ux-design) | [![Overprint desktop and phone comparison](showcase/public/previews/overprint-small.webp)](docs/previews.md#overprint--brand--graphic-design) |
+| Walk a client through a product or UX design decision. | Show how a brand identity works across different surfaces. |
+
+| 06 · [Sill](templates/sill/) | 16 · [Selvedge](templates/selvedge/) |
+| --- | --- |
+| [![Sill desktop and phone comparison](showcase/public/previews/sill-small.webp)](docs/previews.md#sill--architecture--interiors) | [![Selvedge desktop and phone comparison](showcase/public/previews/selvedge-small.webp)](docs/previews.md#selvedge--garments--construction) |
+| Pair architectural photographs with plans and detail drawings. | Show how a garment fits and how you constructed it. |
+
+| 11 · [Counterform](templates/counterform/) | 14 · [Dailies](templates/dailies/) |
+| --- | --- |
+| [![Counterform desktop and phone comparison](showcase/public/previews/counterform-small.webp)](docs/previews.md#counterform--type--lettering) | [![Dailies desktop and phone comparison](showcase/public/previews/dailies-small.webp)](docs/previews.md#dailies--visual-effects) |
+| Let visitors try their own words in a type specimen. | Tie each VFX credit to the right shot in your reel. |
+
+### Software and tools
+
+| 22 · [Right Build](templates/right-build/) | 24 · [First Run](templates/first-run/) |
+| --- | --- |
+| [![Right Build desktop and phone comparison](showcase/public/previews/right-build-small.webp)](docs/previews.md#right-build--software-releases) | [![First Run desktop and phone comparison](showcase/public/previews/first-run-small.webp)](docs/previews.md#first-run--command-line-tools) |
+| Match your app’s installer to the visitor’s platform and processor. | Show a working CLI command and how to fix a failed run. |
+
+| 27 · [Screen Test](templates/screen-test/) | 29 · [Cutaway](templates/cutaway/) |
+| --- | --- |
+| [![Screen Test desktop and phone comparison](showcase/public/previews/screen-test-small.webp)](docs/previews.md#screen-test--mobile-development) | [![Cutaway desktop and phone comparison](showcase/public/previews/cutaway-small.webp)](docs/previews.md#cutaway--software-demonstrations) |
+| Walk through a mobile app feature one screen at a time. | Trace your tool’s output back to the source text. |
+
+| 35 · [Copy Night](templates/copy-night/) | 39 · [Low Water](templates/low-water/) |
+| --- | --- |
+| [![Copy Night desktop and phone comparison](showcase/public/previews/copy-night-small.webp)](docs/previews.md#copy-night--software-engineering) | [![Low Water desktop and phone comparison](showcase/public/previews/low-water-small.webp)](docs/previews.md#low-water--software-development) |
+| Turn a software release into a printable flyer. | Show what replaced a retired tool and how to migrate. |
+
+### Games and creative coding
+
+| 36 · [Press Start Here](templates/press-start-here/) | 12 · [Switchback](templates/switchback/) |
+| --- | --- |
+| [![Press Start Here desktop and phone comparison](showcase/public/previews/press-start-here-small.webp)](docs/previews.md#press-start-here--games) | [![Switchback desktop and phone comparison](showcase/public/previews/switchback-small.webp)](docs/previews.md#switchback--level-design) |
+| Launch an indie game with screenshots and a press kit. | Map a game level and show what changed after a playtest. |
+
+| 13 · [Footfall](templates/footfall/) | 04 · [Noctilume](templates/noctilume/) |
+| --- | --- |
+| [![Footfall desktop and phone comparison](showcase/public/previews/footfall-small.webp)](docs/previews.md#footfall--game-audio) | [![Noctilume desktop and phone comparison](showcase/public/previews/noctilume-small.webp)](docs/previews.md#noctilume--creative-coding) |
+| Compare game sound cues recorded for the same action. | Exhibit playable sketches alongside their source code. |
+
+### Local businesses and services
+
+| 17 · [Half Past](templates/half-past/) | 23 · [Callout](templates/callout/) |
+| --- | --- |
+| [![Half Past desktop and phone comparison](showcase/public/previews/half-past-small.webp)](docs/previews.md#half-past--cafés--restaurants) | [![Callout desktop and phone comparison](showcase/public/previews/callout-small.webp)](docs/previews.md#callout--mobile-services) |
+| Publish café menus and hours by branch and service. | Show which repair jobs you cover in each district. |
+
+| 19 · [Trestle](templates/trestle/) | 26 · [In Scope](templates/in-scope/) |
+| --- | --- |
+| [![Trestle desktop and phone comparison](showcase/public/previews/trestle-small.webp)](docs/previews.md#trestle--furniture--objects) | [![In Scope desktop and phone comparison](showcase/public/previews/in-scope-small.webp)](docs/previews.md#in-scope--freelance-and-studio-services) |
+| Offer furniture sizes and finishes before taking enquiries. | Help freelance clients define a brief and agree on deliverables. |
+
+### Writing and research
+
+| 08 · [Second Edition](templates/second-edition/) | 18 · [Gutter](templates/gutter/) |
+| --- | --- |
+| [![Second Edition desktop and phone comparison](showcase/public/previews/second-edition-small.webp)](docs/previews.md#second-edition--writing--essays) | [![Gutter desktop and phone comparison](showcase/public/previews/gutter-small.webp)](docs/previews.md#gutter--comics) |
+| Publish a new essay collection and keep back issues readable. | Publish comic pages in sequence with transcripts. |
+
+| 25 · [Sidecar](templates/sidecar/) | 09 · [Estuary](templates/estuary/) |
+| --- | --- |
+| [![Sidecar desktop and phone comparison](showcase/public/previews/sidecar-small.webp)](docs/previews.md#sidecar--technical-journals) | [![Estuary desktop and phone comparison](showcase/public/previews/estuary-small.webp)](docs/previews.md#estuary--research--academia) |
+| Keep a technical project journal with a feed. | Share research papers with abstracts and copyable citations. |
+
+### Personal sites
+
+| 33 · [Last Train Home](templates/last-train-home/) | 40 · [One-Person Club](templates/one-person-club/) |
+| --- | --- |
+| [![Last Train Home desktop and phone comparison](showcase/public/previews/last-train-home-small.webp)](docs/previews.md#last-train-home--developer-portfolio) | [![One-Person Club desktop and phone comparison](showcase/public/previews/one-person-club-small.webp)](docs/previews.md#one-person-club--personal-websites) |
+| Connect a development project with a personal interest. | Exhibit a creation and its backstory on opposite sides of a card. |
+
+| 38 · [Visiting Hours](templates/visiting-hours/) | 37 · [Double Bill](templates/double-bill/) |
+| --- | --- |
+| [![Visiting Hours desktop and phone comparison](showcase/public/previews/visiting-hours-small.webp)](docs/previews.md#visiting-hours--personal-websites) | [![Double Bill desktop and phone comparison](showcase/public/previews/double-bill-small.webp)](docs/previews.md#double-bill--personal-websites) |
+| Publish a personal link page and share a badge. | Recommend a film, book or game through another work. |
+
+### Events and workshops
+
+| 28 · [Aftertalk](templates/aftertalk/) | 20 · [Load-in](templates/load-in/) |
+| --- | --- |
+| [![Aftertalk desktop and phone comparison](showcase/public/previews/aftertalk-small.webp)](docs/previews.md#aftertalk--meetups-and-talk-archives) | [![Load-in desktop and phone comparison](showcase/public/previews/load-in-small.webp)](docs/previews.md#load-in--concerts--bookings) |
+| Keep meetup talks, slides and recordings together. | Share your band’s lineup and the stage setup it needs. |
+
+| 30 · [Bench Check](templates/bench-check/) | 15 · [Witness Mark](templates/witness-mark/) |
+| --- | --- |
+| [![Bench Check desktop and phone comparison](showcase/public/previews/bench-check-small.webp)](docs/previews.md#bench-check--workshop-preparation) | [![Witness Mark desktop and phone comparison](showcase/public/previews/witness-mark-small.webp)](docs/previews.md#witness-mark--prototyping) |
+| Adapt a workshop checklist to the kit each student has. | Document a hardware prototype, a failed trial and a retest. |
+
+<!-- catalogue:end -->
+
+## One project, two ways
+
+These are **fictional customization examples** rendered with the same starters. Only the owner data changed.
+
+| Starter | One project |
+| --- | --- |
+| [![Looseleaf with three projects and a campus tab](showcase/public/previews/looseleaf-small.webp)](templates/looseleaf/) | [![Looseleaf with one equipment tracker and no campus tab](docs/looseleaf-example.webp)](docs/looseleaf-example.webp) |
+| [![Bitfield with a field sensor queue and other builds](showcase/public/previews/bitfield-small.webp)](templates/bitfield/) | [![Bitfield with one case about resuming interrupted uploads](docs/bitfield-example.webp)](docs/bitfield-example.webp) |
+
+**Looseleaf.** Set `campus: []` in [profile.ts](templates/looseleaf/src/data/profile.ts). Keep one record in [projects.ts](templates/looseleaf/src/data/projects.ts). Add your repository URL to `source` for the link shown above. Both the notebook and the résumé read it.
 
 ```ts
-export const projects = [
-  {
-    meta: "Robotics club · 2026",
-    title: "Where did the last Arduino go?",
-    description: "I wrote a small loan tracker. A return scan closes the loan and tells the next person in the queue that a board is ready.",
-    stack: "Python, SQLite",
-    source: "https://example.org/tracker",
-    demo: "",
-  },
-];
+export const projects = [{
+  meta: "Robotics club · 2026",
+  title: "Where did the last Arduino go?",
+  description: "I wrote a small loan tracker. A return scan closes the loan " +
+    "and tells the next person in the queue that a board is ready.",
+  stack: "Python, SQLite",
+  source: "",
+  demo: "",
+}];
 ```
 
-<img src="docs/looseleaf-example.webp" loading="lazy" width="49%" alt="One project, a long name and no campus activities in Looseleaf">
-<img src="docs/bitfield-example.webp" loading="lazy" width="49%" alt="One engineering write-up about resuming field uploads in Bitfield">
+**Bitfield.** Keep one record in [projects.ts](templates/bitfield/src/data/projects.ts). Describe the failure in `problem` and what changed in `outcome`. Remove the optional `example` field to drop the sample queue illustration. The example keeps the sculpture. To skip it, set `showModel: false` in [profile.ts](templates/bitfield/src/data/profile.ts).
 
-Both examples use a single project. In [Bitfield](templates/bitfield/src/data/projects.ts), a reader can follow an interrupted field upload and its recovery. The interactive model is optional.
-
-[Watch the notebook open](docs/motion/looseleaf.webp) · [Watch Pippa skate](docs/motion/jam-parade.webp)
-
-### Deploy
+## Deploy
 
 Replace sample names, addresses and downloads, remove unused assets and check the media credits. Stop the development server, check the types and preview the static build.
 
@@ -127,7 +200,7 @@ If your site lives in a subdirectory, set `ASTRO_BASE` before building and previ
 
 ## Preview the collection
 
-Use Node.js 24 LTS (24.16 or later in the 24.x line) for the repository tools. One build creates a gallery with working previews, guides and individual ZIP downloads. Use a Git clone because the packager reads tracked files. A source archive without Git history still works for [an individual starter](#run-one-template).
+Start in a separate directory with Node.js 24 LTS (24.16 or later in the 24.x line). One build creates a gallery with working previews, guides and individual ZIP downloads. Use a Git clone because the packager reads tracked files. A source archive without Git history still works for [an individual starter](#run-one-template).
 
 ```sh
 git clone https://github.com/Yoruxyv/folio-parade.git
@@ -139,7 +212,19 @@ npm run build
 npm run preview
 ```
 
-Open the local address, choose a template and select **Download ZIP**. [The combined output](scripts/collection.mjs) lives in `showcase/dist/` and can be served as a single static site at a domain root.
+Open the local address and search by name, role or task. Choose **Live preview** to try the site or **Download ZIP** to keep its source and editing guide. [The combined output](scripts/collection.mjs) lives in `showcase/dist/` and can be served as a single static site at a domain root.
+
+## Creative influences
+
+[Cold Open](templates/cold-open/) takes its off-centre headlines and rebellious editorial rhythm from *Persona 5*. [Copy Night](templates/copy-night/) interprets the tactile controls and street graphics of *Zenless Zone Zero* as a print shop. [Parting Line](templates/parting-line/) draws on the industrial precision of *Arknights: Endfield* to label a working mechanism.
+
+These are independent design interpretations. Folio Parade has no affiliation with or endorsement from the games’ creators. [Asset credits and licenses](docs/asset-register.md) are documented separately.
+
+## Contributing
+
+For changes to a starter, test its standalone build and the ZIP from the gallery. For gallery changes, check keyboard navigation and both preview sizes. Follow [TESTING.md](TESTING.md) for the full checks.
+
+The [catalogue script](scripts/catalogue.mjs) pairs the short captions with the starter names, preview headings and existing desktop captures. Run `node scripts/catalogue.mjs` after editing those entries. It updates only the marked section above.
 
 <details>
 <summary>Checks, production settings and preview images</summary>
@@ -147,8 +232,6 @@ Open the local address, choose a template and select **Download ZIP**. [The comb
 ### Check an edit
 
 Each starter has its own dependencies, lockfile and strict TypeScript configuration. Stage new source files before building the collection. Remove ignored files from `public/` and `src/`, including local environment files. Run `npm run lint` at the root for JavaScript, TypeScript, Astro markup, embedded scripts and selected accessibility rules. `npm run lint:fix` applies automatic fixes. Review its diff. These tools are optional for an extracted starter. Keep using `npm run check` for type-aware Astro diagnostics. After `npm run build` run `npx playwright install chromium` and `npm test`. Extract the changed ZIP from `showcase/dist/downloads/` outside the clone and run `npm ci`, `npm run check` and `npm run build` there too.
-
-See [Testing Folio Parade](TESTING.md) for focused tests, the production rehearsal and cross-browser checks.
 
 ### Build for production
 
@@ -172,10 +255,8 @@ The configured origin `https://templates.yoruxyv.dev` is a deployment target. Us
 
 The gallery reads `templates/*/template.json`. For each changed template, open `/demos/<slug>/` on the local preview server. Capture the first viewport as a PNG at device scale with reduced motion, after fonts and visible images have loaded. Use the template folder name for `<slug>`.
 
-| View | CSS viewport | Device scale | Captured pixels | AVIF widths in pixels |
-| --- | --- | --- | --- | --- |
-| Phone | 390 × 844 | 3× | 1170 × 2532 | 260, 520, 780, 1170 |
-| Desktop | 1440 × 900 | 2× | 2880 × 1800 | 480, 768, 1152, 1792, 2880 |
+- **Phone** — 390 × 844 at 3× gives 1170 × 2532 pixels. Export AVIF widths 260, 520, 780 and 1170.
+- **Desktop** — 1440 × 900 at 2× gives 2880 × 1800 pixels. Export AVIF widths 480, 768, 1152, 1792 and 2880.
 
 Generate each size directly from the corresponding PNG, preserving its aspect ratio. Save the following files in [showcase/public/previews/](showcase/public/previews/) and keep the PNGs outside the public folder.
 
@@ -184,7 +265,7 @@ Generate each size directly from the corresponding PNG, preserving its aspect ra
 
 Keep all 13 files per starter in sync with [PreviewImage.astro](showcase/src/PreviewImage.astro) and the [preview index](docs/previews.md). Stage the changes, rebuild and check both gallery views and the template guide.
 
-Run `node scripts/banner.mjs` from the repository root with Playwright Chromium installed to regenerate the [README and social cover](showcase/public/folio-parade.jpg). The [script](scripts/banner.mjs) uses five desktop previews, the gallery fonts and the original fan mark.
+Run `node scripts/banner.mjs` from the repository root with Playwright Chromium installed to regenerate the [README and social cover](showcase/public/folio-parade.jpg). The [script](scripts/banner.mjs) uses three desktop previews, the gallery fonts and the original fan mark.
 
 </details>
 

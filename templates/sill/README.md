@@ -4,7 +4,7 @@
 
 **Start with** one space, its brief and project details. Add a photo or a paired drawing if available.
 
-[Live preview](https://templates.yoruxyv.dev/templates/sill/) · [Download ZIP](https://templates.yoruxyv.dev/downloads/sill.zip) · [Desktop and phone guide](https://templates.yoruxyv.dev/portfolios/sill/)
+In the local Folio Parade gallery, open `/templates/sill/` for the demo or `/portfolios/sill/` for the guide and ZIP.
 
 ## Run locally
 

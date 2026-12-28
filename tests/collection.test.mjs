@@ -184,6 +184,34 @@ test("keyboard filtering keeps the chooser, guides, preview and download togethe
   assert.ok(await p.locator(".info:focus").count());
 });
 
+test("gallery search keeps the selected preview, guide and ZIP together across history and empty results", async t => {
+  const p = await visit(t, "/?q=cafe+menu&view=mobile", 320);
+  const search = p.getByRole("searchbox", { name: "Search templates" });
+  const matches = () => p.locator("#guides li:visible").count();
+  const preview = () => p.locator("article:visible").getAttribute("id");
+  assert.equal(await preview(), "half-past");
+  assert.equal(await matches(), 1);
+  assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/half-past.zip");
+  await p.locator("#category").selectOption("developer");
+  assert.equal(await matches(), 0);
+  assert.equal(await p.locator(".zip:visible, .launch:visible, .entry:visible").count(), 0);
+  await p.getByRole("button", { name: "Clear search and filters" }).click();
+  assert.equal(await matches(), slugs.length);
+  assert.equal(await search.inputValue(), "");
+  assert.ok(await search.evaluate(el => el === document.activeElement));
+  await p.goBack();
+  assert.equal(await search.inputValue(), "cafe menu");
+  assert.equal(await matches(), 0);
+  await p.goForward();
+  await search.fill("parting line");
+  await p.reload();
+  assert.equal(await preview(), "parting-line");
+  assert.equal(await p.locator(".info").getAttribute("href"), "/portfolios/parting-line/");
+  assert.ok(await p.locator('[data-preview="mobile"] img:visible').count());
+  assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/parting-line.zip");
+});
+
+
 test("returning from a guide keeps the selected starter, screenshot and real ZIP", async (t) => {
   const page = await visit(t, "/", 390);
   const picker = page.locator("#category");

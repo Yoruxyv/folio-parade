@@ -4,7 +4,7 @@
 
 **Start with** one case, your role, a decision and its status. Screenshots are optional.
 
-[Live preview](https://templates.yoruxyv.dev/templates/daymark/) · [Download ZIP](https://templates.yoruxyv.dev/downloads/daymark.zip) · [Desktop and phone guide](https://templates.yoruxyv.dev/portfolios/daymark/)
+In the local Folio Parade gallery, open `/templates/daymark/` for the demo or `/portfolios/daymark/` for the guide and ZIP.
 
 ## Run locally
 

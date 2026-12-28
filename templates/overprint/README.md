@@ -4,7 +4,7 @@
 
 **Start with** one project, service, year and brief. A second image enables the swap.
 
-[Live preview](https://templates.yoruxyv.dev/templates/overprint/) · [Download ZIP](https://templates.yoruxyv.dev/downloads/overprint.zip) · [Desktop and phone guide](https://templates.yoruxyv.dev/portfolios/overprint/)
+In the local Folio Parade gallery, open `/templates/overprint/` for the demo or `/portfolios/overprint/` for the guide and ZIP.
 
 ## Run locally
 

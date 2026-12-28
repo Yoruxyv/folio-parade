@@ -4,7 +4,7 @@
 
 **Start with** one project, your role and skills. No photograph required.
 
-[Live preview](https://templates.yoruxyv.dev/templates/looseleaf/) · [Download ZIP](https://templates.yoruxyv.dev/downloads/looseleaf.zip) · [Desktop and phone guide](https://templates.yoruxyv.dev/portfolios/looseleaf/)
+In the local Folio Parade gallery, open `/templates/looseleaf/` for the demo or `/portfolios/looseleaf/` for the guide and ZIP.
 
 ## Run locally
 

@@ -4,7 +4,7 @@
 
 **Start with** one finished piece with a title, date and paragraphs. Cover art is optional.
 
-[Live preview](https://templates.yoruxyv.dev/templates/second-edition/) · [Download ZIP](https://templates.yoruxyv.dev/downloads/second-edition.zip) · [Desktop and phone guide](https://templates.yoruxyv.dev/portfolios/second-edition/)
+In the local Folio Parade gallery, open `/templates/second-edition/` for the demo or `/portfolios/second-edition/` for the guide and ZIP.
 
 ## Run locally
 
