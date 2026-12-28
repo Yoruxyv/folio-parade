@@ -2,16 +2,45 @@
 import PreviewImage from "../PreviewImage.astro";
 import Layout from "../Layout.astro";
 import { catalog, categories } from "../catalog";
+import { widths } from "../previews";
 const pad = (n: number) => String(n).padStart(2, "0");
 const first = catalog[0].slug;
+const slugs = catalog.map(item => item.slug);
+const sizes = {
+  desktop: "(max-width: 500px) calc(100vw - 40px), (max-width: 860px) 92vw, (max-width: 1000px) calc(60.64vw - 16px), (max-width: 1143px) calc(88vw - 350px), min(58.08vw, 884px)",
+  mobile: "(max-width: 430px) calc(100vw - 40px), 390px",
+};
 ---
 <Layout title={catalog.length + " free Astro website templates | Folio Parade"}
   description="Browse free Astro and TypeScript templates for portfolios, games, software, personal sites, services and events. Try live sites, compare phone and desktop views and download a starter.">
+  <script slot="head" define:vars={{ gallery: { slugs, widths, sizes } }}>
+    // Reserve the chooser before the server-rendered guide list paints.
+    document.documentElement.classList.add("with-gallery");
+    // Start the selected responsive preview while parsing. Filtered URLs must
+    // wait until the gallery can resolve the first matching template.
+    const { slugs, widths, sizes } = gallery;
+    const params = new URLSearchParams(location.search);
+    if (!params.has("category")) {
+      const slug = params.get("template") || slugs[0];
+      if (slugs.includes(slug)) {
+        const view = params.get("view") === "mobile" ? "mobile" : "desktop";
+        const stem = "/previews/" + slug + (view === "mobile" ? "-mobile" : "");
+        const link = document.createElement("link");
+        link.rel = "preload";
+        link.as = "image";
+        link.fetchPriority = "high";
+        link.type = "image/avif";
+        link.imageSizes = sizes[view];
+        link.imageSrcset = widths[view].map(w => stem + "-" + w + ".avif " + w + "w").join(", ");
+        document.head.append(link);
+      }
+    }
+  </script>
   <div class="intro">
     <h1>{catalog.length} free Astro <em>templates.</em></h1>
     <p>Try a site, then download one starter.<br/> Each ZIP includes the source and editing guide.</p>
   </div>
-  <div hidden class="collection">
+  <div inert class="collection">
     <div class="chooser">
       <div class="filter">
         <select id="category" autocomplete="off" aria-label="Filter by category" aria-controls="templates guides">
@@ -37,7 +66,7 @@ const first = catalog[0].slug;
     <div class="stage">
       <div class="toolbar">
         <a class="info" href={"/portfolios/" + first + "/"}>{catalog[0].name} guide ↗</a>
-        <div hidden class="controls" role="group" aria-label="Screenshot size">
+        <div class="controls" role="group" aria-label="Screenshot size">
           <button data-view="desktop" aria-pressed="true">
             <svg
               aria-hidden="true"
@@ -78,19 +107,19 @@ const first = catalog[0].slug;
         {catalog.map((item, i) => (
           <article id={item.slug} hidden={i !== 0}>
             <a class="cover" href={"/templates/" + item.slug + "/"} aria-label={"Open live preview of " + item.name}>
-              <PreviewImage
-                slug={item.slug}
-                alt={item.name + " desktop website screenshot"}
-                sizes="(max-width: 500px) calc(100vw - 40px), (max-width: 860px) 92vw, (max-width: 1000px) calc(60.64vw - 16px), (max-width: 1143px) calc(88vw - 350px), min(58.08vw, 884px)"
-                eager={i === 0}
-                priority={i === 0}
-              />
-              <PreviewImage
-                phone
-                slug={item.slug}
-                alt={item.name + " phone website screenshot"}
-                sizes="(max-width: 430px) calc(100vw - 40px), 390px"
-              />
+              <template>
+                <PreviewImage
+                  slug={item.slug}
+                  alt={item.name + " desktop website screenshot"}
+                  sizes={sizes.desktop}
+                />
+                <PreviewImage
+                  phone
+                  slug={item.slug}
+                  alt={item.name + " phone website screenshot"}
+                  sizes={sizes.mobile}
+                />
+              </template>
             </a>
             <div class="summary">
               <h2>{item.name}</h2>
@@ -233,9 +262,19 @@ const first = catalog[0].slug;
           update("template", next.dataset.template!, event.repeat);
         });
       });
-      collection.hidden = false;
-      document.querySelector<HTMLElement>(".controls")!.hidden = false;
       render(new URL(location.href));
+      // Native lazy loading is disabled without JavaScript. Keep all pictures in
+      // templates until the selected article and viewport are known.
+      for (const source of collection.querySelectorAll<HTMLTemplateElement>(".cover template")) {
+        if (!source.closest("article")!.hidden) {
+          const view = collection.classList.contains("mobile") ? "mobile" : "desktop";
+          const hero = source.content.querySelector<HTMLImageElement>(`[data-preview="${view}"] img`)!;
+          hero.fetchPriority = "high";
+          hero.loading = "eager";
+        }
+        source.replaceWith(source.content);
+      }
+      collection.inert = false;
     </script>
 
 </Layout>
@@ -245,6 +284,7 @@ const first = catalog[0].slug;
 .intro{padding-block:clamp(20px,min(3vw,2.9svh),46px);flex-wrap:wrap}
 .intro p,#choose>p,#start p{color:var(--muted);font-size:clamp(16px,1.25vw,19px)}
 .collection{display:grid;grid-template-columns:minmax(350px,34fr) minmax(0,66fr);gap:4vw;align-items:start}
+:global(html:not(.with-gallery)) .collection[inert]{display:none}
 .chooser{container-type:inline-size}
 .filter{display:flex;align-items:center;gap:10px;margin-bottom:14px;min-height:44px}
 .filter select{flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid #85877c;border-radius:8px;color:inherit;background:var(--paper);font:700 16px DM,sans-serif;letter-spacing:-.025em;cursor:pointer}

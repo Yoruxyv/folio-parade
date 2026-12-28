@@ -9,6 +9,7 @@ const publicPages = ["", ...slugs.map(slug => "portfolios/" + slug + "/")];
 // Parse without executing scripts or requesting any external resources.
 function* walk(node) {
   if (node.tagName) yield { tag: node.tagName, ...Object.fromEntries(node.attrs.map(a => [a.name, a.value])) };
+  if (node.content) yield* walk(node.content);
   for (const child of node.childNodes ?? []) yield* walk(child);
 }
 
