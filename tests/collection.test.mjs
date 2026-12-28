@@ -68,6 +68,17 @@ async function visit(t, path, width = 1280, reducedMotion = "reduce", initScript
   return page;
 }
 
+// Let picture media queries choose the new source before starting decode().
+// A broken image is also complete, so checkPage still decodes every image.
+async function checkResizedPage(page) {
+  await page.evaluate(() => new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve)),
+  ));
+  await page.evaluate(() => { for (const img of document.images) img.loading = "eager"; });
+  await page.waitForFunction(() => [...document.images].every(img => img.complete));
+  await checkPage(page);
+}
+
 async function checkPage(page) {
   const result = await page.evaluate(async () => {
     await document.fonts.ready;
@@ -382,11 +393,24 @@ for (const { slug, file } of catalog) {
       ),
     );
   });
+  // One download per browser context, independent of Chromium's multiple-download policy.
+  test(slug + " downloads the selected starter from the gallery", async (t) => {
+    const start = slug === slugs[0] ? slugs[1] : slugs[0];
+    const page = await visit(t, "/?template=" + start);
+    assert.equal(await page.locator("article:visible").getAttribute("id"), start);
+    await page.locator(`.entry[data-template="${slug}"]`).click();
+    assert.equal(await page.locator("article:visible").getAttribute("id"), slug);
+    assert.equal(await page.locator(".zip").getAttribute("href"), "/downloads/" + slug + ".zip");
+    const [download] = await Promise.all([page.waitForEvent("download"), page.locator(".zip").click()]);
+    assert.equal(download.suggestedFilename(), slug + ".zip");
+    assert.deepEqual(readFileSync(await download.path()), readFileSync("showcase/dist/downloads/" + slug + ".zip"));
+  });
+
   test(slug + " renders at phone, tablet and desktop widths", async (t) => {
     const page = await visit(t, "/demos/" + slug + "/", 320);
     for (const width of [320, 390, 768, 820, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 844 });
-      await checkPage(page);
+      await checkResizedPage(page);
     }
     assert.ok(await page.locator(destination(slug)).count(), slug);
     await page.setViewportSize({ width: 390, height: 844 });
@@ -487,18 +511,10 @@ test("gallery keeps the visible preview and free download in sync", async (t) =>
     assert.equal(await page.locator(".zip").getAttribute("href"), "/downloads/" + slug + ".zip");
     assert.equal(await page.locator(".info").getAttribute("href"), "/portfolios/" + slug + "/");
     assert.equal(await page.locator(".launch").getAttribute("href"), "/templates/" + slug + "/");
-    const [download] = await Promise.all([page.waitForEvent("download"), page.locator(".zip").click()]);
-    assert.equal(download.suggestedFilename(), slug + ".zip");
-    assert.deepEqual(readFileSync(await download.path()), readFileSync("showcase/dist/downloads/" + slug + ".zip"));
   }
   for (const width of [320, 390, 768, 950, 1152, 1440]) {
     await page.setViewportSize({ width, height: 844 });
-    // A resize can replace a responsive source while decode() is pending.
-    await page.evaluate(() => new Promise(resolve =>
-      requestAnimationFrame(() => requestAnimationFrame(resolve)),
-    ));
-    await page.waitForFunction(() => [...document.images].every(img => img.complete));
-    await checkPage(page);
+    await checkResizedPage(page);
   }
 });
 
