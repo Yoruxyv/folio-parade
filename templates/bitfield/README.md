@@ -18,7 +18,7 @@ npm run dev
 ## Make it yours
 
 1. Edit [profile.ts](src/data/profile.ts). Set `lang` for the page language and replace the name, role, email, bio and remaining personal details. This also updates the page metadata.
-2. Edit [projects.ts](src/data/projects.ts). Keep one build. Use one sentence for `summary`, an actual constraint for `problem` and how you checked the result for `outcome`. Delete the optional `example: "receipt-queue"` line when replacing Relaybox. That one example adds a local link failure and replay. Every project has a model without it. Empty `source` and `demo` strings hide those links. Clear `experience` with `[]` to hide the history and its menu item.
+2. Edit [projects.ts](src/data/projects.ts). Keep one build. Use one sentence for `summary`, an actual constraint for `problem` and how you checked the result for `outcome`. Delete the optional `example: "receipt-queue"` line when replacing Relaybox. That one example adds a local link failure and replay. The model still works without the simulation. Empty `source` and `demo` strings hide those links. Clear `experience` with `[]` to hide the history and its menu item.
 3. Remove unused example records. Keep at least one record. Expand the first build by keyboard. With a single project on a phone, the project precedes the model. Change shape while paused to check the still view.
 
 You can do all three steps without touching an Astro component. Colors and typography are in `src/styles/main.css`. Keep fonts with their OFL notices. Replace sample work and any demo artwork with your own before using the portfolio professionally.
@@ -40,7 +40,9 @@ export const projects = [{
 }];
 ```
 
-The first ordinary build shows its constraint and outcome beside **Inspect**. Other builds keep both in the list. Editing the fields changes the text, links and model layers. Only the supplied Relaybox example runs the queue replay.
+For a text-only portfolio, set `showModel: false` in `src/data/profile.ts`. The first build opens with its constraint, outcome and links. The disclosures work without JavaScript. No model, inspection controls or replay appear.
+
+With `showModel: true` (the default), the first ordinary build shows its constraint and outcome beside **Inspect**. Other builds keep both in the list. Editing the fields changes the text, links and model layers. Only the supplied Relaybox example runs the queue replay.
 
 ## Try the model
 

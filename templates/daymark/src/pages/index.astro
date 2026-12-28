@@ -5,7 +5,7 @@ import { projects } from "../data/projects";
 import Mockup from "../components/Mockup.astro";
 import CaseStudy from "../components/CaseStudy.astro";
 
-// The full section remains on its note and at the permanent URL.
+// A note should reveal more than the sentence already on the desk.
 const sentences = new Intl.Segmenter(profile.lang || "en", { granularity: "sentence" });
 function excerpt(text: string) {
   const first = sentences.segment(text.trim()).containing(0)?.segment.trim() || "";
@@ -15,6 +15,17 @@ function excerpt(text: string) {
   return (pause > 80 ? preview.slice(0, pause) : preview.replace(/\s+\S*$/, "")) + "…";
 }
 const url = (slug: string) => import.meta.env.BASE_URL + "work/" + slug + "/";
+const cases = projects.map((project) => {
+  const facts = project.sections.slice(0, 2).map((section) => ({
+    ...section,
+    excerpt: excerpt(section.text),
+  }));
+  const notes = facts.filter((fact) => fact.text.trim() !== fact.excerpt);
+  // With two short facts, use the next section (such as a rejected option) instead.
+  const preview = notes.length ? notes : project.sections.slice(2, 3);
+  const action = preview.length ? "Quick view" : "Case details";
+  return { project, facts, notes, preview, action };
+});
 ---
 
 <Page>
@@ -69,7 +80,7 @@ const url = (slug: string) => import.meta.env.BASE_URL + "work/" + slug + "/";
         )}
       </div>
       <div class="stage" aria-live="polite">
-        {projects.map((project, i) => (
+        {cases.map(({ project, facts, notes, action }, i) => (
           <article hidden={i !== 0} data-page="0" class:list={{ long: project.title.length > 13 }}>
             <div class="open">
               <div class="case-head">
@@ -77,10 +88,10 @@ const url = (slug: string) => import.meta.env.BASE_URL + "work/" + slug + "/";
                 <p class="credit">{project.role} · {project.year}</p>
               </div>
               <span class="facts">
-                {project.sections.slice(0, 2).map((section) => (
-                  <span>
-                    <span class="question">{section.heading}</span>
-                    <span>{excerpt(section.text)}</span>
+                {facts.map((fact) => (
+                  <span class:list={{ "has-note": notes.includes(fact) }}>
+                    <span class="question">{fact.heading}</span>
+                    <span>{fact.excerpt}</span>
                   </span>
                 ))}
               </span>
@@ -95,9 +106,9 @@ const url = (slug: string) => import.meta.env.BASE_URL + "work/" + slug + "/";
                 class="read"
                 href={url(project.slug)}
                 data-open={"case-" + project.slug}
-                aria-label={"Quick view " + project.title}
+                aria-label={action + " " + project.title}
               >
-                Quick view ＋
+                {action} ＋
               </a>
             </div>
             <a
@@ -121,7 +132,7 @@ const url = (slug: string) => import.meta.env.BASE_URL + "work/" + slug + "/";
                     <strong>{project.title}</strong>
                   </div>
                 </div>
-                {project.sections.slice(0, 2).map((section, n) => (
+                {notes.map((section, n) => (
                   <div class="memo" aria-hidden="true">
                     <span>
                       0{n + 1} / {section.heading}
@@ -132,7 +143,7 @@ const url = (slug: string) => import.meta.env.BASE_URL + "work/" + slug + "/";
               </div>
               <div class="sequence" role="group" aria-label={"Inside " + project.title} hidden>
                 <button aria-pressed="true">Overview</button>
-                {project.sections.slice(0, 2).map((section) => (
+                {notes.map((section) => (
                   <button aria-pressed="false">{section.heading}</button>
                 ))}
               </div>
@@ -156,10 +167,10 @@ const url = (slug: string) => import.meta.env.BASE_URL + "work/" + slug + "/";
     <span>Have a project in mind?</span>
     <a href={"mailto:" + profile.email}>Let’s talk ↗</a>
   </footer>
-  {projects.map((project) => (
+  {cases.map(({ project, preview }) => (
     <dialog id={"case-" + project.slug} aria-label={project.title}>
       <button data-close>Close ×</button>
-      <CaseStudy project={project} />
+      <CaseStudy project={project} preview={preview} />
       <a class="permalink" href={url(project.slug)}>
         Open permanent case page ↗
       </a>

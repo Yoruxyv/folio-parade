@@ -3,17 +3,15 @@ import Mockup from "./Mockup.astro";
 import type { projects } from "../data/projects";
 interface Props {
   project: (typeof projects)[number];
-  standalone?: boolean;
+  preview?: (typeof projects)[number]["sections"];
 }
-const { project, standalone } = Astro.props;
-const sections = standalone
-  ? project.sections
-  : project.sections.slice(0, project.sections.length > 2 ? 2 : 1).map((s) => ({
-      ...s,
-      text: s.text.length > 215 ? s.text.slice(0, 210).replace(/\s+\S*$/, "") + "…" : s.text,
-    }));
-const Heading = Astro.props.standalone ? "h1" : "h2";
-const Subheading = Astro.props.standalone ? "h2" : "h3";
+const { project, preview } = Astro.props;
+const sections = preview?.map((s) => ({
+  ...s,
+  text: s.text.length > 215 ? s.text.slice(0, 210).replace(/\s+\S*$/, "") + "…" : s.text,
+})) ?? project.sections;
+const Heading = preview ? "h2" : "h1";
+const Subheading = preview ? "h3" : "h2";
 ---
 
 <Heading>{project.title}</Heading>
@@ -26,7 +24,7 @@ const Subheading = Astro.props.standalone ? "h2" : "h3";
     {project.summary}
   </p>
 )}
-{standalone && <Mockup project={project} />}
+{!preview && <Mockup project={project} />}
 {sections.map((section) => (
   <>
     <Subheading>{section.heading}</Subheading>

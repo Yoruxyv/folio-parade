@@ -258,7 +258,7 @@ section#work {
   .open {
     gap: 10px;
   }
-  .stage article:has(.sequence:not([hidden])) .facts > span:first-child:not(:last-child) {
+  .stage article:has(.sequence:not([hidden])) .facts > .has-note:first-child:not(:last-child) {
     display: none;
   }
   .facts,

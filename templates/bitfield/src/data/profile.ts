@@ -1,5 +1,6 @@
 export const profile = {
   lang: "en",
+  showModel: true, // Set false to open the first build directly without the interactive sculpture.
   name: "Eli Navarro",
   role: "Systems engineer",
   email: "eli@example.com",

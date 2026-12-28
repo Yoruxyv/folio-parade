@@ -13,7 +13,7 @@ const { project } = Astro.props;
 <Page title={project.title + " | " + profile.name} description={project.summary}>
   <main id="main" class="case">
     <a href={import.meta.env.BASE_URL + "#work"}>← {profile.name}</a>
-    <CaseStudy project={project} standalone />
+    <CaseStudy project={project} />
     <a class="permalink" href={"mailto:" + profile.email}>
       Contact {profile.name} ↗
     </a>

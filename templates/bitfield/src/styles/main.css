@@ -677,6 +677,7 @@ footer {
 footer a {
   padding: 11px 0;
 }
+.console:not(:has(figure)) .hero,
 .console:has(figure[hidden]) .hero {
   grid-column: 1/-1;
 }

@@ -56,11 +56,11 @@ for (const reel of reels) {
   }
 }
 export function time(seconds: number) {
-  return (
-    String(Math.floor(seconds / 60)).padStart(2, "0") +
-    ":" +
-    String(Math.floor(seconds % 60)).padStart(2, "0") +
-    (seconds % 1 ? String(seconds % 1).slice(1, 4) : "")
-  );
+  // Split after rounding so a cut at 1.2s doesn't print as 00:01.19.
+  const ms = Math.round(seconds * 1000);
+  const minutes = String(Math.floor(ms / 60000)).padStart(2, "0");
+  const whole = String(Math.floor(ms / 1000) % 60).padStart(2, "0");
+  const fraction = String(ms % 1000).padStart(3, "0").replace(/0+$/, "");
+  return minutes + ":" + whole + (fraction ? "." + fraction : "");
 }
 export const count = (i: number) => String(i + 1).padStart(2, "0");
