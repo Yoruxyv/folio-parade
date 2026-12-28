@@ -77,6 +77,11 @@ const initials = profile.name
     </button>
   </header>
   <main id="main" class="resume-view">
+    <!-- Start with the notebook geometry before the renderer arrives.
+         Without scripting the same content remains a printable résumé. -->
+    <script is:inline>
+      document.getElementById("main").className = "book";
+    </script>
     <div class="folder">
       <div class="cover" aria-hidden="true">
         <i></i>
@@ -151,7 +156,7 @@ const initials = profile.name
           </div>
         </div>
         {campus.length > 0 && (
-          <nav aria-label="Notebook">
+          <nav aria-label="Notebook" hidden>
             <button aria-controls="projects" aria-pressed="true">
               Projects
             </button>

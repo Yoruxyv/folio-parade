@@ -10,6 +10,9 @@ const draft = document.querySelector<HTMLTextAreaElement>("#draft")!;
 const request = document.querySelector<HTMLDetailsElement>("#request")!;
 const feedback = document.getElementById("feedback")!;
 const set = (id: string, text?: string) => { document.getElementById(id)!.textContent = text || ""; };
+// Reuse the initial server-rendered question when the selection resets.
+const pendingTitle = document.getElementById("decision")!.textContent;
+const pendingNote = document.getElementById("note")!.textContent;
 let current: Selection;
 let revision = 0;
 
@@ -29,8 +32,8 @@ function show(route: Selection, animate = true) {
   }
   const answer = "message" in route ? route : undefined;
   set("route", route.label);
-  set("decision", answer?.title ?? "Check our route");
-  set("note", answer?.note ?? "Coverage depends on the job and district. Call if your area isn’t listed.");
+  set("decision", answer?.title ?? pendingTitle);
+  set("note", answer?.note ?? pendingNote);
   set("bring", answer?.bring);
   set("feedback");
   result.dataset.status = route.status;
@@ -92,8 +95,8 @@ document.getElementById("copy")!.addEventListener("click", async () => {
     feedback.textContent = "Copy the selected text with your keyboard or device menu.";
   }
 });
-desk.hidden = false;
 show(routes[0], false);
+desk.inert = false;
 restore();
 window.addEventListener("hashchange", restore);
 window.addEventListener("pageshow", restore);
