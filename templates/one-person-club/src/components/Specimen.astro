@@ -1,0 +1,31 @@
+---
+import type { Work } from "../club";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+interface Props {
+  project: Work;
+  archive?: boolean;
+}
+const { project, archive = false } = Astro.props;
+const img = project.image;
+const available = img && existsSync(resolve("public/assets", img.file));
+const base = import.meta.env.BASE_URL;
+---
+
+<div class:list={["specimen", { archive }]}>
+  {
+    available && img ? (
+      <img
+        src={base + "assets/" + img.file}
+        alt={img.alt}
+        loading={archive ? "lazy" : "eager"}
+        decoding="async"
+      />
+    ) : (
+      <div class="type-print">
+        <span>{project.title}</span>
+        <code>{project.sample ?? project.detail}</code>
+      </div>
+    )
+  }
+</div>

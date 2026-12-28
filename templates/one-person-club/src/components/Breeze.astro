@@ -1,0 +1,151 @@
+---
+import type { Club } from "../club";
+import Icon from "./Icon.astro";
+interface Props {
+  clubs: Club[];
+}
+const { clubs } = Astro.props;
+const branches = [
+  [12, 145, -42, 0.85],
+  [28, 143, -111, 0.78],
+  [58, 124, -61, 0.95],
+  [49, 130, -124, 0.86],
+  [74, 101, -103, 0.86],
+  [80, 79, -22, 1],
+  [98, 74, -72, 0.68],
+  [111, 52, -112, 0.82],
+  [115, 42, 0, 0.77],
+  [131, 24, -56, 1.1],
+  [154, 4, -89, 0.72],
+  [169, -8, -74, 0.89],
+  [25, 175, -148, 0.99],
+  [50, 165, -168, 0.88],
+  [58, 151, -145, 0.59],
+  [81, 148, -170, 0.7],
+  [104, 124, -105, 0.78],
+  [131, 120, -146, 0.81],
+  [139, 102, -75, 0.81],
+  [157, 86, -132, 0.64],
+  [179, 60, -78, 0.77],
+];
+---
+
+<div class="breeze" aria-hidden="true">
+  <svg class="bell" viewBox="0 0 170 430" fill="none" stroke-linejoin="round">
+    <defs>
+      <linearGradient id="glass" x1="0" y1=".2" x2="1" y2=".7">
+        <stop stop-color="#fffce2" stop-opacity=".95"></stop>
+        <stop offset=".26" stop-color="#88f6ee" stop-opacity=".59"></stop>
+        <stop offset=".52" stop-color="#1e7999" stop-opacity=".64"></stop>
+        <stop offset=".86" stop-color="#274579" stop-opacity=".85"></stop>
+        <stop offset="1" stop-color="#c0ffe7" stop-opacity=".91"></stop>
+      </linearGradient>
+      <linearGradient id="bell-gold" x2="1" y2="0">
+        <stop stop-color="#7f3521"></stop><stop offset=".22" stop-color="#fdb54e"></stop><stop
+          offset=".6"
+          stop-color="#fffab3"></stop><stop offset=".78" stop-color="#ee9447"></stop><stop
+          offset="1"
+          stop-color="#693324"></stop>
+      </linearGradient>
+      <linearGradient id="tail-light" x2=".82" y2="1">
+        <stop stop-color="#ffffab" stop-opacity=".65"></stop><stop
+          offset=".44"
+          stop-color="#fffcdf"
+          stop-opacity=".12"></stop><stop offset="1" stop-color="#221335" stop-opacity=".42"></stop>
+      </linearGradient>
+    </defs>
+    <path d="M86-15L86 71" stroke="#322c2c" stroke-width="5"></path>
+    <path d="M85-15L85 71" stroke="#eb6039" stroke-width="2"></path>
+    <circle cx="86" cy="63" r="8" fill="url(#bell-gold)" stroke="#72241e" stroke-width="2"></circle>
+    <g class="glass-bell">
+      <path
+        d="M86 69C18 67 1 136 33 185Q75 201 135 183C173 115 136 68 86 69Z"
+        fill="url(#glass)"
+        stroke="#24475d"
+        stroke-width="2.5"></path>
+      <ellipse cx="84" cy="184" rx="51" ry="10.5" fill="#154568" stroke="#b2f2eb" stroke-width="4"></ellipse>
+      <path
+        d="M25 118Q48 162 108 115Q131 99 145 113Q165 138 135 172Q82 192 30 167Z"
+        fill="#163f73"
+        opacity=".63"></path>
+      <path
+        d="M35 163Q46 148 75 156T139 143M47 170Q63 163 72 170M87 151Q128 152 145 134"
+        stroke="#8ed7cd"
+        stroke-width="2.8"></path>
+      <g fill="#fff6a8">
+        <path d="m87 99 4 15 16 4-16 4-4 15-4-15-16-4 16-4Z"></path>
+        <path d="m122 124 2 7 7 2-7 2-2 7-2-7-7-2 7-2ZM53 133l2 8 7 2-7 2-2 7-2-7-7-2 7-2Z"></path>
+      </g>
+      <path
+        d="M32 126Q39 86 78 82M32 132L35 150M135 165Q152 123 131 109"
+        stroke="#ffffee"
+        stroke-width="5.5"
+        stroke-linecap="round"></path>
+      <path d="M49 90Q82 60 113 82" stroke="#fffbe2" stroke-width="2.4"></path>
+      <ellipse cx="53" cy="109" rx="8" ry="16" transform="rotate(31 53 109)" fill="#fff" opacity=".89"
+      ></ellipse>
+      <g class="pendulum">
+        <path d="M85 182L85 247" stroke="#632c25" stroke-width="4"></path>
+        <path d="M84 182L84 247" stroke="#ffc359" stroke-width="1.6"></path>
+        <path d="M76 184L69 208 83 217 101 207 93 184Z" stroke="#7c4028" stroke-width="2" fill="url(#bell-gold)"
+        ></path>
+        {
+          clubs.map((c, i) => (
+            <g data-set={i} class="strip">
+              <path
+                d="M61 239H111Q122 324 84 402L22 389Q72 316 61 239Z"
+                fill={c.fabric}
+                stroke="#5d352b"
+                stroke-width="2"
+              />
+              <path d="M61 239H111Q122 324 84 402L22 389Q72 316 61 239Z" fill="url(#tail-light)" />
+              <path
+                d="M68 246H104Q114 325 80 394L33 383Q74 314 68 246Z"
+                stroke="#fffac3"
+                stroke-dasharray="6 3"
+                stroke-width="1.5"
+              />
+              <circle cx="84" cy="251" r="5" stroke="#fbd575" stroke-width="3" fill="#283445" />
+              <circle cx="85" cy="298" r="21" fill="#fff5cd" />
+              <g transform="translate(70 283) scale(1.25)" color="#3d3b44">
+                <Icon name={c.props} size={24} />
+              </g>
+              <path
+                d="M76 327l2 11 9 3-10 2-4 10-2-11-9-4 11-1ZM59 358l1 5 7 3-8 2-3 4-1-5-5-3 7-2Z"
+                fill="#fff4bc"
+              />
+            </g>
+          ))
+        }
+      </g>
+      <path d="M32 186Q87 205 137 184" stroke="#fffcc6" stroke-width="4"></path>
+    </g>
+  </svg>
+  <svg class="canopy" viewBox="0 0 282 248" fill="none">
+    <defs>
+      <linearGradient id="spring" x2=".21" y2="1">
+        <stop stop-color="#183b3b"></stop><stop offset=".33" stop-color="#266449"></stop>
+        <stop offset=".69" stop-color="#7f9f4b"></stop><stop offset=".95" stop-color="#eef07f"></stop>
+      </linearGradient>
+      <g id="sprig">
+        <path d="M1 3Q-39 55 14 105Q10 79 30 55Q37 13 1 3Z" fill="url(#spring)"></path>
+        <path d="M1 3Q-39 55 14 105Q6 85 4 55Q1 18 1 3Z" fill="#fff197" opacity=".26"></path>
+        <path d="M1 0Q1 74 14 105M4 53L-12 33M4 64Q11 46 26 37" stroke="#cdea79" stroke-width="1.6"></path>
+      </g>
+    </defs>
+    <path d="M-8 177Q67 153 76 100Q81 67 162-16M38 153Q117 148 201 35" stroke="#4e4e31" stroke-width="7"></path>
+    {
+      branches.map(([x, y, r, s]) => (
+        <use href="#sprig" transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`} />
+      ))
+    }
+  </svg>
+  <svg class="corner-leaves" viewBox="0 0 282 248"
+    ><use href="#sprig" transform="translate(26 20) rotate(-66) scale(2.2)"></use><use
+      href="#sprig"
+      transform="translate(3 49) rotate(-21) scale(2)"></use><use
+      href="#sprig"
+      transform="translate(123 18) rotate(-53) scale(1.6)"></use></svg
+  >
+  <div class="lightfall"></div>
+</div>

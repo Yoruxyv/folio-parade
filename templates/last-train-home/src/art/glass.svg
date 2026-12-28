@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 500" preserveAspectRatio="none">
+ <defs>
+   <linearGradient id="strip" x2="1" y2="0"><stop stop-color="#fce1ba" stop-opacity=".7"/><stop offset=".3" stop-color="#ffffdd"/><stop offset="1" stop-color="#fff8bb" stop-opacity=".4"/></linearGradient>
+   <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#fbd798"/><stop offset="1" stop-color="#efccb8" stop-opacity="0"/></linearGradient>
+   <g id="strap" fill="none" stroke="#ffd9b1" stroke-width="7">
+    <path d="M0 0v48m-1 0-25 40q-4 9 6 9h38q11 0 7-9L1 48z"/>
+    <path d="M5 1v47" stroke-width="1"/>
+   </g>
+ </defs>
+ <path fill="url(#shade)" opacity=".17" d="M0 0h1280v160L0 145z"/>
+ <g transform="rotate(2 1010 34)">
+  <path fill="url(#strip)" d="M-125 63h484l10 10h-494zM675 30h468l8 9H683z"/>
+  <path fill="#fff" d="M-125 76h493v1h-493zM686 41h465v1H686z"/>
+ </g>
+ <g opacity=".5"><use href="#strap" x="185" y="0"/><use href="#strap" x="385" y="-12"/><use href="#strap" x="949" y="-28"/><use href="#strap" x="1180" y="-20"/></g>
+ <g fill="none" stroke="#fbe4bb" opacity=".45">
+   <path stroke-width="10" d="M89 485V127q0-34 34-34h290q27 0 27 35v342m96 0V122q0-37 34-37h423q28 0 28 29v362m93-20V108q0-27 32-27h144"/>
+   <path stroke-width="1.5" d="M99 485V127q0-24 24-24h290q17 0 17 25v342m116 0V122q0-27 24-27h423q18 0 18 19v362"/>
+ </g>
+ <path fill="url(#shade)" opacity=".35" d="M55 0h8v500h-8zm42 0h37L61 384zm1020 0h63l-45 458h-58z"/>
+ <path fill="#ffeac2" opacity=".25" d="M33 402h342v66H33zm845 9h248v59H878zm302 0h100v59h-100z"/>
+</svg>

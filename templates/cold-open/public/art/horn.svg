@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 780" fill="none">
+<title>Ink Shift · two-color megaphone proof</title>
+<style>
+.k {fill:var(--ink,#111013)}
+.p {fill:var(--stock,#fff9e8)}
+.s {fill:var(--spot,#ed1837)}
+.black {stroke:var(--ink,#111013)}
+.white {stroke:var(--stock,#fff9e8)}
+.chrom {stroke:var(--spot,#ed1837)}
+</style>
+<defs>
+  <pattern id="grain" width="7.5" height="7.5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+    <circle cx="3.75" cy="3.75" r="2.85" class="k"/>
+  </pattern>
+  <pattern id="gray" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+    <circle cx="3" cy="3" r="1.68" class="k"/>
+  </pattern>
+  <pattern id="screen" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(29)">
+    <circle cx="3.5" cy="3.5" r="1.8" class="p"/>
+  </pattern>
+  <pattern id="mesh" width="10" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+    <ellipse cx="5" cy="4" rx="3.1" ry="2.85" class="k"/>
+  </pattern>
+  <path id="case" d="M60 342 71 282 90 269 104 248 269 224 337 220Q485 183 568 117Q659 34 756 70Q885 111 900 300Q915 456 823 552Q744 633 625 595Q575 579 526 538L388 480 339 474 356 505 323 543 310 624 296 636 176 628 158 610 177 478 126 462 95 447 76 414 58 409Z"/>
+  <path id="cord" d="M198 600C126 679 -4 643 33 538C59 463 186 520 145 608C114 673 11 655 -23 617"/>
+  <g id="screw">
+    <circle r="10" class="k"/><circle cx="1" cy="-1" r="6" class="p"/>
+    <path d="M-4-6 6 4M-4 3 5-5" class="black" stroke-width="2.8"/>
+  </g>
+</defs>
+<g transform="translate(6 18) rotate(-14 480 352)">
+<!-- Die-cut backing, the lead and a grip with a spring trigger -->
+<use href="#cord" class="white" stroke-width="35"/>
+<use href="#cord" class="black" stroke-width="22"/>
+<use href="#cord" class="white" stroke-width="2.8" transform="translate(1 -4)"/>
+<path d="M79 644Q70 623 80 621L101 616 105 628 99 651Z" class="k"/>
+<path d="M82 621 91 644M89 618 98 643" stroke-width="2.5" class="white"/>
+<use href="#case" class="k black" transform="translate(-23 18)" stroke-width="23"/>
+<use href="#case" class="p white" stroke-width="23" stroke-linejoin="bevel"/>
+<path d="M194 393 344 404 370 458 349 505 336 509 320 550 299 631 284 644 182 634 163 614Z" class="k"/>
+<path d="M195 478 278 480 239 595 185 609Z" class="p"/>
+<path d="M202 480 266 486 224 604 181 608Z" fill="url(#grain)"/>
+<path d="M186 537 241 554 180 550ZM209 494 251 502 206 503ZM174 586 226 589 173 600ZM196 520 254 525 194 529Z" class="k"/>
+<path d="M314 468 359 464 341 510 310 523 300 499Z" class="s"/>
+<path d="M312 514 337 499 348 473 330 471 337 481Z" class="p"/>
+<path d="M279 514 292 546 269 603M290 614 305 548 320 528" class="white" stroke-width="3"/>
+<path d="M185 610 287 621 276 631 189 621Z" class="p"/>
+<use href="#screw" x="268" y="609"/>
+<!-- Motor housing, switches, cooling slots and neck -->
+<path d="M55 292 79 274 91 263 111 243 267 224 328 233 365 262 378 425 331 479 273 495 102 452 79 416 58 411Z" class="k"/>
+<path d="M60 302 82 291 80 398 61 393Z" class="p"/>
+<path d="M68 331 72 312 79 309 71 385 65 380Z" class="k"/>
+<path d="M100 271 222 247 238 259 222 278 215 355 223 441 116 416Q87 348 100 271Z" class="p"/>
+<path d="M97 281 210 262 205 379 108 343Z" fill="url(#gray)"/>
+<path d="M95 343 205 309 224 452 123 423Z" fill="url(#grain)"/>
+<path d="M108 304 215 278 192 297 138 307 108 351Z" class="k"/>
+<path d="M106 360 227 336 220 423 121 401Z" class="k"/>
+<path d="M121 371 207 353 207 364 122 376ZM123 386 210 371 208 377 125 390ZM130 399 207 389 205 395 133 403Z" class="p"/>
+<path d="M83 285Q78 392 112 441L123 444Q96 379 95 291Z" class="p"/>
+<path d="M136 329 175 316 175 340 130 348Z" class="s black" stroke-width="4"/>
+<path d="M143 329 168 322 153 330Z" class="p"/>
+<path d="M234 240 280 236Q234 343 277 478L241 468Q208 372 234 240Z" class="p"/>
+<path d="M222 337 263 304 273 477 238 469Z" fill="url(#grain)"/>
+<path d="M236 276 273 257 270 273 235 287ZM234 301 268 289 266 304 230 315ZM232 322 266 313 270 323 231 335Z" class="k"/>
+<use href="#screw" x="252" y="436"/>
+<path d="M286 243Q254 352 298 476L310 473Q274 348 305 238Z" class="p"/>
+<path d="M317 237 353 226 384 444 332 465 315 397 304 308Z" class="s"/>
+<path d="M321 246 359 234 337 252 318 257Z" class="p"/>
+<path d="M310 379 362 346 361 450 326 463Z" fill="url(#grain)"/>
+<!-- Flare. The deep outer curve and reflected edge stay separate. -->
+<path d="M335 224Q483 190 604 94L697 64 654 587 569 573Q444 496 342 468Q305 337 335 224Z" class="k"/>
+<path d="M351 235Q463 206 580 133Q478 245 491 451L352 391Q326 325 351 235Z" class="p"/>
+<path d="M338 276Q392 232 524 197L473 438 346 387Z" fill="url(#gray)"/>
+<path d="M342 342 496 248 498 455 345 390Z" fill="url(#grain)"/>
+<path d="M346 377Q431 361 495 287L484 501 359 442Z" class="k"/>
+<path d="M352 234 472 202 348 258ZM353 287 435 247 361 306ZM351 322 416 293 349 332Z" class="k"/>
+<path d="M364 442 456 456 494 505 387 465ZM368 403 429 401 382 411Z" class="p"/>
+<path d="M403 286 459 254 425 304 454 293 378 369 398 324 374 333Z" class="s black" stroke-width="5"/>
+<!-- Rolled rim, interrupted reflected bands and a field of printer's dots -->
+<ellipse cx="671" cy="330" rx="231" ry="275" class="k" transform="rotate(6 671 330)"/>
+<path d="M491 443Q443 335 493 200Q573 43 721 80Q622 42 538 111Q417 198 457 385Z" class="p"/>
+<path d="M499 189Q464 271 480 337L460 322Q466 229 499 189ZM526 135Q587 74 657 79L611 97Z" class="s"/>
+<path d="M456 372Q443 337 453 309L469 339 480 410Z" fill="url(#screen)"/>
+<ellipse cx="689" cy="331" rx="208" ry="262" class="p" transform="rotate(5 689 331)"/>
+<ellipse cx="691" cy="329" rx="203" ry="255" class="k" transform="rotate(5 691 329)"/>
+<path d="M603 561Q705 616 806 509Q718 625 603 561ZM777 102Q876 161 886 294Q866 155 777 102Z" class="p"/>
+<ellipse cx="693" cy="327" rx="182" ry="235" class="p" transform="rotate(6 693 327)"/>
+<path d="M865 282Q850 194 770 156Q667 106 554 266Q505 351 565 500Q461 350 565 179Q671 20 807 152Q860 200 865 282Z" fill="url(#grain)"/>
+<path d="M852 218Q777 145 724 165Q577 217 535 394Q484 286 592 157Q699 35 814 156Z" class="k"/>
+<path d="M754 135Q704 125 638 178Q674 145 687 135L644 143Q706 101 760 119Z" class="p"/>
+<path d="M535 347Q538 266 606 188L714 152 637 264Z" fill="url(#screen)"/>
+<path d="M509 326Q573 158 714 176L621 234 572 388 528 433Z" class="k"/>
+<path d="M509 324 603 248 586 365 690 424 759 530Q664 612 539 474L527 437Z" fill="url(#gray)"/>
+<path d="M520 403 554 338 585 369 732 529Q618 571 545 469Z" fill="url(#grain)"/>
+<path d="M527 389 575 337 600 392 650 474 609 446 666 516 583 453 622 498Q550 464 527 389Z" class="k"/>
+<path d="M551 451Q612 539 698 532Q619 563 551 451ZM801 464Q868 398 868 310Q899 449 742 541L782 495 744 513Z" class="s"/>
+<path d="M818 436Q870 368 871 321Q866 430 783 497Z" fill="url(#grain)"/>
+<path d="M845 234 808 207 775 203 803 191 821 205ZM582 464 712 523 653 509ZM765 476 798 435 788 463Z" class="k"/>
+<!-- Concentric driver, mounting shadows and perforated grille -->
+<path d="M529 296Q551 220 624 221L702 205 692 398 603 417Q516 413 529 296Z" class="k"/>
+<path d="M557 290Q583 230 635 238L668 231 670 373 571 359Z" class="p"/>
+<path d="M550 286 668 247 681 361 558 391Z" fill="url(#grain)"/>
+<path d="M546 353 634 301 581 346 666 326 667 386 567 383Z" class="k"/>
+<path d="M573 362 639 351 653 377 588 379Z" class="s"/>
+<ellipse cx="681" cy="304" rx="82" ry="104" class="k" transform="rotate(9 681 304)"/>
+<path d="M605 326Q600 270 639 225Q681 187 733 219Q683 206 647 239Q612 271 605 326Z" class="p"/>
+<ellipse cx="691" cy="304" rx="66" ry="93" class="p" transform="rotate(9 691 304)"/>
+<ellipse cx="694" cy="304" rx="62" ry="89" class="k" transform="rotate(9 694 304)"/>
+<ellipse cx="698" cy="309" rx="53" ry="79" class="p" transform="rotate(9 698 309)"/>
+<ellipse cx="699" cy="309" rx="49" ry="75" fill="url(#mesh)" transform="rotate(9 699 309)"/>
+<path d="M668 248Q732 187 752 290Q720 245 668 248ZM657 308Q659 360 695 378Q640 379 657 308Z" class="k"/>
+<path d="M669 257 689 246 703 248 675 266Z" class="p"/>
+<use href="#screw" x="708" y="81"/>
+<use href="#screw" x="497" y="321"/>
+<use href="#screw" x="683" y="577"/>
+<use href="#screw" x="877" y="350"/>
+</g>
+</svg>

@@ -1,0 +1,14 @@
+{
+  "name": "Pocket Borough",
+  "number": 32,
+  "category": "Software engineering",
+  "description": "Light up a project storefront on a canal at dusk. Each work record grows the street and adds its own case page.",
+  "focus": "A project index that grows into a neighborhood",
+  "title": "Pixel-art developer portfolio with an interactive shopping street",
+  "audience": "Developers, artists who code and authors of small tools",
+  "needs": "One project, a short introduction and the part you built. Text works with or without a screenshot.",
+  "file": "profile.ts",
+  "example": "Add a booklet utility, choose the glasshouse and see a new store appear. Leave the shop out for automatic selection.",
+  "mobile": "A close view of the selected storefront with previous and next buttons. The complete list is a tap away.",
+  "related": ["switchback", "noctilume"]
+}

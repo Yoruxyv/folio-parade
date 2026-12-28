@@ -1,0 +1,14 @@
+{
+  "name": "Copy Night",
+  "number": 35,
+  "category": "Software engineering",
+  "description": "Put a project on a street-shop scanner. Pull a real two-ink release flyer from the roller, download it or print it at A6.",
+  "focus": "Creative code and release flyers",
+  "title": "Creative developer portfolio with a two-ink flyer press",
+  "audience": "Creative developers, small software publishers and digital artists",
+  "needs": "One project and a sentence about your work. A printable edition needs a public destination and explicit distribution rights.",
+  "file": "owner.ts",
+  "example": "Describe your command-line project, add a short output and grant permission for the first line of the excerpt. The poster can run on type alone.",
+  "mobile": "A compact scanner and physical keys sit above a vertical feed. Project notes and links are available before the print.",
+  "related": ["overprint", "load-in"]
+}

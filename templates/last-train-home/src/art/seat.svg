@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158 420">
+ <defs>
+  <linearGradient id="c" x2=".88" y2="0">
+    <stop stop-color="#131726"/><stop offset=".5" stop-color="#513040"/><stop offset=".8" stop-color="#7a4250"/><stop offset=".94" stop-color="#69364a"/><stop offset="1" stop-color="#231d32"/>
+  </linearGradient>
+  <linearGradient id="linen" x2="1" y2=".1">
+    <stop stop-color="#66515b"/><stop offset=".4" stop-color="#b18b81"/><stop offset=".8" stop-color="#ffd69e"/><stop offset="1" stop-color="#c79075"/>
+  </linearGradient>
+  <pattern id="stitch" width="9" height="8" patternUnits="userSpaceOnUse" patternTransform="skewY(21)">
+    <path d="M0 1h9M0 5h9M1 0v8" stroke="#120d24" stroke-width=".9" opacity=".4"/>
+    <path d="M0 3h9M4 0v8" stroke="#ffc88a" stroke-width=".4" opacity=".4"/>
+  </pattern>
+  <linearGradient id="arm" x2="0" y2="1">
+    <stop stop-color="#573548"/><stop offset=".05" stop-color="#ffca89"/><stop offset=".12" stop-color="#ba7859"/><stop offset=".32" stop-color="#483247"/><stop offset=".8" stop-color="#242235"/><stop offset="1" stop-color="#141e2b"/>
+  </linearGradient>
+  <path id="back" d="M-2 0q80-5 90 54l41 365H-2"/>
+ </defs>
+ <use href="#back" fill="url(#c)"/>
+ <use href="#back" fill="url(#stitch)"/>
+ <path d="M-2 2q80-5 89 54l41 365M-2 9q75-3 84 52l41 365" stroke="#efa77a" fill="none" opacity=".8" stroke-width="2.5"/>
+ <path d="M-2 11q39 3 53 31T97 416" fill="none" stroke="#1e1324" stroke-width="6" opacity=".64"/>
+ <path d="M-2 0q51-7 64 37l18 148-9 4-7-1-23 6-41-1" fill="url(#linen)"/>
+ <path d="M-2 8q46-5 59 34l19 139-20 3-32 1H0" fill="none" stroke="#503339" opacity=".4"/>
+ <path d="M61 37q-7-20-29-29" stroke="#ffe3b0" stroke-width="3" fill="none"/>
+ <path d="M-2 303q117 9 146 30t-4 50l-142-10" fill="url(#arm)" stroke="#201924" stroke-width="4"/>
+ <path d="M-1 314q108 7 142 28" stroke="#ffdd9c" stroke-width="2" fill="none"/>
+ <path d="M-2 370l139 14 2 36H0" fill="#211c29"/>
+</svg>

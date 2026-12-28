@@ -1,0 +1,14 @@
+{
+ "name":"Visiting Hours",
+ "number":38,
+ "category":"Personal websites",
+ "description":"A two-ink calling card with an engraved landscape, two destinations and an optional 88 × 31 site button.",
+ "focus":"Name, introduction and links",
+ "title":"A printable personal calling card with a matching web button",
+ "audience":"Developers, students and people with a personal homepage",
+ "needs":"A name, a sentence and a destination. An optional public URL enables the button.",
+ "file":"profile.ts",
+ "example":"Change the name and links. The postmark follows the initials. Delete linkBack if you don’t need an embed.",
+ "mobile":"Type and stamp share the first lines. Links expand to the width of the paper.",
+ "related":["pocket-borough","half-past","counterform"]
+}

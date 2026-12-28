@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 231">
+ <defs>
+  <linearGradient id="metal"><stop stop-color="#45344b"/><stop offset=".13" stop-color="#77555e"/><stop offset=".17" stop-color="#ffc593"/><stop offset=".24" stop-color="#deb092"/><stop offset=".41" stop-color="#d39373"/><stop offset=".75" stop-color="#b78a77"/><stop offset=".91" stop-color="#765962"/><stop offset=".97" stop-color="#efaf79"/><stop offset="1" stop-color="#885c5c"/></linearGradient>
+  <linearGradient id="side" x2="0" y2="1"><stop stop-color="#594757"/><stop offset=".16" stop-color="#433544"/><stop offset=".49" stop-color="#2a2030"/><stop offset="1" stop-color="#151423"/></linearGradient>
+  <linearGradient id="barrel" x2="0" y2="1"><stop stop-color="#765765"/><stop offset=".08" stop-color="#a37270"/><stop offset=".23" stop-color="#393049"/><stop offset=".47" stop-color="#1b192c"/><stop offset=".7" stop-color="#241b29"/><stop offset=".87" stop-color="#161220"/><stop offset="1" stop-color="#413043"/></linearGradient>
+  <radialGradient id="lens" cx=".54" cy=".28" r=".76"><stop stop-color="#674557"/><stop offset=".45" stop-color="#2a223c"/><stop offset=".9" stop-color="#1c182b"/><stop offset="1" stop-color="#72494e"/></radialGradient>
+  <pattern id="leather" width="8" height="5" patternUnits="userSpaceOnUse"><path d="M1 3l3-2 3 2" fill="none" stroke="#c0a090" stroke-width=".9" opacity=".23"/></pattern>
+  <pattern id="grip" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M1 0v5" fill="none" stroke="#1f1829" stroke-width="2"/></pattern>
+  <g id="dial" stroke="#2e2030" stroke-width="2">
+   <path fill="url(#metal)" d="M0 3v15q37 4 54 1V3Z"/>
+   <path fill="url(#grip)" stroke="none" d="M1 4h52v14H1z"/>
+   <ellipse cx="27" cy="3" rx="27" ry="3" fill="#b57b64"/>
+   <ellipse cx="27" cy="3" rx="23" ry="2" stroke="#f8be8c" fill="none"/>
+  </g>
+  <g id="screw"><circle r="3" fill="#55384b"/><path d="M-1 0h3" stroke="#ffdbab"/></g>
+ </defs>
+ <!-- Paper under the camera and the loop at the end of the strap -->
+ <path fill="#120f1e" opacity=".75" d="M18 193q0-22 257-14t200 22Q257 232 18 193"/>
+ <path fill="#ffd7a2" stroke="#a05f51" stroke-width="3" d="M304 189l166-4-42 15-141 5Z"/>
+ <path stroke="#ac5349" stroke-width="2" d="M371 192l62-2m-91 7 38-1m27-9-20 12"/>
+ <path d="M115 71C30 28 22 186 10 197" fill="none" stroke="#482534" stroke-width="13"/>
+ <path d="M115 71C30 28 22 186 10 195" fill="none" stroke="#e98954" stroke-width="2"/>
+ <g transform="rotate(1 254 86)">
+   <use href="#dial" x="128" y="12"/>
+   <use href="#dial" x="317" y="13"/>
+   <path fill="url(#metal)" stroke="#362638" stroke-width="3" d="M193 30V18h28v12m20-1V18h56v8z"/>
+   <path fill="url(#side)" stroke="#241625" stroke-width="4" d="M69 47l46-22 265 7q8 3 8 10v140l-16 12-260 4-42-19Z"/>
+   <path fill="url(#metal)" stroke="#301a23" stroke-width="3" d="M69 45l45-20 265 4q11 2 9 14v22L112 76 69 69Zm0 123 43 14 275-4v9l-12 6-265 6-40-15Z"/>
+   <path fill="#ffd29c" d="M69 43l45-18 264 4-267 12Z"/>
+   <path fill="#382637" opacity=".63" d="M69 45l42-4 2 157-43-14Z"/>
+   <path fill="url(#leather)" d="M70 70l43 7 272-12v111l-271 6-44-14Z"/>
+   <path d="M116 43v31m2 111v10M228 39l140-7M116 76l257-11" stroke="#ffdca7" stroke-width="2"/>
+   <g fill="#2b1d2d" stroke="#87595b" stroke-width="3">
+    <path d="M289 40h18v15h-18zm27-2h44v20h-44z"/>
+    <path d="M128 49h26v15h-26z"/>
+   </g>
+   <path d="M320 41h34l-33 9ZM134 52h12l-13 6" fill="#fa9879"/>
+   <path d="M162 57l24-2m-24 5 28-2m-28 5 12-1" stroke="#895558" stroke-width="2"/>
+   <path fill="url(#metal)" stroke="#2a1d2e" stroke-width="3" d="M81 80h18v13H81zm297-19h23v15h-23z"/>
+   <path d="M375 73v103m-3-100v99" stroke="#8f5957" stroke-width="3"/>
+   <use href="#screw" x="125" y="190"/><use href="#screw" x="373" y="43"/><use href="#screw" x="358" y="184"/>
+   <path fill="#352633" stroke="#a37567" stroke-width="3" d="M171 111h25v16h-25zm-4-12v40h-7V99z"/>
+   <ellipse cx="241" cy="134" rx="69" ry="72" fill="url(#barrel)" stroke="#231525" stroke-width="2"/>
+   <path d="M243 65l51 1v145l-60-7q-55-28-37-92Z" fill="url(#barrel)"/>
+   <g fill="none" stroke="#130f20" stroke-width="4">
+    <path d="M251 66c-72 11-89 114-6 138m15-138c-72 11-89 114-6 138m14-138c-72 11-89 114-6 138m14-138c-72 11-89 114-6 138m14-138c-72 11-89 114-6 138"/>
+   </g>
+   <path d="M239 72q17-11 62-4m-94 22 41 2m-48 7 39 1" fill="none" stroke="#cd9178" stroke-width="2"/>
+   <ellipse cx="288" cy="139" rx="67" ry="74" fill="url(#barrel)" stroke="#241822" stroke-width="3"/>
+   <ellipse cx="291" cy="141" rx="62" ry="69" fill="#211928" stroke="url(#metal)" stroke-width="4"/>
+   <ellipse cx="291" cy="141" rx="55" ry="62" fill="none" stroke="#614554" stroke-width="4"/>
+   <ellipse cx="291" cy="141" rx="46" ry="52" fill="url(#lens)" stroke="#0f1020" stroke-width="5"/>
+   <ellipse cx="291" cy="141" rx="25" ry="28" fill="#100e1c" stroke="#30203b" stroke-width="6"/>
+   <path d="M275 103q46-23 51 20l-42-6z" fill="#b5828b" opacity=".6"/>
+   <path d="M275 103l11-4 9 7-10 6z" fill="#ffbd8e"/>
+   <circle cx="273" cy="159" r="6" fill="#594575"/>
+   <path d="M265 85q25-16 45-4" stroke="#bc8470" fill="none" stroke-width="2" stroke-dasharray="4 3 2 3"/>
+   <circle cx="367" cy="125" r="6" fill="#d56140"/>
+ </g>
+ <path d="M398 72c72 2 8 125 72 120" fill="none" stroke="#2c1626" stroke-width="13"/>
+ <path d="M398 72c72 2 8 125 72 120" fill="none" stroke="#8a4c47" stroke-width="2.5"/>
+ <path d="M217 36 337 32m-111 4 21 0M118 45v-3l38-2" stroke="#fff1b8" stroke-width="2" fill="none"/><ellipse cx="285" cy="105" rx="4.5" ry="2" fill="#ffe1ab"/></svg>

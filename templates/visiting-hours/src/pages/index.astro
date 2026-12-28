@@ -1,0 +1,90 @@
+---
+import { card, measure, lines, base, url, badgeLink, textLink } from "../card";
+import Imprint from "../Imprint.astro";
+import "../styles/paper.css";
+const width=Math.max(...lines.map(measure));
+const titleSize=Math.min(34,97/width);
+const destinations=[...card.links,...(card.email?[{label:"Email me",href:"mailto:"+card.email}]:[])];
+---
+<!doctype html>
+<html lang={card.language||"en"}>
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{card.name}</title>
+    <meta name="description" content={card.introduction}/>
+    {url && <link rel="canonical" href={url}/>}
+  </head>
+  <body>
+    <main>
+     <div class:list={["sheet",{"compact":width>4.6}]}>
+      <header>
+        <h1 style={"--type-size:"+titleSize.toFixed(2)+"cqi"}><bdi>{lines.map((line,i)=><span>{i===1?" ":""}{line}</span>)}</bdi></h1>
+        <p>{card.introduction}</p>
+      </header>
+      <Imprint/>
+      <nav aria-label={card.language==="ko"?"링크":"Links"}>
+       {destinations.map(({href,label})=><a href={href}>
+        <span>{label}</span>
+        <svg viewBox="0 0 29 29" width="29" height="29" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 25 24 5M4 5h20v20"/></svg>
+       </a>)}
+      </nav>
+      {url && <details>
+        <summary><img src={base+"button.svg"} width="88" height="31" alt=""/><span>Link to me</span><i aria-hidden="true"></i></summary>
+        <div class="reply" lang="en">
+          <div>
+            <h2>Link to {card.name}</h2>
+            <p>Add this button or the text link to your page. Both lead here.</p>
+            <a href={base+"button.svg"} download="button.svg">Save the button (88 × 31 SVG)</a>
+          </div>
+          <div>
+            {[[ "Web address",url ],["Button HTML",badgeLink],["Text link HTML",textLink]].map(([label,value],index)=>
+            <div class="line">
+             <label for={"item"+index}>{label}</label>
+             <button hidden type="button" data-copy={index} aria-label={"Copy "+label}>Copy</button>
+             <textarea autocomplete="off" spellcheck="false" rows={index===0?2:index===1?6:3} id={"item"+index} readonly>{value}</textarea>
+            </div>)}
+            <p class="status" role="status"></p>
+          </div>
+        </div>
+      </details>}
+     </div>
+    </main>
+    <script>
+      // In browsers without content sizing, fit the fields at the actual width.
+      const reply = document.querySelector<HTMLElement>(".reply");
+      if(reply && !CSS.supports("field-sizing:content")){
+        let width=0;
+        new ResizeObserver(()=>{
+          if(!reply.offsetWidth || width===reply.offsetWidth) return;
+          width=reply.offsetWidth;
+          for (const f of reply.querySelectorAll("textarea")){
+            f.style.height="auto";
+            f.style.height=(f.scrollHeight+3)+"px";
+          }
+        }).observe(reply);
+      }
+      for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+        button.hidden=false;
+        button.addEventListener("click",async()=>{
+          const field=document.querySelector<HTMLTextAreaElement>("#item"+button.dataset.copy);
+          const output=document.querySelector<HTMLElement>(".status");
+          if (!field || !output)return;
+          let success=false;
+          try { await navigator.clipboard.writeText(field.value); success=true; }
+          catch {
+            field.focus();field.select();
+          }
+          output.textContent=success?"Copied "+field.labels?.[0].textContent?.toLowerCase()+".":"Text selected. Use your device’s Copy command.";
+          if(success)button.focus({preventScroll:true});
+          const tag=button.dataset.copy;
+          for(const b of document.querySelectorAll<HTMLButtonElement>("[data-copy]")){
+            const action=tag===b.dataset.copy?(success?"Copied":"Selected"):"Copy";
+            b.textContent=action;
+            b.setAttribute("aria-label",action+" "+document.querySelector("#item"+b.dataset.copy)?.parentElement?.querySelector("label")?.textContent);
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

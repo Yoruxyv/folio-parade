@@ -1,0 +1,65 @@
+---
+import { existsSync } from "node:fs";
+import { resolve, sep } from "node:path";
+import type { Project } from "../../profile.ts";
+import Page from "../../components/Page.astro";
+import Icon from "../../components/Icon.astro";
+import { owner, base, workURL, homeURL } from "../../lib/site.ts";
+import { storefront } from "../../art/shops.ts";
+
+export function getStaticPaths() {
+  return owner.projects.map(project => ({
+    params: { id: project.id },
+    props: { project },
+  }));
+}
+interface Props { project: Project }
+const { project } = Astro.props;
+const { title, id, summary, stack, contribution, image, example, live, source } = project;
+const publicDir = resolve("public") + sep;
+const path = image && resolve(publicDir, image.file);
+const available = path && path.startsWith(publicDir) && existsSync(path);
+const projects = owner.projects;
+const next = projects[(1 + projects.findIndex(item => item.id === id)) % projects.length];
+---
+<Page title={title + " · " + owner.name} description={summary}>
+  <header class="case-head wrap">
+    <a href={homeURL(id)} data-home><Icon name="left" /> Back to the street</a>
+    <a href={base + "#projects"}><Icon name="list" /> All projects</a>
+  </header>
+  <main class="case wrap">
+    <div class="shopfront"><img alt="" width="208" height="364" src={storefront(project, true)} /></div>
+    <article>
+      <p class="byline">{owner.name}</p>
+      <h1>{title}</h1>
+      <p class="intro">{summary}</p>
+      {stack?.length && <p class="tools">{stack.join(" · ")}</p>}
+      <h2>My part</h2>
+      <p>{contribution}</p>
+      {image && available && <figure><img src={base + image.file} alt={image.alt} /></figure>}
+      {example && <pre><code>{example}</code></pre>}
+      {project.snippet && <details>
+        <summary>See the code</summary>
+        <pre><code>{project.snippet}</code></pre>
+      </details>}
+      {(source || live) && <div class="case-links">
+        {source && <a href={source}>View source</a>}
+        {live && <a href={live}>Open demo</a>}
+      </div>}
+      <footer>
+        <a href={"mailto:" + owner.email}><Icon name="mail" />Email {owner.name}</a>
+        {projects.length > 1 && <a href={workURL(next.id)}>Next · {next.title} <Icon name="right" /></a>}
+      </footer>
+    </article>
+  </main>
+  {image && <script is:inline>
+    const sample = document.querySelector("figure img")
+    if (sample) {
+      const unavailable = () => {
+        if (!sample.naturalWidth) sample.replaceWith(document.createTextNode(sample.alt))
+      }
+      sample.addEventListener("error", unavailable)
+      if (sample.complete) unavailable()
+    }
+  </script>}
+</Page>

@@ -1,0 +1,18 @@
+{
+  "name": "Parting Line",
+  "number": 34,
+  "category": "Software engineering",
+  "description": "Show where your responsibility starts and ends. Lift a cartridge from an illustrated connection to see the input, your decision and its tested result.",
+  "focus": "Ownership at an interface",
+  "title": "Systems engineering portfolio with an explorable handoff",
+  "audience": "Software engineers, backend developers, firmware authors and open-source contributors",
+  "needs": "One project, its input and output, the rule you own and one real example. A single log line works.",
+  "file": "profile.ts",
+  "example": "A scanner sends local time during the repeated hour on a clock change. Show who supplies it, how you guard against an ambiguous timestamp and what comes back. Add the evidence as text. The assembly adapts without changing the drawing.",
+  "mobile": "The project rail runs above the model. Tap the coupling or use Show my part. All case notes, evidence and source remain available as reading copy.",
+  "related": [
+    "bitfield",
+    "upstream",
+    "witness-mark"
+  ]
+}

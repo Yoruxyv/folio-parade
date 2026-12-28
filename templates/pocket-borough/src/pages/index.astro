@@ -1,0 +1,78 @@
+---
+import Page from "../components/Page.astro";
+import Street from "../components/Street.astro";
+import Icon from "../components/Icon.astro";
+import { owner, workURL } from "../lib/site.ts";
+import { crest } from "../art/shops.ts";
+import "../styles/landing.css";
+
+const { name, role, email, projects, bio, github } = owner;
+---
+<Page title={name + " · " + role} description={bio || name + " · " + role}>
+  <main>
+    <div id="street" class="landing" tabindex="-1">
+      <header class="mast wrap">
+        <div class="owner">
+          <h1 class:list={[{long: name.length > 16}]}>{name}</h1>
+          <p>{role}</p>
+        </div>
+        <nav class="quick" aria-label="Portfolio links">
+          <a href="#projects" data-directory><Icon name="list" />All projects</a>
+          <a href={"mailto:" + email}><Icon name="mail" />Email</a>
+          <button class="motion" data-pause type="button" aria-label="Pause motion" title="Pause motion" hidden>
+            <span class="pause-icon"><Icon name="pause" /></span>
+            <span class="play-icon"><Icon name="play" /></span>
+          </button>
+        </nav>
+      </header>
+      <Street />
+      <section class="selected wrap" aria-label="Selected project" aria-live="polite" aria-atomic="true">
+        {projects.map((project, index) =>
+          <article data-current={project.id} class="preview" hidden={index !== 0}>
+            <div class="seal" aria-hidden="true"><img src={crest(project)} alt="" /></div>
+            <div class="blurb">
+              <div class="heading">
+                <h2>{project.title}</h2>
+                {project.stack?.length && <span>{project.stack.join(" · ")}</span>}
+              </div>
+              <p>{project.summary}</p>
+            </div>
+            <a class="notes-button" href={workURL(project.id)} data-note={project.id}>Project notes <Icon name="right" /></a>
+          </article>
+        )}
+      </section>
+    </div>
+    <section id="projects" class="directory wrap" tabindex="-1" aria-labelledby="directory-title">
+      <div class="section-head">
+        <h2 id="directory-title">All projects</h2>
+        <a class="back" href="#street" data-return><Icon name="up" />Street</a>
+      </div>
+      <ol>
+        {projects.map((project) => (
+          <li id={"shop-" + project.id}>
+            <img alt="" src={crest(project)} />
+            <div class="record">
+              <h3><a href={workURL(project.id)}>{project.title}</a></h3>
+              <p>{project.summary}</p>
+              {project.stack?.length && <small>{project.stack.join(" · ")}</small>}
+            </div>
+            <div class="row-links">
+              <a hidden data-visit={project.id} href={"#shop-" + project.id} aria-label={"On street · " + project.title}>On street</a>
+              <a href={workURL(project.id)} aria-label={"Read notes on " + project.title}>Read notes <Icon name="right" /></a>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <footer class="about">
+        <h2>{name}</h2>
+        {bio && <p>{bio}</p>}
+        <a href={"mailto:" + email}>{email}</a>
+        {github && <a href={github}>GitHub</a>}
+      </footer>
+    </section>
+  </main>
+  <script>
+    import { openStreet } from "../lib/street.ts";
+    openStreet();
+  </script>
+</Page>

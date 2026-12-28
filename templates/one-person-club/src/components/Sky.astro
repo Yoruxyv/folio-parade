@@ -1,0 +1,272 @@
+---
+/**
+ * All coordinates share the framing of the 1672 × 941 room painting. The
+ * curtain at left is NOT glass. Trace its curved edge in the three panes.
+ */
+const panes = [
+  [253, 64, 62, 47],
+  [338, 61, 98, 49],
+  [446, 59, 103, 51],
+  [606, 50, 153, 60],
+  [767, 50, 120, 60],
+  [940, 50, 133, 60],
+  [1082, 50, 133, 60],
+  ...[0, 1].flatMap((row) =>
+    [
+      [332, 104],
+      [445, 106],
+      [604, 142],
+      [755, 133],
+      [940, 139],
+      [1087, 130],
+    ].map(([x, w]) => [x, row ? 346 : x < 590 ? 165 : 162, w, row ? 191 : x < 590 ? 172 : 175]),
+  ),
+];
+let seed = 1743;
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const stars = Array.from({ length: 376 }, () => [
+  Math.round(106 + 1120 * rand()),
+  Math.round(36 + 358 * rand()),
+  +(rand() * 1.52 + 0.4).toFixed(2),
+]);
+const drops = Array.from({ length: 170 }, () => [
+  Math.round(105 + 1109 * rand()),
+  Math.round(48 + 486 * rand()),
+  +(rand() * 1.2 + 0.4).toFixed(2),
+]);
+const town = Array.from({ length: 64 }, (_, i) => [
+  102 + i * 18,
+  Math.round(404 + Math.sin(i / 15) * 10 + rand() * 21),
+  Math.round(14 + rand() * 19),
+]);
+const waves = Array.from({ length: 154 }, () => [
+  Math.round(104 + 1112 * rand()),
+  Math.round(456 + 77 * rand()),
+  Math.round(3 + rand() * 31),
+]);
+---
+
+<svg class="weather" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMin slice" fill="none">
+  <defs>
+    <clipPath id="panes">
+      {panes.map(([x, y, width, height]) => <rect {x} {y} {width} {height} />)}
+      <path
+        d="M228 169H312V337H197V281Q216 211 228 169ZM198 346H312V537H198ZM154 346H187V537H113L88 446Q131 408 154 346ZM185 281L166 337H185Z"
+      ></path>
+    </clipPath>
+    <linearGradient id="blueHour" x2="0" y2="1">
+      <stop stop-color="#0b0f3b"></stop><stop offset=".31" stop-color="#181a54"></stop><stop
+        offset=".56"
+        stop-color="#235590"></stop>
+      <stop offset=".75" stop-color="#538cbc"></stop><stop offset=".82" stop-color="#c39abd"></stop><stop
+        offset=".85"
+        stop-color="#844877"></stop>
+      <stop offset="1" stop-color="#1e3356"></stop>
+    </linearGradient>
+    <linearGradient id="apricot" x2=".16" y2="1">
+      <stop stop-color="#77478d"></stop><stop offset=".38" stop-color="#eb6b6a"></stop><stop
+        offset=".61"
+        stop-color="#ffa85a"></stop>
+      <stop offset=".77" stop-color="#ffef96"></stop><stop offset="1" stop-color="#f57b56"></stop>
+    </linearGradient>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#5088a2"></stop><stop offset=".14" stop-color="#315883"></stop><stop
+        offset="1"
+        stop-color="#1c356a"></stop>
+    </linearGradient>
+    <linearGradient id="meteor">
+      <stop stop-color="#a3e5ff" stop-opacity="0"></stop><stop offset="1" stop-color="#f6ffd9"></stop>
+    </linearGradient>
+    <radialGradient id="gleam">
+      <stop stop-color="#fffed7"></stop><stop offset=".29" stop-color="#fffca5" stop-opacity=".57"></stop>
+      <stop offset=".67" stop-color="#ffc259" stop-opacity=".15"></stop><stop
+        offset="1"
+        stop-color="#ffc546"
+        stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id="pearlescent">
+      <stop stop-color="#fffeda" stop-opacity=".72"></stop><stop
+        offset=".36"
+        stop-color="#8aeaff"
+        stop-opacity=".24"></stop>
+      <stop offset="1" stop-color="#80d6fe" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id="monsoon">
+      <stop stop-color="#d0f1ed" stop-opacity=".5"></stop><stop
+        offset=".65"
+        stop-color="#23536c"
+        stop-opacity=".38"></stop>
+      <stop offset="1" stop-color="#0f2445" stop-opacity=".66"></stop>
+    </radialGradient>
+    <g id="sparkle">
+      <circle r="23" fill="url(#gleam)" opacity=".55"></circle>
+      <path d="M0-13 2-2 10 0 2 2 0 13 -2 2 -10 0 -2-2Z" fill="#ffffea"></path>
+    </g>
+    <g id="starLamp">
+      <circle r="103" fill="url(#gleam)" opacity=".85"></circle>
+      <path
+        d="M-7-7 0-20 6-7 20-5 10 3 12 17 0 11 -13 17 -11 3 -20-6Z"
+        fill="#ffd470"
+        stroke="#fff9cc"
+        stroke-width="1.5"></path>
+      <path d="M0 0 0-20 6-7ZM0 0 20-5 10 3ZM0 0 12 17 0 11ZM0 0-13 17-11 3ZM0 0-20-6-7-7Z" fill="#fff5bd"
+      ></path>
+    </g>
+    <g id="rainBead">
+      <path d="M0-9Q-9 6 0 5Q6 4 0-9Z" fill="#2b5d75" opacity=".64"></path>
+      <path d="M-3 2Q0 7 2 0" stroke="#effffd" stroke-width="1.7"></path><path
+        d="M-2-2L0-5"
+        stroke="#dcfdff"
+        stroke-width="1"></path>
+    </g>
+  </defs>
+  <g clip-path="url(#panes)">
+    <g class="room-sunset">
+      <rect width="1230" height="542" fill="url(#apricot)" opacity=".65"></rect>
+      <circle cx="495" cy="251" r="215" fill="url(#gleam)"></circle>
+      <circle cx="495" cy="251" r="43" fill="#fffac8"></circle>
+      <path
+        d="M300 217Q363 193 391 207Q404 199 423 212L505 219ZM370 237L609 242Q641 214 715 231L801 240L580 251ZM627 300Q753 257 841 292L896 297Z"
+        fill="#b03869"
+        opacity=".48"></path>
+      <path
+        d="M326 213L419 209 463 216M569 244L749 248M675 288L765 274 827 284M271 293L448 277"
+        stroke="#ffe58e"
+        stroke-width="4"></path>
+      {
+        [0, 1, 2, 3, 4].map((j) => (
+          <path
+            d="M-15 0Q-9-3 0 6Q5-4 18-2Q9-6 0 0Q-7-7-15 0Z"
+            fill="#3c2539"
+            transform={`translate(${490 + j * 46} ${184 + Math.abs(2 - j) * 17}) scale(${0.54 + j * 0.07})`}
+          />
+        ))
+      }
+    </g>
+    <g class="room-night">
+      <rect width="1230" height="542" fill="url(#blueHour)"></rect>
+      <path
+        d="M0 390Q230 196 520 270T1028 159L1230 47V0H950Q696 164 560 174T0 253Z"
+        fill="#6575bb"
+        opacity=".11"></path>
+      {
+        stars.map(([x, y, r]) => (
+          <circle
+            cx={x}
+            cy={y}
+            r={r}
+            fill={r > 1.4 ? "#fffcd9" : "#cbeaff"}
+            opacity={r > 0.95 ? ".91" : ".67"}
+          />
+        ))
+      }
+      <g stroke="#f7eac3" stroke-width="1.1" opacity=".72">
+        <path
+          d="M277 306L376 207L457 226L524 181L591 262L491 322L457 226M524 181L633 139L707 165L808 76L906 110"
+        ></path>
+      </g>
+      {
+        [
+          [277, 306],
+          [376, 207],
+          [457, 226],
+          [524, 181],
+          [591, 262],
+          [491, 322],
+          [633, 139],
+          [707, 165],
+          [808, 76],
+          [906, 110],
+          [856, 208],
+          [1159, 73],
+          [297, 78],
+          [487, 76],
+          [352, 291],
+          [941, 243],
+        ].map(([x, y], i) => (
+          <use href="#sparkle" transform={`translate(${x} ${y}) scale(${0.68 + (i % 4) * 0.16})`} />
+        ))
+      }
+      <g class="moon">
+        <circle r="147" fill="url(#pearlescent)"></circle>
+        <circle r="44" fill="#fffbd2" opacity=".18"></circle>
+        <path d="M18-39A43 43 0 1 0 42 11A38 38 0 0 1 18-39Z" fill="#fffbd8"></path>
+        <path d="M-34-17Q-48 15-17 33M-14 36L-4 39" stroke="#f9dc8c" stroke-width="2.5"></path>
+      </g>
+      <g class="falling-star">
+        <path d="M-208 69L-4 2" stroke="url(#meteor)" stroke-width="3"></path>
+        <use href="#sparkle"></use>
+      </g>
+      <path d="M82 431L202 366 323 404 452 381 551 418 710 386 903 414 1025 366 1256 357V483H82Z" fill="#495881"
+      ></path>
+      <path d="M82 420L190 407 252 426 508 397 665 431 924 412 1068 381 1256 388V480H82Z" fill="#293563"></path>
+      {
+        town.map(([x, y, w], i) => (
+          <g>
+            <path d={`M${x} ${y}h${w}v60H${x}Z`} fill={i % 2 ? "#19254c" : "#24345f"} />
+            {[0, 1, 2, 3].map((k) => (
+              <path
+                stroke={k % 3 ? "#ffe3ab" : "#ffc170"}
+                stroke-width={k % 2 ? "2" : "3"}
+                d={`M${x + 4 + ((i * 5 + k * 6) % 12)} ${y + 5 + k * 9}h5`}
+              />
+            ))}
+          </g>
+        ))
+      }
+      <rect y="454" width="1230" height="102" fill="url(#sea)"></rect>
+      {
+        waves.map(([x, y, w], i) => (
+          <path
+            d={`M${x} ${y}h${w}`}
+            stroke={i % 4 ? "#cedeff" : "#ffe1b8"}
+            stroke-width={i % 2 ? "2" : "1"}
+            opacity={i % 3 ? ".54" : ".21"}
+          />
+        ))
+      }
+      <path
+        d="M97 521L147 492 190 510 225 482 309 519 380 491 461 511 499 493 580 510 611 492 717 514 821 489 931 502 992 486 1089 508 1171 473 1230 513V581H97Z"
+        fill="#101c3c"></path>
+      <path d="M205 538V397M166 405H251M180 428H230M272 538V443M256 449H295" stroke="#101c3c" stroke-width="5"
+      ></path>
+      <path
+        d="M34 328Q144 414 205 405Q383 463 700 303M77 386Q120 432 225 428Q426 472 699 357M272 447Q510 512 615 398"
+        stroke="#101c3c"
+        stroke-width="2"></path>
+    </g>
+    <g class="room-rain">
+      <rect width="1230" height="542" fill="url(#monsoon)"></rect>
+      {
+        drops.map(([x, y, r], i) =>
+          i % 3 ? (
+            <path stroke="#ebffff" stroke-width={r} opacity=".69" d={`M${x} ${y}l${-r * 7} ${r * 29}`} />
+          ) : (
+            <use href="#rainBead" transform={`translate(${x} ${y}) scale(${r})`} />
+          ),
+        )
+      }
+      <path
+        d="M501 162L484 198 471 213 473 248 465 287M817 347L812 367 815 397 811 420M284 167L276 189 265 200 258 248M326 80L306 114M687 163L673 199 681 223"
+        stroke="#b0f4ff"
+        opacity=".65"
+        stroke-width="3"></path>
+    </g>
+    <path
+      d="M102 171L190 36H301L114 352ZM191 413L441 16H572L226 528H145ZM487 332L657 57H695L518 331ZM637 539L972 37H1024L699 537Z"
+      fill="#c3f7ff"
+      opacity=".075"></path>
+  </g>
+  <g class="room-lamps">
+    {
+      [
+        [1409, 72, -7],
+        [1458, 93, 7],
+        [1510, 101, 0],
+        [1564, 92, 13],
+        [1609, 71, -9],
+        [1645, 41, 12],
+      ].map(([x, y, r]) => <use href="#starLamp" transform={`translate(${x} ${y}) rotate(${r})`} />)
+    }
+  </g>
+</svg>

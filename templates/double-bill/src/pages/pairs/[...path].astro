@@ -1,0 +1,12 @@
+---
+import Page from '../../Page.astro'
+import {owner} from '../../programme'
+
+export function getStaticPaths() {
+  return owner.pairs.flatMap(pair => (pair.reverse ? [false, true] : [false]).map(reversed => ({
+    params: { path: pair.slug + (reversed ? '/reverse' : '') },
+    props: { pair, reversed }
+  })))
+}
+---
+<Page {...Astro.props} />

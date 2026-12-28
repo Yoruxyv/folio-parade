@@ -1,0 +1,46 @@
+---
+import { owner, url } from "../site";
+import "../styles/base.css";
+import Icon from "../components/Icon.astro";
+interface Props { title?: string; description?: string }
+const { title, description = owner.about } = Astro.props;
+const header = title ? `${title} · ${owner.name}` : `${owner.name} · ${owner.role}`;
+const root = title ? url() : "";
+---
+<!doctype html>
+<html lang="en" data-light={owner.light ?? "dusk"}>
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="description" content={description}/>
+    <meta name="theme-color" content="#142e32"/>
+    <link rel="icon" type="image/svg+xml" href={url("art/mark.svg")}/>
+    <title>{header}</title>
+    <meta property="og:title" content={header}/>
+    <meta property="og:description" content={description}/>
+    <meta property="og:type" content="website"/>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="lintel">
+      <div class="identity">
+        <img src={url("art/mark.svg")} width="62" height="62" alt=""/>
+        <div>
+          {title ? <a data-home class="name" href={url()}>{owner.name}</a> : <h1 class="name">{owner.name}</h1>}
+          <p>{owner.role}{owner.place && <span class="place">{owner.place}</span>}</p>
+        </div>
+      </div>
+      <nav aria-label="Main">
+        <a data-projects href={root+"#projects"}>Projects</a>
+        {!!owner.notes?.length && <a href={root+"#notes"}>Notes</a>}
+        <a href={root+"#about"}>About</a>
+        <a class="letter" href={"mailto:"+owner.email}><Icon name="mail"/>Email</a>
+      </nav>
+    </header>
+    <main id="main"><slot/></main>
+    <footer>
+      <a href={title ? url() : "#top"}>{title && <Icon name="back"/>}{owner.name}{!title && <Icon name="up"/>}</a>
+      <a href={"mailto:"+owner.email}>{owner.email}</a>
+    </footer>
+  </body>
+</html>

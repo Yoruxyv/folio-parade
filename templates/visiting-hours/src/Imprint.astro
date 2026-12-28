@@ -1,0 +1,55 @@
+---
+import { initials } from "./card";
+// The scallops are cut into the same path on all sides, like a perforated sheet.
+const cut="M5 0"+ "h2a2.5 2.5 0 0 0 5 0h2".repeat(14)
+ + " h5v5"+"v2a2.5 2.5 0 0 0 0 5v2".repeat(16)
+ + " v5h-5"+"h-2a2.5 2.5 0 0 0 -5 0h-2".repeat(14)
+ + " h-5v-5"+"v-2a2.5 2.5 0 0 0 0 -5v-2".repeat(16)+"Z";
+---
+<svg class="imprint" viewBox="0 0 350 195" aria-hidden="true" focusable="false" fill="none">
+  <defs>
+    <pattern id="rulings" width="3.8" height="4.8" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path stroke="#fdada2" d="M1 0V5" stroke-width="1.25"/></pattern>
+    <pattern id="screen" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="1" cy="1" r=".55" fill="#f95437"/></pattern>
+    <g id="pine" fill="#621533">
+      <path d="M-.6 0 .2-36 .9 0M0-35l-2 7 1-.6-2 5 2-1-4 6 3-.7-5 6.7 3-1-5 8 7-2L0-10l2 2 7 2-6-7 3 .3-4-6 2 1-3-6 2 .5-2-5 .8.6z"/>
+    </g>
+  </defs>
+  <g class="edition" transform="translate(189 13) rotate(8 68 77)">
+    <path d={cut} fill="#b54655" transform="translate(1 2)" opacity=".45"/>
+    <path d={cut} fill="#fff5da"/>
+    <path stroke="#981e39" stroke-width=".9" d="M7.5 7.5h121v139H7.5z"/>
+    <path fill="#ffb29e" d="M10 10h116v134H10z"/>
+    <path fill="url(#screen)" d="M10 10h116v62H10z"/>
+    <circle cx="92" cy="48" r="26.2" fill="#ff4a29"/>
+    <circle cx="92" cy="48" r="24" stroke="#ffd4ac" stroke-width=".6"/>
+    <path fill="#fff1cc" d="M10 38h27l9 1H34l-2 1H10zm16-4h24l-4 1H27zm42 24h42l-8 2H74zm30-3 28-1v1zm-61-9h6l2 1h-8zm18-24-9-2 12 1 8-1-5 2-1 3z"/>
+    <path fill="#f75b48" d="M10 79 32 68 47 72 88 65 104 70 126 58V99H10Z"/>
+    <path fill="#8e1736" d="M10 91 25 81 34 71 44 61 52 49 58 43 62 44 68 56 78 66 84 69 90 75 107 86 126 89V102H10Z"/>
+    <path fill="url(#rulings)" d="M10 92 34 76 54 51 58 47 48 71 46 85 78 92V99H10Z"/>
+    <path fill="#fff3d1" d="M24 85 44 61 52 49 58 43 62 44 67 54 78 66 85 71 69 62 71 66 64 59 68 71 60 55 57 65 54 60 52 72 51 61 44 69 47 61 35 77 39 68ZM77 70l22 14-13-10zM59 67l2 8 9 11z"/>
+    <path fill="#681832" d="M10 88 21 84 26 84 37 88 57 92 69 92 66 95H10zm71 5 16-5 16-8 13-2v20H82z"/>
+    <path fill="#fff0c9" d="M10 95h116v49H10z"/>
+    {Array.from({length:17},(_,i)=><path stroke={i%4===0?"#de3751":"#f96d56"} stroke-width={.7+(i%3)*.2} d={'M10 '+(96+i*2.8)+'h'+(37+(i*23)%32)+'m3 0h'+(13-i%8)+'m12 0h'+(13-i%5)}/>)}
+    <path fill="#6d1736" d="m10 105 19 5 16 7 10 8 16 5 14 1-26 2-5 3 18 3 22 5H10zm116 21-6 6-12 2-7 3h12l-9 3-7 4h29z"/>
+    <g>
+      <use href="#pine" transform="translate(16 118) scale(1.33)"/>
+      <use href="#pine" transform="translate(25 121) scale(.9)"/>
+      <use href="#pine" transform="translate(32 124) scale(.73)"/>
+      <use href="#pine" transform="translate(38 127) scale(.45)"/>
+      <use href="#pine" transform="translate(48 131) scale(.64)"/>
+      <use href="#pine" transform="translate(56 131) scale(.42)"/>
+      <use href="#pine" transform="translate(122 136) scale(.8)"/>
+      <use href="#pine" transform="translate(115 139) scale(.53)"/>
+    </g>
+    <path fill="#771032" d="m21 21q6 .6 8 5 1-6 11-7-7 2-10 11-4-7-9-9zm23 5q4 .6 6 3 2-4 7-4-4 1-7 7-2-3-6-6Z"/>
+  </g>
+  <g transform="translate(-28 10) rotate(-9 150 103)" stroke="#761433" stroke-width="2.1">
+    {Array.from({length:5},(_,i)=><path d={'M9 '+(82+i*11)+'c29-18 38 12 66-2s38-8 54 0'}/>)}
+    <circle cx="178" cy="101" r="53"/>
+    <circle cx="178" cy="101" r="49.5" stroke-width=".85"/>
+    <circle cx="178" cy="101" r="38.5" fill="#ffede6"/>
+    <circle cx="178" cy="101" r="43.8" stroke-width="4" stroke-dasharray=".8 4.6"/>
+    <path d="M146 80h64m-65 42h65m-39-53 7 5 7-5m-14 65 7-5 7 5" stroke-width="1.5"/>
+    <text x="178" y="113" style="font:italic 700 34px Fraunces,serif;letter-spacing:-2px" fill="#761433" stroke="none" text-anchor="middle">{initials}</text>
+  </g>
+</svg>

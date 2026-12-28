@@ -1,0 +1,180 @@
+---
+import Chip from '../components/Chip.astro'
+import Icon from '../components/Icon.astro'
+import Blanket from '../components/Blanket.astro'
+import Lead from '../components/Lead.astro'
+import {owner, entries} from '../lib/catalog'
+import {palettes} from '../data/types'
+import '../styles/shop.css'
+import '../styles/press.css'
+const base=import.meta.env.BASE_URL.replace(/\/?$/, '/')
+const {fictional}=owner
+const total=entries.length
+const name=owner.shop.split(' ')
+const styles=(p:typeof owner.projects[number])=>{
+  const {wall,ink,key,tint}=palettes[p.palette]
+  return '--wall:'+wall+';--spot:'+ink+';--key:'+key+';--tint:'+tint
+}
+---
+<!doctype html>
+<html lang="en" style={styles(entries[0].p)}>
+ <head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="description" content={owner.name+' · '+owner.occupation+'. '+owner.bio}/>
+  <title>{owner.name} — {owner.shop} · {owner.occupation}{fictional?' (fictional demo)':''}</title>
+  {fictional && <meta name="robots" content="noindex"/>}
+  <meta name="theme-color" content="#151518"/>
+  <link rel="icon" type="image/svg+xml" href={base+'icon.svg'}/>
+  <script is:inline>document.documentElement.classList.add('live')</script>
+ </head>
+ <body>
+  <a href="#work" class="skip">Skip to the project index</a>
+  <header>
+   <div class="mast">
+    <a href="#main" class="brand" aria-label={owner.shop+' home'}>
+     <Chip simple/>
+     <span>{name[0]}<br/>{name.slice(1).join(' ')}</span>
+    </a>
+    <h1>{owner.name} <span>{owner.occupation}</span></h1>
+    <nav aria-label="Main">
+     <a href="#work"><Icon name="grid"/>All work</a>
+     <a href="#about">About<Icon name="diagonal"/></a>
+     {owner.contact&&<a href={'mailto:'+owner.contact}>Contact</a>}
+    </nav>
+   </div>
+  </header>
+  <main id="main">
+   <div class="projects">
+    {entries.map(({p,number,image,publish},i)=>{
+     const poster=base+'flyers/'+p.id+'.png'
+     return (
+      <article id={p.id} aria-labelledby={'name-'+p.id} style={styles(p)} class="piece" data-position={i%3}>
+       <div class="walls" aria-hidden="true"><div class="wall"><Blanket/></div></div>
+       <div class="stage">
+        <div class="bench">
+         <div class="intro">
+          <div class="tagline"><span>{p.role}</span><i></i>{number} / {String(total).padStart(2,'0')}</div>
+          <h2 id={'name-'+p.id} tabindex="-1" class:list={['title',{'long':p.name.length>18,'extra':p.name.length>40}]}>{p.name}</h2>
+          <p>{p.summary}</p>
+          <div class="links">
+           <a href={'#case-'+p.id}><Icon name="notes"/>Case notes</a>
+           {p.site&&<a href={p.site}>Visit project <Icon name="diagonal"/></a>}
+           {p.source&&<a href={p.source}>Source <Icon name="diagonal"/></a>}
+           {!p.site&& !p.source&&publish&&<a href={p.flyer.destination}>{p.flyer.label??'Open project'} <Icon name="diagonal"/></a>}
+          </div>
+         </div>
+         <div class="scanner">
+          <i class="screw"></i><i class="screw"></i>
+          <div class="bed">
+           <div class="meter" aria-hidden="true"><span></span></div>
+           <div class="glass">
+            <div class="original">
+             {image&&p.image?<img src={base+'stock/'+p.image.file} alt={p.image.alt} loading={i?'lazy':'eager'}/>:p.excerpt?<pre>{p.excerpt}</pre>:<span class="labelOnly">{p.name}</span>}
+            </div>
+            <div class="beam" aria-hidden="true"></div>
+           </div>
+          </div>
+          <div class="housing" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="controls">
+           {total>1&&<nav class="keys" aria-label="Select a project">
+             {entries.map(({p:key,number:keyNo},k)=>(
+              <a href={'#'+key.id} data-key={key.id} aria-current={i===k?'true':undefined} title={key.name} class="key">
+               <span>{keyNo}</span>{key.key}
+              </a>
+             ))}
+           </nav>}
+           <button class="make" type="button" aria-controls={'output-'+p.id} aria-expanded="false">
+            <Icon name="page"/><span>Make flyer</span>
+           </button>
+          </div>
+         </div>
+        </div>
+        <section class="output" aria-label={p.name+' flyer'} id={'output-'+p.id}>
+         <div class="rack">
+          <div class="mouth">
+           <div class="cut">
+            <div class="page">
+             <img src={poster} alt={p.name+' by '+owner.name+' · '+p.role+(image && p.image?.derivative && publish ? '. Two-ink screen print.':'. Type-only print.')+(publish?' '+p.flyer.destination: ' Private proof.')} width="1240" height="1748" loading={i?'lazy':'eager'}/>
+             {image&&p.image?.derivative&&publish&&<div class="underprint" aria-hidden="true"></div>}
+             <div class="exposure" aria-hidden="true">
+              {image&&p.image?.derivative&&publish
+                ? <img src={base+'stock/'+p.image.file} alt="" loading={i?'lazy':'eager'}/>
+                : <span>{p.flyer.headline??p.key}</span>}
+             </div>
+            </div>
+           </div>
+           <div class="roller" aria-hidden="true">
+             <Lead/>
+             <div class="axle"><b></b><b></b><b></b></div>
+             <div class="roller-face"><i class="screw"></i><span></span><i class="screw"></i></div>
+           </div>
+          </div>
+          <div class="sticker"><Chip/></div>
+          <div class="flash" aria-hidden="true">
+           <svg viewBox="0 0 119 89"><path d="M78 0L85 33L113 9L98 43L119 48L94 56L111 85L81 67L78 89L69 66L45 84L61 58L16 72L42 45L0 40L56 36L22 7L66 24Z"/></svg>
+          </div>
+         </div>
+         <div class="tray">
+          <div class="idle" aria-hidden="true">
+           <span class="down">↓</span>
+           <span>{publish?'A6 · Two-ink flyer':'Private proof'}</span>
+          </div>
+          <div class="outcome">
+           {publish ? (
+            <>
+             <a class="save" href={poster} download={p.id+'-flyer.png'}><Icon name="save"/>Download PNG</a>
+             <button type="button" class="print"><Icon name="page"/>Print</button>
+            </>
+           ): <span>Private proof · Sharing disabled</span>}
+           <button type="button" class="reset" aria-label="Reset flyer"><Icon name="reset"/></button>
+          </div>
+         </div>
+        </section>
+       </div>
+      </article>
+     )
+    })}
+   </div>
+   <p class="spoken" role="status"></p>
+   <section class="notes" id="work" aria-labelledby="all">
+    <div class="content">
+     <div class="index-title"><h2 id="all">All work</h2><span>{String(total).padStart(2,'0')} {total===1?'project':'projects'}</span></div>
+     {entries.map(({p,number,publish})=>(
+      <article id={'case-'+p.id} style={styles(p)} class="note">
+       <span class="count">{number}</span>
+       <div class="note-title"><h3>{p.name}</h3><p>{p.role}</p></div>
+       <div>
+        <p>{p.note}</p>
+        <div class="links">
+         {p.site&&<a href={p.site}>Visit project <Icon name="diagonal"/></a>}
+         {p.source&&<a href={p.source}>Source <Icon name="diagonal"/></a>}
+         {publish&&<a href={p.flyer.destination}>{p.flyer.label??'Open project'} <Icon name="diagonal"/></a>}
+        </div>
+       </div>
+       <a class="return" href={'#'+p.id}>On press <Icon name="up"/></a>
+      </article>
+     ))}
+    </div>
+   </section>
+   <section class="bio" id="about" aria-labelledby="person">
+    <div class="content">
+     <div><span>About</span><h2 id="person">{owner.name}</h2></div>
+     <div>
+      <p>{owner.bio}</p>
+      {owner.credit&&<p class="credit">{owner.credit}</p>}
+      <div class="links">
+       {owner.contact&&<a href={'mailto:'+owner.contact}>Email <Icon name="diagonal"/></a>}
+       {owner.links?.map(link=><a href={link.url}>{link.label} <Icon name="diagonal"/></a>)}
+      </div>
+     </div>
+    </div>
+   </section>
+  </main>
+  <footer><div class="content">
+    <span>{fictional?'Fictional portfolio · Public links lead to reference material.':owner.shop}</span>
+    <a href="#main">Back to press <Icon name="up"/></a>
+  </div></footer>
+  <script src="../lib/interactions.ts"></script>
+ </body>
+</html>

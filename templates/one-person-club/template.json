@@ -1,0 +1,17 @@
+{
+  "name": "One-Person Club",
+  "number": 40,
+  "category": "Personal websites",
+  "description": "Exhibit a project twice. Switch from the craft to the personal story while the same print stays pinned above a changing club table.",
+  "focus": "Two perspectives on a single piece",
+  "title": "Illustrated personal homepage and project portfolio",
+  "audience": "Developers, illustrators and makers who want to show another side of their work",
+  "needs": "One project, a short note and a contact address. A second note and an image are optional.",
+  "file": "owner.ts",
+  "example": "A star chart has a week of missing dots. Show how a screen reader handles those dates, then explain why you could only watch the moon from the stairwell.",
+  "mobile": "The print and paper bird stay above the reading tabs. Open Project notes for the full story and links. Reduced motion changes the scene in place.",
+  "related": [
+    "jam-parade",
+    "sidecar"
+  ]
+}

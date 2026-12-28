@@ -1,0 +1,67 @@
+/* A linked cut. The cone fires, the selected title arrests the motion, then the paper lands. */
+.strike { display: none; z-index: 6; overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .cutting .strike { display: block; animation: hide-cut .48s step-end forwards; }
+  .rush, .rake { position: absolute; inset: -1%; transform-origin: 25% 54%; }
+  .rush {
+    background: var(--ink);
+    clip-path: polygon(0 14%,30% 30%,100% 0,80% 25%,100% 21%,93% 43%,100% 57%,100% 74%,30% 72%,8% 85%,24% 67%,0 70%);
+    animation: spread .415s both;
+  }
+  .rake {
+    background: var(--paper);
+    clip-path: polygon(0 19%,36% 38%,100% 16%,97% 31%,100% 29%,100% 64%,42% 64%,16% 72%,32% 61%,0 63%);
+    animation: spread .44s .015s both;
+  }
+  [data-reverse=true] .rush, [data-reverse=true] .rake { scale: 1 -1; }
+  .echo {
+    position: absolute; left: 50%; top: 49%; width: 90%; color: var(--red); text-align: center;
+    -webkit-text-stroke: .018em var(--ink); text-shadow: .03em .03em 0 var(--ink);
+    font: 400 min(20vw,136vw / var(--length),30vh)/1.08 var(--headline); letter-spacing: -.025em;
+    text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere;
+    animation: type-cut .38s .03s both;
+  }
+  .cutting .art { animation: expose .52s cubic-bezier(.15,.75,.2,1) both; }
+  .cutting .slip { animation: settle .39s .06s cubic-bezier(.1,.9,.16,1.16) backwards; }
+  .cutting [aria-current] .slip { animation: settle .45s .035s cubic-bezier(.12,.86,.1,1.2) backwards; }
+  .cutting [aria-current] .glyph { animation: snap .32s calc(.15s + .009s * var(--n)) cubic-bezier(.18,.89,.22,1.24) backwards; }
+  .cutting [aria-current] .point { animation: fire .47s .09s cubic-bezier(.16,.82,.15,1.14) backwards; }
+  .cutting .credit .words, .cutting .read { animation: credit .29s .16s cubic-bezier(.14,.8,.14,1) backwards; }
+  .cutting .read { animation-delay: .23s; }
+  .cutting .spikes { animation: recoil .48s ease-out; transform-origin: 31% 51%; }
+  .cutting .field { animation: recoil .44s ease-out reverse; transform-origin: 31% 51%; }
+  .cutting .mast .glyph:nth-child(odd) { animation: tap .38s ease-out; }
+  .comparing .art { animation: expose .17s ease-out both; }
+  .comparing [aria-current] .slip { animation: settle .18s ease-out backwards; }
+  .comparing [aria-current] .point { animation: fire .2s ease-out backwards; }
+}
+@keyframes hide-cut { 100% { visibility: hidden; } }
+@keyframes spread {
+  0% { transform: scale(.08,.04) skewX(-18deg); }
+  28% { transform: scale(1.3,1.18) skewX(4deg); }
+  61% { transform: scale(1.18,1.12); }
+  100% { transform: translateX(123%) scale(1.65,.18) rotate(-10deg); }
+}
+@keyframes type-cut {
+  0% { transform: translate(-127%,-5%) scale(.4,.08) rotate(-14deg); }
+  23% { transform: translate(-51%,-49%) scale(1.04,1.08) rotate(-8deg); }
+  30% { transform: translate(-50%,-50%) scale(1) rotate(-7deg); }
+  60% { transform: translate(-49%,-51%) scale(1.015) rotate(-6deg); }
+  100% { transform: translate(95%,-105%) scale(1.25,.12) rotate(-14deg); }
+}
+@keyframes expose {
+  0% { transform: scale(1.32) rotate(8deg); clip-path: polygon(0 0,0 0,0 36%,0 35%,0 100%,0 100%); }
+  42% { transform: scale(1.04) rotate(-5deg); clip-path: polygon(0 0,92% 0,80% 36%,100% 34%,73% 100%,0 100%); }
+  70% { transform: scale(.96) rotate(2deg); clip-path: polygon(-25% -25%,125% -25%,125% 30%,125% 32%,125% 125%,-25% 125%); }
+  100% { transform: none; clip-path: polygon(-25% -25%,125% -25%,125% 30%,125% 32%,125% 125%,-25% 125%); }
+}
+@keyframes snap { from { translate: -.27em .04em; scale: .38 1.65; rotate: 13deg; } }
+@keyframes settle { from { translate: 7vw 1.6vw; scale: .75 .46; rotate: 11deg; } }
+@keyframes fire { from { scale: .18; rotate: -38deg; translate: -5vw -1vw; } }
+@keyframes credit { from { clip-path: inset(0 100% 0 0); translate: -2rem; } to { clip-path: inset(-.2em); } }
+@keyframes recoil { 50% { transform: rotate(-7deg) scale(1.6,1.2); } }
+@keyframes tap { 32% { rotate: 8deg; scale: .93 1.05; } }
+@container page (max-width: 48em) {
+  .strike { height: min(85svh,calc(20rem + 55vw)); }
+  .echo { font-size: clamp(1.4rem,139vw / var(--length),24vw); }
+}

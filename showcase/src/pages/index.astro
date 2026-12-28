@@ -6,7 +6,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const first = catalog[0].slug;
 ---
 <Layout title={catalog.length + " free Astro website templates | Folio Parade"}
-  description="Browse free Astro and TypeScript templates for portfolios, software, services and events. Try live sites, compare phone and desktop views and download a starter.">
+  description="Browse free Astro and TypeScript templates for portfolios, games, software, personal sites, services and events. Try live sites, compare phone and desktop views and download a starter.">
   <div class="intro">
     <h1>{catalog.length} free Astro <em>templates.</em></h1>
     <p>Try a site, then download one starter.<br/> Each ZIP includes the source and editing guide.</p>
@@ -94,7 +94,7 @@ const first = catalog[0].slug;
             </a>
             <div class="summary">
               <h2>{item.name}</h2>
-              <span>{item.category}</span>
+              <span>{item.category} · {item.style}</span>
               <p>{item.description}</p>
             </div>
           </article>
@@ -111,6 +111,7 @@ const first = catalog[0].slug;
           <a class="detail" href={"/portfolios/" + item.slug + "/"}>
             <strong>{item.name} ↗</strong>
             <span>{item.category}</span>
+            <span>{item.style}</span>
           </a>
           <p><b>{item.focus}.</b> {item.needs}</p>
           <div>
@@ -127,7 +128,7 @@ const first = catalog[0].slug;
       <p>Install Node.js 24 LTS. Extract one ZIP, then open a terminal in the folder containing <code>package.json</code>.</p>
     </div>
     <pre>npm ci<br/>npm run dev</pre>
-    <p>Open the local URL. Edit the profile and one example under <code>src/data/</code>. Each starter’s README explains its optional fields.</p>
+    <p>Open the local URL. Edit the owner file under <code>src/</code> or <code>src/data/</code>. Your starter’s README shows which records and assets to replace.</p>
     <p>Run <code>npm run build</code> and upload <code>dist/</code> to a static host. Keep the MIT and font notices. Replace the sample work with your own.</p>
   </section>
     <script>
@@ -284,7 +285,7 @@ const first = catalog[0].slug;
 .mobile .cover :global(img){max-width:390px;border-radius:8px;box-shadow:0 6px 16px #231e171b}
 .summary{display:block;text-align:left;margin-top:19px}
 .summary h2{display:inline;font-size:clamp(26px,2.2vw,37px)}
-.summary span{display:inline-block;vertical-align:4px;margin-left:6px;font-size:15px;color:var(--muted)}
+.summary span{display:inline;vertical-align:4px;margin-left:6px;font-size:15px;color:var(--muted)}
 .summary p{margin-top:9px;color:var(--muted);max-width:65ch}
 @media(max-width:1080px){.intro{gap:12px}.intro p{font-size:15px}}
 #choose,#start{padding-block:clamp(44px,6vw,98px)}

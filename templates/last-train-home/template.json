@@ -1,0 +1,14 @@
+{
+  "name": "Last Train Home",
+  "number": 33,
+  "category": "Developer portfolio",
+  "description": "Ride a coastal local train. Open a short note on how an off-hours interest influenced a project, or go straight to the work.",
+  "focus": "Personal homepage without a posting schedule",
+  "title": "A personal homepage in a moving train window",
+  "audience": "Developers who want to share what they build and what they do away from a screen",
+  "needs": "A name, role, short biography, email and one project with a title, ID and summary.",
+  "file": "profile.ts",
+  "example": "Mina writes tide heights on film sleeves. That habit explains why her tide chart prints small enough to fit in a film box. An optional note connects the film hobby to the chart.",
+  "mobile": "A close crop holds the sunset between rooftops. Controls below the window pause the journey or change the light. Work, notes and email are linked from the lintel.",
+  "related": ["northfall", "one-person-club", "sidecar"]
+}

@@ -1,0 +1,31 @@
+---
+import { readFileSync } from 'node:fs';
+import { imageFor } from '../data/site';
+import type { Project } from '../data/schema';
+interface Props { item: Project; first?: boolean; home?: boolean }
+const { item, first, home } = Astro.props;
+const image = imageFor(item);
+const quote = item.notes && item.notes.length <= 145 ? item.notes : undefined;
+const horn = item.example === 'ink' && item.image?.file === 'art/horn.svg';
+const kind = image ? (horn ? 'horn' : 'capture') : item.output ? 'terminal' : 'letterpress';
+// Only this starter's trusted drawing is inlined. Owner images always use <img>.
+// Give its paint servers independent IDs even when two records use the same proof.
+const drawing = home && image && horn ? readFileSync('public/art/horn.svg', 'utf8')
+  .replace(/<title>.*?<\/title>/, '')
+  .replace(/(id="|href="#|url\(#)/g, '$1print-' + item.id + '-') : '';
+---
+<div class:list={['proof', kind]}>
+  {drawing ? <>
+    <div class="impression" role="img" aria-label={image!.alt} set:html={drawing}></div>
+    <button type="button" class="swap" data-swap aria-pressed="false" aria-label="Swap inks on the megaphone">
+      <span class="inks" aria-hidden="true"></span>
+      Swap inks
+      <svg viewBox="0 0 32 28" width="32" height="28" aria-hidden="true">
+        <path fill="currentColor" d="M1 8 13 0 13 6 30 4 30 9 13 10 14 15ZM31 20 19 28 19 22 2 24 2 19 19 18 18 13Z"/>
+      </svg>
+    </button>
+  </> : image ?
+    <img {...image} fetchpriority={first ? 'high' : 'auto'} /> :
+    item.output ? <div class="readout"><pre tabindex="0"><code>{item.output}</code></pre></div> :
+    <div class:list={['broadside', { quote }]}><span>{quote || item.title}</span></div>}
+</div>

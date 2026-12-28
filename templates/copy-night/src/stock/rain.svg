@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="800" viewBox="0 0 540 800">
+<title>Sora Dial</title><rect width="540" height="800" fill="#44358a"/><circle cx="270" cy="365" r="237" fill="#21183e"/>
+<g fill="none" transform="translate(270 365)">
+<circle r="198" stroke="#db9ee4" stroke-dasharray="3 14.28" stroke-width="24"/>
+<circle r="174" stroke="#669efd" stroke-width="31" stroke-dasharray="219 157 300 416" stroke-linecap="round"/>
+<path d="M-90 -131L-115 -167" stroke="#fff" stroke-width="11"/>
+<circle cy="-12" r="76" fill="#ffb58b"/>
+<path d="M-130 -12H130M-130 7H130M-130 26H130M-130 45H130M-130 64H130" stroke="#21183e" stroke-width="8"/>
+</g>
+<g fill="white" font-family="sans-serif" font-size="33" text-anchor="middle">
+<text x="270" y="80" font-weight="bold">SORA DIAL</text>
+<text x="270" y="487">Dry spell</text>
+<text x="270" y="703" font-weight="bold" font-size="72">16:00</text>
+<text x="270" y="760">10% chance of rain</text></g></svg>

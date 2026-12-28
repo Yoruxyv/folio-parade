@@ -1,0 +1,72 @@
+:root {
+  --ink: #111013;
+  --paper: #fff9e8;
+  --red: #f41a38;
+  --shadow: #ad092d;
+  --spot: #ffe22a;
+  --wide: Archivo, "Arial Black", sans-serif;
+  --headline: Anton, Impact, sans-serif;
+  --slab: Alfa, Georgia, serif;
+  color: var(--ink);
+  background: var(--red);
+  font: 500 100%/1.42 DM, Arial, sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-ink=blue] { --red: #5685ff; --shadow: #2350ca; --spot: #fcf740; }
+:root[data-ink=amber] { --red: #ffb82b; --shadow: #d45b00; --spot: #32e4ff; }
+*, *::before, *::after { box-sizing: border-box; }
+body { container: page / inline-size; }
+body, h1, h2, h3, p, ul, ol, pre, figure { margin: 0; }
+[hidden] { display: none !important; }
+h1, h2, h3, p, a, span, code, pre { overflow-wrap: anywhere; }
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: .09em; }
+a:hover { text-decoration-thickness: .16em; }
+button, input, textarea { font: inherit; color: inherit; }
+button, input[type=color], input[type=range] { cursor: pointer; }
+a, button, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: .23rem solid var(--ink); outline-offset: 4px; box-shadow: 0 0 0 9px var(--spot); }
+:target:focus { outline: none; box-shadow: none; }
+::selection { color: var(--ink); background-color: var(--spot); }
+.skip { position: fixed; left: 1rem; top: 1rem; z-index: 100; transform: translateY(-200%); color: var(--paper); background: var(--ink); padding: .8rem; }
+.skip:focus { transform: translateY(0); }
+.sr { position: absolute; clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden; white-space: nowrap; }
+.arrow { display: inline-block; height: 1em; width: 1.4em; vertical-align: -.18em; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: .3em 1.5em; margin-block: 1em; font-weight: 850; }
+.links a { padding-block: .56em; }
+.proof { position: relative; height: 100%; width: 100%; display: grid; place-items: center; }
+.proof img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.capture img { max-height: 100%; }
+/* The terminal is a continuous-feed printout. The torn edge and perforations
+   stay outside the text area, including when the output wraps. */
+.readout, .broadside { width: 100%; min-width: 0; color: var(--paper); background: var(--ink); position: relative; }
+.readout {
+  background: var(--paper);
+  color: var(--ink);
+  position: relative;
+  padding: 12% 12% 11%;
+  box-shadow: .7rem .8rem 0 var(--ink);
+}
+.readout::before, .readout::after {
+  content: ''; position: absolute; top: 3%; bottom: 3%; width: 6%;
+  background: radial-gradient(circle closest-side,var(--ink) 0 65%,transparent 70%) center top / 100% 10% repeat-y;
+  border-right: .12rem dashed var(--ink);
+}
+.readout::before { left: 1.4%; }
+.readout::after { right: 1.4%; transform: scaleX(-1); }
+.readout pre {
+  font: 700 clamp(.92rem,1.65vw,2rem)/1.55 ui-monospace,monospace;
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 9em;
+  border-block: .14em solid;
+  padding: .64em 0;
+  scrollbar-width: thin;
+}
+.readout pre::first-line { background: var(--ink); color: var(--paper); font-weight: bold; }
+.readout pre::after { content:''; display: inline-block; width: .55em; height: .91em; margin-left: .5em; background: var(--red); vertical-align: -.08em; }
+.broadside { font: 400 clamp(2.2rem,5.5vw,7rem)/1.13 var(--headline); text-transform: uppercase; padding: 11%; text-align: center; transform: rotate(-5deg); box-shadow: 1rem 1rem 0 var(--paper); }
+.broadside span { display: block; transform: rotate(3deg); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

@@ -1,0 +1,55 @@
+import {existsSync} from 'node:fs'
+import {resolve} from 'node:path'
+import {owner as primary} from '../data/owner'
+import {examples} from '../data/examples'
+import type {Piece} from '../data/types'
+
+export const owner = examples[process.env.P4_OWNER ?? '1'] ?? primary
+
+export function isPublicLink(address:string) {
+  try {
+    if (!/^https:\/\/[^\s\\]+$/i.test(address)) return false
+    const url=new URL(address)
+    const host=url.hostname.toLowerCase().replace(/\.$/,'')
+    const parts=host.split('.')
+    return !url.username && !url.password && parts.length>1 &&
+      parts.every(label=>/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label)) &&
+      /^[a-z]/.test(parts.at(-1)!) &&
+      !/(^|\.)(localhost|example|invalid|test|internal|local|home|lan|example\.(com|org|net))$/.test(host)
+  } catch {return false}
+}
+
+export function stock(p:Piece) {
+  if(!p.image?.display || !/^[a-z\d_-]+\.(png|jpg|jpeg|webp|svg)$/i.test(p.image.file)) return
+  const path = resolve('src/stock',p.image.file)
+  return existsSync(path) ? path : undefined
+}
+
+// One spelling drives the project key, press, exhibition and credits.
+// Only shorten multi-part titles on the physical controls and type plate.
+function keyFor(p:Piece){
+  if (p.key?.trim()) return p.key.trim()
+  const name=p.name.trim()
+  if(!name) throw new Error('Enter a project name for '+p.id)
+  const letters=Array.from(new Intl.Segmenter().segment(name),s=>s.segment)
+  if(letters.length<=14) return name
+  const stub=letters.slice(0,14).join('').split(/ [—–-] /)[0].trim()
+  const space=stub.lastIndexOf(' ')
+  return space>5 && letters[14]!==' ' ? stub.slice(0,space) : stub
+}
+
+const seen=new Set(['work','about','main','index','all','person'])
+export const entries=owner.projects.map((p,i)=>{
+  if(!/^[a-z][a-z\d-]*$/.test(p.id) || seen.has(p.id) || /^(case|output|name)-/.test(p.id))
+    throw new Error('Choose a unique project slug for '+p.name)
+  seen.add(p.id)
+  for (const x of [p.site,p.source]) if(x && !isPublicLink(x)) throw new Error('Invalid project link for '+p.name)
+  return {
+    p:{...p, key:keyFor(p)}, number: String(i+1).padStart(2,'0'),
+    image: stock(p),
+    publish:p.flyer.publish && isPublicLink(p.flyer.destination) && Array.from(p.flyer.destination).length<=114,
+  }
+})
+if(!entries.length) throw new Error('Copy Night requires one project')
+for(const link of owner.links??[]) if(!isPublicLink(link.url)) throw new Error('Invalid profile link for '+link.label)
+

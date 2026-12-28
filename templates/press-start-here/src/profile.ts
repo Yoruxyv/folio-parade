@@ -1,0 +1,52 @@
+import type { Game } from './schema'
+
+// Replace this one object. Remove sample after switching to your own material.
+export const profile: Game = {
+  sample: true,
+  racing: true,
+  style: 'velocity',
+  artwork: {background: 'bay.webp', subject: 'lead.webp', title: 'launch.png', alt: 'A twin-turbine hoverjet dives over a banked track high above the blue port.'},
+  headline: 'Brakes are for boats.',
+  about: 'One pilot, two turbines and a ribbon of tarmac over the bay. Your best lap leaves a ghost on the track. Take a tighter line and see where it drops behind.',
+  studioBio: 'We’re Rin and Teo. We build time trials around the ferry crossings we grew up watching. Mai drew the lettering on our first racer.',
+  mediaLabel: 'Concept stills',
+  shots: [
+    {file:'slipjet-chase.jpg', title:'Cut thrust', alt:'The track turns right beyond two glowing turbines, with a blue rail on either side.', caption:'Lift off just before the gantry. The nose turns in while your momentum still carries you out.'},
+    {file:'slipjet-bend.jpg', title:'Aim for the rail', alt:'The racer approaches a bend between the red and white curbs.', caption:'Brush the blue strip at the apex. Too early and the boost sends you wide. Too late and your ghost slips by.'},
+    {file:'slipjet-launch.jpg', title:'Punch out', alt:'The red and white hoverjet banks past a line of flags on the viaduct.', caption:'Open both engines as the flags line up. Hold the boost through the straight and watch the gap grow.'},
+  ],
+  title: 'Slipjet',
+  studio: 'Twin Fin Games',
+  press: 'press@twinfin.example',
+  kitUrl: 'https://twinfin.example/slipjet/',
+  genre: 'Arcade racing',
+  summary: 'Race the clock above the harbor. Cut thrust to drift. Ride the blue rail to slingshot out of each turn.',
+  status: 'Wishlist available',
+  platforms: ['Windows', 'Linux'],
+  credits: [
+    { role: 'Design & programming', by: 'Rin Kato' },
+    { role: 'Vehicles & environments', by: 'Teo Silva' },
+    { role: 'Title lettering', by: 'Mai Ellis' },
+  ],
+  uses: [
+    { id: 'editorial', label: 'Editorial', terms: 'Use in Slipjet coverage with the credit below. Crop stills only. Keep the logo intact.' },
+    { id: 'video', label: 'Video', terms: 'Use in streams, reviews and their thumbnails. Put the credit in the description.' },
+    { id: 'ads', label: 'Advertising', terms: 'Send your proposed placement, dates and artwork for written approval.' },
+  ],
+  files: [
+    { file: 'slipjet-launch.jpg', title: 'Launch artwork',
+      alt: 'A red and white turbine racer banks past the flags on an elevated curve above the harbor.',
+      credit: 'Slipjet © Twin Fin Games · Art by Teo Silva', uses: ['editorial'] },
+    { file: 'slipjet-chase.jpg', title: 'Chase camera',
+      alt: 'Twin blue engines fill the foreground as the racer approaches a right-hand bend.',
+      credit: 'Slipjet · Chase camera © Twin Fin Games', uses: ['editorial', 'video'] },
+    { file: 'slipjet-bend.jpg', title: 'Harbor bend',
+      alt: 'An aerial view of the tight curve on the seaward side of the circuit.',
+      credit: 'Slipjet · Harbor bend © Twin Fin Games', uses: ['editorial', 'video'] },
+    { file: 'slipjet.png', title: 'Game logo',
+      alt: 'The Slipjet title in black and red racing lettering on transparent ground.',
+      credit: 'Slipjet © Twin Fin Games · Lettering by Mai Ellis', uses: ['editorial'] },
+  ],
+  wordmark: 'slipjet.png',
+  byRequest: ['layered artwork', 'vehicle models'],
+}

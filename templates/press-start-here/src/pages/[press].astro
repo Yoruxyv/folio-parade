@@ -1,0 +1,175 @@
+---
+import { assets, game, logo, filter, mail, panels } from '../press'
+import Icon from '../Icon.astro'
+import '../style.css'
+
+export function getStaticPaths() { return assets.length ? [{ params: {press: "press"} }] : [] }
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/'
+const count = (i: number) => String(i + 1).padStart(2, '0')
+---
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content={game.summary}/>
+    <title>{game.title} · Press kit · {game.studio}</title>
+    <link rel="icon" type="image/svg+xml" href={base + 'mark.svg'}/>
+  </head>
+  <body id="top" class:list={{ racing: game.racing }}>
+    <a class="skip" href="#main">Skip to game</a>
+    <header class="mast">
+      <div class="wrap">
+        <a class="brand" href={base}>
+          {game.racing ? <svg class="fin" viewBox="0 0 66 40" width="66" height="40" aria-hidden="true">
+            <path fill="currentColor" d="M15 2h13L13 38H0zm19 0h13L35 31H22zm19 0h13l-9 22H44z"/>
+          </svg> : (
+            <svg class="press-mark" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+              <path fill="currentColor" d="M2 2h18v10h10v18H2zM22 2l8 8h-8z"/>
+              <path stroke="#141b2d" stroke-width="3" d="M7 18h18M7 24h11"/>
+            </svg>
+          )}
+          <b>{game.studio}</b>
+        </a>
+        <a href={base} class="edition">← Game</a>
+        <nav aria-label="Press kit">
+          <a href="#images">Images</a><a href="#facts">Game facts</a>
+          <a href="#contact">Contact</a>
+          <button type="button" data-print hidden><Icon name="print"/>Print factsheet</button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap spread" id="main" tabindex="-1">
+      <div class="intro">
+        <div class="genre">{game.genre}</div>
+        <h1 class:list={{ long: game.title.length > 21 }}>
+          {logo ? <img src={logo.url} width={logo.width} height={logo.height} alt={game.title} data-wordmark/> : game.title}
+        </h1>
+        <p>{game.summary}</p>
+      </div>
+
+      <section class:list={["desk", { single: assets.length === 1 }]} id="images" aria-labelledby="images-heading">
+        <div class="bar">
+          <h2 id="images-heading">{assets.length > 1 ? "Press images" : "Press image"}</h2>
+          {filter && (
+            <div class="uses" role="group" aria-label="Intended use" data-uses hidden>
+              <span>Use for</span>
+              {panels.map(({ use }) => use && (
+                <button type="button" data-use={use.id} aria-controls={'panel-' + use.id}>{use.label}</button>
+              ))}
+            </div>
+          )}
+        </div>
+        {panels.map(({ use, items, excluded }) => (
+          <section class:list={{ waiting: !items.length }} data-panel={use?.id || 'all'} id={'panel-' + (use?.id || 'all')} aria-label={use?.label || 'Available files'}>
+            {use && <h3 class="plain-use">For {use.label.toLowerCase()}</h3>}
+            <div class="conditions" data-terms>
+              <Icon name="info"/>
+              <div>
+                {use
+                  ? <p><strong>{use.label}.</strong> {use.terms}</p>
+                  : game.uses.map(rule => <p><strong>{rule.label}.</strong> {!items[0].uses.includes(rule.id) && "Ask first. "}{rule.terms}</p>)}
+                {excluded.length > 0 && <p><strong>Ask first</strong> — {excluded.map(file => file.title).join(', ')}.</p>}
+              </div>
+            </div>
+            {items.map(item => (
+              <figure data-asset={item.file}>
+                <div class:list={['frame', { logo: item === logo }]} style={assets.length === 1 ? "aspect-ratio:" + Math.min(2, Math.max(1.25, item.width / item.height)) : undefined}>
+                  <i aria-hidden="true"></i>
+                  <img alt={item.alt} src={item.url} width={item.width} height={item.height}
+                    fetchpriority={item === assets[0] ? 'high' : 'auto'}/>
+                  <i aria-hidden="true"></i>
+                </div>
+                <figcaption>
+                  <div class="caption">
+                    <div>
+                      <strong>{item.title}</strong>
+                      <span class="spec">{item.format} · {item.width} × {item.height} px · {item.size}</span>
+                    </div>
+                    <a href={item.url} download={item.file} data-download><Icon name="download"/>Download {item.format}</a>
+                    <a href={mail('Request ' + item.title)} data-retry hidden><Icon name="mail"/>Request file</a>
+                  </div>
+                  <div class="byline">
+                    <span data-credit>{item.credit}</span>
+                    <button type="button" data-copy hidden><Icon name="copy"/><span>Copy credit</span></button>
+                  </div>
+                  <p class="source">{item.source}</p>
+                </figcaption>
+              </figure>
+            ))}
+            {!items.length && (
+              <div class="request-only">
+                <svg class="letter" viewBox="0 0 220 155" width="220" height="155" aria-hidden="true">
+                  <path fill="#9cb5d3" d="m28 64 140-52 39 105-140 34z"/>
+                  <g transform="rotate(-11 110 78)">
+                    <path fill="#fff" stroke="#141b2d" stroke-width="5" d="M24 26h170v107H24z"/>
+                    <path fill="none" stroke="#141b2d" stroke-width="5" d="m24 130 62-52m108 52-62-52"/>
+                    <path fill="#e4ecf6" stroke="#141b2d" stroke-width="5" d="M24 26h170l-74 61q-11 8-22 0Z"/>
+                    {game.racing && <path fill="#c21c18" d="M92 37h10l-10 25H82zm16 0h10l-8 20h-10zm16 0h10l-6 15h-10z"/>}
+                  </g>
+                </svg>
+                <h3>Permission required</h3>
+                <p>No files are cleared for {use?.label.toLowerCase()}.</p>
+                <a href={mail('Permission for ' + use?.label)}>{game.press} <Icon name="link"/></a>
+              </div>
+            )}
+            {items.length > 1 && (
+              <div data-picks class="picks" role="group" aria-label="Choose an image" hidden>
+                {items.map((item, i) => (
+                  <button type="button" data-pick={item.file}>
+                    <img class:list={{ logo: item === logo }} alt="" src={item.url}
+                      width={item.width} height={item.height}/>
+                    <span><b>{count(i)}</b> {item.title}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+        ))}
+        {filter && <p class="notice">Choosing a use only filters the files. It grants no license.</p>}
+        <span class="sr" role="status" data-message></span>
+      </section>
+
+      <section id="facts" aria-labelledby="fact-title">
+        <h2 id="fact-title">Game facts</h2>
+        <dl>
+          <div><dt>Developer</dt><dd>{game.studio}</dd></div>
+          {game.publisher && <div><dt>Publisher</dt><dd>{game.publisher}</dd></div>}
+          <div><dt>Platforms</dt><dd>{game.platforms.join(' · ')}</dd></div>
+          <div><dt>Release</dt><dd>{game.status}</dd></div>
+          <div><dt>Press</dt><dd><a href={'mailto:' + game.press}>{game.press}</a></dd></div>
+        </dl>
+        <div class="stores">
+          {game.stores?.map(store => <a href={store.url}>{store.name} <Icon name="link"/></a>)}
+          {game.request && <a href={mail(game.request)}>{game.request} <Icon name="mail"/></a>}
+        </div>
+        {game.sample && <p class="sample">Fictional game · Sample contact and terms</p>}
+      </section>
+    </main>
+
+    <footer id="contact">
+      <div class="wrap">
+        {!!game.credits?.length && (
+          <section>
+            <h2>Game credits</h2>
+            <dl>
+              {game.credits.map(entry => <div><dt>{entry.role}</dt><dd>{entry.by}</dd></div>)}
+            </dl>
+          </section>
+        )}
+        <section>
+          <h2>Press contact</h2>
+          <p>Ask {game.studio} for written permission for {game.byRequest?.length ? game.byRequest.join(', ') + ' or ' : ''}any unlisted use.</p>
+          <a class="contact" href={mail('Press inquiry')}>{game.press} <Icon name="link"/></a>
+        </section>
+        <div class="footlinks">
+          <a href={base + 'credits.txt'} download="credits.txt"><Icon name="download"/>All image credits (.txt)</a>
+          <a href="#top">Back to top <Icon name="up"/></a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      import '../selection'
+    </script>
+  </body>
+</html>

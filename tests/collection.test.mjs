@@ -9,6 +9,9 @@ import { registerDailies } from "./dailies.mjs";
 import { registerTwenty } from "./twenty.mjs";
 import { registerThirty } from "./thirty.mjs";
 import { registerFlagships } from "./flagships.mjs";
+import { alternatives, styles } from "../showcase/src/discovery.ts";
+import { singleFile } from "../showcase/src/guide.ts";
+import { registerForty, routedTarget, validRoute } from "./forty.mjs";
 import { serve } from "../showcase/preview.mjs";
 
 const catalog = readdirSync("templates", { withFileTypes: true })
@@ -18,6 +21,7 @@ const catalog = readdirSync("templates", { withFileTypes: true })
   }))
   .sort((a, b) => a.number - b.number);
 const slugs = catalog.map((item) => item.slug);
+const editable = (slug, file) => (singleFile[slug]?.directory ?? "src/data") + "/" + file;
 
 // Some examples lead to a resource or task instead of an email address.
 const destination = (slug) => ({
@@ -29,6 +33,10 @@ const destination = (slug) => ({
   "screen-test": "[data-zoom]",
   cutaway: "[data-result]",
   "bench-check": 'a[href="#help.river"]',
+  "copy-night": "a.save[download]",
+  "press-start-here": "a.kit",
+  "double-bill": "a.turn",
+  "low-water": "#work a",
 })[slug] ?? 'a[href^="mailto:"]';
 let server, browser;
 before(async () => {
@@ -65,8 +73,8 @@ async function checkPage(page) {
     await document.fonts.ready;
     await Promise.all(
       [...document.images].map((img) => {
-        // Screen Test assigns the full-size source only while the viewer is open.
-        if (!img.hasAttribute("src") && img.closest("dialog#viewer:not([open])")) return;
+        // These two viewers assign a full-size image when opened.
+        if (!img.hasAttribute("src") && img.closest('dialog#viewer:not([open]), dialog[aria-labelledby="zoom-title"]:not([open])')) return;
         img.loading = "eager";
         return img.decode();
       }),
@@ -87,14 +95,25 @@ async function checkPage(page) {
         .map((font) => font.family),
     };
   });
+  // Some enhanced links encode a view instead of scrolling to an element ID.
+  if (result.missing.length) {
+    const unresolved = [];
+    for (const hash of result.missing) {
+      if (!await validRoute(page, hash)) unresolved.push(hash);
+    }
+    result.missing = unresolved;
+  }
   assert.deepEqual(result, { headings: 1, overflow: 0, missing: [], failedFonts: [] }, page.url());
 }
 
 test("gallery discovers every portfolio and switches thumbnail sizes", async (t) => {
   const page = await visit(t, "/", 390);
   await checkPage(page);
-  assert.equal(slugs.length, 30);
-  assert.match(await page.locator("h1").innerText(), /\b30\b/);
+  assert.equal(slugs.length, 40);
+  assert.deepEqual(catalog.map(item => item.number), slugs.map((_, i) => i + 1));
+  assert.equal(new Set(catalog.map(item => item.name)).size, slugs.length);
+  assert.deepEqual(Object.keys(styles).sort(), [...slugs].sort());
+  assert.equal(await page.locator("h1").innerText(), slugs.length + " free Astro templates.");
   // Only the explicitly configured repository may be an external navigation target.
   for (const href of await page.locator('a[href^="https:"]').evaluateAll(links => links.map(a => a.href)))
     assert.equal(href, process.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, ""));
@@ -111,7 +130,10 @@ test("gallery discovers every portfolio and switches thumbnail sizes", async (t)
 test("keyboard filtering keeps the chooser, guides, preview and download together", async (t) => {
   const p = await visit(t, "/", 390);
   const picker = p.getByRole("combobox", { name: "Filter by category" });
-  const categories = ["developer", "creative", "software", "services", "local", "research", "events"];
+  const categories = [
+    "developer", "creative", "software", "games", "personal", "publishing",
+    "services", "local", "research", "events",
+  ];
   const rows = await p.locator(".entry").evaluateAll(entries => entries.map(entry => ({
     slug: entry.dataset.template, groups: entry.dataset.categories.split(" "),
   })));
@@ -212,14 +234,14 @@ test("gallery validates shared state and preserves overlapping choices in catego
   assert.equal(await slug(), "sidecar");
   await p.locator('[data-template="sidecar"]').press("End");
   await p.locator('[data-view="desktop"]').click();
-  assert.equal(await slug(), "screen-test");
+  assert.equal(await slug(), "low-water");
   assert.equal(new URL(p.url()).searchParams.get("ref"), "docs");
   await p.goBack();
   assert.equal(await picker.inputValue(), "software");
   assert.equal(await slug(), "sidecar");
   assert.ok(await p.locator('[data-preview="mobile"] img:visible').count());
   await p.goForward();
-  assert.equal(await slug(), "screen-test");
+  assert.equal(await slug(), "low-water");
   assert.ok(await p.locator('[data-preview="desktop"] img:visible').count());
 
   const home = new URL("/", p.url());
@@ -340,8 +362,11 @@ for (const { slug, file } of catalog) {
       .split("\0")
       .filter(Boolean);
     assert.deepEqual(Object.keys(files).sort(), tracked.map((name) => slug + "/" + name).sort());
-    for (const data of ["profile.ts", file]) {
-      assert.ok(files[slug + "/src/data/" + data]?.length, slug + " is missing " + data);
+    const data = singleFile[slug]
+      ? [editable(slug, file), singleFile[slug].credits]
+      : ["src/data/profile.ts", editable(slug, file)];
+    for (const filename of [...data, "LICENSE", "README.md", "package-lock.json", "template.json"]) {
+      assert.ok(files[slug + "/" + filename]?.length, slug + " is missing " + filename);
     }
     for (const name of tracked) {
       assert.deepEqual(
@@ -365,7 +390,9 @@ for (const { slug, file } of catalog) {
     }
     assert.ok(await page.locator(destination(slug)).count(), slug);
     await page.setViewportSize({ width: 390, height: 844 });
-    for (const trigger of await page.locator("[data-open]:visible").all()) {
+    // The club uses data-open to change exhibits. Its print viewer has a separate button.
+    const opener = slug === "one-person-club" ? "[data-inspect]" : "[data-open]";
+    for (const trigger of await page.locator(opener + ":visible").all()) {
       await trigger.press("Enter");
       const dialog = page.locator("dialog[open]");
       await dialog.waitFor();
@@ -460,6 +487,9 @@ test("gallery keeps the visible preview and free download in sync", async (t) =>
     assert.equal(await page.locator(".zip").getAttribute("href"), "/downloads/" + slug + ".zip");
     assert.equal(await page.locator(".info").getAttribute("href"), "/portfolios/" + slug + "/");
     assert.equal(await page.locator(".launch").getAttribute("href"), "/templates/" + slug + "/");
+    const [download] = await Promise.all([page.waitForEvent("download"), page.locator(".zip").click()]);
+    assert.equal(download.suggestedFilename(), slug + ".zip");
+    assert.deepEqual(readFileSync(await download.path()), readFileSync("showcase/dist/downloads/" + slug + ".zip"));
   }
   for (const width of [320, 390, 768, 950, 1152, 1440]) {
     await page.setViewportSize({ width, height: 844 });
@@ -555,6 +585,7 @@ test("following anchors never scrolls or widens the scaled preview host", async 
     // and a walkthrough figure uses display:contents around its caption.
     let destination = frame.locator('[id="' + hash.slice(1) + '"]');
     if (hash.startsWith("#visit-")) destination = frame.locator("#result");
+    destination = routedTarget(frame, hash) ?? destination;
     if (frame.url().includes("/screen-test/")) destination = destination.locator("figcaption");
     await destination.waitFor();
     const target = await destination.boundingBox();
@@ -1186,6 +1217,16 @@ test("Every static portfolio has real work and destinations with scripting disab
   t.after(() => p.close());
   p.setDefaultTimeout(3000);
   const checks = {
+    "cold-open": { "a.pick": 4, "a.read": 1 },
+    "pocket-borough": { "a.address": 4, "a.notes-button": 1, "#projects h3 a[href*='/work/']": 4 },
+    "last-train-home": { "a.project": 3, summary: 1 },
+    "parting-line": { "a.source-link": 3, summary: 3 },
+    "copy-night": { "a.save[download]": 3 },
+    "press-start-here": { ".guide a[data-zoom]": 3, "a.kit": 1 },
+    "double-bill": { "a.entry": 3, "a.turn": 1, summary: 2 },
+    "visiting-hours": { summary: 1, 'a[download="button.svg"]': 1 },
+    "low-water": { "#work li a": 3, "#record a": 1 },
+    "one-person-club": { "article.case": 3, ".mugi:disabled": 1 },
     upstream: { "details summary": 3, "#sources li": 12 },
     "right-build": { "#downloads a[download]": 10, "#support summary": 4 },
     callout: { ".listing": 4, ".listing [data-link]": 20 },
@@ -1221,8 +1262,10 @@ test("Every static portfolio has real work and destinations with scripting disab
   for (const [s, selectors] of Object.entries(checks)) {
     await p.goto(server.origin + "/demos/" + s + "/");
     // Native popovers and checkboxes remain useful without script.
-    const native = { "screen-test": 2, "bench-check": 10 }[s] ?? 0;
+    // The paper bird retains its original drawing and disabled button without scripts.
+    const native = { "screen-test": 2, "bench-check": 10, "one-person-club": 1 }[s] ?? 0;
     assert.equal(await p.locator("button:visible,input:visible").count(), native, s);
+    if (s === "visiting-hours") await p.locator("summary").press("Enter");
     for (const [key, n] of Object.entries(selectors))
       assert.equal(await p.locator(key + ":visible").count(), n, s + " " + key);
     assert.ok(await p.locator(destination(s) + ":visible").count(), s);
@@ -1367,7 +1410,7 @@ test("keyboard inspection keeps the focused project in view during smooth naviga
 });
 
 test("every starter is reachable from another guide", () => {
-  const destinations = new Set(catalog.flatMap(item => item.related));
+  const destinations = new Set(catalog.flatMap(item => alternatives(item.slug, item.related)));
   assert.deepEqual(slugs.filter(slug => !destinations.has(slug)), []);
 });
 
@@ -1378,17 +1421,23 @@ test("all template guides and their download paths work without JavaScript", asy
   const paths = await page.locator(".choices .detail").evaluateAll(links => links.map(a => a.pathname));
   assert.deepEqual(paths, slugs.map(slug => "/portfolios/" + slug + "/"));
   const titles = new Set(), descriptions = new Set();
-  for (const { slug, name, file, related } of catalog) {
+  for (const { slug, name, file, related: original } of catalog) {
+    const related = alternatives(slug, original);
     const response = await page.goto(server.origin + "/portfolios/" + slug + "/");
     assert.equal(response.status(), 200);
     titles.add(await page.title());
     descriptions.add(await page.locator('meta[name="description"]').getAttribute("content"));
     assert.equal((await page.locator("main h1").textContent()).trim(), name);
-    assert.ok((await page.locator(".steps code").allTextContents()).includes("src/data/" + file), slug);
+    const instructions = await page.locator(".steps code").allTextContents();
+    assert.ok(instructions.includes(editable(slug, file)), slug);
+    assert.ok(instructions.includes(singleFile[slug]?.credits ?? "src/data/profile.ts"), slug);
     const note = page.getByRole("heading", { name: "About the demo" }).locator("xpath=following-sibling::p[1]");
     assert.ok((await note.innerText()).length > 20, slug);
-    assert.equal(related.length, 2, slug);
-    assert.equal(new Set(related).size, 2, slug);
+    assert.equal(original.length, [
+      "cold-open", "last-train-home", "parting-line", "press-start-here",
+      "double-bill", "visiting-hours", "low-water",
+    ].includes(slug) ? 3 : 2, slug);
+    assert.equal(new Set(related).size, related.length, slug);
     assert.ok(related.every(other => other !== slug && slugs.includes(other)), slug);
     assert.deepEqual(
       await page.locator(".related a").evaluateAll(links => links.map(a => a.pathname)),
@@ -1431,3 +1480,14 @@ registerFlagships(visit, checkPage, () => browser.newPage({ baseURL: server.orig
 registerDailies(visit, checkPage);
 registerTwenty(visit, checkPage);
 registerThirty(visit, checkPage);
+registerForty(visit, checkPage);
+
+test("the bundled train texture and paper pass the starter's own regression tests", () => {
+  // A recursive invocation with NODE_TEST_CONTEXT set would silently skip the child suite.
+  const { NODE_TEST_CONTEXT, ...env } = process.env;
+  const report = execFileSync(process.execPath, ["--test", "--test-reporter=tap", "tests/surfaces.test.mjs"], {
+    cwd: "templates/last-train-home", env, encoding: "utf8",
+  });
+  assert.match(report, /^# pass 3$/m);
+  assert.match(report, /^# skipped 0$/m);
+});

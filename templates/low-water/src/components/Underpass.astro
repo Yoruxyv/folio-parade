@@ -1,0 +1,72 @@
+---
+interface Props { broken: boolean }
+const { broken } = Astro.props;
+// Masonry ribs sit directly below two piers of the later road.
+// The failed crossing stops at a fractured springer.
+const arches = [63,264,465,666, ...(broken ? [] : [867]), 1269,1470];
+const ashlar = Array.from({ length: 17 }, (_, i) => (i-8) * 10);
+---
+<g id="causeway">
+  <defs>
+    <g id="arch">
+      <path fill="#273f43" d="M-6 4H211V154H175V110C175 3 26 7 26 110v44H-6z"/>
+      <path fill="url(#masonry)" d="M-7 2H207V154H182V105C182 0 19 0 19 105v49H-7z"/>
+      <path fill="url(#mortar)" d="M-7 2H207V154H182V105C182 0 19 0 19 105v49H-7z"/>
+      <path fill="none" stroke="#786954" stroke-width="10" d="M13 105C13-9 187-9 187 105"/>
+      <path fill="none" stroke="#e0bb85" stroke-width="1.5" d="M8 105C8-15 192-15 192 105"/>
+      {ashlar.map(angle => <path transform={`rotate(${angle} 100 105)`} stroke="#cba579" stroke-width="1.2" d="M100 14v10"/>)}
+      <path fill="#615a4c" d="M10 90h7l2 7h-8l4 4h-5zm51-79-13 1-2 25 7-6-1-6 5 1zM132 8l-1 13 5 3 2-12 10 1 2 20 6 3-3-25zM85 13h6l-1 13-7 4z"/>
+      <path fill="#484f48" d="M24 90l-10 16v48h17v-47l9-37-3-1 1 5-6 4z"/>
+      <path fill="#434740" d="M158 47l6 16 8 13 2 17v62h8v-50q0-37-24-58zM-6 3H158L64 5l-5 5-39 1-10 14z"/>
+      <path fill="#cfb481" d="M-5 3l30-2 22 1 27-5 12 3 24 1 24-3 2 2 22-2 14 3H207V8H-5z"/>
+      <path fill="#514e43" d="M3 6l31-1 44 1 8-2 31-1 17 3 13-3 11 2 43 1v6l-48-2-11 4 1-3-87-1-12 7-1-7H1z"/>
+      <path fill="#bf9065" d="M-9 96h34v8h-34zm190 0h25v8h-25z"/>
+      <path fill="#243d40" d="M-9 104h34v4h-34zm190 0h25v4h-25z"/>
+      <path fill="#debb85" d="M-12 96h38v2h-38zm194 0h22v2h-22z"/>
+      <path fill="#b2a886" d="M2 107h5v32H2zm6 0h1v29H8z"/>
+      <path fill="#233d40" d="M101 18l-3-6 13-1-5 2-1 3h4l-3 8-2-6zM146 45l3-7-11-5-4-10 9-6 7 17 6 8z"/>
+      <path fill="#654738" d="M38-3l3-6h4l1 6 29-4v5l-37 4zM176-4l10-2 1 8-10 1z"/>
+    </g>
+  </defs>
+  {arches.map(x => <use href="#arch" x={x} y="279"/>)}
+  <!-- Fractures follow a few individual joints rather than a repeated texture. -->
+  <g fill="none" stroke="#453e32" stroke-width="2.25">
+    <path d="M318 279l12 15-5 7 6 13 9-4 4 5"/>
+    <path d="M469 282l11 27 7 1-4 18 7 4m-7-4-7 23"/>
+    <path d="M793 277l-8 13h-10l-5 8-7-1"/>
+    <path d="M858 279l1 7-5 7 1 14 8 3-2 12"/>
+    <path d="M1324 281l1 8-21 17 1 12-7 4 4 16"/>
+  </g>
+  <path fill="#605847" d="M416 280l22 5-8 7-13-2-7-4zm137 7 8-10 8 2 6 8-12-1zm149-9 5 1 6 4-7 2 1 8h-9l-6-10z"/>
+  <path fill="#dab784" d="M281 282l15-6 14 3 2 4-18-1zm240-3 25-9 15 4-9 10-17-1zm160 4 15-9 14 9z"/>
+  <path fill="#423b30" d="M363 279v-10h4v11zm24 2-3-17 5-1 2 18zm272 3-6-14 4-1 6 15zm14 1v-11h4v8z"/>
+  <path d="M348 271l39-3 17-8m-9 10 24-2m230 5 24 5" stroke="#734835" stroke-width="2"/>
+  {broken && <g transform="translate(867 279)">
+    <path fill="url(#masonry)" d="M-2 0l62 1 8 5-9 8-8 1-3 13-3 8-9 2-8 7 1 8-12 32v49H-6z"/>
+    <path fill="#4d5045" d="M17 21l51-15-10 10-6 2-4 10-12 8 1 5-7 7-5 35v56H8V88z"/>
+    <path fill="#bbad82" d="M0-1h68l-7 8-65 4zm8 25L59 9l-8 5-30 15-9 11z"/>
+    <path fill="#48524b" d="M108 116l29-14 4-14 3 3 1-12 18 10 6-8 18 3v53h-94z"/>
+    <path fill="#95846a" d="M110 115l25-14 6-14 3 5 3-14 5 5 11 6-18 10-8 11-8 3-17 2z"/>
+  </g>}
+  <g transform="translate(1068 279)">
+    <!-- Broken end of the span, facing the exposed abutment. -->
+    <path fill="#34484a" d="M-42 27l-8-19 2-10 129 5 8 14-9 8 3 7-13 3-7 11-9 8-19 38v51H-37z"/>
+    <path fill="url(#masonry)" d="M17-2l56 4v9l-11 8 5 9-9 9-8 3-6 1-3 17-20 28v54H5z"/>
+    <path fill="#d7a575" d="M-14-1h86l5 6H-16zm36 60 16-29 24-16-7 8-14 11-7 8z"/>
+    <path fill="url(#masonry)" d="M133 7l20-7 57 2v131h-22l-3-33-9-32-18-22-17-3-2-12-9-5 2-8-8-1z"/>
+    <path fill="#3c4542" d="M176 55l-8-19-23-13-7-8-14 2 10 5-3 5 6 8 3 8 18 5 19 22 5 38v24h9l-2-48z"/>
+    <path fill="#dbaa7c" d="M124 17l4-10 22-7 49-3 1 7-48 2-19 8zm18 5 23 6 10 15 12 48-17-46-4-11z"/>
+    <path fill="#75523d" d="M143 1v-22h3V1m7-2v-17h2v16m21 0-2-11h3l3 11z"/>
+    <path d="M124-14l49-5m-46 11 36-3" stroke="#725846" stroke-width="2"/>
+    <!-- Weathered shuttering and the survey staff pass the old water line. -->
+    <path fill="#542f27" d="M-45 -18h53l12 25v131h-69z"/>
+    <path fill="#a8452d" d="M-46-16H-18L-14 16v124h-39z"/>
+    <path fill="#722d24" d="M-46 19h8l3 29 8-12-1 18 7-9-3 26 9-6v77h-42l3-47 3-8 1-15 5-6-3-12z"/>
+    <path fill="#db8052" d="M-46-13h5l-9 123h-8zM-40 9h19l2 8h-15z"/>
+    <path fill="#482f27" d="M-51-11h73V-3h-73zm-2 35h76v7h-76zm-1 46h80v7h-80zm-3 38h85v10h-85z"/>
+    <path d="M-52 23h75m-77 46h80m-83 38h85" stroke="#f3ae76" stroke-width="2"/>
+    <path fill="#98442b" d="M1-21h4v126H1zM14-20h2v127h-2z"/>
+    <path fill="#cf8f59" d="M-14 29h4v77h-4z"/>
+    <path d="M-10 104L0 32M-10 32l10 72" stroke="#953e28" stroke-width="3"/>
+  </g>
+</g>

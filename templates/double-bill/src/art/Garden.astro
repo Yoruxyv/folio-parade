@@ -1,0 +1,35 @@
+---
+const ring = Array.from({length:11},(_,i)=>i)
+---
+<svg class="subject flower" viewBox="0 0 800 600" aria-hidden="true">
+ <defs>
+  <g id="petal">
+   <path d="M0 8Q-36 -40 -103 -98Q-178 -186 -79 -212Q-24 -275 26 -216Q117 -230 103 -170Q116 -141 66 -97Q27 -63 0 8" fill="#fb634c" stroke="#69154e" stroke-width="2.4"/>
+   <path d="M-10 -36Q-50 -93 -95 -109L-86 -140 -61 -116 -94 -182 -47 -138 -45 -166 -14 -125 2 -193 15 -134 43 -170 38 -107 84 -151 19 -44Z" fill="#dc243d"/>
+   {ring.map(i=><path d={`M0 -30Q${-35+i*7} -70 ${-76+i*15} ${-175-(i%3)*8}`} fill="none" stroke="#ffae63" stroke-width="2"/>)}
+   <path d="M0 0L-41 -82 -23 -71 -33 -106 -6 -74 9 -99 15 -72 42 -100 20 -56 66 -92 38 -34Z" fill="#521446" />
+  </g>
+  <g id="leaf"><path fill="#113a36" d="M-1 1Q-130 -32 -252 -4L-210 -25 -246 -26Q-190 -78 -108 -52L-133 -77Q-22 -53 0 0"/>
+  <path fill="none" d="M-3 -7Q-98 -44 -213 -17M-79 -23l-30 -19M-137 -26l-31 -18" stroke="#92b77a" stroke-width="2"/></g>
+ </defs>
+ <g class="stalk">
+  <path d="M373 620Q419 430 357 280M437 590Q496 470 665 414M356 549Q289 381 121 362" fill="none" stroke="#153833" stroke-width="13"/>
+  <use href="#leaf" transform="translate(384 490) rotate(26)"/><use href="#leaf" transform="translate(423 562) rotate(-19) scale(-1.1 1)"/><use href="#leaf" transform="translate(393 564) rotate(13) scale(1.4 1.4)"/>
+  <use href="#leaf" transform="translate(477 543) rotate(-24) scale(-1 .9)"/>
+  <g transform="translate(354 275)">{ring.slice(0,7).map(i=><use href="#petal" transform={`rotate(${51.4*i}) scale(${i%2?1:.95})`}/>)}
+   <circle r="62" fill="#32213a"/>
+   {ring.concat(ring).map((_,i)=><path d="M0 0V-68h12v10H-3Z" transform={`rotate(${16.36*i})`} fill="#ffd58a"/>)}
+   <circle r="41" fill="#ffd582"/><circle r="19" fill="#431536"/>
+  </g>
+ </g>
+ <g class="moth">
+ <g transform="translate(580 256) rotate(-33)">
+   {[1,-1].map(x=><g transform={`scale(${x} 1)`}>
+     <path fill="#fff1bd" stroke="#26162b" stroke-width="5" d="M0 -6Q24 -78 154 -103Q141 2 64 8Q120 23 78 90Q31 90 0 27Z"/>
+     <path fill="#402343" d="M4 -4Q35 -44 117 -75Q94 -7 4 -4M12 14Q42 13 80 62Q24 74 12 14"/>
+     <circle cx="72" cy="-39" r="16" fill="#f5483b"/><circle cx="70" cy="-38" r="6" fill="#fbe787"/>
+     <path d="M3 -6Q1 -66 29 -73" stroke="#2d182d" stroke-width="4" fill="none"/>
+   </g>)}
+   <ellipse rx="12" ry="51" fill="#261627"/>
+ </g></g>
+</svg>

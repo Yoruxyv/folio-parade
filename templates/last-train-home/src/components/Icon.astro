@@ -1,0 +1,19 @@
+---
+const paths = {
+  mail: "M2.5 5h19v14h-19zM3 6l9 7 9-7",
+  sun: "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M7 12a5 5 0 1 1 10 0 5 5 0 0 1-10 0",
+  dusk: "M2 16h20M6 20h12M5.5 16a6.5 6.5 0 0 1 13 0M12 3v3M3 7l2.5 2M21 7l-2.5 2",
+  night: "M19 16A9 9 0 0 1 8 4a8.8 8.8 0 1 0 11 12ZM17 3v6m-3-3h6",
+  play: "M6 4l14 8-14 8z",
+  pause: "M7 5h2v14H7zM15 5h2v14h-2z",
+  up: "M6 18 18 6M6 6h12v12",
+  right: "M4 12h16m-6-6 6 6-6 6",
+  back: "M20 12H4m6-6-6 6 6 6",
+  chain: "M10 8l3-3a4 4 0 1 1 6 6l-3 3M8 10l-3 3a4 4 0 1 0 6 6l3-3M9 15l6-6",
+  plus: "M4 12h16M12 4v16",
+  down: "M6 9l6 6 6-6",
+};
+interface Props { name: keyof typeof paths }
+const { name } = Astro.props;
+---
+<svg aria-hidden="true" class:list={["icon",name]} viewBox="0 0 24 24" fill={["play","pause"].includes(name)?"currentColor":"none"} stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={paths[name]}/></svg>

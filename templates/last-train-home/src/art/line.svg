@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2016 500">
+ <g fill="none" stroke="#2a293f" stroke-width="2">
+   <path d="M-101 41Q899 131 1915 41Q2915 131 3931 41" transform="translate(-35)"/>
+   <path d="M-101 41Q899 139 1915 41Q2915 139 3931 41" transform="translate(35)" stroke-width="1"/>
+   <path d="M-101 126Q899 233 1915 126Q2915 233 3931 126" transform="translate(-18)" stroke-width="1.25"/>
+   <path d="M-101 126Q899 239 1915 126Q2915 239 3931 126" transform="translate(17)" stroke-width="1.5"/>
+ </g>
+</svg>

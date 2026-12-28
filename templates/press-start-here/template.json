@@ -1,0 +1,18 @@
+{
+  "name": "Press Start Here",
+  "number": 36,
+  "category": "Games",
+  "description": "Show the player a game, a decision and a way to get it. Offer a separate printable kit to the press.",
+  "focus": "Player launch, illustrated screenshot sequence, release actions and optional press kit",
+  "title": "An independent game launch",
+  "audience": "Solo game developers, small studios and independent publishers",
+  "needs": "One still, game copy, release status, contact and supported platforms. Add a store URL when available.",
+  "file": "profile.ts",
+  "example": "Use one square puzzle screenshot or move from a dramatic cover to three moments on the track.",
+  "mobile": "Key art, touch controls and a direct action. Open stills at full size and browse with a swipe.",
+  "related": [
+    "right-build",
+    "screen-test",
+    "dailies"
+  ]
+}

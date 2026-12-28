@@ -1,0 +1,34 @@
+---
+import { home, owner } from "../site";
+import Icon from "./Icon.astro";
+import "../styles/site.css";
+interface Props { title?: string; summary?: string; low?: boolean }
+const { title, summary, low } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content={summary || owner.about || owner.role}/>
+    <title>{title ? title + " · " + owner.name : owner.name + " · " + owner.role}</title>
+  </head>
+  <body data-archive={String(Boolean(low))} id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="measure">
+      <a class="mark" href={home} aria-label={owner.name + " home"}><Icon kind="bridge"/></a>
+      <nav aria-label="Main">
+        <a href={title ? home + "#work" : "#work"}>Projects</a>
+        {owner.about && <a href={title ? home + "#about" : "#about"}>About</a>}
+        {owner.links?.map(link => <a href={link.href}>{link.label}<Icon kind="out"/></a>)}
+        {owner.email && <a href={"mailto:" + owner.email}>Email<Icon kind="out"/></a>}
+      </nav>
+    </header>
+    <main id="main"><slot/></main>
+    <footer class="measure">
+      <span>{owner.name}</span>
+      {owner.email && <a href={"mailto:" + owner.email}>{owner.email}</a>}
+      <a href="#top">Back to top <Icon kind="up"/></a>
+    </footer>
+  </body>
+</html>

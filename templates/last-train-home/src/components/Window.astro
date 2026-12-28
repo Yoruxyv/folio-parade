@@ -1,0 +1,34 @@
+---
+import { owner, url } from "../site";
+const objects = owner.onSill ?? ["camera","soda"];
+---
+<div class="car" aria-hidden="true">
+  <div class="jamb">
+    <div class="pane">
+      <!-- Set the horizon at the same percentage as the original paintings.
+           Every moving belt has two identical spans and moves one full span. -->
+      {["dusk", "day", "night"].map(t=><img class:list={["vista",t]} src={url("art/"+t+".webp")} alt="" width="2172" height="724" fetchpriority={t===(owner.light??"dusk")?"high":"low"}/>)}
+      {["islets","quay","town","line"].map(layer=>
+        <div class:list={["belt",layer]}>
+          {[0,1].map(()=><div class="span">
+            {layer==="town" && <img src={url("art/town.webp")} class="roofs" width="2172" height="724" alt=""/>}
+          </div>)}
+        </div>
+      )}
+      {["cedar", "transformer", "lamp"].map(post =>
+        <img class:list={["post",post]} src={url("art/"+post+".svg")} alt=""/>)}
+      <div class="belt bank"><div class="span"></div><div class="span"></div></div>
+      <div class="ghost"/>
+      <div class="glass"></div>
+    </div>
+    <div class="shade"></div>
+    <div class="hardware"><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="ledge"></div>
+  <div class="door-light"></div>
+  {objects.includes("camera") && <img class="camera" width="500" height="231" src={url("art/camera.svg")} alt=""/>}
+  {objects.includes("radio") && <img class="camera" width="500" height="231" src={url("art/radio.svg")} alt=""/>}
+  {objects.includes("soda") && <img class="soda" width="132" height="264" src={url("art/soda.svg")} alt=""/>}
+  <div class="seat left"></div>
+  <div class="seat right"></div>
+</div>

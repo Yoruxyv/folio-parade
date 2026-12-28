@@ -1,0 +1,76 @@
+---
+import { feature, owner, projectPath } from "../site";
+import { times } from "../types";
+import Page from "../layouts/Page.astro";
+import Icon from "../components/Icon.astro";
+import Window from "../components/Window.astro";
+import "../styles/journey.css";
+const hobby = owner.interest;
+const connection = hobby?.related;
+const dates = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", year:"numeric", timeZone:"UTC" });
+---
+<Page>
+  <div class="journey" data-journey data-paused="true">
+    <Window/>
+    <div class="sill-panel">
+      <div class="current">
+        <p>I’m building <a class="feature" href={projectPath(feature.id)} data-feature>{feature.title}<Icon name="up"/></a>{hobby && <> and {hobby.lead} <em>{hobby.title}</em></>}.</p>
+        {connection ? (
+          <details id="connection">
+            <summary><Icon name="chain"/>Why these two?<Icon name="down"/></summary>
+            <div class="reply">
+              <p>{connection.text}</p>
+              <a href={projectPath(connection.id)}>Read about {feature.title} <Icon name="right"/></a>
+            </div>
+          </details>
+        ) : <a class="single" href={projectPath(feature.id)}>{feature.summary} <Icon name="right"/></a>}
+      </div>
+      <div class="switches" hidden>
+        <div role="group" aria-label="Time of day">
+          {times.map(time=><button type="button" data-time={time} aria-pressed={time===(owner.light??"dusk")}><Icon name={time==="day" ? "sun" : time}/>{time}</button>)}
+        </div>
+        <button type="button" data-pause data-still="true" aria-label="Play journey">
+          <Icon name="pause"/><Icon name="play"/><span>Play</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="pages">
+    <section id="projects">
+      <h2>Projects</h2>
+      <ol>
+        {owner.projects.map(p=><li>
+          <a class="project" href={projectPath(p.id)}>
+            <h3>{p.title}</h3>
+            <p>{p.summary}</p>
+            <Icon name="right"/>
+          </a>
+        </li>)}
+      </ol>
+    </section>
+    {!!owner.notes?.length && (
+      <section id="notes">
+        <h2>Notes</h2>
+        <ol>
+          {owner.notes.map(n=><li class="note">
+            <time datetime={n.date}>{dates.format(new Date(n.date))}</time>
+            <p>{n.text}</p>
+          </li>)}
+        </ol>
+      </section>
+    )}
+    <section id="about">
+      <h2>About me</h2>
+      <div>
+        <p>{owner.about}</p>
+        <div class="links">
+          <a href={"mailto:"+owner.email}>{owner.email} <Icon name="mail"/></a>
+          {owner.links?.map(l=><a href={l.href}>{l.label} <Icon name="up"/></a>)}
+        </div>
+      </div>
+    </section>
+  </div>
+</Page>
+<script>
+  import "../journey";
+</script>

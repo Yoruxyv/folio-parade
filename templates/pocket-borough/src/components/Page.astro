@@ -1,0 +1,24 @@
+---
+import { base } from "../lib/site.ts";
+import "../styles/base.css";
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#171739" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href={base + "favicon.svg"} />
+    <link rel="preload" href={base + "fonts/Jersey10.ttf"} as="font" type="font/ttf" crossorigin />
+    <style is:inline set:html={`
+      @font-face{font-family:"Jersey";font-style:normal;font-weight:400;font-display:swap;src:url("${base}fonts/Jersey10.ttf") format("truetype")}
+      @font-face{font-family:"Atkinson";font-style:normal;font-weight:400;font-display:swap;src:url("${base}fonts/Atkinson-Regular.ttf") format("truetype")}
+      @font-face{font-family:"Atkinson";font-style:normal;font-weight:700;font-display:swap;src:url("${base}fonts/Atkinson-Bold.ttf") format("truetype")}
+    `}></style>
+  </head>
+  <body><slot /></body>
+</html>

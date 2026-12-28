@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="680" viewBox="0 0 1440 680">
+<title>Night Shift · South Bank</title>
+<defs>
+ <pattern id="blocks" width="230" height="156" patternUnits="userSpaceOnUse" patternTransform="rotate(-19)">
+ <rect width="230" height="156" fill="#382d82"/>
+ <path d="M5 5H92V64H5ZM100 5H225V64H100ZM5 72H48V151H5ZM55 72H136V151H55ZM143 72H225V151H143Z" fill="#221b50"/>
+ <path d="M12 41V12H65M17 46H44M74 118H107V80M166 138H210V86M109 51V24H168M188 45H204" stroke="#302365" stroke-width="9" fill="none"/>
+ </pattern>
+ <circle id="spot" r="13" stroke="#171437" stroke-width="8" fill="#f2deff"/>
+ <g id="lamp"><circle r="15" fill="#fe8ad9"/><circle r="43" opacity=".23" fill="#ff64b1"/></g>
+ <path id="route" d="M181 467L336 415L405 431L499 290L701 223Q717 219 725 233L796 363L982 298L1097 391L1175 365"/>
+ <g id="pin">
+ <path d="M0 9Q-78 -70 -78 -114A78 78 0 0 1 78 -114Q78 -70 0 9Z" fill="#ff672f" stroke="#060814" stroke-width="13"/>
+ <circle cy="-115" r="52" fill="#f9f8dc"/>
+ <g transform="translate(0 -115) rotate(-25)" fill="#141531"><path d="M-41 -14L-30 -15Q-27 -5 -16 -5H20Q26 -5 32 -14H42Q39 7 18 7H-21Q-37 7 -41 -14Z"/><circle cx="-21" cy="17" r="7"/><circle cx="20" cy="17" r="7"/></g>
+ </g>
+</defs>
+<rect width="1440" height="680" fill="url(#blocks)"/>
+<g fill="none">
+<path d="M-22 348L1450 -151M-50 443L1470 -69M-40 721L1417 219M-20 841L1450 339M-13 -110L258 706M281 -44L596 904M768 -65L1022 692M984 -80L1203 558M941 734L1470 -73M-59 744L741 -81" stroke="#4d4295" stroke-width="11"/>
+<path d="M-25 515Q326 558 407 333T890 199L1206 310L1505 225" stroke="#9690ea" stroke-width="19"/>
+<path d="M346 -65L464 139L696 347Q751 398 824 397L948 406L1205 747" stroke="#131330" stroke-width="149"/>
+<path d="M346 -65L464 139L696 347Q751 398 824 397L948 406L1205 747" stroke="#4464ff" stroke-width="125"/>
+<path d="M373 -98L497 115L723 318Q751 361 831 361L963 373L1231 720M322 -41L440 163L673 372Q738 437 820 437L927 438L1178 755" stroke="#7192fb" stroke-width="5"/>
+<path d="M301 191L615 82M394 389L766 12M814 230L954 618M946 641L1360 497" stroke="#222451" stroke-width="32"/>
+<path d="M301 191L615 82M394 389L766 12M814 230L954 618M946 641L1360 497" stroke="#8771e1" stroke-width="17"/>
+<path d="M512 286L688 227" stroke="#817bcc" stroke-width="56"/>
+<path d="M22 386L356 604L642 579L847 512L964 474L1430 546" stroke="#110e2d" stroke-width="25"/>
+<path d="M22 386L356 604L642 579L847 512L964 474L1430 546" stroke="#be9ce0" stroke-dasharray="19 8" stroke-width="7"/>
+<g stroke-linejoin="round" stroke-linecap="round">
+ <use href="#route" stroke="#13132c" stroke-width="37"/>
+ <use href="#route" stroke="#c7fe4b" stroke-width="18"/>
+</g>
+</g>
+<g font-family="sans-serif" fill="#c2b9ff" text-anchor="middle" font-weight="bold" font-size="25" letter-spacing="2">
+<text x="234" y="250" transform="rotate(-19 234 250)">WAREHOUSE</text>
+<text x="247" y="287" transform="rotate(-19 247 287)">DISTRICT</text>
+<text x="663" y="484" transform="rotate(-19 663 484)">WEST PIER</text>
+<text x="914" y="119">NORTH END</text>
+<text x="1246" y="585" transform="rotate(-19 1246 585)">SOUTH BANK</text>
+</g>
+<use href="#lamp" x="550" y="164"/><use href="#lamp" x="919" y="173"/><use href="#lamp" x="1274" y="433"/>
+<circle cx="181" cy="467" r="32" fill="#5e80ff" stroke="#fff" stroke-width="8"/><path d="M171 452L201 467L171 482Z" fill="white"/>
+<use href="#spot" x="405" y="431"/><use href="#spot" x="701" y="223"/><use href="#spot" x="982" y="298"/>
+<use href="#pin" x="1175" y="365"/>
+<g font-family="sans-serif" font-weight="bold">
+<rect x="35" y="33" width="347" height="81" rx="41" fill="#0f0f21" stroke="#696387" stroke-width="3"/>
+<path d="M100 52A23 23 0 1 0 117 84A25 25 0 0 1 100 52Z" fill="#cbfd41"/>
+<path d="M115 53L119 62L128 65L119 68L115 77L112 68L103 65L112 62Z" fill="#cbfd41"/>
+<text fill="white" x="143" y="85" font-size="34" font-style="italic">NIGHT SHIFT</text>
+<circle cx="1364" cy="75" r="42" fill="#fff"/>
+<g transform="translate(1364 75) rotate(24)"><path fill="#ff562c" d="M0 -34L14 0H-14Z"/><path d="M0 34L14 0H-14Z" fill="#1a1841"/></g>
+<rect x="35" y="519" width="505" height="130" rx="26" fill="#fffbed"/>
+<text x="65" y="577" font-size="42" fill="#10101e">South Bank</text>
+<text x="67" y="618" fill="#4c4156" font-size="25">Lit plaza • Open until 22:00</text>
+<circle cx="476" cy="584" r="41" fill="#111424"/><path d="M459 598L492 571M462 569H493V598" stroke="#cdff45" stroke-width="7" fill="none"/>
+</g>
+</svg>

@@ -1,0 +1,40 @@
+---
+/* One stretch of city drawn at three distances. No image dependencies. */
+const row = (n:number, height:number, step:number) => Array.from({length:n},(_,i)=>({
+   x:i*step, width:step+1, top:Math.round(height - (Math.sin(i*974.87)*21 + Math.cos(i*5)*17) + 20*Math.cos(i/n*5-3)), i
+}))
+---
+<svg viewBox="0 0 1600 225" class="port" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <path id="crossbar" d="M0 0H68V5H0ZM31 0h7v162h-7zM10 -5h5v8h-5zm40 0h5v8h-5zM16 21h40v3H16Z"/>
+    <pattern id="windows" width="22" height="24" patternUnits="userSpaceOnUse">
+      <path d="M0 0h9v6H0zM12 0h5v6h-5z" fill="#ffdf88"/><path d="M0 13h6v6H0zM12 13h8v6h-8z" fill="#6a89c9"/>
+    </pattern>
+    <g id="houses">
+      {row(69,116,24).map(({x,top,width,i})=><path d={`M${x} ${top}h6v${-3-i%10}h11v${3+i%10}H${x+width}V225H${x}Z`}/>)}
+      <path d="M270 122l16-64 2-54 2 54 17 69zM270 76h34v6h-34zM284 31h8v12h-8zM1180 130V55h18V18h3v37h11v104z" />
+    </g>
+    <g id="clouds">
+      <path d="M0 128V44Q42 36 84 59Q136 55 162 87Q207 79 211 93Q235 80 298 103L228 109H543Q597 74 616 88Q654 57 692 64Q705 28 772 35Q800 -9 887 20Q921 30 936 60Q959 51 993 77Q1010 68 1044 86Q1102 74 1169 111L1416 112Q1405 83 1496 90Q1529 45 1581 43L1600 30V148Z"/>
+      <path d="M50 25l112 10-66 2zM355 79l117-5-65 9zM622 46l59-8-29 9zM947 41l122 4-85 5zM1431 60l102-8-77 10z" />
+    </g>
+  </defs>
+  <g class="far">
+    <use href="#clouds" fill="var(--cloud)" />
+    <use href="#houses" fill="var(--ridge)" />
+  </g>
+  <g class="near">
+   {row(34,146,48).map(({x,top,width,i})=><g>
+    <path fill="var(--house)" d={`M${x} ${top}h${width}V225H${x}zM${x+19} ${top+5}v-16h10v16z`}/>
+    {i%3>0 && <rect fill="url(#windows)" x={x+4} y={top+6} width={i%2?19:33} height={i%2?14:36} opacity=".65"/>}
+    {i%4===0 && <path stroke="var(--house)" stroke-width="2" d={`M${x+10} ${top}v-33m-12 5h24m-18 5h12`}/>}
+   </g>)}
+  </g>
+  <g fill="#101830">
+    <path d="M0 127L71 107 135 132H126V181L177 171V159H313V201L325 189 440 170 510 183 644 182 657 169 885 175 920 209 1012 185 1100 189 1116 156 1194 150 1232 171 1333 170 1333 146 1430 134 1499 154 1499 135 1582 116 1600 123V225H0Z"/>
+    <path d="M0 155h115v9H0zM392 183v-61h35v61zM388 121l20-11 23 11zm931 54v-60h11v60zM1500 153v-45h32v45z"/>
+    <use href="#crossbar" x="87" y="11" /><use href="#crossbar" x="1346" y="54" transform="rotate(5 1380 111)"/>
+    <path d="M-91 86Q95 25 96 11Q369 186 579 117M-90 96Q73 60 109 34Q328 176 583 119M94 12Q301 198 585 118M-40 76L140 10Q302 133 444 128M1130 119Q1237 162 1355 51Q1433 118 1656 10M1128 126Q1254 161 1393 56Q1506 135 1656 26M1370 76Q1461 181 1631 29" fill="none" stroke="#101830" stroke-width="2.3"/>
+    <path d="M10 153h40v9H10zM57 153h12v9H57zM192 169h16v8h-16zm3 14h22v8h-22zm57-15h21v8h-21zM367 203h9v7h-9zm37 0h20v7h-20zM1132 172h21v8h-21zm35 0h17v8h-17zM1409 169h16v7h-16zm110-13h19v9h-19zm25 0h24v9h-24z" fill="#ffca55"/>
+  </g>
+</svg>

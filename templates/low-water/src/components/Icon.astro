@@ -1,0 +1,19 @@
+---
+interface Props { kind?: "out" | "right" | "up" | "down" | "bridge" | "mail" }
+const { kind = "right" } = Astro.props;
+---
+{kind === "bridge" ?
+  <svg aria-hidden="true" width="57" height="37" viewBox="0 0 57 37" fill="none">
+    <circle fill="#b6482d" cx="28" cy="11" r="10"/>
+    <path fill="currentColor" d="M1 13h55v10h-3a7 7 0 0 0-14 0h-4a7 7 0 0 0-14 0h-4a7 7 0 0 0-14 0H1z"/>
+    <path stroke-width="1.5" stroke="currentColor" d="M0 26h57M7 30h43m-33 4h23"/>
+  </svg> :
+  <svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+    <path d={{
+        right: "M2 12h19m-8-8 8 8-8 8",
+        up: "M12 2v19M5 9l7-7 7 7",
+        down: "M12 2v19M5 14l7 7 7-7",
+        mail: "M2 5h20v14H2zM2 5l10 8L22 5",
+        out: "M5 19 19 5M6 5h13v13",
+    }[kind]}/>
+  </svg>}

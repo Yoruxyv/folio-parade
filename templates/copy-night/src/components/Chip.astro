@@ -1,0 +1,31 @@
+---
+import {dies,grin,teeth,left,right} from '../lib/chip'
+import {owner} from '../lib/catalog'
+const {simple=false}=Astro.props
+---
+<svg class={simple?'mark':'chip'} xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox={simple?'0 0 200 200':'-28 -20 321 274'} fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+  {!simple&&<>
+    <!-- Ink-cut edges and rubber-hose feet. -->
+    <path d="M66 134Q53 169 40 183Q-20 169 -15 221L54 229L104 178L121 208Q102 252 177 238Q211 230 200 202Q186 187 161 200L142 138" fill="currentColor" stroke-width="12"/>
+    <path d="M44 194Q69 171 80 140M144 159L158 207" stroke="var(--paper)" stroke-width="8"/>
+    <path d="M-13 218C-9 169 36 192 58 204L50 220Z" fill="var(--paper)" stroke-width="6"/>
+    <path d="M117 228L128 206Q140 210 157 203C187 185 203 208 197 221Z" fill="var(--paper)" stroke-width="6"/>
+    <path d="M-12 222L51 227M120 234L195 227" stroke="var(--paper)" stroke-width="5"/>
+    <path d="M30 190L23 201M41 193L34 206M150 203L158 212M161 199L169 208" stroke-width="6"/>
+    <path d="M168 100Q206 149 232 99" stroke-width="24"/>
+    <path d="M168 100Q206 149 232 99" stroke="var(--paper)" stroke-width="7"/>
+    <g class="peace">
+      <path d="M217 102Q190 83 204 63L191 29Q185 9 199 6Q216 5 230 51L249 13Q258 -5 273 5Q282 11 271 34L251 62Q274 63 265 83Q274 106 242 114Z" fill="var(--paper)" stroke-width="9"/>
+      <path d="M205 65Q216 53 234 67Q243 75 229 79Q216 72 217 88M256 63Q234 63 234 82Q237 100 257 91M239 80L266 81" stroke-width="6"/>
+      <path d="M214 97L251 108L245 122L207 110Z" fill="var(--key)" stroke-width="6"/>
+    </g>
+  </>}
+  <g class="wheel">
+    <path d={dies[owner.sticker]} stroke-width="11" fill="var(--key)"/>
+    {!simple&&<path d="M58 54Q44 61 39 80M71 44L68 46" stroke="white" stroke-width="7"/>}
+    <g class="eyes" fill="currentColor"><path d={left}/><path d={right}/></g>
+    <path d={grin} fill="currentColor" stroke-width="6"/>
+    <path d={teeth} fill="var(--paper)" stroke="none"/>
+    {!simple&&<path d="M86 146Q100 130 122 144Q105 156 86 146Z" fill="#ff6338" stroke="none"/>}
+  </g>
+</svg>
