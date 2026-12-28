@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { assemble } from "../scripts/release.mjs";
 
 function fixture(t) {
@@ -56,4 +58,25 @@ test("interruption refuses promotion and releases the lock", async t => {
   }), /interrupted/);
   assert.equal(existsSync(join(root, "dist")), false);
   await assemble(root, next => render(next, "complete"));
+});
+
+test("source checks distinguish ignored project files from installed package sources", t => {
+  const root = fixture(t);
+  execFileSync("git", ["init", "--quiet"], { cwd: root });
+  const project = join(root, "templates", "demo");
+  const dependency = join(project, "node_modules", "example", "src");
+  mkdirSync(dependency, { recursive: true });
+  writeFileSync(join(dependency, "index.ts"), "");
+  writeFileSync(join(root, ".gitignore"), "node_modules/\n.env.local\n");
+  const script = fileURLToPath(new URL("../scripts/collection.mjs", import.meta.url));
+  const check = () => spawnSync(process.execPath, [script, "build"], {
+    cwd: root, encoding: "utf8", env: { ...process.env, PUBLIC_REPOSITORY_URL: "", PUBLIC_SOURCE_REF: "" },
+  });
+  mkdirSync(join(root, "showcase"));
+  mkdirSync(join(project, "public", "images"), { recursive: true });
+  writeFileSync(join(project, "public", "images", ".env.local"), "");
+  const result = check();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /templates\/demo\/public\/images\/\.env\.local/);
+  assert.doesNotMatch(result.stderr, /example\/src\/index\.ts/);
 });

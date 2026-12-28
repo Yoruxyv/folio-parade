@@ -37,8 +37,9 @@ function checkSource(production) {
   // Do not let a showcase-local .env silently opt a local build into source links.
   process.env.PUBLIC_REPOSITORY_URL = PUBLIC_REPOSITORY_URL || "";
   // Astro copies public files even when Git ignores them. Check source globs too.
-  const untracked = git("ls-files", "--others", "--", "templates/*/public/**", "templates/*/src/**",
-    "showcase/public/**", "showcase/src/**");
+  // Ordinary Git pathspec stars can cross slashes and match node_modules/*/src.
+  const untracked = git("ls-files", "--others", "--", ":(glob)templates/*/public/**",
+    ":(glob)templates/*/src/**", "showcase/public/", "showcase/src/");
   if (untracked) throw new Error("Untracked or ignored build inputs. Inspect these files before building:\n" + untracked);
   const head = git("rev-parse", "HEAD");
   if (PUBLIC_SOURCE_REF && PUBLIC_SOURCE_REF !== head)
