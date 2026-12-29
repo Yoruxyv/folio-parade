@@ -455,7 +455,9 @@ test("Dailies omits unused Umbra media and prints the owner's fractional cuts ac
         { slug: "land", name: "Land", mine: "Added shadows.", supplied: "Plate", range: [1.2, 3.3] },
       ],
     };
-    writeFileSync(join(dir, "src/data/reels.ts"), "export const reels = " + JSON.stringify([reel]));
+    writeFileSync(join(assets, "owner.webm"), readFileSync(join(assets, "umbra.webm")));
+    const film = { ...reel, slug: "film", alternate: "owner.webm" };
+    writeFileSync(join(dir, "src/data/reels.ts"), "export const reels = " + JSON.stringify([reel, film]));
   });
   for (const file of ["umbra.mp4", "umbra.webm", "f0.webp"]) {
     assert.equal(existsSync(join(dist, "assets", file)), false);
@@ -473,6 +475,13 @@ test("Dailies omits unused Umbra media and prints the owner's fractional cuts ac
   await page.emulateMedia({ media: "print" });
   assert.equal(await page.locator("#shot-land small").innerText(), "00:01.2 – 00:03.3");
   assert.match(await page.locator("#shot-cloud").innerText(), /Lit the cloud/);
+  await page.emulateMedia({ media: "screen" });
+  await page.goto("http://localhost/film/#shot-land");
+  await page.waitForFunction(() => {
+    const v = document.querySelector("video");
+    return v.readyState >= 2 && !v.seeking && Math.abs(v.currentTime - 1.2) < 0.01;
+  });
+  assert.equal(await page.getByRole("status").textContent(), "");
 });
 
 test("Daymark preserves long note access and project navigation on a crowded desk", async (t) => {

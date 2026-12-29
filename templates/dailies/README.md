@@ -17,7 +17,11 @@ For a still, set `poster`, remove `video`, `alternate` and `captions`, and omit 
 
 Set shot ranges in seconds, inclusive start and exclusive end. The index and printed sheet show times to the nearest millisecond. Keep them ordered, nonoverlapping and within the actual edit. A cue link pauses and seeks. If the video cannot reach the shot, the player labels the selected credits as text only and links to the corresponding part of the breakdown. Press play or scrub to follow the actual footage again. Live updates can lag the cut. Unassigned time has no credit.
 
-Supply a local MP4 and optionally a VP9 WebM alternative (offered first to compatible players). Serve each format with its correct media type and HTTP byte ranges. On the deployed host, request a small range such as `Range: bytes=0-1` and check for `206 Partial Content` and matching `Content-Range: bytes 0-1/…`. A server returning the entire file with `200 OK` can allow playback but prevent seeking. Test a later shot in a fresh tab before relying on cached playback.
+Supply a local MP4 with the index at the front (fast start) and optionally a VP9 WebM alternative (offered first to compatible players). Serve each format with its correct media type. Rebuild after replacing files so the site records their sizes.
+
+On the first shot selection for a clip up to 8 MiB, the player requests `bytes=0-1`. A `206 Partial Content` response keeps native seeking. When a static host returns the whole file with `200 OK`, the browser can reuse that response through one local Blob URL. If you set your own Content Security Policy, allow same-origin fetches and `media-src 'self' blob:`.
+
+Larger reels stay on the native player. Choose a host supporting byte ranges for these. Check for a `206` response and `Content-Range: bytes 0-1/…` when requesting the first two bytes. In a fresh tab, select a later shot before pressing Play and compare the frame with your edit. A credits-only message means the cue could not be verified.
 
 Supply a poster and a written description of the visual action. The bundled reel is silent. For speech or meaningful sound, include a local WebVTT captions file with the correct language and describe important sounds in the text alternative. The printable `/breakdown/slug/` contains the reel description, shot timings where supplied, and credits. It works without video or JavaScript. Add a reel to reveal the programme.
 

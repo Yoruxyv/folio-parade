@@ -3,7 +3,7 @@ import { profile } from "../data/profile";
 import "../styles/base.css";
 import "../styles/main.css";
 import { reels, type Reel } from "../data/reels";
-import { asset, contact, page, time, count } from "../site";
+import { asset, contact, mediaBytes, page, time, count } from "../site";
 import Credits from "./Credits.astro";
 interface Props {
   item: Reel;
@@ -55,6 +55,7 @@ const captions = asset(item.captions);
                 {asset(item.alternate) && (
                   <source
                     src={asset(item.alternate)}
+                    data-bytes={mediaBytes(item.alternate)}
                     type={
                       item.alternate?.endsWith(".webm")
                         ? 'video/webm; codecs="vp9"'
@@ -65,6 +66,7 @@ const captions = asset(item.captions);
                 {asset(item.video) && (
                   <source
                     src={asset(item.video)}
+                    data-bytes={mediaBytes(item.video)}
                     type={
                       item.video?.endsWith(".mp4") ? "video/mp4" : undefined
                     }
