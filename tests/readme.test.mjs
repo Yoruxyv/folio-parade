@@ -1,21 +1,24 @@
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
-import { parseEnv } from "node:util";
+import site from "../config/site.json" with { type: "json" };
 import { catalogueSlugs, updateCatalogue } from "../scripts/catalogue.mjs";
 import { catalog, slugs } from "./catalog.mjs";
 
 test("one catalogue switch enables all verified destinations and is reversible", () => {
-  const origin = new URL(parseEnv(readFileSync("production.env", "utf8")).SITE_URL).origin;
+  const { origin } = site;
   const offline = updateCatalogue(readFileSync("README.md", "utf8"), false);
   const live = updateCatalogue(offline, true);
+  assert.equal(updateCatalogue(offline), live);
   assert.equal(updateCatalogue(live, false), offline);
+  assert.ok(live.includes("[gallery]: " + origin + "/"));
+  assert.ok(live.includes("[Live gallery][gallery]"));
   assert.equal(updateCatalogue(live, true), live);
   assert.ok(!offline.includes("](" + origin + "/"));
   assert.ok(live.includes("](" + origin + "/)"));
   for (const slug of slugs) {
     for (const path of ["templates/" + slug + "/", "portfolios/" + slug + "/", "downloads/" + slug + ".zip"]) {
-      assert.ok(live.includes("](" + origin + "/" + path + ")"), path);
+      assert.equal(live.split("](" + origin + "/" + path + ")").length, 2, path);
     }
   }
 });

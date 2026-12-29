@@ -1,11 +1,21 @@
 # Hosting the collection
 
-One Cloudflare Pages Free project, `folio-parade`, hosts the entire collection at `https://templates.yoruxyv.dev/`. Use [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) with Wrangler. GitHub Actions builds and tests all 41 projects once. The first upload makes the site and all 40 source ZIPs public, even while GitHub is private.
+One Cloudflare Pages Free project, `folio-parade`, hosts the entire collection at `https://templates.yoruxyv.dev/`. Use [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) with Wrangler. GitHub Actions builds and tests the showcase and 40 starters once. Successful pushes to `main` automatically publish the verified artifact. Pull requests only run checks. A public upload includes all 40 source ZIPs, even if the repository is private.
 
-## First release or manual update
+## Routine updates
+
+Follow **Actions → Portfolio checks** for the merged commit. The Pages job downloads the quality gate’s artifact by ID, checks the digest and site contents, and checks `main` again under a deployment lock. A superseded run skips the upload. The job summary identifies the commit and deployment after Cloudflare confirms the production revision.
+
+[config/site.json](../config/site.json) supplies the HTTPS origin and GitHub URL to the build, tests and [README generator](../scripts/catalogue.mjs). No local credentials are needed. Local `npm run build` also accepts `SITE_URL` and `PUBLIC_REPOSITORY_URL` for testing other origins. Production commands reject conflicting values. The deployment target is independently pinned in [the workflow](../.github/workflows/quality.yml) and [Pages checks](../scripts/pages.mjs). Changing site metadata cannot retarget uploads.
+
+The README links to the public gallery. The reverse links depend on GitHub visibility. Actions sets `PUBLIC_SOURCE_LINKS` from the repository visibility at the start of each run. After a visibility change, run **Portfolio checks** on `main`, verify the deployed revision and try the source and editing links signed out. A visibility change alone does not update static HTML.
+
+## First release or manual recovery
+
+For a new project, leave `CLOUDFLARE_PAGES_ENABLED` unset until the first manual upload, hostname checks and domain association are complete. Automatic deployment requires an existing project with the domain already attached. Skip this setup for a working site.
 
 1. In **Actions → Portfolio checks**, open the successful push or manual run for the current `main` commit. Download [the tested artifact](../TESTING.md#tested-site-artifact) named `showcase-<full SHA>-<attempt>` within one day. Never use a pull request, temporary merge, local build or previous `dist`.
-2. Compare the ZIP’s SHA-256 with the upload step’s digest. In a clean PowerShell directory containing that one download, use `Get-FileHash -Algorithm SHA256 .\showcase-*.zip`. Extract it into an empty `site` directory outside the checkout. Confirm that `index.html`, `404.html`, `_headers`, `sitemap.xml` and `robots.txt` are at its root. Inspect the site and all 40 archives under `downloads/` for secrets, private data and missing asset permissions or notices. Exclude Git metadata, environment files, engineering reports and staging directories. Stop on discrepancies.
+2. Compare the ZIP’s SHA-256 with the upload step’s digest. In a clean PowerShell directory containing that one download, use `Get-FileHash -Algorithm SHA256 .\showcase-*.zip`. Extract it into an empty `site` directory outside the checkout. Confirm that `index.html`, `404.html`, `_headers`, `sitemap.xml`, `license.txt` and `robots.txt` are at its root. Inspect the site and all 40 archives under `downloads/` for secrets, private data and missing asset permissions or notices. Exclude Git metadata, environment files, engineering reports and staging directories. Stop on discrepancies.
 3. Use Node.js 24 and PowerShell from the parent of `site`. Sign in through the browser and confirm the account and project.
 
 ```powershell
@@ -37,7 +47,7 @@ Check the assigned hostname first. Before attaching `templates.yoruxyv.dev`, rec
 
 ## Continuous deployment and rollback
 
-Leave automation disabled until the initial deployment is verified and activation is separately approved.
+The deployment job checks the account, Direct Upload project, `main` branch and `templates.yoruxyv.dev` association before running Wrangler. If an upload is unconfirmed, check Pages for that deployment before retrying.
 
 1. Create a [Cloudflare token](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/) limited to the intended account with **Account → Cloudflare Pages → Edit** only. This grants access to every Pages project in that account. Omit DNS and zone permissions.
 2. In GitHub **Settings → Secrets and variables → Actions**, add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Set the repository variable `CLOUDFLARE_PAGES_ENABLED` to `true` last.
@@ -47,6 +57,8 @@ To [roll back](https://developers.cloudflare.com/pages/configuration/rollbacks/)
 
 ## Discovery
 
-After site verification set `liveLinks` in [catalogue.mjs](../scripts/catalogue.mjs) to `true`, run `node scripts/catalogue.mjs` and `node --test tests/readme.test.mjs`, and review the diff. Keep `PUBLIC_SOURCE_LINKS=false` in `production.env` until GitHub is public. Then enable it, release and check signed-out access.
+The canonical site has 41 indexable URLs. Keep previews, demos, downloads and Pages aliases crawlable so search engines can [observe `noindex`](https://developers.google.com/search/docs/crawling-indexing/block-indexing).
 
-Only after approval, add `https://templates.yoruxyv.dev/` as a URL-prefix property in Search Console. A verified [Domain property](https://support.google.com/webmasters/answer/34592) for `yoruxyv.dev` covers this subdomain. Submit `https://templates.yoruxyv.dev/sitemap.xml` in **Sitemaps**. Inspect the homepage, a guide and an excluded demo. Compare selected canonicals and track indexing and performance. Optionally [import the verified property into Bing Webmaster Tools](https://blogs.bing.com/webmaster/2025/6/Start-Using-Bing-Webmaster-Tools-to-Improve-Your-Site-Visibility/) after approval.
+1. In Search Console, select the verified [Domain property](https://support.google.com/webmasters/answer/34592) for `yoruxyv.dev` if available. It covers this subdomain. For a separate view, verify the URL-prefix property `https://templates.yoruxyv.dev/`.
+2. In **Sitemaps**, [submit](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) `https://templates.yoruxyv.dev/sitemap.xml` once. Use **URL inspection** on the homepage and a guide. Check live access and the selected canonical. Confirm that a demo is excluded.
+3. Monitor sitemap processing, page indexing and crawl errors. A successful live test does not guarantee indexing. Optionally [import the verified site into Bing Webmaster Tools](https://blogs.bing.com/webmaster/2025/6/Start-Using-Bing-Webmaster-Tools-to-Improve-Your-Site-Visibility/) and check its sitemap and URL inspection results.

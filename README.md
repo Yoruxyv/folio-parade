@@ -2,9 +2,9 @@
 
 # Folio Parade
 
-**40 free Astro starters.** Turn class projects into a printable résumé, help someone pick the right installer or publish a café’s supper menu. Each folder is a complete static website with local fonts, editable TypeScript data and its own setup guide.
+**40 free Astro templates for portfolios, products and small businesses.** Turn a class project into a printable résumé, help someone pick the right installer or publish a café’s supper menu. Each starter is a standalone static site with local fonts, editable TypeScript data and an [MIT license](LICENSE).
 
-**[Browse all 40](#which-template-should-i-choose)** · [Run one](#run-one-template) · [See two edits](#one-project-two-ways) · [Run the gallery](#preview-the-collection) · [License](#license-and-example-content)
+**[Live gallery][gallery]** · [All 40 previews](#which-template-should-i-choose) · [Run one](#run-one-template) · [See two edits](#one-project-two-ways) · [License and assets](#license-and-example-content)
 
 | [Looseleaf](templates/looseleaf/) | [Jam Parade](templates/jam-parade/) |
 | --- | --- |
@@ -15,7 +15,9 @@ Prefer something mechanical? [Parting Line](docs/previews.md#parting-line--softw
 
 ## Run one template
 
-Use **Node.js 24 LTS** and npm. To check out one starter with Git, replace `looseleaf` below with the [folder name](templates/) you want.
+Choose **Download ZIP** in the [gallery][gallery] or **ZIP** below any preview. Extract it and open the folder containing `package.json`. You only need **Node.js 24 LTS** and npm.
+
+Prefer Git? Replace `looseleaf` with the [folder name](templates/) you want.
 
 ```sh
 git clone --filter=blob:none --depth 1 --sparse https://github.com/Yoruxyv/folio-parade.git
@@ -24,7 +26,7 @@ git sparse-checkout set templates/looseleaf
 cd templates/looseleaf
 ```
 
-Already have a ZIP from the [local gallery](#preview-the-collection)? Extract it and open the folder containing `package.json`. From either starter folder, run
+From the starter folder, run
 
 ```sh
 npm ci
@@ -35,9 +37,13 @@ Open the address Astro prints. Replace the first example in the starter’s [con
 
 ## Which template should I choose?
 
-Select a **name** for its source and editing guide, or a **screenshot** for desktop and phone views. To try the controls, [run the gallery](#preview-the-collection).
+Select a **name** for its source and editing guide, or a **screenshot** for desktop and phone views. **Guide** explains what to edit. **Demo** opens the working site. **ZIP** downloads just that starter.
 
 <!-- catalogue:start -->
+
+[gallery]: https://templates.yoruxyv.dev/
+
+**[Open the live gallery ↗](https://templates.yoruxyv.dev/)**
 
 [Developer portfolios](#developer-portfolios) · [Creative portfolios](#creative-portfolios) · [Software and tools](#software-and-tools) · [Games and creative coding](#games-and-creative-coding) · [Local businesses and services](#local-businesses-and-services) · [Writing and research](#writing-and-research) · [Personal sites](#personal-sites) · [Events and workshops](#events-and-workshops)
 
@@ -46,116 +52,116 @@ Select a **name** for its source and editing guide, or a **screenshot** for desk
 | 01 · [Looseleaf](templates/looseleaf/) | 34 · [Parting Line](templates/parting-line/) |
 | --- | --- |
 | [![Looseleaf desktop and phone comparison](showcase/public/previews/looseleaf-small.webp)](docs/previews.md#looseleaf--students--early-careers) | [![Parting Line desktop and phone comparison](showcase/public/previews/parting-line-small.webp)](docs/previews.md#parting-line--software-engineering) |
-| Turn student projects into a notebook and a printable résumé. | Pull a system apart to show the engineering rule you wrote. |
+| Turn student projects into a notebook and a printable résumé.<br>[Guide](https://templates.yoruxyv.dev/portfolios/looseleaf/) · [Demo](https://templates.yoruxyv.dev/templates/looseleaf/) · [ZIP](https://templates.yoruxyv.dev/downloads/looseleaf.zip) | Pull a system apart to show the engineering rule you wrote.<br>[Guide](https://templates.yoruxyv.dev/portfolios/parting-line/) · [Demo](https://templates.yoruxyv.dev/templates/parting-line/) · [ZIP](https://templates.yoruxyv.dev/downloads/parting-line.zip) |
 
 | 32 · [Pocket Borough](templates/pocket-borough/) | 31 · [Cold Open](templates/cold-open/) |
 | --- | --- |
 | [![Pocket Borough desktop and phone comparison](showcase/public/previews/pocket-borough-small.webp)](docs/previews.md#pocket-borough--software-engineering) | [![Cold Open desktop and phone comparison](showcase/public/previews/cold-open-small.webp)](docs/previews.md#cold-open--software-development) |
-| Give each coding project its own shop on a pixel-art street. | Pair a playable app demo with your development credits. |
+| Give each coding project its own shop on a pixel-art street.<br>[Guide](https://templates.yoruxyv.dev/portfolios/pocket-borough/) · [Demo](https://templates.yoruxyv.dev/templates/pocket-borough/) · [ZIP](https://templates.yoruxyv.dev/downloads/pocket-borough.zip) | Pair a playable app demo with your development credits.<br>[Guide](https://templates.yoruxyv.dev/portfolios/cold-open/) · [Demo](https://templates.yoruxyv.dev/templates/cold-open/) · [ZIP](https://templates.yoruxyv.dev/downloads/cold-open.zip) |
 
 | 03 · [Bitfield](templates/bitfield/) | 21 · [Upstream](templates/upstream/) |
 | --- | --- |
 | [![Bitfield desktop and phone comparison](showcase/public/previews/bitfield-small.webp)](docs/previews.md#bitfield--software-engineering) | [![Upstream desktop and phone comparison](showcase/public/previews/upstream-small.webp)](docs/previews.md#upstream--open-source-contributions) |
-| Explain an engineering constraint, your decision and the result. | Show your open source work across code, reviews and translations. |
+| Explain an engineering constraint, your decision and the result.<br>[Guide](https://templates.yoruxyv.dev/portfolios/bitfield/) · [Demo](https://templates.yoruxyv.dev/templates/bitfield/) · [ZIP](https://templates.yoruxyv.dev/downloads/bitfield.zip) | Show your open source work across code, reviews and translations.<br>[Guide](https://templates.yoruxyv.dev/portfolios/upstream/) · [Demo](https://templates.yoruxyv.dev/templates/upstream/) · [ZIP](https://templates.yoruxyv.dev/downloads/upstream.zip) |
 
 ### Creative portfolios
 
 | 07 · [Jam Parade](templates/jam-parade/) | 05 · [Northfall](templates/northfall/) |
 | --- | --- |
 | [![Jam Parade desktop and phone comparison](showcase/public/previews/jam-parade-small.webp)](docs/previews.md#jam-parade--illustration) | [![Northfall desktop and phone comparison](showcase/public/previews/northfall-small.webp)](docs/previews.md#northfall--photography) |
-| Take illustration enquiries for a particular print or commission. | Sequence a photo series and let visitors magnify the details. |
+| Take illustration enquiries for a particular print or commission.<br>[Guide](https://templates.yoruxyv.dev/portfolios/jam-parade/) · [Demo](https://templates.yoruxyv.dev/templates/jam-parade/) · [ZIP](https://templates.yoruxyv.dev/downloads/jam-parade.zip) | Sequence a photo series and let visitors magnify the details.<br>[Guide](https://templates.yoruxyv.dev/portfolios/northfall/) · [Demo](https://templates.yoruxyv.dev/templates/northfall/) · [ZIP](https://templates.yoruxyv.dev/downloads/northfall.zip) |
 
 | 02 · [Daymark](templates/daymark/) | 10 · [Overprint](templates/overprint/) |
 | --- | --- |
 | [![Daymark desktop and phone comparison](showcase/public/previews/daymark-small.webp)](docs/previews.md#daymark--product--ux-design) | [![Overprint desktop and phone comparison](showcase/public/previews/overprint-small.webp)](docs/previews.md#overprint--brand--graphic-design) |
-| Walk a client through a product or UX design decision. | Show how a brand identity works across different surfaces. |
+| Walk a client through a product or UX design decision.<br>[Guide](https://templates.yoruxyv.dev/portfolios/daymark/) · [Demo](https://templates.yoruxyv.dev/templates/daymark/) · [ZIP](https://templates.yoruxyv.dev/downloads/daymark.zip) | Show how a brand identity works across different surfaces.<br>[Guide](https://templates.yoruxyv.dev/portfolios/overprint/) · [Demo](https://templates.yoruxyv.dev/templates/overprint/) · [ZIP](https://templates.yoruxyv.dev/downloads/overprint.zip) |
 
 | 06 · [Sill](templates/sill/) | 16 · [Selvedge](templates/selvedge/) |
 | --- | --- |
 | [![Sill desktop and phone comparison](showcase/public/previews/sill-small.webp)](docs/previews.md#sill--architecture--interiors) | [![Selvedge desktop and phone comparison](showcase/public/previews/selvedge-small.webp)](docs/previews.md#selvedge--garments--construction) |
-| Pair architectural photographs with plans and detail drawings. | Show how a garment fits and how you constructed it. |
+| Pair architectural photographs with plans and detail drawings.<br>[Guide](https://templates.yoruxyv.dev/portfolios/sill/) · [Demo](https://templates.yoruxyv.dev/templates/sill/) · [ZIP](https://templates.yoruxyv.dev/downloads/sill.zip) | Show how a garment fits and how you constructed it.<br>[Guide](https://templates.yoruxyv.dev/portfolios/selvedge/) · [Demo](https://templates.yoruxyv.dev/templates/selvedge/) · [ZIP](https://templates.yoruxyv.dev/downloads/selvedge.zip) |
 
 | 11 · [Counterform](templates/counterform/) | 14 · [Dailies](templates/dailies/) |
 | --- | --- |
 | [![Counterform desktop and phone comparison](showcase/public/previews/counterform-small.webp)](docs/previews.md#counterform--type--lettering) | [![Dailies desktop and phone comparison](showcase/public/previews/dailies-small.webp)](docs/previews.md#dailies--visual-effects) |
-| Let visitors try their own words in a type specimen. | Tie each VFX credit to the right shot in your reel. |
+| Let visitors try their own words in a type specimen.<br>[Guide](https://templates.yoruxyv.dev/portfolios/counterform/) · [Demo](https://templates.yoruxyv.dev/templates/counterform/) · [ZIP](https://templates.yoruxyv.dev/downloads/counterform.zip) | Tie each VFX credit to the right shot in your reel.<br>[Guide](https://templates.yoruxyv.dev/portfolios/dailies/) · [Demo](https://templates.yoruxyv.dev/templates/dailies/) · [ZIP](https://templates.yoruxyv.dev/downloads/dailies.zip) |
 
 ### Software and tools
 
 | 22 · [Right Build](templates/right-build/) | 24 · [First Run](templates/first-run/) |
 | --- | --- |
 | [![Right Build desktop and phone comparison](showcase/public/previews/right-build-small.webp)](docs/previews.md#right-build--software-releases) | [![First Run desktop and phone comparison](showcase/public/previews/first-run-small.webp)](docs/previews.md#first-run--command-line-tools) |
-| Match your app’s installer to the visitor’s platform and processor. | Show a working CLI command and how to fix a failed run. |
+| Match your app’s installer to the visitor’s platform and processor.<br>[Guide](https://templates.yoruxyv.dev/portfolios/right-build/) · [Demo](https://templates.yoruxyv.dev/templates/right-build/) · [ZIP](https://templates.yoruxyv.dev/downloads/right-build.zip) | Show a working CLI command and how to fix a failed run.<br>[Guide](https://templates.yoruxyv.dev/portfolios/first-run/) · [Demo](https://templates.yoruxyv.dev/templates/first-run/) · [ZIP](https://templates.yoruxyv.dev/downloads/first-run.zip) |
 
 | 27 · [Screen Test](templates/screen-test/) | 29 · [Cutaway](templates/cutaway/) |
 | --- | --- |
 | [![Screen Test desktop and phone comparison](showcase/public/previews/screen-test-small.webp)](docs/previews.md#screen-test--mobile-development) | [![Cutaway desktop and phone comparison](showcase/public/previews/cutaway-small.webp)](docs/previews.md#cutaway--software-demonstrations) |
-| Walk through a mobile app feature one screen at a time. | Trace your tool’s output back to the source text. |
+| Walk through a mobile app feature one screen at a time.<br>[Guide](https://templates.yoruxyv.dev/portfolios/screen-test/) · [Demo](https://templates.yoruxyv.dev/templates/screen-test/) · [ZIP](https://templates.yoruxyv.dev/downloads/screen-test.zip) | Trace your tool’s output back to the source text.<br>[Guide](https://templates.yoruxyv.dev/portfolios/cutaway/) · [Demo](https://templates.yoruxyv.dev/templates/cutaway/) · [ZIP](https://templates.yoruxyv.dev/downloads/cutaway.zip) |
 
 | 35 · [Copy Night](templates/copy-night/) | 39 · [Low Water](templates/low-water/) |
 | --- | --- |
 | [![Copy Night desktop and phone comparison](showcase/public/previews/copy-night-small.webp)](docs/previews.md#copy-night--software-engineering) | [![Low Water desktop and phone comparison](showcase/public/previews/low-water-small.webp)](docs/previews.md#low-water--software-development) |
-| Turn a software release into a printable flyer. | Show what replaced a retired tool and how to migrate. |
+| Turn a software release into a printable flyer.<br>[Guide](https://templates.yoruxyv.dev/portfolios/copy-night/) · [Demo](https://templates.yoruxyv.dev/templates/copy-night/) · [ZIP](https://templates.yoruxyv.dev/downloads/copy-night.zip) | Show what replaced a retired tool and how to migrate.<br>[Guide](https://templates.yoruxyv.dev/portfolios/low-water/) · [Demo](https://templates.yoruxyv.dev/templates/low-water/) · [ZIP](https://templates.yoruxyv.dev/downloads/low-water.zip) |
 
 ### Games and creative coding
 
 | 36 · [Press Start Here](templates/press-start-here/) | 12 · [Switchback](templates/switchback/) |
 | --- | --- |
 | [![Press Start Here desktop and phone comparison](showcase/public/previews/press-start-here-small.webp)](docs/previews.md#press-start-here--games) | [![Switchback desktop and phone comparison](showcase/public/previews/switchback-small.webp)](docs/previews.md#switchback--level-design) |
-| Launch an indie game with screenshots and a press kit. | Map a game level and show what changed after a playtest. |
+| Launch an indie game with screenshots and a press kit.<br>[Guide](https://templates.yoruxyv.dev/portfolios/press-start-here/) · [Demo](https://templates.yoruxyv.dev/templates/press-start-here/) · [ZIP](https://templates.yoruxyv.dev/downloads/press-start-here.zip) | Map a game level and show what changed after a playtest.<br>[Guide](https://templates.yoruxyv.dev/portfolios/switchback/) · [Demo](https://templates.yoruxyv.dev/templates/switchback/) · [ZIP](https://templates.yoruxyv.dev/downloads/switchback.zip) |
 
 | 13 · [Footfall](templates/footfall/) | 04 · [Noctilume](templates/noctilume/) |
 | --- | --- |
 | [![Footfall desktop and phone comparison](showcase/public/previews/footfall-small.webp)](docs/previews.md#footfall--game-audio) | [![Noctilume desktop and phone comparison](showcase/public/previews/noctilume-small.webp)](docs/previews.md#noctilume--creative-coding) |
-| Compare game sound cues recorded for the same action. | Exhibit playable sketches alongside their source code. |
+| Compare game sound cues recorded for the same action.<br>[Guide](https://templates.yoruxyv.dev/portfolios/footfall/) · [Demo](https://templates.yoruxyv.dev/templates/footfall/) · [ZIP](https://templates.yoruxyv.dev/downloads/footfall.zip) | Exhibit playable sketches alongside their source code.<br>[Guide](https://templates.yoruxyv.dev/portfolios/noctilume/) · [Demo](https://templates.yoruxyv.dev/templates/noctilume/) · [ZIP](https://templates.yoruxyv.dev/downloads/noctilume.zip) |
 
 ### Local businesses and services
 
 | 17 · [Half Past](templates/half-past/) | 23 · [Callout](templates/callout/) |
 | --- | --- |
 | [![Half Past desktop and phone comparison](showcase/public/previews/half-past-small.webp)](docs/previews.md#half-past--cafés--restaurants) | [![Callout desktop and phone comparison](showcase/public/previews/callout-small.webp)](docs/previews.md#callout--mobile-services) |
-| Publish café menus and hours by branch and service. | Show which repair jobs you cover in each district. |
+| Publish café menus and hours by branch and service.<br>[Guide](https://templates.yoruxyv.dev/portfolios/half-past/) · [Demo](https://templates.yoruxyv.dev/templates/half-past/) · [ZIP](https://templates.yoruxyv.dev/downloads/half-past.zip) | Show which repair jobs you cover in each district.<br>[Guide](https://templates.yoruxyv.dev/portfolios/callout/) · [Demo](https://templates.yoruxyv.dev/templates/callout/) · [ZIP](https://templates.yoruxyv.dev/downloads/callout.zip) |
 
 | 19 · [Trestle](templates/trestle/) | 26 · [In Scope](templates/in-scope/) |
 | --- | --- |
 | [![Trestle desktop and phone comparison](showcase/public/previews/trestle-small.webp)](docs/previews.md#trestle--furniture--objects) | [![In Scope desktop and phone comparison](showcase/public/previews/in-scope-small.webp)](docs/previews.md#in-scope--freelance-and-studio-services) |
-| Offer furniture sizes and finishes before taking enquiries. | Help freelance clients define a brief and agree on deliverables. |
+| Offer furniture sizes and finishes before taking enquiries.<br>[Guide](https://templates.yoruxyv.dev/portfolios/trestle/) · [Demo](https://templates.yoruxyv.dev/templates/trestle/) · [ZIP](https://templates.yoruxyv.dev/downloads/trestle.zip) | Help freelance clients define a brief and agree on deliverables.<br>[Guide](https://templates.yoruxyv.dev/portfolios/in-scope/) · [Demo](https://templates.yoruxyv.dev/templates/in-scope/) · [ZIP](https://templates.yoruxyv.dev/downloads/in-scope.zip) |
 
 ### Writing and research
 
 | 08 · [Second Edition](templates/second-edition/) | 18 · [Gutter](templates/gutter/) |
 | --- | --- |
 | [![Second Edition desktop and phone comparison](showcase/public/previews/second-edition-small.webp)](docs/previews.md#second-edition--writing--essays) | [![Gutter desktop and phone comparison](showcase/public/previews/gutter-small.webp)](docs/previews.md#gutter--comics) |
-| Publish a new essay collection and keep back issues readable. | Publish comic pages in sequence with transcripts. |
+| Publish a new essay collection and keep back issues readable.<br>[Guide](https://templates.yoruxyv.dev/portfolios/second-edition/) · [Demo](https://templates.yoruxyv.dev/templates/second-edition/) · [ZIP](https://templates.yoruxyv.dev/downloads/second-edition.zip) | Publish comic pages in sequence with transcripts.<br>[Guide](https://templates.yoruxyv.dev/portfolios/gutter/) · [Demo](https://templates.yoruxyv.dev/templates/gutter/) · [ZIP](https://templates.yoruxyv.dev/downloads/gutter.zip) |
 
 | 25 · [Sidecar](templates/sidecar/) | 09 · [Estuary](templates/estuary/) |
 | --- | --- |
 | [![Sidecar desktop and phone comparison](showcase/public/previews/sidecar-small.webp)](docs/previews.md#sidecar--technical-journals) | [![Estuary desktop and phone comparison](showcase/public/previews/estuary-small.webp)](docs/previews.md#estuary--research--academia) |
-| Keep a technical project journal with a feed. | Share research papers with abstracts and copyable citations. |
+| Keep a technical project journal with a feed.<br>[Guide](https://templates.yoruxyv.dev/portfolios/sidecar/) · [Demo](https://templates.yoruxyv.dev/templates/sidecar/) · [ZIP](https://templates.yoruxyv.dev/downloads/sidecar.zip) | Share research papers with abstracts and copyable citations.<br>[Guide](https://templates.yoruxyv.dev/portfolios/estuary/) · [Demo](https://templates.yoruxyv.dev/templates/estuary/) · [ZIP](https://templates.yoruxyv.dev/downloads/estuary.zip) |
 
 ### Personal sites
 
 | 33 · [Last Train Home](templates/last-train-home/) | 40 · [One-Person Club](templates/one-person-club/) |
 | --- | --- |
 | [![Last Train Home desktop and phone comparison](showcase/public/previews/last-train-home-small.webp)](docs/previews.md#last-train-home--developer-portfolio) | [![One-Person Club desktop and phone comparison](showcase/public/previews/one-person-club-small.webp)](docs/previews.md#one-person-club--personal-websites) |
-| Connect a development project with a personal interest. | Exhibit a creation and its backstory on opposite sides of a card. |
+| Connect a development project with a personal interest.<br>[Guide](https://templates.yoruxyv.dev/portfolios/last-train-home/) · [Demo](https://templates.yoruxyv.dev/templates/last-train-home/) · [ZIP](https://templates.yoruxyv.dev/downloads/last-train-home.zip) | Exhibit a creation and its backstory on opposite sides of a card.<br>[Guide](https://templates.yoruxyv.dev/portfolios/one-person-club/) · [Demo](https://templates.yoruxyv.dev/templates/one-person-club/) · [ZIP](https://templates.yoruxyv.dev/downloads/one-person-club.zip) |
 
 | 38 · [Visiting Hours](templates/visiting-hours/) | 37 · [Double Bill](templates/double-bill/) |
 | --- | --- |
 | [![Visiting Hours desktop and phone comparison](showcase/public/previews/visiting-hours-small.webp)](docs/previews.md#visiting-hours--personal-websites) | [![Double Bill desktop and phone comparison](showcase/public/previews/double-bill-small.webp)](docs/previews.md#double-bill--personal-websites) |
-| Publish a personal link page and share a badge. | Recommend a film, book or game through another work. |
+| Publish a personal link page and share a badge.<br>[Guide](https://templates.yoruxyv.dev/portfolios/visiting-hours/) · [Demo](https://templates.yoruxyv.dev/templates/visiting-hours/) · [ZIP](https://templates.yoruxyv.dev/downloads/visiting-hours.zip) | Recommend a film, book or game through another work.<br>[Guide](https://templates.yoruxyv.dev/portfolios/double-bill/) · [Demo](https://templates.yoruxyv.dev/templates/double-bill/) · [ZIP](https://templates.yoruxyv.dev/downloads/double-bill.zip) |
 
 ### Events and workshops
 
 | 28 · [Aftertalk](templates/aftertalk/) | 20 · [Load-in](templates/load-in/) |
 | --- | --- |
 | [![Aftertalk desktop and phone comparison](showcase/public/previews/aftertalk-small.webp)](docs/previews.md#aftertalk--meetups-and-talk-archives) | [![Load-in desktop and phone comparison](showcase/public/previews/load-in-small.webp)](docs/previews.md#load-in--concerts--bookings) |
-| Keep meetup talks, slides and recordings together. | Share your band’s lineup and the stage setup it needs. |
+| Keep meetup talks, slides and recordings together.<br>[Guide](https://templates.yoruxyv.dev/portfolios/aftertalk/) · [Demo](https://templates.yoruxyv.dev/templates/aftertalk/) · [ZIP](https://templates.yoruxyv.dev/downloads/aftertalk.zip) | Share your band’s lineup and the stage setup it needs.<br>[Guide](https://templates.yoruxyv.dev/portfolios/load-in/) · [Demo](https://templates.yoruxyv.dev/templates/load-in/) · [ZIP](https://templates.yoruxyv.dev/downloads/load-in.zip) |
 
 | 30 · [Bench Check](templates/bench-check/) | 15 · [Witness Mark](templates/witness-mark/) |
 | --- | --- |
 | [![Bench Check desktop and phone comparison](showcase/public/previews/bench-check-small.webp)](docs/previews.md#bench-check--workshop-preparation) | [![Witness Mark desktop and phone comparison](showcase/public/previews/witness-mark-small.webp)](docs/previews.md#witness-mark--prototyping) |
-| Adapt a workshop checklist to the kit each student has. | Document a hardware prototype, a failed trial and a retest. |
+| Adapt a workshop checklist to the kit each student has.<br>[Guide](https://templates.yoruxyv.dev/portfolios/bench-check/) · [Demo](https://templates.yoruxyv.dev/templates/bench-check/) · [ZIP](https://templates.yoruxyv.dev/downloads/bench-check.zip) | Document a hardware prototype, a failed trial and a retest.<br>[Guide](https://templates.yoruxyv.dev/portfolios/witness-mark/) · [Demo](https://templates.yoruxyv.dev/templates/witness-mark/) · [ZIP](https://templates.yoruxyv.dev/downloads/witness-mark.zip) |
 
 <!-- catalogue:end -->
 
@@ -222,7 +228,7 @@ These are independent design interpretations. Folio Parade has no affiliation wi
 
 ## Contributing
 
-For changes to a starter, test its standalone build and the ZIP from the gallery. For gallery changes, check keyboard navigation and both preview sizes. Follow [TESTING.md](TESTING.md) for the full checks.
+[Contributing](CONTRIBUTING.md) covers focused changes and reproducible bug reports. See [Testing](TESTING.md) for the full checks and [Security](SECURITY.md) for private reporting.
 
 The [catalogue script](scripts/catalogue.mjs) pairs the short captions with the starter names, preview headings and existing desktop captures. Run `node scripts/catalogue.mjs` after editing those entries. It updates only the marked section above.
 
@@ -235,13 +241,9 @@ Each starter has its own dependencies, lockfile and strict TypeScript configurat
 
 ### Build for production
 
-By default, the gallery requests no indexing and has an empty sitemap when `SITE_URL` is unset. The command `npm run build:production` reads [production.env](production.env) and builds locally. It does not deploy. `SITE_URL` sets the canonical origin and sitemap. `PUBLIC_REPOSITORY_URL` supplies repository links. Keep `PUBLIC_SOURCE_LINKS=false` until visitors can open them without signing in. Every starter ZIP includes its source and editing guide.
+The default build requests no indexing and writes an empty sitemap. `npm run build:production` reads [the public site settings](config/site.json) to generate canonical URLs, a sitemap and source links pinned to the current commit. Commit starter and showcase inputs first. The command builds locally without deploying.
 
-Production builds need both URLs. Source links use the full checked-out commit. For local changes use `npm run build` without `PUBLIC_REPOSITORY_URL`. Commit the showcase and starter inputs before building with source links. A standalone starter still builds directly to its own `dist/`.
-
-Run `npm run test:production` against production output. The build command sets its own environment only. Use `npm test` after a default build.
-
-See the [hosting guide](docs/hosting.md) for tested artifacts, domain setup and search verification.
+Use `npm run test:production` with production output and `npm test` with a default build. See the [hosting guide](docs/hosting.md) for source visibility, verified deployments and search checks.
 
 ### Recover an interrupted collection build
 
@@ -251,7 +253,7 @@ Run one collection build at a time. After a hard stop, first make sure no build 
 
 ### Local settings
 
-The configured origin `https://templates.yoruxyv.dev` is a deployment target. Use the local preview to test these pages. Existing shell variables take precedence over the file. For a fork, set both URLs and update absolute links in the documentation. Keep secrets out of tracked files and public assets.
+No environment file is required. A fork can change both URLs in [config/site.json](config/site.json) and regenerate the catalogue. Clear conflicting shell overrides for production builds. Keep credentials out of Git and public assets.
 
 ### Refresh the HiDPI screenshots
 
@@ -273,6 +275,6 @@ Run `node scripts/banner.mjs` from the repository root with Playwright Chromium 
 
 ## License and example content
 
-The [MIT license](LICENSE) covers the template code. Keep it with your copy. The [asset register](docs/asset-register.md) lists artwork, media credits and the SIL Open Font License notices for bundled fonts. Each starter keeps these notices in `public/assets/`, `public/fonts/` or `public/licenses/`.
+Keep the [MIT notice](LICENSE) with copies of the code and original artwork. The [asset register](docs/asset-register.md) lists artwork, media credits and the SIL Open Font License notices for bundled fonts. Each starter keeps these notices in `public/assets/`, `public/fonts/` or `public/licenses/`.
 
 Replace the sample identities, contact details, work, claims and downloads before publishing. Some demonstration artwork and audio were generated for these examples. Use material you have permission to share and retain the relevant notices.

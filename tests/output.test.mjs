@@ -107,7 +107,7 @@ test("the deployable directory contains only public files and scopes indexing ex
   ]);
   for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
     assert.ok(entry.isDirectory() || entry.isFile(), entry.name);
-    assert.doesNotMatch(entry.name, /^\.|\.map$|^node_modules$|^production\.env$|^_worker\.js$/i);
+    assert.doesNotMatch(entry.name, /^\.|\.map$|^node_modules$|\.env(?:\.|$)|^\.dev\.vars|^_worker\.js$/i);
     if (!entry.isFile()) continue;
     const file = join(entry.parentPath, entry.name);
     if (/\.(html|js|css|xml|svg|txt)$/.test(file))

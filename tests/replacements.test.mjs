@@ -49,7 +49,7 @@ async function build(t, slug, paired, customize) {
   await customize?.(dir);
   // Exercise the downloaded profile even when the parent is testing a hosted build.
   const env = { ...process.env, ASTRO_BASE: "/", ASTRO_TELEMETRY_DISABLED: "1" };
-  for (const key of ["SITE_URL", "PUBLIC_REPOSITORY_URL", "PUBLIC_SOURCE_REF", "P4_OWNER", "P4_COUNT"])
+  for (const key of ["SITE_URL", "PUBLIC_REPOSITORY_URL", "PUBLIC_SOURCE_REF", "PUBLIC_SOURCE_LINKS", "P4_OWNER", "P4_COUNT"])
     delete env[key];
   try {
     execFileSync(process.execPath, ["node_modules/astro/bin/astro.mjs", "build"], {

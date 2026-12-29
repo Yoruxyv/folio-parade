@@ -6,10 +6,10 @@
     "setup": "node scripts/collection.mjs install",
     "check": "node scripts/collection.mjs check",
     "build": "node scripts/collection.mjs build",
-    "build:production": "node --env-file=production.env scripts/collection.mjs production",
+    "build:production": "node scripts/collection.mjs production",
     "preview": "npm --prefix showcase run preview",
     "test": "node --test --test-concurrency=2 tests/*.test.mjs",
-    "test:production": "node tests/local-gallery.mjs && node --env-file=production.env --test --test-concurrency=2 tests/*.test.mjs",
+    "test:production": "node tests/local-gallery.mjs && node --import ./scripts/production.mjs --test --test-concurrency=2 tests/*.test.mjs",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "npm run lint -- --fix"
   },
