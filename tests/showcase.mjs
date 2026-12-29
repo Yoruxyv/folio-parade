@@ -63,10 +63,12 @@ export function registerShowcaseTests(newPage) {
     await query.clear();
     await p.locator("#category").selectOption("software");
     await query.fill("CLI");
+    assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/first-run.zip");
     await p.locator(".search button").click();
     assert.ok(await query.evaluate(el => !el.value && el === document.activeElement));
     assert.equal(new URL(p.url()).searchParams.has("q"), false);
     assert.equal(await p.locator("#category").inputValue(), "software");
+    assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/first-run.zip");
     await p.locator("#category").press("Tab");
     for (let i = 0; i < 3; i++) await p.keyboard.press("ArrowRight");
     assert.ok(await p.locator(".entry:focus").evaluate(el => {
@@ -180,6 +182,23 @@ export function registerShowcaseTests(newPage) {
     await p.emulateMedia({ colorScheme: "dark" });
     await p.emulateMedia({ colorScheme: "light" });
     assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
+    assert.deepEqual(await p.pageErrors(), []);
+  });
+
+  test("restoring a cached page keeps a theme that could not be saved", async t => {
+    const p = await newPage({ colorScheme: "light", reducedMotion: "reduce" });
+    t.after(() => p.close());
+    await p.addInitScript(() => {
+      localStorage.setItem("folio-appearance", "invalid");
+      Storage.prototype.setItem = () => { throw new DOMException("Full", "QuotaExceededError"); };
+    });
+    await p.goto("/portfolios/sidecar/");
+    await p.getByRole("button", { name: "Switch to dark mode" }).click();
+    // Exercise the restore handler even when the browser disables its back-forward cache.
+    await p.evaluate(() => dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+    assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
+    assert.equal(await p.locator("#appearance").getAttribute("title"), "Switch to light mode");
+    assert.deepEqual(await p.pageErrors(), []);
   });
 
   test("showcase copies plain commands and selects them when clipboard permission fails", async t => {

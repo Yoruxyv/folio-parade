@@ -90,7 +90,8 @@ function render(url: URL, change?: "category" | "template" | "view" | "repeat" |
   category.value = [...category.options].find(option => option.value === key)?.value ?? "all";
   if (change !== "q") query.value = (params.get("q") ?? "").slice(0, query.maxLength);
   if (!change || change === "category" || change === "q") filter();
-  const requested = change === "q" ? null : params.get("template");
+  // Rank a new search first, but keep the selection when clearing it.
+  const requested = change === "q" && query.value ? null : params.get("template");
   const current = visible.find(entry => entry.dataset.template === requested) ?? visible[0];
   empty.hidden = !!current;
   stage.hidden = list.hidden = !current;

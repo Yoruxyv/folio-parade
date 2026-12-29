@@ -11,6 +11,7 @@ interface Props {
   notFound?: boolean;
 }
 const { title, description, item, notFound } = Astro.props;
+const gallery = item ? "/?template=" + item.slug : notFound ? "/" : "";
 const origin = notFound ? undefined : Astro.site?.origin;
 const url = origin && new URL(Astro.url.pathname, origin).href;
 const image = item ? "/previews/" + item.slug + ".jpg" : "/folio-parade.jpg";
@@ -91,8 +92,8 @@ const structured = origin && {
         <slot name="intro" />
       </div>
       <nav aria-label="Collection">
-        <a href={item || notFound ? "/#choose" : "#choose"}>Browse all</a>
-        <a href={item || notFound ? "/#start" : "#start"}>Getting started</a>
+        <a href={gallery + "#choose"}>Browse all</a>
+        <a href={gallery + "#start"}>Getting started</a>
         {repository && <a href={repository} class="github">GitHub ↗</a>}
         <Appearance />
       </nav>

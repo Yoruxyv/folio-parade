@@ -152,7 +152,7 @@ html:not(.with-gallery) .section-title a{display:none}
  .entry[aria-pressed=true] small,.entry[aria-pressed=true] strong::after{background:Highlight}
 }
 @media(pointer:coarse){
- .info,.choices li div a{display:inline-flex;align-items:center;min-height:44px}
+ .info,.choices li div a,.section-title a,#choose>p a{display:inline-flex;align-items:center;min-height:44px}
  .search kbd{display:none}
 }
 @media(prefers-reduced-motion:no-preference){

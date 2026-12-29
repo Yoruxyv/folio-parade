@@ -91,6 +91,8 @@ const alternatives = item.related.map((key: string) => catalog.find(d => d.slug 
         <h2>Make it <em>yours.</em></h2>
         {setup ? (
           <p>Set your identity, contact details and content in <code>{content}</code>.</p>
+        ) : slug === "sidecar" ? (
+          <p>Set your byline in <code>src/data/profile.ts</code>. Replace the Markdown notes in <code>src/entries/</code> and edit optional projects in <code>{content}</code>.</p>
         ) : (
           <p>Replace the sample details in <code>src/data/profile.ts</code>. Edit the entries in <code>{content}</code>.</p>
         )}

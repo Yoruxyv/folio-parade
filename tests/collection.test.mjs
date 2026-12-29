@@ -295,12 +295,24 @@ test("returning from a guide keeps the selected starter, screenshot and real ZIP
   }
 });
 
+test("guide navigation returns to the right gallery section with the same template", async t => {
+  const page = await visit(t, "/portfolios/first-run/", 320);
+  for (const [name, hash] of [["Browse all", "#choose"], ["Getting started", "#start"]]) {
+    await page.getByRole("link", { name, exact: true }).press("Enter");
+    await page.waitForURL(url => url.pathname === "/" && url.hash === hash);
+    assert.equal(await page.locator(".info").getAttribute("href"), "/portfolios/first-run/");
+    assert.equal(await page.locator(".zip").getAttribute("href"), "/downloads/first-run.zip");
+    await page.goBack();
+  }
+});
+
 test("Browse all can clear a search and category without losing the selected template", async t => {
   const page = await visit(t, "/?category=software&q=cli&view=mobile&ref=docs", 320);
   await page.getByRole("link", { name: "Browse all", exact: true }).click();
   const cards = page.locator("#guides li:visible");
   assert.equal(await cards.count(), 1);
   const reset = page.getByRole("link", { name: "Clear filters and show all 40 templates" });
+  assert.match(await page.locator("#choose > p").innerText(), /1 template matches\.\s+Clear filters/);
   await reset.click();
   const url = new URL(page.url());
   assert.equal(url.hash, "#choose");
@@ -1605,6 +1617,7 @@ test("all template guides and their download paths work without JavaScript", asy
     const instructions = await page.locator(".steps code").allTextContents();
     assert.ok(instructions.includes(editable(slug, file)), slug);
     assert.ok(instructions.includes(singleFile[slug]?.credits ?? "src/data/profile.ts"), slug);
+    if (slug === "sidecar") assert.ok((await page.locator("#edit code").allTextContents()).includes("src/entries/"));
     const note = page.getByRole("heading", { name: "About the demo" }).locator("xpath=following-sibling::p[1]");
     assert.ok((await note.innerText()).length > 20, slug);
     assert.equal(original.length, [

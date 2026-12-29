@@ -7,6 +7,7 @@
     const tint = document.createElement("meta");
     tint.name = "theme-color";
     let button, timer;
+    let unsaved = false;
 
     function apply(value, animate = false) {
       const manual = value === "dark" || value === "light";
@@ -28,7 +29,10 @@
     }
     function restore() {
       let value = root.dataset.appearance;
-      try { value = localStorage.getItem(key); } catch { /* Keep the in-page choice. */ }
+      try {
+        value = localStorage.getItem(key);
+        unsaved = false;
+      } catch { /* Keep the in-page choice. */ }
       apply(value);
     }
     // Set the saved preference synchronously, before any stylesheet or page content.
@@ -40,7 +44,10 @@
       button.addEventListener("click", () => {
         const next = root.dataset.theme === "light" ? "dark" : "light";
         apply(next, true);
-        try { localStorage.setItem(key, next); } catch { /* Storage is optional. */ }
+        try {
+          localStorage.setItem(key, next);
+          unsaved = false;
+        } catch { unsaved = true; }
       });
     });
     media.addEventListener("change", () => {
@@ -49,7 +56,8 @@
     window.addEventListener("storage", event => {
       if (event.key === key || event.key === null) restore();
     });
-    window.addEventListener("pageshow", event => { if (event.persisted) restore(); });
+    // A full store can still return a stale preference on back/forward navigation.
+    window.addEventListener("pageshow", event => { if (event.persisted && !unsaved) restore(); });
   })();
 </script>
 <!-- Paint the canvas even while the shared stylesheet is still on the wire. -->
@@ -85,7 +93,7 @@
     --ink: color-mix(in srgb, color-mix(in srgb, #1b1916, #f0e8db var(--text)), var(--contrast) var(--boost));
     --on-ink: color-mix(in srgb, #fff, color-mix(in srgb, #211e1b, #000 var(--boost)) var(--inverse));
     --muted: color-mix(in srgb, color-mix(in srgb, #5c574f, #c1b9ae var(--text)), var(--contrast) var(--boost));
-    --indicator: #f0481c;
+    --indicator: #ee4519;
     --accent: color-mix(in srgb, var(--indicator), #ff8866 var(--night));
     --red: color-mix(in srgb, color-mix(in srgb, #bc3212, #ff9876 var(--text)), var(--contrast) var(--boost));
     --focus: var(--red);
