@@ -12,11 +12,13 @@ export function registerFlagships(visit, checkPage, makePage) {
       const full = stage.getByRole("link", { name: "Read full case study for " + title, exact: true });
       assert.equal(await quick.count(), 1);
       assert.equal(await full.count(), 1);
-      await quick.press("Enter");
+      await full.press("Tab");
+      assert.ok(await quick.evaluate((a) => a === document.activeElement));
+      await p.keyboard.press("Enter");
       await p.getByRole("dialog", { name: title, exact: true }).waitFor();
       await p.keyboard.press("Escape");
       assert.ok(await quick.evaluate((a) => a === document.activeElement));
-      await p.keyboard.press("Tab");
+      await p.keyboard.press("Shift+Tab");
       assert.ok(await full.evaluate((a) => a === document.activeElement));
 
       const [tab] = await Promise.all([

@@ -87,12 +87,13 @@
 .plate {
   position: absolute; left: 50%; top: var(--sill); transform: translate(-50%, -50%);
   width: max-content; max-width: 88%; min-height: calc(var(--u) * 13);
-  padding: .03em .55em .07em; display: grid; align-content: center;
+  padding: .03em .4em .07em; display: flex; gap: .25em; align-items: center;
   background: #241e46; color: #f9ecdf;
   font: 400 clamp(1.5rem, calc(12 * var(--u)), 2.55rem)/1 var(--lettering);
   box-shadow: 0 0 0 2px #84789d, 0 0 0 5px #111432, 0 6px 0 3px #111432;
 }
-.plate span { width: 100%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plate .number { flex: none; }
+.plate .title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .address:hover .plate, .address:focus-visible .plate {
   color: var(--paper); background: #423458;
   box-shadow: 0 0 0 3px var(--amber), 0 0 0 5px #111432;

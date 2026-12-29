@@ -4,14 +4,14 @@
 
 **40 free Astro templates for portfolios, products and small businesses.** Turn a class project into a printable résumé, help someone pick the right installer or publish a café’s supper menu. Each starter is a standalone static site with local fonts, editable TypeScript data and an [MIT license](LICENSE).
 
-**[Live gallery][gallery]** · [All 40 previews](#which-template-should-i-choose) · [Run one](#run-one-template) · [See two edits](#one-project-two-ways) · [License and assets](#license-and-example-content)
+**[Live gallery][gallery]** · [All 40 previews](#which-template-should-i-choose) · [Run one](#run-one-template) · [See two one-project portfolios](#one-project-two-ways) · [License and assets](#license-and-example-content)
 
 | [Looseleaf](templates/looseleaf/) | [Jam Parade](templates/jam-parade/) |
 | --- | --- |
 | <a href="docs/motion/looseleaf.webp"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="docs/motion/looseleaf.webp"><img src="showcase/public/previews/looseleaf-small.webp" alt="Looseleaf notebook opening into a printable résumé"></picture></a> | <a href="docs/motion/jam-parade.webp"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="docs/motion/jam-parade.webp"><img src="showcase/public/previews/jam-parade-small.webp" alt="Pippa skating across the print stall as the illustration filter changes"></picture></a> |
 | Turn the page, then print the same projects as a résumé. [Replay](docs/motion/looseleaf.webp) | Pick a print category and follow Pippa across the sign. [Replay](docs/motion/jam-parade.webp) |
 
-Prefer something mechanical? [Parting Line](docs/previews.md#parting-line--software-engineering) pulls apart a coupling to explain one contribution. [Right Build](docs/previews.md#right-build--software-releases) turns a cassette into an installer picker.
+[Parting Line](docs/previews.md#parting-line--software-engineering) pulls apart a coupling to explain one contribution. [Right Build](docs/previews.md#right-build--software-releases) turns a cassette into an installer picker. Organizing a meetup? [Aftertalk](docs/previews.md#aftertalk--meetups-and-talk-archives) lets guests save a talk to their calendar.
 
 ## Run one template
 
@@ -192,7 +192,7 @@ export const projects = [{
 
 ## Deploy
 
-Replace sample names, addresses and downloads, remove unused assets and check the media credits. Stop the development server, check the types and preview the static build.
+Check the whole starter for leftover sample profiles, locations, contact links and downloads. Remove unused assets, confirm you have the rights to publish each file and check the credits. Stop the development server, check the types and preview the static build.
 
 ```sh
 npm run check
@@ -218,7 +218,7 @@ npm run build
 npm run preview
 ```
 
-Open the local address and search by name, role or task. Choose **Live preview** to try the site or **Download ZIP** to keep its source and editing guide. [The combined output](scripts/collection.mjs) lives in `showcase/dist/` and can be served as a single static site at a domain root.
+Open the local address and search by name, category, role or task. Choose **Live preview** to try the site or **Download ZIP** to keep its source and editing guide. In a live preview, choose another template and press **Open** to switch while keeping the same width. [The combined output](scripts/collection.mjs) lives in `showcase/dist/` and can be served as a single static site at a domain root.
 
 ## Creative influences
 

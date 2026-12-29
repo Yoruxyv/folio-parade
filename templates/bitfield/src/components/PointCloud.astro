@@ -1,4 +1,6 @@
 ---
+interface Props { multiple: boolean }
+const { multiple } = Astro.props;
 ---
 
 <figure id="instrument" hidden aria-label="Interactive project sculpture">
@@ -7,20 +9,20 @@
     <canvas role="img" aria-label="A ribbed metal knot in three interlocking sections"></canvas>
     <div class="mark">
       <span id="mode" aria-live="polite">
-        01 / KNOT
+        Knot
       </span>{" "}
-      <span>DRAG TO ROTATE</span>
+      <span>Drag to rotate</span>
     </div>
     <div id="layers" role="group" aria-label="Read a project layer" hidden>
       {["Brief", "Constraint", "Outcome"].map((label, i) => (
         <button aria-pressed={i === 0 ? "true" : "false"}>
-          <span>0{i + 1}</span>
           {label}
         </button>
       ))}
     </div>
   </div>
   <figcaption>
+    {multiple && <button id="next" hidden>Next build →</button>}
     <div class="controls">
       <div class="tilt" role="group" aria-label="Rotate the model">
         <button aria-label="Rotate left">↶</button>

@@ -46,7 +46,7 @@ export function registerEditorial(visit, checkPage) {
 
   test("Double Bill names the alternative destination before the swap and after Back", async t => {
     const p = await visit(t, "/demos/double-bill/", 320);
-    const turn = title => p.getByRole("link", { name: "Why try " + title + "?", exact: true });
+    const turn = title => p.getByRole("link", { name: "Reverse pair · Try " + title, exact: true });
     const reason = p.locator(".reason:visible");
     const initial = await reason.innerText();
     await p.locator(".spoiler summary").press("Enter");

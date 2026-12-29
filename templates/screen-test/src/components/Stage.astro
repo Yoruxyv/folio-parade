@@ -13,11 +13,12 @@ const ratio = photo ? photo.width / photo.height : 1;
   </div>
   <div class="plane" style={'--ratio:' + ratio}>
     {capture && photo && (
-      <a href={photo.src} target="_blank" rel="noopener" data-zoom class:list={["frame", { rounded: capture.round, wide: ratio > .67 }]}>
-        <img src={photo.src} width={photo.width} height={photo.height} alt={capture.alt}
-          fetchpriority={first ? "high" : "auto"} loading={first ? "eager" : "lazy"} />
-        <span class="visually-hidden">Open full screenshot</span>
-        <span class="enlarge"><Icon name="zoom"/></span>
+      <a href={photo.src} target="_blank" rel="noopener" data-zoom class:list={["frame", { wide: ratio > .67 }]}>
+        <span class:list={["bezel", { rounded: capture.round }]}>
+          <img src={photo.src} width={photo.width} height={photo.height} alt={capture.alt}
+            fetchpriority={first ? "high" : "auto"} loading={first ? "eager" : "lazy"} />
+        </span>
+        <span class="enlarge"><Icon name="zoom"/>Enlarge screenshot</span>
       </a>
     )}
     <div class="unavailable" hidden={!!capture}>

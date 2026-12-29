@@ -54,7 +54,8 @@ const showModel =
         {spaces.length === 1 && profile.bio && <p class="practice">{profile.bio}</p>}
       </section>
       {showModel && (
-        <div class="atelier" hidden>
+        <section class="atelier" aria-labelledby="practice-studies" hidden>
+          <h2 id="practice-studies">Practice</h2>
           <button class="study" data-open="pavilion" aria-haspopup="dialog">
             <span class="study-scope">Independent model study, separate from the listed spaces</span>
             <svg
@@ -87,7 +88,7 @@ const showModel =
             </svg>
             <span class="caption">
               <span>Courtyard pavilion</span>
-              <span>Open demo ↗</span>
+              <span>Open model ＋</span>
             </span>
           </button>
           <dialog id="pavilion" aria-labelledby="studyTitle">
@@ -128,7 +129,7 @@ const showModel =
               the rafters above the glazed room.
             </p>
           </dialog>
-        </div>
+        </section>
       )}
       <nav>
         <a href="#about-practice" class="practice-link">

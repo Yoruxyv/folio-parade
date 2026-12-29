@@ -76,7 +76,7 @@ h1.long{font-size:clamp(2.4rem,4.2vw,5rem);letter-spacing:-.045em}
 .cta{background-color:var(--hot);color:white;font-size:clamp(1.03rem,1.4vw,1.8rem);min-height:54px;padding:.8em 1.5em;box-shadow:0 6px var(--ink)}
 .cta[aria-pressed=true]{color:var(--ink);background-color:var(--flare);outline:2px solid var(--ink)}
 .cta[aria-pressed=true] svg{fill:currentColor}
-.velocity .cta{font:400 clamp(1.46rem,2vw,2.5rem)/1 var(--display);text-transform:uppercase;transform:skewX(-10deg);padding:.58em 1.22em;letter-spacing:.01em;box-shadow:-4px 6px var(--ink);margin-left:.26em}
+.velocity .cta{font:400 clamp(1.46rem,2vw,2.5rem)/1 var(--display);text-transform:uppercase;transform:skewX(-10deg);padding:.58em min(1.22em,5vw);gap:min(.72em,3vw);letter-spacing:.01em;box-shadow:-4px 6px var(--ink);margin-inline:.26em;max-width:calc(100% - .52em)}
 .cta svg{width:1.05em;height:1.05em}
 .trailer,.link,.download{min-height:44px}
 .sample{margin-top:1.32em;font-weight:640;font-size:clamp(.81rem,.97vw,1.18rem)}
@@ -251,7 +251,8 @@ html:has(dialog[open]){overflow:hidden}
  .paper .scene figcaption{font-size:1.13rem}
  .guide,.split,.block .guide,.block .split{grid-template-columns:100%;gap:36px;padding-block:54px}
  .pitch{position:static}
- .velocity .pitch h2{font-size:clamp(3.4rem,12vw,5.9rem);max-width:11ch}
+ .velocity h2,.velocity h4{margin-inline:.1em}
+ .velocity .pitch h2{font-size:clamp(2.6rem + 2vw,12vw,5.9rem);max-width:11ch}
  .kicker,.reel h3{margin-bottom:1.1em}
  .guide p,.split p:not(.kicker){margin-top:.78em}
  .link{margin-top:.6rem}

@@ -11,6 +11,7 @@ validate(profile, releases);
 const icon = import.meta.env.BASE_URL+'assets/icon.svg';
 const scriptUrl = (filename:string) => 'data:application/octet-stream;base64,' + readFileSync('public/assets/'+filename).toString('base64');
 const first = releases[0].id;
+const start = profile.start ?? 'valid';
 ---
 <!doctype html>
 <html lang="en">
@@ -44,10 +45,10 @@ const first = releases[0].id;
     </div>
     <div class="wrap" id="examples">
       <div class="settings">
-        <span class="recorded"><span aria-hidden="true"></span>Recorded example</span>
+        <span class="recorded">Recorded examples</span>
         <nav aria-label="Release">
           <span>Version</span>
-          {releases.map(r=>releases.length>1 ? <a class="release" data-case data-version={r.id} href={'#'+r.id+'-valid'}>{r.version}</a> : <b>{r.version}</b>)}
+          {releases.map(r=>releases.length>1 ? <a class="release" data-case data-version={r.id} href={'#'+r.id+'-'+start}>{r.version}</a> : <b>{r.version}</b>)}
         </nav>
         <label class="js"><input type="checkbox" id="wrap" checked/>Wrap lines</label>
       </div>
@@ -56,7 +57,7 @@ const first = releases[0].id;
           <nav aria-label={'Examples for v'+r.version} class="choices">
             {states.map(s=><a href={'#'+r.id+'-'+s} data-case data-choice={s}>{r.cases[s].label}</a>)}
           </nav>
-          {states.map(s=><Strip release={r} state={s}/>)}
+          {states.map(s=><Strip release={r} state={s} initial={s===start}/>)}
           <section class="setup" id={r.id+'-setup'}>
             <div>
               <h2>Local setup <span>v{r.version}</span></h2>

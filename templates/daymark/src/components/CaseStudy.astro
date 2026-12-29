@@ -18,7 +18,7 @@ const Subheading = preview ? "h3" : "h2";
 <p>
   {project.role} &nbsp; / &nbsp; {project.platform} · {project.year}
 </p>
-{(project.summary?.trim() || project.status?.trim()) && (
+{!preview?.length && (project.summary?.trim() || project.status?.trim()) && (
   <p class="takeaway">
     <strong>{project.status || "Current status"}</strong>
     {project.summary}

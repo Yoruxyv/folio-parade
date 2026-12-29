@@ -1,7 +1,7 @@
 ---
 import type { Release, State } from '../data/examples';
 import Copy from './Copy.astro';
-interface Props { release: Release; state: State; }
+interface Props { release: Release; state: State; initial: boolean; }
 const {release:r,state} = Astro.props;
 const test = r.cases[state];
 const id = r.id+'-'+state;
@@ -20,7 +20,7 @@ const stages = [
   {icon:fail?'fail':'pass', label:'Output', content:test.output},
 ];
 ---
-<article id={id} data-state={state} aria-labelledby={id+'-title'} tabindex="-1">
+<article id={id} data-state={state} data-initial={Astro.props.initial || undefined} aria-labelledby={id+'-title'} tabindex="-1">
   <h2 id={id+'-title'} class="fallback">{test.label} · v{r.version}</h2>
   <div class="strip">
     {stages.map(({icon,label,content},i)=>(
@@ -33,7 +33,7 @@ const stages = [
         </div>
         <div class="payload">
           <div class="caption">
-            <h3 id={id+'-step-'+i}><span>0{i+1}</span> {label}</h3>
+            <h3 id={id+'-step-'+i}>{label}</h3>
             {i===2 ? <strong>{fail?'Fail':'Pass'} · Exit {test.exit}</strong> : <Copy name={i===0?'input':'command'} />}
           </div>
           <pre tabindex="0" role="group" aria-labelledby={id+'-step-'+i} dir="ltr"><code>{i===0 && test.mark ? <>{content.slice(0,where)}<mark>{test.mark}</mark>{content.slice(where+test.mark.length)}</> : content}</code></pre>

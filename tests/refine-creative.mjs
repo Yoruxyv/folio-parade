@@ -38,7 +38,9 @@ export function registerCreative(visit, checkPage) {
       for (const title of ["Harbor House", "Cedar Retreat"]) {
         await p.locator(".entries button").filter({ hasText: title }).press("Enter");
         assert.equal(await p.locator("figure:visible h2").innerText(), title);
-        assert.match(await p.locator(".study:visible").innerText(), /separate from the listed spaces/);
+        const practice = p.getByRole("region", { name: "Practice", exact: true });
+        assert.match(await practice.locator(".study:visible").innerText(), /separate from the listed spaces/);
+        assert.ok(await practice.getByRole("button", { name: /Open model/ }).isVisible());
         assert.equal(await p.locator("figure .study, #pavilion[open]").count(), 0);
       }
     }

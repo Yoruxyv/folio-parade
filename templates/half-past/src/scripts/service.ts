@@ -18,6 +18,14 @@ function connect(host: HTMLElement, initial: HTMLElement) {
   function enhance(el: HTMLElement) {
     const control = el.querySelector<HTMLButtonElement>("[data-print]");
     if (control) control.hidden = false;
+    const photo = el.querySelector<HTMLImageElement>(".pastry picture img");
+    if (photo) {
+      const showSign = () => {
+        photo.closest("figure")?.classList.toggle("plain", !photo.naturalWidth);
+      };
+      photo.onload = photo.onerror = showSign;
+      if (photo.complete && photo.currentSrc) showSign();
+    }
   }
   enhance(shown);
   // Start just the requested local photo on intent. Never warm every branch.

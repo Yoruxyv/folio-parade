@@ -128,7 +128,7 @@ const controls = [
             spellcheck="false"
             maxlength="120"
             value={face.sample}
-            aria-describedby="private"
+            aria-describedby="coverage private"
           />
           <button id="reset" aria-label={text.reset}>
             ↺
@@ -164,14 +164,12 @@ const controls = [
       <p role="alert" hidden id="fallback">
         {text.error}
       </p>
+      <div class="notes">
+        <span id="coverage">{face.coverage} {text.fallback}</span>
+        <span id="private">{text.privacy}</span>
+      </div>
       <Applications word={face.sample} />
       <span id="measure" aria-hidden="true"></span>
-      <div class="notes">
-        <span id="private">{text.privacy}</span>
-        <span>
-          {face.coverage} {text.fallback}
-        </span>
-      </div>
       <section id="license" tabindex="-1">
         <div>
           <p class="over">{text.about}</p>

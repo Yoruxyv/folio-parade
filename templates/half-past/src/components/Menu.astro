@@ -132,7 +132,7 @@ const title = [profile.name, b.title, s.label].join(" · ");
     <span>{s.hours}</span>
   </div>
   <figure class:list={["pastry", { plain: !photo }]}>
-    {photo ? (
+    {photo && (
       <picture>
         {photo.thumbnail && (
           <source
@@ -147,13 +147,12 @@ const title = [profile.name, b.title, s.label].join(" · ");
           fetchpriority="high"
         />
       </picture>
-    ) : (
-      <div class="letterpress">
-        <span>✦</span>
-        {s.sections[0].dishes[0].title}
-        <span>✦</span>
-      </div>
     )}
+    <div class="letterpress">
+      <span>✦</span>
+      {s.sections[0].dishes[0].title}
+      <span>✦</span>
+    </div>
     <Seal night={night} label={profile.name} greeting={s.greeting} />
     {photo && (
       <figcaption>

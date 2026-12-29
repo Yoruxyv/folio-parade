@@ -7,6 +7,11 @@ import Window from "../components/Window.astro";
 import "../styles/journey.css";
 const hobby = owner.interest;
 const connection = hobby?.related;
+// The window gives the purpose. Use the index to add evidence or credit.
+const result = feature.body?.length === 1 ? feature.body[0].trim() : "";
+const detail = result && result.length <= 160 && result !== feature.summary.trim()
+  ? result
+  : [feature.role, feature.stack].filter(Boolean).join(" · ");
 const dates = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", year:"numeric", timeZone:"UTC" });
 ---
 <Page>
@@ -15,7 +20,8 @@ const dates = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", y
     <div class="sill-panel">
       <div class="current">
         <p>I’m building <a class="feature" href={projectPath(feature.id)} data-feature>{feature.title}<Icon name="up"/></a>{hobby && <> and {hobby.lead} <em>{hobby.title}</em></>}.</p>
-        {connection ? (
+        <p class="purpose">{feature.summary}</p>
+        {connection && (
           <details id="connection">
             <summary><Icon name="chain"/>Why these two?<Icon name="down"/></summary>
             <div class="reply">
@@ -23,7 +29,7 @@ const dates = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", y
               <a href={projectPath(connection.id)}>Read about {feature.title} <Icon name="right"/></a>
             </div>
           </details>
-        ) : <a class="single" href={projectPath(feature.id)}>{feature.summary} <Icon name="right"/></a>}
+        )}
       </div>
       <div class="switches" hidden>
         <div role="group" aria-label="Time of day">
@@ -42,7 +48,7 @@ const dates = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", y
         {owner.projects.map(p=><li>
           <a class="project" href={projectPath(p.id)}>
             <h3>{p.title}</h3>
-            <p>{p.summary}</p>
+            {p !== feature ? <p>{p.summary}</p> : detail && <p>{detail}</p>}
             <Icon name="right"/>
           </a>
         </li>)}

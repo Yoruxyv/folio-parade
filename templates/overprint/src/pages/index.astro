@@ -16,7 +16,7 @@ const hasPosters = projects.some((p) => asset(p.image));
         <a href={"mailto:" + profile.email}>Get in touch ↗</a>
       </nav>
     </div>
-    <div class="word">
+    <div class:list={["word", { compact: !hasPosters }]}>
       <h1
         class:list={{
           lengthy:
@@ -105,7 +105,7 @@ const hasPosters = projects.some((p) => asset(p.image));
           )}
           <div class="copy">
             <span class="number">
-              Plate &nbsp;
+              {hasPosters && "Plate \u00a0"}
               {String(i + 1).padStart(2, "0")} / {project.year}
             </span>
             <h2 class:list={{ lengthy: project.title.length > 12 }}>{project.title}</h2>

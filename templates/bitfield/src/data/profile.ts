@@ -5,7 +5,7 @@ export const profile = {
   role: "Systems engineer",
   email: "eli@example.com",
   location: "Based in Porto, PT",
-  bio: "I build storage and observability tools for teams running software in unreliable places.",
+  bio: "I write software for river stations. A flood gauge can spend hours without a signal.",
   experience: [
     {
       position: "Platform engineer / Tide Station",

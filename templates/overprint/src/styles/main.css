@@ -544,6 +544,25 @@ header {
 .copy h2.lengthy {
   line-height: 1.04;
 }
+/* The index carries the work when there are no poster plates. */
+.word.compact {
+  padding: clamp(15px, 2vw, 32px) 0;
+  gap: 2.5vw;
+  justify-content: start;
+}
+.word.compact h1 {
+  font-size: clamp(48px, 9vw, 140px);
+}
+.word.compact h1.lengthy {
+  font-size: clamp(38px, 6vw, 96px);
+}
+.word.compact svg {
+  width: clamp(36px, 6.6vw, 108px);
+  height: auto;
+}
+.word.compact + .sub::after {
+  display: none;
+}
 /* Retain a compact wordmark while the condensed face arrives. */
 @font-face {
   font-family: narrow-fallback;
@@ -769,7 +788,7 @@ footer a {
 #work button {
   min-height: 36px;
 }
-#editions.compact article:only-child .copy p:last-child {
+#editions.compact article:only-child .copy p:last-of-type {
   font-size: clamp(18px, 1.6vw, 26px);
   line-height: 1.4;
 }
