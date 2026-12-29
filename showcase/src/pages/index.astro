@@ -29,7 +29,7 @@ const sizes = {
 };
 ---
 <Layout title={catalog.length + " free Astro website templates | Folio Parade"}
-  description="Browse 40 free, open-source Astro templates for portfolios, games, writing and businesses. Try live demos, download a starter and follow its editing guide.">
+  description="Browse 40 free, open-source Astro templates for portfolios, games, writing and businesses. Try live demos, download a template and follow its editing guide.">
   <script slot="head" define:vars={{ gallery: { slugs, widths, sizes } }}>
     // Reserve the chooser before the server-rendered guide list paints.
     document.documentElement.classList.add("with-gallery");
@@ -70,7 +70,7 @@ const sizes = {
   ).join("")} />
   <div class="intro" slot="intro">
     <h1>{catalog.length} free Astro templates.</h1>
-    <p>Open source. Pick one to download, customize and deploy.</p>
+    <p>Open source. Pick one to download, customize and publish.</p>
   </div>
   <Parade slot="display" />
   <div inert class="collection">
@@ -192,10 +192,13 @@ const sizes = {
   </div>
   <section id="choose">
     <div class="section-title">
-      <h2>At a <em>glance.</em></h2>
+      <h2>Browse <em>templates.</em></h2>
       <a href="#content">Back to search ↑</a>
     </div>
-    <p>Open a guide to see what to bring, what to edit and how to publish.</p>
+    <p>
+      <span>Open a guide to see what to bring, what to edit and how to publish.</span>
+      <a href="/#choose" hidden>Clear filters and show all {catalog.length} templates</a>
+    </p>
     <ul class="choices" id="guides">
       {catalog.map(item => (
         <li data-categories={item.groups.map(g => g.id).join(" ")}>
@@ -216,10 +219,10 @@ const sizes = {
   </section>
   <section id="start">
     <div>
-      <h2>Make it <em>yours.</em></h2>
-      <p>Install Node.js 24 LTS. Extract one ZIP, then open a terminal in the folder containing <code>package.json</code>.</p>
+      <h2>Getting <em>started.</em></h2>
+      <p>Download a template and install Node.js 24 LTS. Extract the ZIP, then open a terminal in the folder containing <code>package.json</code>.</p>
       <Command lines={["npm ci", "npm run dev"]} />
-      <p>Open the local URL. Your starter’s README shows which records and assets to replace.</p>
+      <p>Open the local URL printed in the terminal. Your template’s README shows which text and files to replace.</p>
     </div>
     <div>
       <h3>Publish your site</h3>

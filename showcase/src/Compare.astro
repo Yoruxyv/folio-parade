@@ -22,7 +22,7 @@ const { slug, name, example } = Astro.props;
   legend{font-size:1.3rem;line-height:1.2;font-weight:bold;letter-spacing:-.035em;padding:0;margin-bottom:14px}
   input{position:absolute;width:1px;height:1px;opacity:0}
   label{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;cursor:pointer;background:var(--wash);border-radius:var(--radius);font-size:.9rem;font-weight:bold;margin:0 5px 8px 0}
-  input:checked+label{background:var(--ink);color:var(--on-ink)}
+  input:checked+label{background:var(--solid);color:var(--on-ink)}
   input:focus-visible+label{outline:3px solid var(--focus);outline-offset:2px}
   input:not(:checked)+label:hover{background:var(--hover);color:var(--red)}
   #original:checked~.replacement,#replacement:checked~.original{display:none}

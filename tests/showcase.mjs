@@ -110,27 +110,76 @@ export function registerShowcaseTests(newPage) {
     assert.equal(attempts, 2);
   });
 
-  test("showcase follows system changes and respects a stored or in-memory appearance", async t => {
-    const p = await newPage({ colorScheme: "dark" });
+  test("the theme toggle follows system changes until an explicit choice, including legacy System", async t => {
+    const p = await newPage({ colorScheme: "dark", reducedMotion: "reduce" });
     t.after(() => p.close());
     const theme = () => p.locator("html").getAttribute("data-theme");
+    const toggle = p.locator("#appearance");
     await p.goto("/");
     assert.equal(await theme(), "dark");
+    assert.equal(await toggle.getAttribute("title"), "Switch to light mode");
+    await p.evaluate(() => localStorage.setItem("folio-appearance", "system"));
+    await p.reload();
     await p.emulateMedia({ colorScheme: "light" });
     await p.locator('html[data-theme="light"]').waitFor();
-    await p.locator("#appearance").click();
-    await p.locator('[data-mode="dark"]').click();
-    await p.goto("/portfolios/trestle/");
+    await p.getByRole("button", { name: "Switch to dark mode" }).press("Space");
     assert.equal(await theme(), "dark");
+    assert.equal(await toggle.getAttribute("aria-label"), "Switch to light mode");
+    assert.equal(await toggle.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+    assert.equal(await p.evaluate(() => localStorage.getItem("folio-appearance")), "dark");
+    await p.locator(".info").click();
+    assert.equal(await theme(), "dark");
+    await p.reload();
+    assert.equal(await theme(), "dark");
+    await p.getByRole("button", { name: "Switch to light mode" }).press("Enter");
+    await p.emulateMedia({ colorScheme: "dark" });
+    await p.goBack();
+    assert.equal(await theme(), "light");
+    await p.goForward();
+    assert.equal(await theme(), "light");
+  });
+
+  test("a saved dark theme reaches the canvas before a direct guide loads its assets", async t => {
+    const p = await newPage({ colorScheme: "light" });
+    t.after(() => p.close());
+    await p.addInitScript(() => localStorage.setItem("folio-appearance", "dark"));
+    const held = Promise.withResolvers();
+    await p.route("**/_astro/**", route => held.promise.then(() => route.continue()));
+    await p.goto("/portfolios/trestle/", { waitUntil: "commit" });
+    const root = p.locator("html");
+    const background = el => getComputedStyle(el).backgroundColor;
+    let initial;
+    try {
+      await p.waitForFunction(() => document.querySelector('meta[name="theme-color"]'));
+      initial = await root.evaluate(background);
+      assert.equal(await root.getAttribute("data-theme"), "dark");
+      assert.equal(await root.evaluate(el => getComputedStyle(el).colorScheme), "dark");
+      assert.equal(await root.evaluate(el => el.getAnimations().length), 0);
+    } finally {
+      held.resolve();
+    }
+    await p.waitForLoadState();
+    assert.equal(initial, await p.locator("body").evaluate(background));
+    assert.equal(await root.evaluate(el => el.getAnimations().length), 0);
+  });
+
+  test("rapid theme changes remain usable with storage blocked", async t => {
+    const p = await newPage({ colorScheme: "light" });
+    t.after(() => p.close());
     await p.addInitScript(() => {
       Object.defineProperty(window, "localStorage", { get() { throw new Error("disabled"); } });
     });
     await p.goto("/404.html");
-    assert.equal(await theme(), "light");
-    await p.locator("#appearance").click();
-    await p.locator('[data-mode="dark"]').press("Enter");
-    assert.equal(await theme(), "dark");
+    const toggle = p.locator("#appearance");
+    await toggle.press("Enter");
+    for (let i = 0; i < 4; i++) await p.keyboard.press("Space");
+    await p.waitForFunction(() => !document.documentElement.hasAttribute("data-switching"));
+    assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
+    assert.equal(await toggle.getAttribute("aria-label"), "Switch to light mode");
     assert.ok(await p.locator("#appearance:focus").count());
+    await p.emulateMedia({ colorScheme: "dark" });
+    await p.emulateMedia({ colorScheme: "light" });
+    assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
   });
 
   test("showcase copies plain commands and selects them when clipboard permission fails", async t => {
