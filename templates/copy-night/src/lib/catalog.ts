@@ -36,8 +36,7 @@ function stock(p:Piece) {
   return statSync(path, {throwIfNoEntry:false})?.isFile() ? path : undefined
 }
 
-// One spelling drives the project key, press, exhibition and credits.
-// Only shorten multi-part titles on the physical controls and type plate.
+// Keep the key compact even if the print can fit a longer headline.
 function keyFor(p:Piece){
   const name=p.name.trim()
   if(!name) throw new Error('Enter a project name for '+p.id)
@@ -64,8 +63,16 @@ export const entries=owner.projects.map((p,i)=>{
   for (const x of [p.site,p.source]) if(x && !publicLink(x)) throw new Error('Invalid project link for '+p.name)
   const link = flyerLink(p.flyer)
   const image = stock(p)
+  const key = keyFor(p)
+  // A long name can shrink to one generic word on the key. Use both
+  // lines of the poster, respecting a deliberate key or headline.
+  const firstPair = p.name.trim().split(/\s+[—–-]\s+/)[0].split(/\s+/).slice(0,2)
+  const headline = p.flyer.headline?.trim() || (
+    !p.key?.trim() && key!==p.name.trim() && firstPair.length===2 &&
+    firstPair.every(word=>Array.from(word).length<=14) ? firstPair.join(' ') : key
+  )
   return {
-    p:{...p, key:keyFor(p)}, number: String(i+1).padStart(2,'0'),
+    p:{...p, key}, headline, number: String(i+1).padStart(2,'0'),
     link, image,
     printImage: link && p.image?.derivative === true ? image : undefined,
   }

@@ -48,7 +48,7 @@ const credit = (asset(item.performance?.file) || item.performance?.href)
     </header>
     <main id="work">
       <section class:list={["poster", { plain: !art }]} aria-label="Act">
-        <h1 aria-label={profile.name}>
+        <h1 aria-label={profile.name} style={"--words:" + words.length}>
           {words.map((w) => (
             <span
               style={

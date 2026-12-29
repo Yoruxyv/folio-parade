@@ -1,4 +1,5 @@
 ---
+import { asset } from "../asset";
 import Page from "../layouts/Page.astro";
 import { profile } from "../data/profile";
 import { projects } from "../data/projects";
@@ -7,24 +8,28 @@ import CaseStudy from "../components/CaseStudy.astro";
 
 // A note should reveal more than the sentence already on the desk.
 const sentences = new Intl.Segmenter(profile.lang || "en", { granularity: "sentence" });
-function excerpt(text: string) {
+function excerpt(text: string, limit = 180) {
   const first = sentences.segment(text.trim()).containing(0)?.segment.trim() || "";
-  if (first.length <= 180) return first;
-  const preview = first.slice(0, 175);
+  if (first.length <= limit) return first;
+  const preview = first.slice(0, limit - 5);
   const pause = Math.max(preview.lastIndexOf(", "), preview.lastIndexOf("; "));
-  return (pause > 80 ? preview.slice(0, pause) : preview.replace(/\s+\S*$/, "")) + "…";
+  return (pause > limit / 2 ? preview.slice(0, pause) : preview.replace(/\s+\S*$/, "")) + "…";
 }
 const url = (slug: string) => import.meta.env.BASE_URL + "work/" + slug + "/";
 const cases = projects.map((project) => {
-  const facts = project.sections.slice(0, 2).map((section) => ({
+  const cover = !["@meadow", "@local"].includes(project.image) && !asset(project.image);
+  const facts = project.sections.slice(0, 2).map((section, index) => ({
     ...section,
-    excerpt: excerpt(section.text),
+    excerpt: excerpt(section.text, cover && index === 0 ? 84 : 180),
   }));
   const notes = facts.filter((fact) => fact.text.trim() !== fact.excerpt);
   // With two short facts, use the next section (such as a rejected option) instead.
   const preview = notes.length ? notes : project.sections.slice(2, 3);
   const action = preview.length ? "Quick view" : "Case details";
-  return { project, facts, notes, preview, action };
+  // Keep the decision on the desk. The problem has its own page in the deck
+  // or, without a screenshot, the front of the file.
+  const problem = cover && facts.length > 1 ? facts[0] : undefined;
+  return { project, facts: problem ? facts.slice(1) : facts, problem, notes, preview, action };
 });
 ---
 
@@ -80,12 +85,12 @@ const cases = projects.map((project) => {
         )}
       </div>
       <div class="stage" aria-live="polite">
-        {cases.map(({ project, facts, notes, action }, i) => (
+        {cases.map(({ project, facts, problem, notes, action }, i) => (
           <article hidden={i !== 0} data-page="0" class:list={{ long: project.title.length > 13 }}>
             <div class="open">
               <div class="case-head">
-                <h2 class="case-label"><a href={url(project.slug)}>{project.title}</a></h2>
-                <p class="credit">{project.role} · {project.year}</p>
+                <h2 class="case-label">{project.title}</h2>
+                <p class="credit">{project.role}<span class="platform"> · {project.platform}</span> · {project.year}</p>
               </div>
               <span class="facts">
                 {facts.map((fact) => (
@@ -101,23 +106,22 @@ const cases = projects.map((project) => {
                   {project.summary}
                 </span>
               )}
-              <a
-                hidden
-                class="read"
-                href={url(project.slug)}
-                data-open={"case-" + project.slug}
-                aria-label={action + " " + project.title}
-              >
-                {action} ＋
-              </a>
+              <div class="actions">
+                <a class="direct" href={url(project.slug)} aria-label={"Read full case study for " + project.title}>
+                  Read full case study <span aria-hidden="true">↗</span>
+                </a>
+                <a
+                  hidden
+                  class="read"
+                  href={url(project.slug)}
+                  data-open={"case-" + project.slug}
+                  aria-haspopup="dialog"
+                  aria-label={action + " " + project.title}
+                >
+                  {action} ＋
+                </a>
+              </div>
             </div>
-            <a
-              class="direct"
-              href={url(project.slug)}
-              aria-label={"Read full case study for " + project.title}
-            >
-              Read full case study <span aria-hidden="true">↗</span>
-            </a>
             <div class:list={["vision", { plain: profile.showFlower === false }]}>
               <div class="sun" aria-hidden="true">
                 {Array.from({ length: 12 }, (_, n) => (
@@ -127,9 +131,9 @@ const cases = projects.map((project) => {
               <div class="objects">
                 <div class="prototype">
                   <Mockup project={project} />
-                  <div class="folio" aria-hidden="true">
-                    <span>{project.platform} · {project.year}</span>
-                    <strong>{project.title}</strong>
+                  <div class="folio">
+                    <span>{problem?.heading || project.platform} · {project.year}</span>
+                    <strong>{problem?.excerpt || project.title}</strong>
                   </div>
                 </div>
                 {notes.map((section, n) => (

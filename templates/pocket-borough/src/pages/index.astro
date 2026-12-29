@@ -48,11 +48,14 @@ const { name, role, email, projects, bio, github } = owner;
         <a class="back" href="#street" data-return><Icon name="up" />Street</a>
       </div>
       <ol>
-        {projects.map((project) => (
+        {projects.map((project, i) => (
           <li id={"shop-" + project.id}>
             <img alt="" src={crest(project)} />
             <div class="record">
-              <h3><a href={workURL(project.id)}>{project.title}</a></h3>
+              <h3>
+                {projects.length > 1 && <span aria-hidden="true">{i + 1}. </span>}
+                <a href={workURL(project.id)}>{project.title}</a>
+              </h3>
               <p>{project.summary}</p>
               {project.stack?.length && <small>{project.stack.join(" · ")}</small>}
             </div>

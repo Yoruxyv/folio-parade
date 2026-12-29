@@ -17,6 +17,19 @@ export function alternatives(slug: string, related: string[]) {
   return extra ? [...related, extra] : related;
 }
 
+// Common search terms missing from the catalogue titles and guide text.
+export const searchAliases: Partial<Record<string, string>> = {
+  looseleaf: "CV curriculum vitae",
+  "second-edition": "blog",
+  "load-in": "musician band",
+  "right-build": "installers releases",
+  "first-run": "command line terminal",
+  sidecar: "blog RSS feed releases",
+  aftertalk: "conference schedule",
+  "press-start-here": "indie game landing page",
+  "visiting-hours": "link in bio",
+};
+
 // These describe the treatment of a page, separately from who it is for.
 export const styles: Record<string, string> = {
   looseleaf: "Illustrated notebook",

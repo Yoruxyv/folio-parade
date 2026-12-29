@@ -46,19 +46,19 @@ const styles=(p:typeof owner.projects[number])=>{
   </header>
   <main id="main">
    <div class="projects">
-    {entries.map(({p,number,image,link,printImage},i)=>{
+    {entries.map(({p,number,image,link,printImage,headline},i)=>{
      const poster=base+'flyers/'+p.id+'.png'
      return (
-      <article id={p.id} aria-labelledby={'name-'+p.id} style={styles(p)} class="piece" data-position={i%3}>
+      <article id={p.id} aria-labelledby={'name-'+p.id} style={styles(p)} class:list={["piece",{"preview-only":!link}]} data-position={i%3}>
        <div class="walls" aria-hidden="true"><div class="wall"><Blanket/></div></div>
        <div class="stage">
         <div class="bench">
          <div class="intro">
-          <div class="tagline"><span>{p.role}</span><i></i>{number} / {String(total).padStart(2,'0')}</div>
+          <div class="tagline"><span>{p.role}</span>{total>1&&<><i></i>{number} / {String(total).padStart(2,'0')}</>}</div>
           <h2 id={'name-'+p.id} tabindex="-1" class:list={['title',{'long':p.name.length>18,'extra':p.name.length>40}]}>{p.name}</h2>
           <p>{p.summary}</p>
           <div class="links">
-           <a href={'#case-'+p.id}><Icon name="notes"/>Case notes</a>
+           <a class="case-link" href={'#case-'+p.id} aria-label={'Case notes for '+p.name}><Icon name="notes"/>Case notes ↓</a>
            {p.site&&<a href={p.site}>Visit project <Icon name="diagonal"/></a>}
            {p.source&&<a href={p.source}>Source <Icon name="diagonal"/></a>}
            {!p.site&& !p.source&&link&&<a href={link.destination}>{link.label} <Icon name="diagonal"/></a>}
@@ -85,7 +85,7 @@ const styles=(p:typeof owner.projects[number])=>{
              ))}
            </nav>}
            <button class="make" type="button" aria-controls={'output-'+p.id} aria-expanded="false">
-            <Icon name="page"/><span>{link?'Make flyer':'Preview flyer'}</span>
+            <Icon name="page"/><span>{link?'Make flyer':'Preview flyer'}{!link&&<small>Public · no export</small>}</span>
            </button>
           </div>
          </div>
@@ -100,7 +100,7 @@ const styles=(p:typeof owner.projects[number])=>{
              <div class="exposure" aria-hidden="true">
               {printImage&&p.image
                 ? <img src={base+'stock/'+p.image.file} alt="" loading={i?'lazy':'eager'}/>
-                : <span>{p.flyer.headline??p.key}</span>}
+                : <span>{headline}</span>}
              </div>
             </div>
            </div>
@@ -141,7 +141,7 @@ const styles=(p:typeof owner.projects[number])=>{
     <div class="content">
      <div class="index-title"><h2 id="all">All work</h2><span>{String(total).padStart(2,'0')} {total===1?'project':'projects'}</span></div>
      {entries.map(({p,number,link})=>(
-      <article id={'case-'+p.id} style={styles(p)} class="note">
+      <article id={'case-'+p.id} style={styles(p)} class="note" tabindex="-1">
        <span class="count">{number}</span>
        <div class="note-title"><h3>{p.name}</h3><p>{p.role}</p></div>
        <div>

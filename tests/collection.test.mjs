@@ -11,6 +11,8 @@ import { registerEditorial } from "./refine-editorial.mjs";
 import { registerDailies } from "./dailies.mjs";
 import { registerTwenty } from "./twenty.mjs";
 import { registerThirty } from "./thirty.mjs";
+import { registerReadingAccessTests } from "./reading-access.mjs";
+import { registerProjectReadingTests } from "./project-reading.mjs";
 import { registerFlagships } from "./flagships.mjs";
 import { alternatives, styles } from "../showcase/src/discovery.ts";
 import { singleFile } from "../showcase/src/guide.ts";
@@ -127,8 +129,11 @@ test("gallery discovers every portfolio and switches thumbnail sizes", async (t)
     .locator("article a")
     .evaluateAll((links) => links.map((link) => link.pathname));
   assert.deepEqual(cards, slugs.map((slug) => "/templates/" + slug + "/"));
-  await page.locator('[data-view="mobile"]').click();
+  assert.ok(await page.locator('[data-preview="mobile"] img:visible').count());
+  await page.locator('[data-view="desktop"]').click();
   await checkPage(page);
+  await page.reload();
+  assert.ok(await page.locator('[data-preview="desktop"] img:visible').count());
   assert.equal(await page.locator('picture[data-preview="mobile"]').count(), slugs.length);
   assert.equal(await page.locator('.cover img:visible').count(), 1);
 });
@@ -183,6 +188,38 @@ test("keyboard filtering keeps the chooser, guides, preview and download togethe
   assert.equal(await p.locator(".entry:focus").getAttribute("data-template"), "load-in");
   await p.keyboard.press("Tab");
   assert.ok(await p.locator(".info:focus").count());
+});
+
+test("gallery search finds every category, ranks guide terms and respects the active filter", async t => {
+  const page = await visit(t, "/");
+  const search = page.getByRole("searchbox", { name: "Search templates" });
+  const results = () => page.locator(".entry:visible").evaluateAll(nodes => nodes.map(n => n.dataset.template));
+  const picker = page.locator("#category");
+  const categories = await picker.locator("option").evaluateAll(options => options.slice(1).map(o => [o.value, o.text]));
+  for (const [id, label] of categories) {
+    await picker.selectOption(id);
+    const expected = await results();
+    await picker.selectOption("all");
+    await search.fill(label);
+    assert.deepEqual(await results(), expected, label);
+    await search.clear();
+  }
+  for (const [term, slug] of [
+    ["open source", "upstream"], ["CV", "looseleaf"], ["academic", "estuary"], ["musician", "load-in"],
+    ["RSS", "sidecar"], ["café", "half-past"], ["cafe", "half-past"], ["CLI", "first-run"],
+  ]) {
+    await search.fill(term);
+    assert.equal((await results())[0], slug, term);
+    assert.equal(await page.locator("article:visible").getAttribute("id"), slug);
+    assert.equal(await page.locator("#guides .detail:visible").first().getAttribute("href"), "/portfolios/" + slug + "/");
+    assert.equal(await page.locator(".zip").getAttribute("href"), "/downloads/" + slug + ".zip");
+  }
+  await search.fill("blog");
+  assert.ok((await results()).includes("sidecar"));
+  await picker.selectOption("developer");
+  assert.deepEqual(await results(), ["sidecar"]);
+  await page.reload();
+  assert.equal(await page.locator(".zip").getAttribute("href"), "/downloads/sidecar.zip");
 });
 
 test("gallery search keeps the selected preview, guide and ZIP together across history and empty results", async t => {
@@ -326,8 +363,9 @@ test("gallery keeps one sharp screenshot in view and leaves unselected images la
       if (path.startsWith("/previews/")) requests.add(path);
     });
     await page.goto(server.origin + "/");
-    for (const mode of ["desktop", "mobile"]) {
-      if (mode === "mobile") await page.locator('[data-view="mobile"]').click();
+    const modes = width === 390 ? ["mobile", "desktop"] : ["desktop", "mobile"];
+    for (const [index, mode] of modes.entries()) {
+      if (index) await page.locator(`[data-view="${mode}"]`).click();
       const image = page.locator('.cover img:visible');
       const preview = await image.evaluate(async el => {
         el.scrollIntoView({ block: "center" });
@@ -344,7 +382,7 @@ test("gallery keeps one sharp screenshot in view and leaves unselected images la
       assert.equal(preview.mode, mode);
       assert.ok(preview.pixels >= Math.ceil(preview.width * deviceScaleFactor));
       if (mode === "mobile") assert.equal(preview.width, Math.min(width - 40, 390));
-      assert.equal(requests.size, mode === "desktop" ? 1 : 2);
+      assert.equal(requests.size, index + 1);
     }
   }
 });
@@ -409,8 +447,30 @@ test("preview resizes the live site and switches templates", async (t) => {
   await page.frameLocator("iframe").locator("#change").click();
   assert.match(await page.frameLocator("iframe").locator("#mode").innerText(), /WAVE/);
   await page.locator("select").selectOption("/templates/looseleaf/");
-  await page.waitForURL("**/templates/looseleaf/");
+  assert.equal(await page.locator(".download").getAttribute("href"), "/downloads/bitfield.zip");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.waitForURL(url => url.pathname === "/templates/looseleaf/");
   await page.frameLocator("iframe").locator("#print").waitFor();
+  assert.equal(await page.evaluate(() => document.querySelector("iframe").contentWindow.innerWidth), 390);
+  assert.equal(await page.locator(".download").getAttribute("href"), "/downloads/looseleaf.zip");
+});
+
+test("preview lets a keyboard user browse the closed picker without changing the live demo", async t => {
+  const page = await visit(t, "/templates/looseleaf/", 1440);
+  await page.getByRole("button", { name: "Mobile" }).press("Enter");
+  const start = page.url();
+  const picker = page.getByRole("combobox", { name: "Choose a template" });
+  await page.getByRole("link", { name: /All templates/ }).press("Tab");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  assert.equal(await picker.inputValue(), "/templates/bitfield/");
+  assert.ok(await picker.evaluate(el => el === document.activeElement));
+  await page.keyboard.press("Tab");
+  assert.equal(page.url(), start);
+  assert.equal(await page.locator("iframe").getAttribute("src"), "/demos/looseleaf/");
+  const activeZip = page.getByRole("link", { name: "Download ZIP for Looseleaf" });
+  assert.equal(await activeZip.getAttribute("href"), "/downloads/looseleaf.zip");
+  assert.ok(await page.getByRole("button", { name: "Open" }).evaluate(el => el.matches(":focus-visible")));
 });
 
 for (const { slug } of catalog) {
@@ -849,6 +909,31 @@ test("Looseleaf dog-ear springs back on a short pull and commits on a full one",
     await p.locator("#leaf").waitFor({ state: "hidden" });
     assert.equal(await p.locator("#campus").isVisible(), pull > 0.32);
   }
+});
+
+test("Bitfield keeps keyboard inspection on the rings before moving to the next build", async t => {
+  const p = await visit(t, "/demos/bitfield/", 360);
+  await p.setViewportSize({ width: 360, height: 680 });
+  await p.locator("#explore").press("Enter");
+  for (const [key, name] of [
+    ["Tab", "Brief"], ["Tab", "Constraint"], ["Shift+Tab", "Brief"],
+    ["Tab", "Constraint"], ["Tab", "Outcome"],
+  ]) {
+    await p.keyboard.press(key);
+    const layer = p.locator("#layers :focus-visible");
+    assert.equal(await layer.innerText(), name);
+    const box = await layer.boundingBox();
+    assert.ok(box.y >= 0 && box.y + box.height <= 680);
+  }
+  await p.keyboard.press("Tab");
+  assert.ok(await p.locator("#next:focus-visible").count());
+  await p.keyboard.press("Shift+Tab");
+  await p.keyboard.press("Shift+Tab");
+  await p.keyboard.press("Enter");
+  assert.equal(await p.locator("#reading").innerText(), projects[0].problem);
+  const text = await p.locator("#reading").boundingBox();
+  const button = await p.locator("#layers :focus-visible").boundingBox();
+  assert.ok(text.y >= 0 && button.y + button.height <= 680);
 });
 
 test("Bitfield layers use owner text and the queue illustration is opt-in", async (t) => {
@@ -1521,6 +1606,8 @@ test("all template guides and their download paths work without JavaScript", asy
   assert.equal(descriptions.size, slugs.length);
 });
 
+registerReadingAccessTests(visit, checkPage, () => browser.newPage({ baseURL: server.origin }));
+registerProjectReadingTests(visit, checkPage);
 registerFlagships(visit, checkPage, () => browser.newPage({ baseURL: server.origin }));
 
 registerDailies(visit, checkPage);

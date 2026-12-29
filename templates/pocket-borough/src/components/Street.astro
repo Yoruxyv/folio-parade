@@ -19,12 +19,13 @@ const size = (n: number) => "calc(" + n + " * var(--u))";
   <nav class="district" aria-label="Choose a project by storefront">
     <img class="park west" src={garden(true)} alt="" />
     {projects.map((project, i) => {
+      const address = projects.length > 1 ? (i + 1) + ". " + project.title : project.title;
       const { chimney, shop } = describe(project);
       const detail = activity(project);
       return (
         <a class="address" data-shop={project.id} data-kind={shop} href={workURL(project.id)}
            aria-current={i === 0 ? "true" : undefined}
-           aria-label={"Select " + project.title} title={project.title}>
+           aria-label={"Read notes on " + address} title={address}>
           <img class="parcel closed" src={storefront(project, false)} alt="" />
           <img class="parcel open" src={storefront(project, true)} alt="" />
           <span class="activity" aria-hidden="true" style={{ left: size(detail.x), top: size(detail.y), width: size(detail.w), height: size(detail.h) }}>
@@ -34,7 +35,10 @@ const size = (n: number) => "calc(" + n + " * var(--u))";
             {[0, 1, 2].map(i => <img src={steam} alt="" style={`animation-delay:-${i * 1.8}s`} />)}
           </span>}
           <span aria-hidden="true" class="marker"></span>
-          <span class="plate"><span>{project.title}</span></span>
+          <span class="plate">
+            {projects.length > 1 && <span class="number" aria-hidden="true">{i + 1}.</span>}
+            <span class="title">{project.title}</span>
+          </span>
           <span class="ripple" aria-hidden="true"></span>
         </a>
       );

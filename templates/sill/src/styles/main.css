@@ -264,7 +264,7 @@ input {
 }
 .directory section {
   display: grid;
-  grid-template-columns: 22% 1fr;
+  grid-template-columns: 22% minmax(0, 1fr);
   gap: 14px;
 }
 section > h2 {
@@ -516,6 +516,13 @@ dialog a {
   }
 }
 
+.atelier {
+  border-top: 1px solid var(--rule);
+  padding-top: 1rem;
+}
+.atelier > h2 {
+  color: var(--hot);
+}
 .study {
   display: block;
   width: 100%;
@@ -553,7 +560,7 @@ dialog a {
   color: #514839;
 }
 .study .caption {
-  font: clamp(24px, 2.3vw, 43px)/1.08 var(--font);
+  font: clamp(24px, 1.9vw, 38px)/1.08 var(--font);
   letter-spacing: -0.04em;
 }
 .study .caption span:last-child,

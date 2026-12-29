@@ -4,11 +4,11 @@ export const projects = [
     example: "receipt-queue",
     stack: "Rust · SQLite",
     year: "2026",
-    summary: "A disk-backed queue for field sensors.",
+    summary: "I built a disk queue that replays readings in order after a power cut.",
     problem:
-      "Flood gauges lose signal in the valley. A reboot used to cost us the readings waiting in memory.",
+      "The gauges buffered unsent readings in memory. One reboot could wipe out a morning of measurements.",
     outcome:
-      "I wrote an append-only spool and a receipt counter. A bench test that cut power halfway through a batch replayed the outstanding samples, with the original order intact.",
+      "I wrote an append-only spool with a receipt counter. I cut power mid-batch on the bench. On restart, the spool replayed only the unconfirmed readings, in order.",
     source: "",
     demo: "",
   },

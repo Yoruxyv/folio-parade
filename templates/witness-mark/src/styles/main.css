@@ -89,6 +89,7 @@ strong {
   margin-bottom: 1.4rem;
 }
 .row {
+  scroll-margin-top: 65svh;
   display: grid;
   grid-template-columns: 43% 55%;
   justify-content: space-between;
@@ -249,6 +250,7 @@ nav {
     font-size: clamp(2.6rem, 10vw, 4.2rem);
   }
   .row {
+    scroll-margin-top: 0.75rem;
     font-size: 0.83rem;
   }
   .scale p,
@@ -280,8 +282,4 @@ nav {
   figure img {
     max-width: 24rem;
   }
-}
-
-.row {
-  scroll-margin-top: 65svh;
 }

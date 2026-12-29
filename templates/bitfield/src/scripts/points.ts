@@ -175,7 +175,7 @@ function start(ctx: CanvasRenderingContext2D) {
     if (paused) view.lenses.forEach((_, k) => (view.lenses[k] = Number(k === i)));
     insight.querySelector("small")?.remove();
     buttons.forEach((btn, j) => btn.setAttribute("aria-pressed", String(i === j)));
-    field.textContent = "0" + (i + 1) + " / " + ["Brief", "Constraint", "Outcome"][i];
+    field.textContent = buttons[i].textContent.trim();
     enter(
       reading,
       [
@@ -197,6 +197,13 @@ function start(ctx: CanvasRenderingContext2D) {
       "aria-label",
       title.textContent + ", three illustrative layers. Selected " + ["brief", "constraint", "outcome"][i] + ".",
     );
+    if (redraw && compact) {
+      // Tabbing back from Next build can put the new answer above the viewport.
+      const top = field.getBoundingClientRect().top - 8;
+      const bottom = buttons[i].getBoundingClientRect().bottom + 8 - innerHeight;
+      const offset = Math.max(Math.min(0, top), bottom);
+      if (offset) window.scrollBy({ top: offset, behavior: "instant" });
+    }
     if (redraw && paused) draw();
   };
   // Carry the identity up into the masthead as the project takes its place.
@@ -312,12 +319,8 @@ function start(ctx: CanvasRenderingContext2D) {
         ),
       );
     }
-    mark.textContent = open ? "Tap a ring · drag to rotate" : "Drag to rotate";
-    mode.textContent = open
-      ? "BUILD / " + String(index + 1).padStart(2, "0")
-      : wave
-        ? "02 / WAVE"
-        : "01 / KNOT";
+    mark.textContent = open ? "Select a ring to read its layer" : "Drag to rotate";
+    mode.hidden = open;
     const example = record?.dataset.example === "receipt-queue";
     sample.hidden = !example;
     view.queue = null;
@@ -366,8 +369,12 @@ function start(ctx: CanvasRenderingContext2D) {
     };
   });
   explore.onclick = () => openBuild(index < 0 ? 0 : -1);
-  if (nextButton) nextButton.onclick = () => openBuild((index + 1) % records.length);
-  buttons.forEach((button, i) => (button.onclick = () => layer(i)));
+  if (nextButton) nextButton.onclick = () => openBuild((index + 1) % records.length, true);
+  buttons.forEach((button, i) => {
+    button.onclick = () => layer(i);
+    // Do not keep keyboard focus invisible during the staggered entrance.
+    button.onfocus = () => button.getAnimations().forEach((animation) => animation.finish());
+  });
   interrupt.onclick = () => {
     const stalled = !view.queue?.stalled;
     view.queue = { stalled, progress: paused && !stalled ? 1 : 0 };
@@ -381,7 +388,7 @@ function start(ctx: CanvasRenderingContext2D) {
   };
   change.onclick = () => {
     wave = !wave;
-    mode.textContent = wave ? "02 / WAVE" : "01 / KNOT";
+    mode.textContent = wave ? "Wave" : "Knot";
     canvas.setAttribute(
       "aria-label",
       wave ? "Three ribbed arcs forming a wave" : "Three ribbed arcs forming a knot",

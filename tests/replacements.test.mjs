@@ -135,10 +135,19 @@ for (const slug of Object.keys(cases)) {
       await page.setViewportSize({ width, height: 844 });
       await layout(page);
       await checkCreativeOwner(slug, page, width);
+      if (slug === "overprint") {
+        const work = await page.locator("#editions h2").boundingBox();
+        const height = page.viewportSize().height;
+        assert.ok(work.y < height / 2 && work.y + work.height < height, "Lead with the text-only case");
+        assert.doesNotMatch(await page.locator(".number").innerText(), /plate/i);
+      }
       if (slug === "daymark") {
         const cover = page.locator("#work .folio strong");
         assert.ok(await cover.isVisible());
-        assert.equal(await cover.innerText(), cases.daymark[2].title);
+        const project = cases.daymark[2];
+        assert.equal(await page.locator(".stage h2").innerText(), project.title);
+        assert.equal(await cover.innerText(), project.sections[0].text);
+        assert.ok((await page.locator(".facts").innerText()).includes(project.sections[1].text));
         assert.ok(await cover.evaluate((el) => {
           // Italic ink can extend a couple of pixels beyond its line box.
           const style = getComputedStyle(el);
@@ -200,6 +209,7 @@ for (const slug of Object.keys(cases)) {
       }
       case "selvedge": {
         assert.ok(await page.locator("#trim").isVisible());
+        assert.match(await page.locator(".return").textContent(), /Silhouette/);
         await page.locator("#trim h3 a").press("Enter");
         await page.waitForURL("**/#trim");
         await page.locator(".return").press("Enter");
@@ -418,7 +428,9 @@ test("Daymark previews the alternative when both opening facts fit on the desk",
   const page = await visit(t, dist);
   await page.setViewportSize({ width: 320, height: 740 });
   await layout(page);
-  assert.equal(await page.locator(".facts > span:visible").count(), 2);
+  const [problem, decision] = cases.daymark[2].sections;
+  assert.equal(await page.locator(".folio strong").innerText(), problem.text);
+  assert.deepEqual(await page.locator(".facts > span:visible > span:last-child").allInnerTexts(), [decision.text]);
   assert.equal(await page.locator(".sequence:visible").count(), 0);
   await page.locator("[data-open]").press("Enter");
   assert.deepEqual(await page.locator("dialog[open] h3").allTextContents(), [alternative.heading]);
@@ -439,8 +451,37 @@ test("Bitfield can lead with the first build and omit the model entirely", async
     await layout(page);
     assert.match(await page.locator("details[open]").innerText(), /original receipt ID/);
   }
+  const name = await page.locator("h1").boundingBox();
+  const work = await page.locator("#builds").boundingBox();
+  assert.ok(work.x >= name.x + name.width && work.y < name.y + name.height);
   await page.locator("summary").press("Enter");
   assert.equal(await page.locator("details[open]").count(), 0);
+});
+
+test("Pocket Borough links similar shop names to distinct directory numbers", async t => {
+  const titles = ["Community library reservation calendar", "Community library borrowing history"];
+  const dist = await build(t, "pocket-borough", false, dir => {
+    const projects = titles.map((title, i) => ({
+      id: ["calendar", "history"][i], title, summary: "A library tool",
+      contribution: "I built the report.", example: "January loans",
+    }));
+    const owner = { name: "Li Wu", role: "Librarian", email: "li@example.org", projects };
+    const file = join(dir, "src/profile.ts");
+    const schema = readFileSync(file, "utf8").split("export const profile")[0];
+    writeFileSync(file, schema + "export const profile: Portfolio = " + JSON.stringify(owner));
+  });
+  const page = await visit(t, dist);
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [i, title] of titles.entries()) {
+    if (i) await page.locator("[data-next]").press("Enter");
+    const shop = page.locator("[data-shop][aria-current]");
+    assert.ok((await shop.getAttribute("aria-label")).includes((i + 1) + ". " + title));
+    const number = shop.locator(".number");
+    assert.ok(await number.isVisible());
+    assert.equal(await number.innerText(), (i + 1) + ".");
+    assert.equal(await page.locator("#projects h3").nth(i).innerText(), (i + 1) + ". " + title);
+    assert.equal(await page.locator(".preview:not([hidden]) h2").innerText(), title);
+  }
 });
 
 test("Dailies omits unused Umbra media and prints the owner's fractional cuts accurately", async (t) => {
@@ -698,7 +739,22 @@ registerCreativeOwners(build, visit);
 registerAccuracyOwners(build, visit, layout);
 registerOwnerBoundaries(build, visit);
 
+test("Selvedge names the material destination when a garment has no image", async (t) => {
+  const dist = await build(t, "selvedge", false, (dir) => {
+    const study = { ...cases.selvedge[2], hero: undefined };
+    writeFileSync(join(dir, "src/data/looks.ts"), "export const looks = " + JSON.stringify([study]));
+  });
+  const p = await visit(t, dist);
+  await p.setViewportSize({ width: 360, height: 680 });
+  await p.getByRole("link", { name: /Material/ }).press("Enter");
+  await p.waitForURL("**/#silhouette");
+  assert.match(await p.locator("#silhouette").textContent(), /Silk/);
+  assert.match(await p.locator(".made").textContent(), /Madame Elise/);
+  await layout(p);
+});
+
 test("Load-in carries a spoken roster, role and enquiry through to the advance", async (t) => {
+  const act = "The Long Weekend Trio";
   const dist = await build(t, "load-in", false, (dir) => {
     const solo = {
       slug: "poet", format: "Solo reading", occasion: "For libraries", duration: "25 min",
@@ -712,9 +768,13 @@ test("Load-in carries a spoken roster, role and enquiry through to the advance",
     ];
     writeFileSync(join(dir, "src/data/sets.ts"), "export const sets = " + JSON.stringify(sets));
     const file = join(dir, "src/data/profile.ts");
-    writeFileSync(file, readFileSync(file, "utf8").replace("OFF BEAT", "LIMA").replace("bass.svg", ""));
+    writeFileSync(file, readFileSync(file, "utf8").replace("OFF BEAT", act).replace("bass.svg", ""));
   });
   const p = await visit(t, dist);
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await layout(p);
+  const name = p.getByRole("heading", { name: act });
+  assert.ok(await name.evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight));
   await p.setViewportSize({ width: 320, height: 740 });
   for (const [slug, format, count, roster] of [
     ["poet", "Solo reading", "01 person", "One reader"],
@@ -726,7 +786,7 @@ test("Load-in carries a spoken roster, role and enquiry through to the advance",
     assert.equal(await p.locator(".runtime span").textContent(), count);
     assert.equal((await p.locator(".bill li").allTextContents()).join(" / "), roster);
     const address = new URL(await p.locator(".ask").getAttribute("href"));
-    assert.equal(address.searchParams.get("subject"), "LIMA / " + format);
+    assert.equal(address.searchParams.get("subject"), act + " / " + format);
     await p.locator(".links a").last().press("Enter");
     await p.waitForURL("**/advance/" + slug + "/");
     assert.ok((await p.locator("main").textContent()).includes(count + " · " + roster));

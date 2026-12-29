@@ -66,7 +66,7 @@ const archiveURL=owner.pairs.length>1 && catalogue
      </h1>
      {pair.reverse && <a data-reverse class="turn" href={route(pair,!reversed)}>
       <Icon name="reverse"/>
-      {direction.map(({back,first})=><span class={'side-'+Number(back)}>Why try <bdi lang={first.lang}>{first.title}</bdi>?</span>)}
+      {direction.map(({back,first})=><span class={'side-'+Number(back)}>Reverse pair · Try <bdi lang={first.lang}>{first.title}</bdi></span>)}
      </a>}
     </div>
     <section id="connection" class="connection" tabindex="-1" aria-label="Personal recommendation">

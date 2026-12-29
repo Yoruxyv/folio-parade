@@ -252,18 +252,16 @@ small,
   gap: 11px;
   color: var(--acid);
 }
-.tag:before {
-  content: "";
-  width: 15px;
-  height: 10px;
-  transform: skewX(-19deg);
-  background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px);
+.identity .tag {
+  font: 500 clamp(17px, 1.35vw, 22px)/1.4 var(--sans);
+  text-transform: none;
+  letter-spacing: 0;
 }
 h1,
 #project {
-  font: bold clamp(92px, 10.4vw, 183px)/0.84 var(--sans);
-  letter-spacing: -0.09em;
-  margin: 30px 0 28px -0.035em;
+  font: bold clamp(88px, 9.1vw, 163px)/0.88 var(--sans);
+  letter-spacing: -0.075em;
+  margin: 20px 0 24px -0.035em;
   position: relative;
   overflow-wrap: anywhere;
 }
@@ -313,10 +311,12 @@ button {
 button:hover,
 .tilt button:hover,
 #spin:hover,
-#explore {
+#explore[aria-expanded="true"] {
   color: #10140b;
   background: var(--acid);
   border-color: var(--acid);
+}
+#explore {
   font-size: 14px;
   min-height: 48px;
   display: inline-flex;
@@ -326,19 +326,25 @@ button:hover,
   padding: 10px 18px;
 }
 #explore[aria-expanded="false"] {
-  padding: 10px 17px;
-  gap: 15px;
-  max-width: 94%;
+  width: min(94%, 46ch);
+  padding: 18px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
   text-align: left;
   color: var(--fg);
-  background: #0a100e;
-  font: 400 clamp(15px, 1.2vw, 20px)/1.35 var(--sans);
+  font: 400 clamp(16px, 1.28vw, 21px)/1.4 var(--sans);
+  text-wrap: pretty;
+  gap: 1.25em;
 }
 #explore .inspect-cue {
   display: grid;
   justify-items: center;
-  font: 12px/1.25 var(--mono);
+  padding: 8px 14px;
+  font: 13px/1.3 var(--mono);
   flex: none;
+  background: var(--acid);
+  color: var(--dark);
 }
 #explore .invitation {
   min-width: 0;
@@ -346,15 +352,11 @@ button:hover,
 #explore strong {
   display: block;
   color: var(--acid);
-  font-size: 1.14em;
+  font-size: 1.42em;
+  margin-bottom: 3px;
 }
-#explore[aria-expanded="false"] .inspect-cue {
-  color: var(--acid);
-}
-#explore[aria-expanded="false"]:hover,
-#explore[aria-expanded="false"]:hover :is(.inspect-cue, strong) {
-  color: var(--dark);
-  background: var(--acid);
+#explore:hover .inspect-cue {
+  background: var(--fg);
 }
 #explore[aria-expanded="false"] .return,
 #explore[aria-expanded="true"] :is(.invitation, .inspect-cue) {
@@ -387,8 +389,8 @@ button:hover,
   display: none;
 }
 #next {
-  min-height: 48px;
-  border-color: var(--line);
+  margin-right: 12px;
+  font-size: 13px;
 }
 figure {
   grid-column: 2;
@@ -428,20 +430,6 @@ canvas:active {
   border: 1px solid #c5ffa328;
   border-radius: 50%;
   z-index: -1;
-}
-.orbit:after,
-.orbit:before {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  inset: 5%;
-  border: 1px dashed #ccffc22b;
-}
-.orbit:after {
-  inset: -4%;
-  border: 0;
-  background: repeating-conic-gradient(#bbffa658 0deg 0.19deg, transparent 0.19deg 3deg);
-  mask-image: radial-gradient(closest-side, transparent 98.7%, #000 99%);
 }
 .mark {
   position: absolute;
@@ -500,9 +488,6 @@ figcaption {
   border-color: #7b907e;
   font-size: 12px;
   padding: 8px 12px;
-}
-#layers button span {
-  opacity: 0.8;
 }
 #layers button:hover,
 #layers [aria-pressed="true"] {
@@ -584,9 +569,6 @@ figcaption {
   font-weight: 400;
   padding: 12px 0 14px;
 }
-.indexTitle span {
-  color: var(--acid);
-}
 details,
 footer,
 #history > div {
@@ -594,7 +576,7 @@ footer,
 }
 summary {
   display: grid;
-  grid-template-columns: 3% minmax(0, 1fr) 22% auto 28px;
+  grid-template-columns: max(2ch, 3%) minmax(0, 1fr) 22% auto 28px;
   align-items: center;
   gap: 18px;
   list-style: none;
@@ -677,9 +659,23 @@ footer {
 footer a {
   padding: 11px 0;
 }
-.console:not(:has(figure)) .hero,
-.console:has(figure[hidden]) .hero {
-  grid-column: 1/-1;
+/* Without the model, put the open case next to the introduction. */
+.console:not(:has(figure:not([hidden])))::before,
+.console:not(:has(figure:not([hidden])))::after {
+  content: none;
+}
+@media (min-width: 781px) {
+  .console:not(:has(figure:not([hidden]))) #builds {
+    grid-area: 1 / 2;
+    align-self: center;
+    padding-block: 36px;
+  }
+  .console:not(:has(figure:not([hidden]))) .name {
+    display: block;
+  }
+  .console:not(:has(figure:not([hidden]))) .name p {
+    margin-top: 6px;
+  }
 }
 @media (max-width: 1100px) {
   .scope {
@@ -767,9 +763,12 @@ footer a {
   }
   #explore[aria-expanded="false"] {
     max-width: 100%;
-    padding: 8px 11px;
-    gap: 10px;
-    text-wrap: pretty;
+    padding: 13px 0 0;
+    gap: 12px;
+    font-size: 15px;
+  }
+  #explore .inspect-cue {
+    padding: 6px 12px;
   }
   #project {
     font-size: clamp(44px, 12vw, 84px);
@@ -796,7 +795,7 @@ footer a {
     order: 2;
   }
   .console.open .hero {
-    padding: 19px 0 6px;
+    padding: 14px 0 18px;
   }
   #reading {
     font-size: 16px;
@@ -806,9 +805,7 @@ footer a {
   .console.open .scope {
     height: clamp(286px, min(84vw, 37svh), 445px);
   }
-  .console.open .mark {
-    top: 0;
-  }
+
   .console.open #sample {
     margin-top: 7px;
   }
@@ -878,6 +875,9 @@ footer a {
     left: 5%;
     justify-content: center;
   }
+  #next {
+    margin-right: auto;
+  }
   .controls {
     gap: 5px;
   }
@@ -886,9 +886,6 @@ footer a {
     min-width: 26%;
     right: 3%;
     padding: 7px 8px;
-  }
-  #layers button span {
-    display: none;
   }
   #history > div {
     align-items: start;
@@ -911,11 +908,12 @@ footer a {
   }
 }
 @media (max-width: 365px) {
+  #next,
   .controls button {
     padding: 7px;
     font-size: 11px;
   }
-  .tilt button {
+  .controls .tilt button {
     font-size: 18px;
     width: 34px;
   }
@@ -939,15 +937,8 @@ footer a {
   .console:not(.open) #builds:has(details:only-of-type) {
     order: 0;
   }
-  .open .mark {
-    font-size: 9px;
-    gap: 8px;
-  }
   .console.open #trace {
     min-width: 150px;
-  }
-  .open .hero {
-    padding-block: 14px 8px;
   }
   .open #project {
     margin-top: 10px;
@@ -987,9 +978,6 @@ footer a {
     justify-content: center;
     right: 2%;
     padding-inline: 6px;
-  }
-  .console.open .hero {
-    padding-bottom: 18px;
   }
 }
 

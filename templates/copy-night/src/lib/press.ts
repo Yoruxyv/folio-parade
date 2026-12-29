@@ -105,7 +105,7 @@ export async function printPlate(entry:typeof entries[number]) {
     box(tone,546+i*24,77+(i%2)*24,24,24)
   }
   fit('Nº '+number,1021,75,141,51,paper,'Weight')
-  const headline=(p.flyer.headline??p.key).toUpperCase().trim()
+  const headline=entry.headline.toUpperCase()
   const letters=headline.split(/\s+/)
   const top=letters[0]
   const bottom=letters.length===1?letters[0]:letters.slice(1).join(' ')
@@ -130,7 +130,7 @@ export async function printPlate(entry:typeof entries[number]) {
     c.save()
     c.beginPath();c.rect(46,713,1148,584);c.clip()
     c.translate(0,145);c.rotate(-.15)
-    for(let i=0;i<3;i++)fit(top,-59,634+i*237,1240,224,i%2?tone:paper)
+    for(let i=0;i<3;i++)fit(i%2 ? top : bottom,-59,634+i*237,1240,224,i%2?tone:paper)
     c.restore()
     imprint(831,1014,588,.18,tone)
   }

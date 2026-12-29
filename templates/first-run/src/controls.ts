@@ -1,8 +1,9 @@
 const all = <T extends HTMLElement = HTMLElement>(selector: string) => Array.from(document.querySelectorAll<T>(selector));
 const releases = all('[data-release]');
 const notice = document.querySelector<HTMLElement>('#notice')!;
-const initial = document.querySelector('article')!;
-let active = initial;
+const firstRecording = (group: HTMLElement) =>
+  group.querySelector<HTMLElement>('article[data-initial]') ?? group.querySelector('article')!;
+let active = firstRecording(releases[0]);
 const wrap = document.querySelector<HTMLInputElement>('#wrap')!;
 const syncWrap = () => document.body.classList.toggle('unwrapped', !wrap.checked);
 wrap.addEventListener('change', syncWrap);
@@ -13,7 +14,7 @@ function render() {
   const release = target?.closest<HTMLElement>('[data-release]') ?? (location.hash ? active.parentElement! : releases[0]);
   active = target?.matches('article') ? target
     : release.contains(active) && location.hash ? active
-    : release.querySelector('article')!;
+    : firstRecording(release);
   const state = active.dataset.state!;
   const version = release.dataset.release!;
   for (const group of releases) group.hidden = group !== release;

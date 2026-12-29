@@ -191,7 +191,7 @@ h1 {
   justify-content: space-between;
   border-block: 1.5px solid;
   gap: 18px;
-  margin-bottom: 21px;
+  flex-wrap: wrap;
   padding: 12px 0;
 }
 .entry,
@@ -201,10 +201,15 @@ h1 {
 .entry {
   flex: 1;
   max-width: 38%;
+  min-width: min(100%, 11rem);
+}
+.entry label {
+  flex: none;
+  max-width: 40%;
 }
 .entry label,
 .weight {
-  white-space: nowrap;
+  font-size: 0.8125rem;
 }
 .entry input {
   font-weight: 710;
@@ -271,8 +276,8 @@ h1 {
 .notes {
   justify-content: space-between;
   gap: 12px;
-  margin-top: 12px;
-  font-size: 12px;
+  margin-block: 12px;
+  font-size: 0.8125rem;
 }
 #fallback {
   padding: 10px;
@@ -314,7 +319,6 @@ h1 {
     display: none;
   }
   .edit {
-    flex-wrap: wrap;
     gap: 12px;
   }
   .entry {
@@ -386,13 +390,13 @@ h1 {
   .entry,
   .weight {
     gap: 6px;
-    font-size: 11px;
+    font-size: 0.75rem;
   }
   .entry {
-    min-width: 0;
+    min-width: min(100%, 9rem);
   }
   .entry label {
-    font-size: 11px;
+    font-size: 0.75rem;
     text-transform: capitalize;
   }
   .entry label span {
@@ -414,7 +418,6 @@ h1 {
   .edit {
     padding: 4px 0 10px;
     gap: 5px 10px;
-    margin-bottom: 12px;
   }
   .modes button {
     font-size: 14px;

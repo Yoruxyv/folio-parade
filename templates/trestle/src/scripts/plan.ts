@@ -7,6 +7,29 @@ if (printButton) {
   printButton.hidden = false;
   printButton.addEventListener("click", () => window.print());
 }
+// Size and finish are links to distinct static pages. Carry the choice of
+// control across just that navigation, leaving shared URLs unchanged.
+const focusKey = "trestle:variant";
+const choices = document.querySelectorAll<HTMLAnchorElement>(".choices a");
+try {
+  const next = sessionStorage.getItem(focusKey);
+  sessionStorage.removeItem(focusKey);
+  for (const link of choices) {
+    const key = (link.matches(".finish") ? "finish:" : "size:") + link.pathname;
+    if (next === key && link.matches('[aria-current="page"]')) link.focus();
+    link.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button || event.altKey ||
+          event.ctrlKey || event.metaKey || event.shiftKey) return;
+      try {
+        sessionStorage.setItem(focusKey, key);
+      } catch {
+        // Follow the link normally if storage is unavailable.
+      }
+    });
+  }
+} catch {
+  // Private browsing can disable session storage.
+}
 const setPhoto = photography();
 if (frame && switches) {
   const views = switches.querySelectorAll<HTMLButtonElement>("[data-view]");

@@ -1,8 +1,16 @@
 const notes = Array.from(document.querySelectorAll(".field:not(.written) article"));
 const pins = Array.from(document.querySelectorAll<HTMLAnchorElement>(".pin"));
 const togglePins = document.querySelector<HTMLButtonElement>(".toggle-pins");
-if (togglePins && pins.length) {
-  togglePins.hidden = false;
+const img = document.querySelector<HTMLImageElement>(".map");
+if (img && togglePins && pins.length) {
+  const mapReady = () => {
+    const available = img.naturalWidth > 0;
+    togglePins.hidden = !available;
+    img.classList.toggle("unavailable", !available);
+  };
+  img.addEventListener("load", mapReady);
+  img.addEventListener("error", mapReady);
+  mapReady();
   togglePins.addEventListener("click", () => {
     const hide = !pins[0].hidden;
     for (const pin of pins) pin.hidden = hide;
@@ -36,7 +44,6 @@ if (notes.length) {
       item.scrollIntoView({ block: "nearest" });
   });
 }
-const img = document.querySelector<HTMLImageElement>(".map");
 const bar = document.querySelector<HTMLElement>(".switch");
 const link = document.querySelector<HTMLAnchorElement>(".original");
 if (img && bar && link && img.dataset.old) {
@@ -53,6 +60,8 @@ if (img && bar && link && img.dataset.old) {
         buttons.forEach((b) =>
           b.setAttribute("aria-pressed", String(btn === b)),
         );
+        if (matchMedia("(max-width:850px)").matches)
+          img.closest("figure")?.scrollIntoView({ block: "nearest" });
       }),
   );
 }

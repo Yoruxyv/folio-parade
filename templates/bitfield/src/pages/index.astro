@@ -26,7 +26,7 @@ const initials = profile.name
       <svg aria-hidden="true" fill="currentColor" height="40" viewBox="0 0 48 48" width="40">
         <path d="M0 6h14v14H0zm17 0h14v14H17zm0 17h14v14H17zm17 0h14v14H34z"></path>
       </svg>
-      <span class="brand">{initials} / ENGINEERING</span>
+      <span class="brand">{initials}</span>
     </a>
     <nav>
       <a href="#builds">Builds</a>
@@ -90,20 +90,14 @@ const initials = profile.name
                   <p><strong>Outcome</strong> {projects[0].outcome}</p>
                 </div>
               )}
-              {projects.length > 1 && (
-                <button id="next" hidden>
-                  Next build →
-                </button>
-              )}
             </div>
           </>
         )}
       </section>
 
+      {showModel && <PointCloud multiple={projects.length > 1} />}
       <section id="builds">
-        <h2 class="indexTitle">
-          Selected builds <span> [{String(projects.length).padStart(2, "0")}]</span>
-        </h2>
+        <h2 class="indexTitle">Selected builds</h2>
         {projects.map((project, i) => (
           <details name="projects" open={!showModel && i === 0} data-example={showModel ? exampleFor(project) : undefined}>
             <summary>
@@ -131,7 +125,6 @@ const initials = profile.name
           </details>
         ))}
       </section>
-      {showModel && <PointCloud />}
     </div>
     {experience.length > 0 && (
       <section id="history">

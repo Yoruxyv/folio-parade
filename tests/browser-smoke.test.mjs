@@ -56,6 +56,30 @@ test(engine + " restores the named ZIP and unstretched mobile preview across cat
   await selection("half-past", "Half Past");
 });
 
+test(engine + " opens a chosen preview once and restores the picker and width through history", async t => {
+  const page = await open(t, "/templates/looseleaf/", 1440);
+  const picker = page.getByRole("combobox", { name: "Choose a template" });
+  await page.getByRole("button", { name: "Mobile" }).press("Enter");
+  await picker.selectOption("/templates/daymark/");
+  assert.equal(await page.locator("iframe").getAttribute("src"), "/demos/looseleaf/");
+  await page.getByRole("button", { name: "Open", exact: true }).press("Enter");
+  await page.waitForURL(url => url.pathname === "/templates/daymark/");
+  assert.ok(await picker.evaluate(el => el === document.activeElement &&
+    getComputedStyle(el).outlineStyle !== "none" && parseFloat(getComputedStyle(el).outlineWidth) > 0));
+  async function checkPreview(slug) {
+    assert.equal(await picker.inputValue(), "/templates/" + slug + "/");
+    assert.equal(await page.locator("iframe").getAttribute("src"), "/demos/" + slug + "/");
+    assert.equal(await page.locator(".download").getAttribute("href"), "/downloads/" + slug + ".zip");
+    assert.ok(await page.getByRole("button", { name: "Mobile", pressed: true }).isVisible());
+    assert.equal(await page.evaluate(() => document.querySelector("iframe").contentWindow.innerWidth), 390);
+  }
+  await checkPreview("daymark");
+  await page.goBack();
+  await checkPreview("looseleaf");
+  await page.goForward();
+  await checkPreview("daymark");
+});
+
 test(engine + " keeps keyboard focus visible and loads only the selected Noctilume sketch", async t => {
   const page = await open(t, "/demos/noctilume/", 1366);
   await page.evaluate(() => document.fonts.ready);

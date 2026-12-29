@@ -87,6 +87,23 @@ export function registerThirty(visit, checkPage) {
     await checkPage(p);
   });
 
+  test("First Run restores the opening example and keeps Setup reachable with enlarged text", async t => {
+    const p = await visit(t, "/demos/first-run/", 320);
+    await p.setViewportSize({ width: 320, height: 700 });
+    await p.addStyleTag({ content: ":root { font-size: 200% }" });
+    await p.evaluate(() => document.fonts.ready);
+    const setup = p.locator("[data-jump=setup]");
+    const box = await setup.boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= 320);
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320);
+    await p.locator("#v2-duplicate").waitFor();
+    await p.locator("[data-choice=valid]:visible").press("Enter");
+    await p.locator("#v2-valid").waitFor();
+    await p.goBack();
+    await p.locator("#v2-duplicate").waitFor();
+    assert.equal(await p.locator(".sample:visible").getAttribute("data-download"), "duplicate");
+  });
+
   test("First Run pairs the selected recording with the correct script and CSV", async (t) => {
     execFileSync(process.execPath, ["src/verify-demo.mjs"], { cwd: "templates/first-run" });
     const p = await visit(t, "/demos/first-run/#v2-duplicate", 390);

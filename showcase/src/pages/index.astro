@@ -2,6 +2,7 @@
 import PreviewImage from "../PreviewImage.astro";
 import Layout from "../Layout.astro";
 import { catalog, categories } from "../catalog";
+import { searchAliases } from "../discovery";
 import { widths } from "../previews";
 const pad = (n: number) => String(n).padStart(2, "0");
 const first = catalog[0].slug;
@@ -20,10 +21,14 @@ const sizes = {
     // wait until the gallery can resolve the first matching template.
     const { slugs, widths, sizes } = gallery;
     const params = new URLSearchParams(location.search);
+    // The preload and the chooser must agree before any screenshot can load.
+    const defaultView = matchMedia("(max-width: 520px)").matches ? "mobile" : "desktop";
+    document.documentElement.dataset.defaultView = defaultView;
     if (!params.has("category") && !params.has("q")) {
       const slug = params.get("template") || slugs[0];
       if (slugs.includes(slug)) {
-        const view = params.get("view") === "mobile" ? "mobile" : "desktop";
+        const requested = params.get("view");
+        const view = requested === "mobile" || requested === "desktop" ? requested : defaultView;
         const stem = "/previews/" + slug + (view === "mobile" ? "-mobile" : "");
         const link = document.createElement("link");
         link.rel = "preload";
@@ -116,7 +121,8 @@ const sizes = {
       </div>
       <div aria-live="polite">
         {catalog.map((item, i) => (
-          <article data-audience={item.audience} id={item.slug} hidden={i !== 0}>
+          <article data-audience={item.audience} data-terms={[item.title, item.focus, searchAliases[item.slug]].join(" ")}
+            id={item.slug} hidden={i !== 0}>
             <a class="cover" href={"/templates/" + item.slug + "/"} aria-label={"Open live preview of " + item.name}>
               <template>
                 <PreviewImage
@@ -192,16 +198,43 @@ const sizes = {
       const query = document.querySelector<HTMLInputElement>("#query")!;
       const empty = document.querySelector<HTMLElement>(".empty")!;
       const stage = document.querySelector<HTMLElement>(".stage")!;
-      const normalize = (value: string) => value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+      const normalize = (value: string) => value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "")
+        .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
       // Index plain text once, without measuring layout or loading the demos.
+      const labels = new Map([...category.options].map(option => [option.value, normalize(option.text)]));
       const options = entries.map((entry, i) => {
         const article = document.getElementById(entry.dataset.template!)!;
-        const text = normalize([entry.dataset.template, entry.textContent, article.dataset.audience,
-          article.textContent, guides[i].querySelector(".detail")!.textContent].join(" "));
-        return { entry, article, guide: guides[i], text };
+        const groups = entry.dataset.categories!.split(" ");
+        const terms = normalize([entry.dataset.template, article.dataset.terms].join(" "));
+        const text = normalize([terms, entry.textContent, article.dataset.audience, article.textContent,
+          guides[i].querySelector(".detail")!.textContent, ...groups.map(id => labels.get(id))].join(" "));
+        return { entry, article, guide: guides[i], groups, terms, text };
       });
       let visible = entries;
       let pending: URL | undefined;
+
+      function filter() {
+        const phrase = normalize(query.value);
+        const words = phrase.split(" ");
+        const group = [...labels].find(([, label]) => label === phrase)?.[0];
+        const matches = options.filter(({ entry, guide, groups, text }) => {
+          const inGroup = category.value === "all" || groups.includes(category.value);
+          const found = group ? group === "all" || groups.includes(group) : words.every(word => text.includes(word));
+          entry.hidden = guide.hidden = !inGroup || !found;
+          return !entry.hidden;
+        });
+        // Prefer whole terms in names and guide titles over incidental substrings.
+        if (phrase && !group) {
+          const exact = (terms: string) => Number((" " + terms + " ").includes(" " + phrase + " "));
+          matches.sort((a, b) => exact(b.terms) - exact(a.terms));
+        }
+        // Keep keyboard and reading order identical to the ranked results.
+        if (matches.some(({ entry }, i) => entry !== visible[i])) {
+          list.append(...matches.map(match => match.entry));
+          document.getElementById("guides")!.append(...matches.map(match => match.guide));
+        }
+        visible = matches.map(match => match.entry);
+      }
 
       // A held arrow can exceed the browser's history write limit in seconds.
       function saveSelection() {
@@ -215,20 +248,16 @@ const sizes = {
         const key = params.get("category");
         category.value = [...category.options].find(option => option.value === key)?.value ?? "all";
         if (change !== "q") query.value = (params.get("q") ?? "").slice(0, query.maxLength);
-        const words = normalize(query.value).trim().split(/\s+/);
-        for (const option of options) {
-          const inGroup = category.value === "all" || option.entry.dataset.categories!.split(" ").includes(category.value);
-          const hidden = !inGroup || !words.every(word => option.text.includes(word));
-          option.entry.hidden = option.guide.hidden = hidden;
-        }
-        visible = entries.filter(entry => !entry.hidden);
+        if (!change || change === "category" || change === "q") filter();
         results.value = visible.length + (visible.length === 1 ? " template" : " templates");
         scrollHint.hidden = visible.length <= 6;
-        const requested = params.get("template");
+        const requested = change === "q" ? null : params.get("template");
         const current = visible.find(entry => entry.dataset.template === requested) ?? visible[0];
         empty.hidden = !!current;
         stage.hidden = list.hidden = !current;
-        const mobile = params.get("view") === "mobile";
+        const view = params.get("view");
+        if (view !== "mobile" && view !== "desktop") params.delete("view");
+        const mobile = (params.get("view") ?? document.documentElement.dataset.defaultView) === "mobile";
         options.forEach(({ entry, article }) => {
           const active = entry === current;
           entry.setAttribute("aria-pressed", String(active));
@@ -257,8 +286,6 @@ const sizes = {
         else params.delete("q");
         if (category.value === "all") params.delete("category");
         else params.set("category", category.value);
-        if (mobile) params.set("view", "mobile");
-        else params.delete("view");
         // A new category is a history stop. Browsing its items or changing size is not.
         pending = change === "category" ? undefined : url;
         if (change === "category") history.pushState(null, "", url);

@@ -116,12 +116,17 @@ section {
   padding: 2vw;
   align-self: stretch;
 }
+.number {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
 .number span {
-  font: 550 clamp(3.5rem, 7vw, 8rem)/0.92 Display;
+  font: 550 clamp(2rem, 3.6vw, 4rem)/0.92 Display;
   letter-spacing: -0.08em;
 }
 .number small {
   font: 500 0.9rem Text;
+  white-space: normal;
 }
 h2 {
   font-size: clamp(1.7rem, 2.3vw, 3.5rem);
@@ -263,7 +268,7 @@ footer {
     padding: 1.15rem;
   }
   .number span {
-    font-size: 2.9rem;
+    font-size: 1.8rem;
   }
   h2 {
     padding: 0.8rem 0;

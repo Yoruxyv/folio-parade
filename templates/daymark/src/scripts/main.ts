@@ -5,8 +5,6 @@ document.querySelectorAll<HTMLAnchorElement>("[data-open]").forEach((trigger) =>
   if (!id || typeof HTMLDialogElement === "undefined") return;
   const panel = document.getElementById(id);
   if (!(panel instanceof HTMLDialogElement) || typeof panel.showModal !== "function") return;
-  // The title links to the case until Quick view can take over its hit area.
-  trigger.closest(".open")?.querySelector(".case-label a")?.removeAttribute("href");
   trigger.hidden = false;
   trigger.addEventListener("click", (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

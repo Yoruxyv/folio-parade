@@ -22,14 +22,14 @@ const source =
     <header aria-label="Folio Parade preview controls">
       <nav aria-label="Collection">
         <a href={"/?template=" + item.slug}>← All templates</a>
-        <select hidden aria-label="Choose a template">
+        <select hidden id="picker" autocomplete="off" aria-label="Choose a template">
           {catalog.map((entry) => (
             <option selected={entry.slug === item.slug} value={"/templates/" + entry.slug + "/"}>
               {entry.name}
             </option>
           ))}
         </select>
-        <a class="guide" href={"/portfolios/" + item.slug + "/"}>Guide</a>
+        <button hidden type="button" id="open">Open</button>
       </nav>
       <div hidden role="group" aria-label="Preview width">
         <button data-width="0" aria-pressed="true">
@@ -46,6 +46,7 @@ const source =
         </button>
       </div>
       <nav aria-label="Template">
+        <a class="guide" href={"/portfolios/" + item.slug + "/"}>Guide</a>
         <a href={demo} target="_blank" rel="noopener">
           Full view{" "}
           <svg width="0.8em" height="0.8em" viewBox="0 0 16 16" aria-hidden="true">
@@ -60,7 +61,7 @@ const source =
               </svg>
             </a>
         )}
-        <a class="download" href={"/downloads/" + item.slug + ".zip"} download>
+        <a class="download" href={"/downloads/" + item.slug + ".zip"} aria-label={"Download ZIP for " + item.name} download>
           Download ZIP ↓
         </a>
       </nav>
@@ -71,11 +72,24 @@ const source =
     </main>
     <script>
       const picker = document.querySelector("select")!;
-      picker.onchange = () => location.assign(picker.value);
+      const openButton = document.querySelector<HTMLButtonElement>("#open")!;
       const container = document.querySelector("main")!;
       const frame = document.querySelector("iframe")!;
       const buttons = document.querySelectorAll<HTMLButtonElement>("button[data-width]");
-      let target = 0;
+      const width = new URLSearchParams(location.search).get("width");
+      const selected = [...buttons].find(button => button.dataset.width === width);
+      let target = Number(selected?.dataset.width ?? 0);
+      // Choosing a name must not replace the page, the active demo or its ZIP.
+      openButton.onclick = () => {
+        if (picker.value === location.pathname) return picker.focus();
+        const url = new URL(location.href);
+        url.pathname = picker.value;
+        url.hash = picker.id;
+        location.assign(url);
+      };
+      function markWidth() {
+        buttons.forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.width) === target)));
+      }
       function resize() {
         // Keep the actual layout viewport at the selected width on smaller screens.
         const width = target || container.clientWidth;
@@ -88,15 +102,21 @@ const source =
         (button) =>
           (button.onclick = () => {
             target = Number(button.dataset.width);
-            buttons.forEach((el) => el.setAttribute("aria-pressed", String(button === el)));
+            const url = new URL(location.href);
+            if (target) url.searchParams.set("width", String(target));
+            else url.searchParams.delete("width");
+            history.replaceState(history.state, "", url);
+            markWidth();
             resize();
             if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
               frame.animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 250 });
           }),
       );
       new ResizeObserver(resize).observe(container);
-      picker.hidden = false;
+      picker.hidden = openButton.hidden = false;
+      markWidth();
       document.querySelector<HTMLElement>('[aria-label="Preview width"]')!.hidden = false;
+      if (location.hash === "#" + picker.id) picker.focus();
       // Some browsers restore the last selected option on history navigation.
       window.addEventListener("pageshow", () => {
         picker.value = picker.querySelector<HTMLOptionElement>("option[selected]")!.value;
@@ -166,8 +186,16 @@ const source =
   }
   select {
     font-weight: bold;
-    max-width: min(42vw, 190px);
+    min-width: 0;
+    max-width: 190px;
     border: 1px solid #c2c5bc;
+  }
+  #open {
+    background: #eaeaec;
+    font-weight: bold;
+  }
+  #open:hover {
+    background: #d9d9dc;
   }
   button[aria-pressed="true"],
   .download {
@@ -183,7 +211,8 @@ const source =
     text-decoration: underline;
     text-underline-offset: 4px;
   }
-  :focus-visible {
+  :focus-visible,
+  select:focus {
     outline: 3px solid #2673c3;
     outline-offset: 1px;
   }
@@ -205,7 +234,7 @@ const source =
     width: 100%;
     height: 100%;
   }
-  @media (max-width: 920px) {
+  @media (max-width: 1040px) {
     header {
       gap: 6px;
       padding: 8px 3vw;
@@ -219,10 +248,19 @@ const source =
       flex: 1;
       padding: 9px 3px;
     }
+    #open {
+      flex: none;
+      padding-inline: 10px;
+    }
   }
   @media (max-width: 590px) {
     nav {
       width: 100%;
+      gap: 6px;
+    }
+    select {
+      flex: 1;
+      max-width: none;
     }
     body {
       font-size: 13px;

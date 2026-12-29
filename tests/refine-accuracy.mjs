@@ -169,7 +169,7 @@ export function registerAccuracyOwners(build, visit, layout) {
     const dist = await build(t, "copy-night", false, dir => {
       const image = { file: "map.svg", display: true, derivative: true, alt: "Street map" };
       const flyer = { publish: true, destination: "https://developer.mozilla.org/", label: "MDN reference" };
-      const piece = { name: "Walk", role: "Design", palette: "lagoon", summary: "One route.", note: "I drew a map." };
+      const piece = { name: "Community library borrowing history", role: "Design", palette: "lagoon", summary: "One route.", note: "I drew a map." };
       const owner = {
         name: "Jo", shop: "Print Walk", occupation: "Designer", bio: "I draw routes.", sticker: "gear",
         projects: [
@@ -188,14 +188,22 @@ export function registerAccuracyOwners(build, visit, layout) {
     assert.deepEqual(readdirSync(join(dist, "stock")), ["map.svg"]);
     const page = await visit(t, dist);
     const alt = id => page.locator("#" + id + " .page > img").getAttribute("alt");
+    const plate = id => readFileSync(join(dist, "flyers", id + ".png"));
+    await page.goto("http://localhost/#disabled");
+    await page.locator("#disabled .case-link").press("Enter");
+    await page.locator("#case-disabled:focus").waitFor();
+    assert.equal(await page.locator("#disabled .make").getAttribute("aria-expanded"), "false");
     for (const id of ["invalid", "disabled", "malformed", "private", "overlong"]) {
       await page.goto("http://localhost/#" + id);
-      await page.locator("#" + id + " .make").press("Enter");
+      const make = page.locator("#" + id + " .make");
+      assert.match(await make.innerText(), /Public · no export/);
+      await make.press("Enter");
       assert.match(await alt(id), /Public preview. Export disabled/);
       assert.match(await page.locator('[role="status"]').innerText(), /Public preview. Export disabled/);
       assert.match(await page.locator("#" + id + " .outcome").innerText(), /Public preview · Export disabled/);
       assert.equal(await page.locator("#" + id + " :is(.save,.print)").count(), 0);
-      assert.ok(readFileSync(join(dist, "flyers", id + ".png")).includes('"destination":null'));
+      assert.ok(plate(id).includes('"destination":null'));
+      assert.ok(plate(id).includes('"headline":"COMMUNITY LIBRARY"'));
     }
     assert.equal(await page.locator("#screen .save, #approved .save").count(), 2);
     for (const id of ["screen", "withheld"]) {
