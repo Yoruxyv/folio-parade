@@ -1,8 +1,24 @@
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
+import { parseEnv } from "node:util";
 import { catalogueSlugs, updateCatalogue } from "../scripts/catalogue.mjs";
 import { catalog, slugs } from "./catalog.mjs";
+
+test("one catalogue switch enables all verified destinations and is reversible", () => {
+  const origin = new URL(parseEnv(readFileSync("production.env", "utf8")).SITE_URL).origin;
+  const offline = updateCatalogue(readFileSync("README.md", "utf8"), false);
+  const live = updateCatalogue(offline, true);
+  assert.equal(updateCatalogue(live, false), offline);
+  assert.equal(updateCatalogue(live, true), live);
+  assert.ok(!offline.includes("](" + origin + "/"));
+  assert.ok(live.includes("](" + origin + "/)"));
+  for (const slug of slugs) {
+    for (const path of ["templates/" + slug + "/", "portfolios/" + slug + "/", "downloads/" + slug + ".zip"]) {
+      assert.ok(live.includes("](" + origin + "/" + path + ")"), path);
+    }
+  }
+});
 
 test("README shows every starter once in the open catalogue with its own preview and source", () => {
   const readme = readFileSync("README.md", "utf8");

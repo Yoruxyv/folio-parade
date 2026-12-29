@@ -18,6 +18,12 @@ On Linux add `--with-deps` to the Playwright install if system libraries are mis
 
 The **Quality gate** uses `npm run build:production` and then `npm run test:production` in place of the default build and test. Both read `production.env`. The production test command also builds an unconfigured gallery in a temporary directory and checks its download paths, source links and indexing policy. Neither command deploys. Start with a clean checkout and clear local overrides for `SITE_URL`, `PUBLIC_REPOSITORY_URL` and `PUBLIC_SOURCE_REF`. The tested source links must point to the checked-out commit, which can be GitHub's temporary merge commit on a PR. Rebuild after switching modes or changing source. The promoted output lives in `showcase/dist`.
 
+## Tested site artifact
+
+After all checks pass on a push to `main` or a manual run on `main`, **Portfolio checks** saves the contents of `showcase/dist/` as `showcase-<full commit SHA>-<run attempt>` for one day. Pull requests skip this step. Nothing deploys automatically.
+
+For an authorized release, select a completed, successful run for the intended `main` commit and match the artifact to that run and attempt. Verify the downloaded ZIP against the SHA-256 digest in the upload log before extracting it into an empty directory. The site root contains `index.html` and `_headers`. If the artifact expires, run **Portfolio checks** manually on `main` and verify the revision again.
+
 ## Find the shortest reproduction
 
 | Concern | Command | Inputs |
