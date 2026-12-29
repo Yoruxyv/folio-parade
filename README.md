@@ -241,6 +241,8 @@ Production builds need both URLs. Source links use the full checked-out commit. 
 
 Run `npm run test:production` against production output. The build command sets its own environment only. Use `npm test` after a default build.
 
+See the [hosting guide](docs/hosting.md) for tested artifacts, domain setup and search verification.
+
 ### Recover an interrupted collection build
 
 The root commands build into a unique folder under `showcase/.collection-build/` and replace `showcase/dist/` only after all demos and ZIPs succeed. They ignore old per-starter output. A failed command can leave the **previous** good site at `showcase/dist/`. Only release after a successful command, never from staging. A ZIP includes tracked starter sources and their sample media even when those files are absent from a rendered site.

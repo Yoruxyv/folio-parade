@@ -6,11 +6,13 @@ interface Props {
   title: string;
   description: string;
   item?: (typeof catalog)[number];
+  notFound?: boolean;
 }
-const { title, description, item } = Astro.props;
-const origin = Astro.site?.origin;
+const { title, description, item, notFound } = Astro.props;
+const origin = notFound ? undefined : Astro.site?.origin;
 const url = origin && new URL(Astro.url.pathname, origin).href;
 const image = item ? "/previews/" + item.slug + ".jpg" : "/folio-parade.jpg";
+const imageAlt = item ? item.name + " desktop preview · " + item.style : "Folio Parade · " + catalog.length + " free Astro website templates";
 const structured = origin && {
   "@context": "https://schema.org",
   "@graph": item ? [
@@ -18,6 +20,15 @@ const structured = origin && {
       "@type": "WebPage", url, name: title, description,
       image: origin + image, isPartOf: { "@id": origin + "/#website" },
       breadcrumb: { "@id": url + "#trail" },
+      mainEntity: {
+        "@type": "CreativeWork", "@id": url + "#template", name: item.name,
+        description: item.description, image: origin + image,
+        isAccessibleForFree: true,
+        encoding: {
+          "@type": "MediaObject", encodingFormat: "application/zip",
+          contentUrl: origin + "/downloads/" + item.slug + ".zip",
+        },
+      },
     },
     {
       "@type": "BreadcrumbList", "@id": url + "#trail",
@@ -29,10 +40,10 @@ const structured = origin && {
   ] : [
     { "@type": "WebSite", "@id": origin + "/#website", name: "Folio Parade", url },
     {
-      "@type": "CollectionPage", url, name: title, description,
+      "@type": "CollectionPage", url, name: title, description, image: origin + image,
       isPartOf: { "@id": origin + "/#website" },
       mainEntity: {
-        "@type": "ItemList",
+        "@type": "ItemList", numberOfItems: catalog.length,
         itemListElement: catalog.map(({ name, slug }, i) => ({
           "@type": "ListItem", position: i + 1, name,
           url: origin + "/portfolios/" + slug + "/"
@@ -51,14 +62,21 @@ const structured = origin && {
     <title>{title}</title>
     <meta name="description" content={description} />
     {url ? <link rel="canonical" href={url} /> : <meta name="robots" content="noindex" />}
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Folio Parade" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    {url && <meta property="og:url" content={url} />}
-    {origin && <meta property="og:image" content={origin + image} />}
-    {origin && <meta property="og:image:alt" content={item ? item.name + " desktop website" : catalog.length + " free Astro templates from Folio Parade"} />}
+    {origin && <>
+      <meta property="og:type" content="website" />
+      <meta property="og:site_name" content="Folio Parade" />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:url" content={url} />
+      <meta property="og:image" content={origin + image} />
+      <meta property="og:image:type" content="image/jpeg" />
+      <meta property="og:image:width" content={item ? "1728" : "2560"} />
+      <meta property="og:image:height" content={item ? "1080" : "1280"} />
+      <meta property="og:image:alt" content={imageAlt} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:image" content={origin + image} />
+      <meta name="twitter:image:alt" content={imageAlt} />
+    </>}
     {structured && <script type="application/ld+json" is:inline set:html={JSON.stringify(structured).replace(/</g, "\\u003c")} />}
     <link rel="icon" href="/fan.svg" type="image/svg+xml" />
   </head>
@@ -67,8 +85,8 @@ const structured = origin && {
     <header class="mast">
       <a href="/" class="word"><img src="/fan.svg" width="39" height="32" alt="" />Folio Parade</a>
       <nav aria-label="Collection">
-        <a href={item ? "/#choose" : "#choose"}>{item ? "All templates" : "Which one?"}</a>
-        <a href={item ? "/#start" : "#start"}>Setup</a>
+        <a href={item || notFound ? "/#choose" : "#choose"}>{item || notFound ? "All templates" : "Which one?"}</a>
+        <a href={item || notFound ? "/#start" : "#start"}>Setup</a>
         {repository && <a href={repository} class="github">GitHub ↗</a>}
       </nav>
     </header>

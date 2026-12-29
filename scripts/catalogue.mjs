@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { parseEnv } from "node:util";
 
 // Each starter gets one shelf here. The website can list it under several filters.
 // Short captions leave room for the screenshot and both links on small screens.
@@ -70,7 +71,11 @@ export function catalogueSlugs() {
   return Object.values(shelves).flatMap(shelf => Object.keys(shelf));
 }
 
-export function updateCatalogue(markdown) {
+// Enable only after the custom domain, previews and ZIPs have been verified.
+const liveLinks = false;
+
+export function updateCatalogue(markdown, live = liveLinks) {
+  const origin = live ? new URL(parseEnv(read("production.env")).SITE_URL).origin : "";
   const parts = markdown.split(/<!-- catalogue:(?:start|end) -->/);
   if (parts.length !== 3 || !markdown.includes(start) || markdown.indexOf(start) >= markdown.indexOf(end)) {
     throw Error("Expected one pair of catalogue markers in README.md");
@@ -87,7 +92,8 @@ export function updateCatalogue(markdown) {
       return {
         title: String(number).padStart(2, "0") + " · [" + name + "](" + folder + ")",
         picture: "[![" + name + " desktop and phone comparison](" + image + ")](" + preview + ")",
-        caption,
+        caption: live ? caption + "<br>[Guide](" + origin + "/portfolios/" + slug +
+          "/) · [Demo](" + origin + "/templates/" + slug + "/) · [ZIP](" + origin + "/downloads/" + slug + ".zip)" : caption,
       };
     });
     const tables = [];
@@ -102,7 +108,8 @@ export function updateCatalogue(markdown) {
     return "### " + heading + "\n\n" + tables.join("\n\n");
   });
   const jumps = Object.keys(shelves).map(heading => "[" + heading + "](#" + anchor(heading) + ")");
-  return parts[0] + [start, jumps.join(" · "), ...sections, end].join("\n\n") + parts[2];
+  const lead = live ? ["**[Open the live showcase ↗](" + origin + "/)**"] : [];
+  return parts[0] + [start, ...lead, jumps.join(" · "), ...sections, end].join("\n\n") + parts[2];
 }
 
 if (import.meta.main) writeFileSync("README.md", updateCatalogue(read("README.md")));

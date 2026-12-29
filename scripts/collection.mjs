@@ -117,10 +117,14 @@ function excludeDemoFromIndex(demo) {
   for (const name of readdirSync(demo, { recursive: true })) {
     if (!name.endsWith(".html")) continue;
     const file = join(demo, name);
-    const html = readFileSync(file, "utf8");
-    if (/<meta\b[^>]*name=["']robots["'][^>]*\bnoindex\b/i.test(html)) continue;
-    if (!/<head>/i.test(html)) throw new Error("Missing head in " + file);
-    writeFileSync(file, html.replace(/<head>/i, '$&<meta name="robots" content="noindex">'));
+    // A starter may emit a canonical for its owner. Only strip it in the hosted copy.
+    const original = readFileSync(file, "utf8");
+    let html = original.replace(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi, "");
+    if (!/<meta\b[^>]*name=["']robots["'][^>]*\bnoindex\b/i.test(html)) {
+      if (!/<head>/i.test(html)) throw new Error("Missing head in " + file);
+      html = html.replace(/<head>/i, '$&<meta name="robots" content="noindex">');
+    }
+    if (html !== original) writeFileSync(file, html);
   }
 }
 
@@ -131,6 +135,9 @@ async function build(root, check) {
   await npm("showcase", ["run", "build", "--", "--outDir", root]);
   check();
   page(root, "");
+  for (const file of ["404.html", "_headers", "robots.txt", "sitemap.xml"]) {
+    if (!lstatSync(join(root, file)).size) throw new Error("Missing hosting output: " + file);
+  }
   for (const slug of folders) checkGallery(root, slug);
   mkdirSync(join(root, "downloads"));
   mkdirSync(join(root, "demos"));
