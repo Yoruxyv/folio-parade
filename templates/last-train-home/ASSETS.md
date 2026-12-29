@@ -9,7 +9,7 @@ The template ships local assets. It makes no font, image, weather, sound, geoloc
 | `public/art/town.webp` | Separate original 2172 × 724 transparent roof painting from text, same tool. It travels independently of the horizon. Minor softness around antennas and similar tree silhouettes at either end remain. |
 | `public/art/{mark,camera,soda,radio,cedar,lamp,transformer}.svg` | Original editable vector paths, gradients and patterns for the train insignia, belongings and trackside equipment. |
 | `src/art/{glass,grain,islets,quay,line,seat}.svg` | Original editable drawings and a procedural paper and paint texture. |
-| `src/art/bank.svg` | Original generated verge paths from the deterministic JavaScript drawing in the accompanying artwork package. The SVG itself is editable. |
+| [src/art/bank.svg](src/art/bank.svg) | Original verge paths generated with JavaScript. Edit the paths directly in the supplied SVG. |
 | `public/projects/tidebook.svg` | Original fictional tide chart with illustrative data. Never use for navigation. |
 | `src/components/Icon.astro`, CSS and markup | Original inline paths, compositing, frame and control drawings. |
 | `src/fonts/newsreader-*.woff2` | Newsreader, regular and italic Latin and Latin extended variable-weight subsets from [Fontsource 6.0.1](https://www.npmjs.com/package/@fontsource-variable/newsreader/v/6.0.1). Copyright 2020 The Newsreader Project Authors. [SIL OFL 1.1](public/fonts/newsreader-OFL.txt). |
