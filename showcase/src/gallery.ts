@@ -45,16 +45,27 @@ function filter() {
     document.getElementById("guides")!.append(...matches.map(match => match.guide));
   }
   visible = matches.map(match => match.entry);
+  results.value = visible.length + (visible.length === 1 ? " template" : " templates");
 }
 
-function align() {
+// Start a filtered list at the selection. When browsing, move only the index
+// and only when a tap or resize leaves the selected print partly out of view.
+function align(reset = true) {
   list.setAttribute("aria-orientation", rail.matches ? "horizontal" : "vertical");
   const current = list.querySelector<HTMLButtonElement>('[aria-pressed=true]');
   if (!current) return;
-  if (rail.matches) list.scrollLeft = current.offsetLeft - list.offsetLeft;
-  else list.scrollTop = current.offsetTop - list.offsetTop;
+  if (rail.matches) {
+    const left = current.offsetLeft;
+    if (reset || left < list.scrollLeft || left + current.offsetWidth > list.scrollLeft + list.clientWidth)
+      list.scrollLeft = left - (list.clientWidth - current.offsetWidth) / 2;
+  } else {
+    const top = current.offsetTop;
+    if (reset || top < list.scrollTop) list.scrollTop = top;
+    else if (top + current.offsetHeight > list.scrollTop + list.clientHeight)
+      list.scrollTop = top + current.offsetHeight - list.clientHeight;
+  }
 }
-rail.addEventListener("change", align);
+new ResizeObserver(() => align(false)).observe(list);
 
 // A held arrow can exceed the browser's history write limit in seconds.
 function saveSelection() {
@@ -69,7 +80,6 @@ function render(url: URL, change?: "category" | "template" | "view" | "repeat" |
   category.value = [...category.options].find(option => option.value === key)?.value ?? "all";
   if (change !== "q") query.value = (params.get("q") ?? "").slice(0, query.maxLength);
   if (!change || change === "category" || change === "q") filter();
-  results.value = visible.length + (visible.length === 1 ? " template" : " templates");
   const requested = change === "q" ? null : params.get("template");
   const current = visible.find(entry => entry.dataset.template === requested) ?? visible[0];
   empty.hidden = !!current;
@@ -138,7 +148,10 @@ window.addEventListener("pageshow", event => {
   if (event.persisted) render(new URL(location.href));
 });
 entries.forEach(entry => {
-  entry.addEventListener("click", () => update("template", entry.dataset.template!));
+  entry.addEventListener("click", () => {
+    update("template", entry.dataset.template!);
+    align(false);
+  });
   entry.addEventListener("keydown", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const dir = ["ArrowUp", "ArrowLeft"].includes(event.key)

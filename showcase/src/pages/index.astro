@@ -76,13 +76,18 @@ const sizes = {
   <div inert class="collection">
     <div class="filter" role="search" aria-label="Find a template">
       <div class="search">
-        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="10.5" cy="10.5" r="7.5" /><path d="m16 16 5 5" />
         </svg>
         <input type="search" id="query" aria-label="Search templates" aria-keyshortcuts="Control+/"
-          placeholder="Try developer, café or game" aria-controls="templates guides" autocomplete="off" maxlength="80" />
+          placeholder="Search by name, role, field or use" aria-description="Try Looseleaf, designer, photography or café."
+          aria-controls="templates guides" autocomplete="off" maxlength="80" />
         <kbd aria-hidden="true">Ctrl /</kbd>
-        <button type="button" aria-label="Clear search" hidden>×</button>
+        <button type="button" aria-label="Clear search" hidden>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="m5 5 10 10M15 5 5 15" />
+          </svg>
+        </button>
       </div>
       <select id="category" class="folio-picker" autocomplete="off" aria-label="Filter by category" aria-controls="templates guides">
         <option value="all">All categories</option>
@@ -109,8 +114,8 @@ const sizes = {
     <div class="stage">
       <div class="toolbar">
         <a class="info" href={"/portfolios/" + first + "/"}>{catalog[0].name} guide ↗</a>
-        <div class="controls" role="group" aria-label="Screenshot size">
-          <button data-view="desktop" aria-pressed="true">
+        <div class="controls segments" role="group" aria-label="Screenshot size">
+          <button data-view="desktop" aria-pressed="true" title="Desktop">
             <svg
               aria-hidden="true"
               width="17"
@@ -125,7 +130,7 @@ const sizes = {
             </svg>
             Desktop
           </button>
-          <button data-view="mobile" aria-pressed="false">
+          <button data-view="mobile" aria-pressed="false" title="Mobile">
             <svg
               aria-hidden="true"
               width="16"
@@ -143,7 +148,7 @@ const sizes = {
         </div>
         <div class="actions">
           <a class="launch pill" href={"/templates/" + first + "/"}>Live preview <span aria-hidden="true">↗</span></a>
-          <a class="zip pill outline" download href={"/downloads/" + first + ".zip"}>Download ZIP ↓</a>
+          <a class="zip pill outline" download href={"/downloads/" + first + ".zip"}>Download ZIP <span aria-hidden="true">↓</span></a>
         </div>
       </div>
       <div aria-live="polite">
@@ -202,7 +207,7 @@ const sizes = {
           </a>
           <p><b>{item.focus}.</b> {item.needs}</p>
           <div>
-            <a href={"/templates/" + item.slug + "/"} aria-label={"Live preview · " + item.name}>Live preview ↗</a>
+            <a href={"/templates/" + item.slug + "/"} aria-label={"Live preview · " + item.name}>Live preview <span aria-hidden="true">↗</span></a>
             <a download href={"/downloads/" + item.slug + ".zip"} aria-label={"ZIP download for " + item.name}>ZIP ↓</a>
           </div>
         </li>

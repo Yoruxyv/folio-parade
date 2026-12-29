@@ -41,7 +41,7 @@ const source =
         <button hidden type="button" id="open">Open</button>
       </nav>
       <div class="display">
-        <div hidden role="group" aria-label="Preview width">
+        <div hidden class="segments" role="group" aria-label="Preview width">
           <button data-width="0" aria-pressed="true">
             Fit
           </button>
@@ -197,7 +197,7 @@ const source =
   }
   button,
   a {
-    min-height: 40px;
+    min-height: 44px;
     font: inherit;
     font-weight: 700;
     color: inherit;
@@ -210,31 +210,16 @@ const source =
     padding-inline: 12px;
   }
   #open {
-    border-radius: 8px;
+    border-radius: var(--radius);
     color: var(--red);
     border: 1px solid currentColor;
   }
   #open:hover {
-    background: var(--wash);
-  }
-  [role="group"] {
-    gap: 2px;
-    background: var(--wash);
-    border-radius: 9px;
-    padding: 3px;
+    background: var(--red);
+    color: var(--on-ink);
   }
   [data-width] {
-    min-height: 34px;
     font-size: 0.9375em;
-  }
-  [data-width]:hover {
-    color: var(--red);
-  }
-  [data-width][aria-pressed="true"] {
-    color: var(--ink);
-    background: var(--panel);
-    box-shadow: 0 1px 3px #0002;
-    outline: 1px solid var(--strong-rule);
   }
   .links {
     gap: clamp(12px, 1.35vw, 24px);
@@ -252,17 +237,13 @@ const source =
     color: var(--on-ink);
     background: var(--ink);
     padding-inline: 14px;
-    border-radius: 8px;
+    border-radius: var(--radius);
     gap: 8px;
   }
   .download:hover {
+    background: var(--red);
     color: var(--on-ink);
-  }
-  a:focus-visible,
-  button:focus-visible,
-  [data-width][aria-pressed="true"]:focus-visible {
-    outline: 3px solid var(--focus);
-    outline-offset: 2px;
+    text-decoration: none;
   }
   main {
     display: flex;

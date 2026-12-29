@@ -1,19 +1,19 @@
 select.folio-picker {
   min-width: 0;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 12px;
   color: var(--ink);
-  background-color: var(--panel);
-  border: 1px solid var(--strong-rule);
-  border-radius: 8px;
+  background-color: var(--wash);
+  border: 0;
+  border-radius: var(--radius);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 select.folio-picker:hover {
-  border-color: var(--ink);
+  background-color: var(--hover);
 }
-select.folio-picker:focus {
+select.folio-picker:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -34,34 +34,48 @@ select.folio-picker:focus {
     select.folio-picker::picker-icon {
       content: "";
       flex: none;
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border: solid currentColor;
       border-width: 0 2px 2px 0;
       transform: translateY(-0.12em) rotate(45deg);
+    }
+    select.folio-picker:open {
+      color: var(--red);
     }
     select.folio-picker:open::picker-icon {
       transform: translateY(0.12em) rotate(225deg);
     }
     select.folio-picker::picker(select) {
-      min-inline-size: min(15rem, 96vw);
-      max-block-size: min(25.75rem, 60dvh);
+      min-inline-size: min(17rem, calc(100vw - 32px));
+      max-inline-size: calc(100vw - 32px);
+      max-block-size: min(26rem, 50dvh - 2rem);
       padding: 5px;
       margin-block: 6px;
       border: 1px solid var(--rule);
       border-radius: 12px;
       background: var(--panel);
       color: var(--ink);
-      box-shadow: 0 3px 6px #100e0912, 0 15px 36px #100e0924;
+      box-shadow: var(--menu-shadow);
       overscroll-behavior: contain;
       scroll-padding-block: 5px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--strong-rule) transparent;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      select.folio-picker::picker(select) {
+        transition: opacity var(--ease);
+      }
+      @starting-style {
+        select.folio-picker:open::picker(select) { opacity: 0; }
+      }
     }
     select.folio-picker option {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1em;
-      min-height: 40px;
+      min-height: 44px;
       padding: 8px 12px;
       border-radius: 7px;
       color: var(--ink);
@@ -85,4 +99,7 @@ select.folio-picker:focus {
       outline-offset: -4px;
     }
   }
+}
+@media (forced-colors: active) {
+  select.folio-picker { border: 1px solid ButtonText }
 }

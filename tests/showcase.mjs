@@ -3,6 +3,50 @@ import { test } from "node:test";
 import { examples } from "../showcase/src/guide.ts";
 
 export function registerShowcaseTests(newPage) {
+  test("category keyboard browsing keeps unconfirmed choices out of the results", async t => {
+    const p = await newPage({ viewport: { width: 768, height: 560 }, reducedMotion: "reduce" });
+    t.after(() => p.close());
+    await p.goto("/?category=software");
+    const category = p.getByRole("combobox", { name: "Filter by category" });
+    const original = p.url();
+    await category.press("Space");
+    await p.keyboard.press("End");
+    if (await category.evaluate(el => getComputedStyle(el).appearance === "base-select")) {
+      const last = await category.locator("option").last().boundingBox();
+      assert.ok(last.x >= 0 && last.y >= 0 && last.x + last.width <= 768 && last.y + last.height <= 560);
+    }
+    await p.keyboard.press("Escape");
+    assert.equal(p.url(), original);
+    assert.equal(await category.inputValue(), "software");
+    assert.ok(await category.evaluate(el => el === document.activeElement));
+    await category.press("Space");
+    await p.keyboard.press("End");
+    await p.keyboard.press("Enter");
+    assert.equal(await category.inputValue(), "events");
+    assert.equal(await p.locator(".entry:visible").count(), 3);
+    assert.equal(await p.locator("#results").innerText(), "3 templates");
+    await p.goBack();
+    assert.equal(await category.inputValue(), "software");
+  });
+
+  test("tapping a partially visible print reveals it without moving the page", async t => {
+    const p = await newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    t.after(() => p.close());
+    await p.goto("/");
+    await p.evaluate(() => document.fonts.ready);
+    const print = p.locator('[data-template="bitfield"]');
+    const item = await print.boundingBox();
+    const rail = await p.locator("#templates").boundingBox();
+    const end = rail.x + rail.width;
+    assert.ok(item.x < end && item.x + item.width > end);
+    await p.touchscreen.tap(item.x + 12, item.y + 18);
+    const active = await print.boundingBox();
+    assert.ok(active.x >= rail.x - 1 && active.x + active.width <= end + 1);
+    assert.equal(await print.getAttribute("aria-pressed"), "true");
+    assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/bitfield.zip");
+    assert.equal(await p.evaluate(() => scrollY), 0);
+  });
+
   test("gallery keeps the focused print in view and searches every visible task label", async t => {
     const p = await newPage({ viewport: { width: 390, height: 844 } });
     t.after(() => p.close());
