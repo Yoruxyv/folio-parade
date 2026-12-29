@@ -9,13 +9,14 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: portfolio-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   quality:
     name: Quality gate
+    concurrency:
+      group: portfolio-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: true
+    outputs:
+      site_id: ${{ steps.site.outputs.artifact-id }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -48,6 +49,7 @@ jobs:
           FOLIO_BROWSER=firefox node --test tests/browser-smoke.test.mjs
           FOLIO_BROWSER=webkit node --test tests/browser-smoke.test.mjs
       - name: Save the tested static site
+        id: site
         if: success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -56,3 +58,98 @@ jobs:
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
+
+  deploy:
+    name: Cloudflare Pages
+    needs: quality
+    if: >-
+      success() && github.repository == 'Yoruxyv/folio-parade' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      vars.CLOUDFLARE_PAGES_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Finish an active upload before starting another, including manual retries.
+    concurrency:
+      group: folio-parade-pages-production
+      cancel-in-progress: false
+    steps:
+      - name: Require this run's tested artifact
+        env:
+          SITE_ID: ${{ needs.quality.outputs.site_id }}
+        run: test -n "$SITE_ID"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.quality.outputs.site_id }}
+          merge-multiple: true
+          digest-mismatch: error
+          path: site
+      - name: Verify the extracted site
+        run: |
+          set -euo pipefail
+          for file in index.html 404.html _headers sitemap.xml robots.txt license.txt; do
+            test -s "site/$file"
+          done
+          test ! -e site/_worker.js
+          archives=(site/downloads/*.zip)
+          test "${#archives[@]}" -eq 40
+          for archive in "${archives[@]}"; do
+            test -s "$archive"
+            slug=$(basename "$archive" .zip)
+            for section in portfolios templates demos; do
+              test -s "site/$section/$slug/index.html"
+            done
+          done
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+      - name: Install Wrangler outside the site
+        run: npm install --prefix "$RUNNER_TEMP/pages-cli" --ignore-scripts --no-audit --no-fund wrangler@4.177.0
+      - name: Skip superseded commits under the deployment lock
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$head" == "$GITHUB_SHA" ]]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping $GITHUB_SHA because main is now $head." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Update the existing folio-parade project
+        if: steps.revision.outputs.current == 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/pages.jsonl
+        run: |
+          set -euo pipefail
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ && -n "$CLOUDFLARE_API_TOKEN" ]]
+          pages_project() {
+            printf 'Authorization: Bearer %s\n' "$CLOUDFLARE_API_TOKEN" |
+              curl -fsS --max-time 20 -H @- \
+                "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/folio-parade"
+          }
+          pages_project | jq -e '.success and (.result |
+            .name == "folio-parade" and .production_branch == "main" and
+            .source.type == null and (.domains | index("templates.yoruxyv.dev") != null))'
+          "$RUNNER_TEMP/pages-cli/node_modules/.bin/wrangler" pages deploy site \
+            --project-name folio-parade --branch main --commit-hash "$GITHUB_SHA" \
+            --commit-message "folio-parade $GITHUB_SHA" --commit-dirty=false
+
+          # Wrangler can exit successfully before Pages confirms the release.
+          deployment=$(jq -er 'select(.type == "pages-deploy") | .deployment_id' "$WRANGLER_OUTPUT_FILE_PATH")
+          for attempt in {1..12}; do
+            if pages_project | jq -e --arg id "$deployment" --arg sha "$GITHUB_SHA" '
+              .success and (.result.canonical_deployment |
+                .id == $id and .environment == "production" and
+                .deployment_trigger.metadata.commit_hash == $sha and
+                .latest_stage.name == "deploy" and .latest_stage.status == "success")' >/dev/null; then
+              echo "Published $GITHUB_SHA as Pages deployment $deployment." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Pages did not confirm this deployment as production."
+          exit 1

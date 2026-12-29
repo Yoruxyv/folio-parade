@@ -235,7 +235,7 @@ Each starter has its own dependencies, lockfile and strict TypeScript configurat
 
 ### Build for production
 
-By default, the gallery requests no indexing and has an empty sitemap when `SITE_URL` is unset. The command `npm run build:production` reads [production.env](production.env) and builds locally. It does not deploy. `SITE_URL` sets the canonical origin and sitemap. `PUBLIC_REPOSITORY_URL` supplies repository links, with template sources pinned to the checked-out commit by default.
+By default, the gallery requests no indexing and has an empty sitemap when `SITE_URL` is unset. The command `npm run build:production` reads [production.env](production.env) and builds locally. It does not deploy. `SITE_URL` sets the canonical origin and sitemap. `PUBLIC_REPOSITORY_URL` supplies repository links. Keep `PUBLIC_SOURCE_LINKS=false` until visitors can open them without signing in. Every starter ZIP includes its source and editing guide.
 
 Production builds need both URLs. Source links use the full checked-out commit. For local changes use `npm run build` without `PUBLIC_REPOSITORY_URL`. Commit the showcase and starter inputs before building with source links. A standalone starter still builds directly to its own `dist/`.
 

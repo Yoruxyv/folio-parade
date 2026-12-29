@@ -1,7 +1,7 @@
 # The viewer and sandboxed sketch nest same-origin documents. Astro embeds
 # scripts, styles and a specimen font. Looseleaf starts a bundled worker.
 /*
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; worker-src 'self' blob: data:
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob: data:
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
@@ -21,3 +21,10 @@
   X-Robots-Tag: noindex
   Content-Disposition: attachment
   Cache-Control: public, max-age=0, must-revalidate
+
+# Keep the assigned hostname and deployment aliases out of search.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

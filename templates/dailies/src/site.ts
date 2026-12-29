@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { profile } from "./data/profile";
 import { reels } from "./data/reels";
@@ -10,6 +10,9 @@ export function asset(name?: string) {
     existsSync(join("public/assets", name))
     ? root + "assets/" + name
     : undefined;
+}
+export function mediaBytes(name?: string) {
+  return name && asset(name) ? statSync(join("public/assets", name)).size : undefined;
 }
 export function contact(subject: string, body = "") {
   return (

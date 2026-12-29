@@ -120,8 +120,9 @@ test("gallery discovers every portfolio and switches thumbnail sizes", async (t)
   assert.deepEqual(Object.keys(styles).sort(), [...slugs].sort());
   assert.equal(await page.locator("h1").innerText(), slugs.length + " free Astro templates.");
   // Only the explicitly configured repository may be an external navigation target.
-  for (const href of await page.locator('a[href^="https:"]').evaluateAll(links => links.map(a => a.href)))
-    assert.equal(href, process.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, ""));
+  const repo = process.env.PUBLIC_SOURCE_LINKS === "false" ? "" : process.env.PUBLIC_REPOSITORY_URL;
+  const outbound = await page.locator('a[href^="https:"]').evaluateAll(links => links.map(a => a.href));
+  assert.deepEqual(outbound, repo ? [repo.replace(/\/$/, "")] : []);
   const cards = await page
     .locator("article a")
     .evaluateAll((links) => links.map((link) => link.pathname));

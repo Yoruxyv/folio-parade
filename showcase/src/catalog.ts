@@ -68,4 +68,5 @@ export const catalog = Object.entries(entries)
   })
   .sort((a, b) => a.number - b.number);
 const url = import.meta.env.PUBLIC_REPOSITORY_URL?.trim().replace(/\/$/, "") || "";
-export const repository = /^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/.test(url) ? url : "";
+export const repository = import.meta.env.PUBLIC_SOURCE_LINKS !== "false" &&
+  /^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/.test(url) ? url : "";

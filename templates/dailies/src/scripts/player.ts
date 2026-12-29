@@ -1,3 +1,5 @@
+import { localClip } from "./seekable";
+
 const movie = document.querySelector("video");
 const cards = [...document.querySelectorAll<HTMLElement>("[data-clip]")];
 const links = [
@@ -8,6 +10,9 @@ const breakdown =
   document.querySelector<HTMLAnchorElement>("[data-breakdown]")!;
 const gap = document.querySelector<HTMLElement>(".gap")!;
 let pending: HTMLElement | undefined;
+let preparing: AbortController | undefined;
+let prepared = false;
+let clipUrl: string | undefined;
 
 function show(current?: HTMLElement) {
   cards.forEach((el) => (el.hidden = el !== current));
@@ -40,7 +45,7 @@ function creditsOnly(reason: string) {
 }
 
 function sync() {
-  if (!movie || movie.seeking || movie.error) return;
+  if (!movie || preparing || movie.seeking || movie.error) return;
   if (!pending && !breakdown.hidden) return;
   if (!cards.some((c) => c.dataset.start !== undefined)) return;
   const current = cards.find(
@@ -84,22 +89,41 @@ function readSelection(loadStart = false) {
   show(card);
   if (!movie || (!chosen && !loadStart)) return;
   movie.pause();
-  if (movie.error || movie.networkState === movie.NETWORK_NO_SOURCE) {
-    creditsOnly("Playback unavailable.");
-    return;
-  }
   if (card.dataset.start === undefined) {
     creditsOnly("This shot has no cue time.");
     return;
   }
   pending = card;
   notice("Waiting for video. Credits are available now.", card);
-  if (movie.readyState < 1) movie.load();
+  void cue(movie);
+}
+
+async function cue(video: HTMLVideoElement) {
+  // Rapid selections replace pending, never the in-flight request.
+  if (preparing) return;
+  if (!prepared) {
+    const controller = new AbortController();
+    preparing = controller;
+    const clip = await localClip(video, controller.signal).catch(() => undefined);
+    if (controller.signal.aborted) return;
+    preparing = undefined;
+    prepared = true;
+    if (!pending) return;
+    if (clip) {
+      clipUrl = URL.createObjectURL(clip);
+      video.src = clipUrl;
+      video.load();
+      return;
+    }
+  }
+  if (video.error || video.networkState === video.NETWORK_NO_SOURCE) {
+    creditsOnly("Playback unavailable.");
+  } else if (video.readyState < 1) video.load();
   else seek();
 }
 
 function seek() {
-  if (!movie || !pending) return;
+  if (!movie || preparing || !pending) return;
   if (
     !Number.isFinite(movie.duration) ||
     Number(pending.dataset.end) > movie.duration + 0.01
@@ -139,12 +163,19 @@ if (movie) {
       }
     });
   }
-  const unavailable = () => creditsOnly("Playback unavailable.");
+  const unavailable = () => {
+    if (!preparing) creditsOnly("Playback unavailable.");
+  };
   movie.addEventListener("error", unavailable);
   movie
     .querySelector("source:last-of-type")
     ?.addEventListener("error", unavailable);
-  window.addEventListener("pagehide", () => movie.pause());
+  window.addEventListener("pagehide", (event) => {
+    movie.pause();
+    if (event.persisted) return;
+    preparing?.abort();
+    if (clipUrl) URL.revokeObjectURL(clipUrl);
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) movie.pause();
   });

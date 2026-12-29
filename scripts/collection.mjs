@@ -30,6 +30,8 @@ function git(...args) {
 
 function checkSource(production) {
   const { SITE_URL, PUBLIC_REPOSITORY_URL, PUBLIC_SOURCE_REF } = process.env;
+  if (process.env.PUBLIC_SOURCE_LINKS && !["true", "false"].includes(process.env.PUBLIC_SOURCE_LINKS))
+    throw new Error("Set PUBLIC_SOURCE_LINKS to true or false.");
   if (production && (!SITE_URL?.trim() || !PUBLIC_REPOSITORY_URL?.trim()))
     throw new Error("Production requires SITE_URL and PUBLIC_REPOSITORY_URL. See production.env.");
   if (PUBLIC_REPOSITORY_URL && !/^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/?$/.test(PUBLIC_REPOSITORY_URL))
@@ -99,7 +101,7 @@ function page(root, name) {
 function checkGallery(root, slug) {
   const guide = page(root, "portfolios/" + slug);
   const preview = page(root, "templates/" + slug);
-  const repo = process.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, "");
+  const repo = process.env.PUBLIC_SOURCE_LINKS === "false" ? "" : process.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, "");
   const source = `${repo}/tree/${process.env.PUBLIC_SOURCE_REF}/templates/${slug}`;
   if (!guide.includes(`href="/downloads/${slug}.zip"`) || !preview.includes(`src="/demos/${slug}/"`)
       || (repo && (!guide.includes(source) || !preview.includes(source))))
