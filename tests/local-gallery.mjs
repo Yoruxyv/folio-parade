@@ -1,7 +1,8 @@
 // Check the unconfigured gallery without a second build of forty demos.
 // Run before starting the preview servers so Astro has exclusive cache access.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { parseEnv } from "node:util";
 import { resolve, sep } from "node:path";
 import { checkGallery } from "./gallery.mjs";
 
@@ -15,6 +16,17 @@ try {
     env: { ...process.env, SITE_URL: "", PUBLIC_REPOSITORY_URL: "", PUBLIC_SOURCE_REF: "" },
   });
   checkGallery(output + sep, "", "");
+  // While the repository is private, keep testing the signed-out launch
+  // configuration too. Only the gallery changes between these builds.
+  const config = parseEnv(readFileSync("production.env", "utf8"));
+  if (config.PUBLIC_SOURCE_LINKS === "false") {
+    const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+    execFileSync(process.execPath, ["node_modules/astro/bin/astro.mjs", "build", "--outDir", output], {
+      cwd: "showcase", stdio: "inherit",
+      env: { ...process.env, ...config, PUBLIC_SOURCE_LINKS: "true", PUBLIC_SOURCE_REF: head },
+    });
+    checkGallery(output + sep, new URL("/", config.SITE_URL).href, config.PUBLIC_REPOSITORY_URL.replace(/\/$/, ""));
+  }
 } finally {
   rmSync(output, { recursive: true, force: true });
 }

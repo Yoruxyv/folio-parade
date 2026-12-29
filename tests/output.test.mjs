@@ -79,7 +79,8 @@ const read = path => readFileSync(root + path, "utf8");
 const site = process.env.SITE_URL ? new URL("/", process.env.SITE_URL).href : "";
 
 test("the sitemap excludes preview tools and hosted demonstration copies", () => {
-  checkGallery(root, site, process.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, ""));
+  const repo = process.env.PUBLIC_SOURCE_LINKS === "false" ? "" : process.env.PUBLIC_REPOSITORY_URL;
+  checkGallery(root, site, repo?.replace(/\/$/, ""));
 });
 
 test("hosted demonstration copies stay out of the index", () => {
@@ -93,13 +94,17 @@ test("hosted demonstration copies stay out of the index", () => {
 
 test("the deployable directory contains only public files and scopes indexing exclusions", () => {
   const headers = read("_headers");
+  assert.equal(read("license.txt"), readFileSync("LICENSE", "utf8"));
+  assert.match(headers, /media-src 'self' blob:/);
   assert.match(headers, /^ +X-Content-Type-Options: nosniff$/m);
   assert.match(headers, /frame-ancestors 'self'/);
   assert.match(headers, /font-src 'self' data:/, "Copy Night embeds a specimen font");
   assert.match(headers, /worker-src 'self' blob:/);
   assert.match(headers, /\/downloads\/\*\s+X-Robots-Tag: noindex\s+Content-Disposition: attachment/);
-  const excluded = headers.split(/^(?=\/)/m).filter(rule => /X-Robots-Tag/i.test(rule));
-  assert.deepEqual(excluded.map(rule => rule.split("\n")[0]).sort(), ["/demos/*", "/downloads/*", "/templates/*"]);
+  const excluded = headers.split(/^(?=\/|https:)/m).filter(rule => /X-Robots-Tag/i.test(rule));
+  assert.deepEqual(excluded.map(rule => rule.split("\n")[0]).sort(), [
+    "/demos/*", "/downloads/*", "/templates/*", "https://:project.pages.dev/*", "https://:version.:project.pages.dev/*",
+  ]);
   for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
     assert.ok(entry.isDirectory() || entry.isFile(), entry.name);
     assert.doesNotMatch(entry.name, /^\.|\.map$|^node_modules$|^production\.env$|^_worker\.js$/i);

@@ -76,6 +76,7 @@ export function checkGallery(root, site, repository) {
   for (const path of pages) {
     const tags = [...elements(read(path === "404.html" ? path : path + "index.html"))];
     const indexed = site && publicPages.includes(path);
+    if (!repository) assert.ok(!tags.some(t => t.href?.startsWith("https://github.com/")), path);
     const expected = indexed ? [site + path] : [];
     assert.deepEqual(tags.filter(t => t.rel === "canonical").map(t => t.href), expected, path);
     assert.deepEqual(tags.filter(t => t.property === "og:url").map(t => t.content), expected, path);
