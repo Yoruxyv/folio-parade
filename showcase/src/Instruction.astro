@@ -1,0 +1,7 @@
+---
+interface Props { text: string }
+// Keep sentences as plain text in the catalogue. Distinguish file and field
+// names visually without parsing the text as HTML.
+const tokens = Astro.props.text.split(/((?:src|public)\/[\w/-]+(?:\.\w+)?|--[\w-]+|\b[a-z]+(?:[A-Z][a-z]+)+\b|\b\w+\.\w+\b)/g);
+---
+{tokens.map((token, i) => i % 2 ? <code>{token}</code> : token)}

@@ -7,6 +7,8 @@ import { chromium } from "playwright";
 import { unzipSync } from "fflate";
 import { registerAccuracy } from "./refine-accuracy.mjs";
 import { registerCreative } from "./refine-creative.mjs";
+import { registerPickerTests } from "./picker.mjs";
+import { registerShowcaseTests } from "./showcase.mjs";
 import { registerEditorial } from "./refine-editorial.mjs";
 import { registerDailies } from "./dailies.mjs";
 import { registerTwenty } from "./twenty.mjs";
@@ -1617,4 +1619,6 @@ registerForty(visit, checkPage);
 
 registerAccuracy(visit, checkPage);
 registerCreative(visit, checkPage);
+registerPickerTests(visit, checkPage);
+registerShowcaseTests(options => browser.newPage({ ...options, baseURL: server.origin }));
 registerEditorial(visit, checkPage);

@@ -1,6 +1,10 @@
 ---
 import PreviewImage from "../../PreviewImage.astro";
-import { comparisons, demoNotes, ownerNotes, singleFile } from "../../guide";
+import Command from "../../Command.astro";
+import Compare from "../../Compare.astro";
+import Instruction from "../../Instruction.astro";
+import { edits } from "../../edits";
+import { comparisons, demoNotes, examples, singleFile } from "../../guide";
 import Layout from "../../Layout.astro";
 import { catalog, repository } from "../../catalog";
 import { pageCopy } from "../../pageCopy";
@@ -10,18 +14,21 @@ export function getStaticPaths() {
 const { item } = Astro.props;
 const { name, slug } = item;
 const setup = singleFile[slug];
+const edit = edits[slug];
+const example = examples[slug];
 const content = (setup?.directory ?? "src/data") + "/" + item.file;
 const revision = (import.meta.env.PUBLIC_SOURCE_REF || "main") + "/templates/" + slug;
 const alternatives = item.related.map((key: string) => catalog.find(d => d.slug === key)!);
 ---
 <Layout {...pageCopy[slug]} item={item}>
-  <nav class="trail" aria-label="Breadcrumb"><a href="/">Folio Parade</a> / <span aria-current="page">{name}</span></nav>
+  <nav class="trail" aria-label="Breadcrumb"><a href={"/?template=" + slug}>Gallery</a> / <span aria-current="page">{name}</span></nav>
   <div class="lead">
     <section>
-      <small>Free Astro template · No. {String(item.number).padStart(2, "0")} · {item.style}</small>
+      <small>Astro starter · {String(item.number).padStart(2, "0")} · {item.style}</small>
       <h1>{name}</h1>
       <p class="who">{item.audience}.</p>
       <p>{item.description}</p>
+      <p class="alternative">{edit.alternative}</p>
       <div class="actions">
         <a class="pill" href={"/templates/" + slug + "/"}>Live preview ↗</a>
         <a class="pill outline" href={"/downloads/" + slug + ".zip"} download>Download ZIP ↓</a>
@@ -47,35 +54,82 @@ const alternatives = item.related.map((key: string) => catalog.find(d => d.slug 
       </figcaption>
     </figure>
   </div>
+  <nav aria-label="In this guide" class="jump">
+    <a href="#needs">Requirements</a>
+    <a href="#run">Run locally</a>
+    <a href="#edit">Edit {name}</a>
+    <a href="#publish">Deploy</a>
+    <a href="#credits">Credits</a>
+  </nav>
   <div class="steps">
-    <section>
-      <h2>What <em>you need.</em></h2>
-      <p><b>{item.needs}</b></p>
-      <p>{item.example}</p>
-      <h3>On a phone</h3><p>{item.mobile}</p>
-      <h3>About the demo</h3><p>{demoNotes[slug]}</p>
-      <h3>Asset rights</h3>
-      <p>
-        Keep the MIT license and the supplied font and media notices.
-        See <code>{setup?.credits ?? "README.md"}</code> in the ZIP for credits.
-        Check the rights to any material you add.
-      </p>
+    <section class="chapter" id="needs">
+      <div>
+        <h2>What to <em>bring.</em></h2>
+        <p><Instruction text={edit.needs} /></p>
+        <h3>On a phone</h3>
+        <p>{item.mobile}</p>
+      </div>
+      <div>
+        <h3>Images and assets</h3>
+        <p><Instruction text={edit.media} /></p>
+        <h3>About the demo</h3>
+        <p>{demoNotes[slug]}</p>
+      </div>
     </section>
-    <section>
-      <h2>Set up <em>{name}.</em></h2>
-      <p>Install Node.js 24 LTS. Unzip {slug}.zip and open the folder containing <code>package.json</code> in your terminal.</p>
-      <pre>npm ci<br/>npm run dev</pre>
-      {setup ? (
-        <p>Edit your details and content in <code>{content}</code>. The README explains the optional fields and sample assets.</p>
-      ) : (
-        <p>Edit your details in <code>src/data/profile.ts</code> and your work in <code>{content}</code>. Follow the README to add another entry or remove optional fields.</p>
+    <section class="chapter" id="run">
+      <div>
+        <h2>Run <em>locally.</em></h2>
+        <p>Install Node.js 24 LTS with npm. Extract <code>{slug}.zip</code> and open a terminal in the folder containing <code>package.json</code>. This starter runs on its own.</p>
+      </div>
+      <div>
+        <Command lines={["npm ci", "npm run dev"]} />
+        <p>Open the local URL printed in the terminal. Leave the server running to see changes as you save.</p>
+      </div>
+    </section>
+    <section class="chapter" id="edit">
+      <div>
+        <h2>Make it <em>yours.</em></h2>
+        {setup ? (
+          <p>Set your identity, contact details and content in <code>{content}</code>.</p>
+        ) : (
+          <p>Replace the sample details in <code>src/data/profile.ts</code>. Edit the entries in <code>{content}</code>.</p>
+        )}
+        <h3>Try one change</h3>
+        <p><Instruction text={edit.example} /></p>
+        {example && <>
+          <h3>Adding and removing content</h3>
+          <p><Instruction text={edit.extend} /></p>
+          <h3>Design and code</h3>
+          <p><Instruction text={edit.style} /></p>
+        </>}
+      </div>
+      {example ? <Compare slug={slug} name={name} example={example} /> : (
+        <div>
+          <h3>Adding and removing content</h3>
+          <p><Instruction text={edit.extend} /></p>
+          <h3>Design and code</h3>
+          <p><Instruction text={edit.style} /></p>
+        </div>
       )}
-      {ownerNotes[slug] && <p>{ownerNotes[slug]}</p>}
-      <p>Run <code>npm run check</code>, then <code>npm run build</code>. For a subfolder, set <code>ASTRO_BASE</code> to its path before building. Inspect the result with <code>npm run preview</code> and upload the contents of <code>dist/</code> to your static host.</p>
+    </section>
+    <section class="chapter" id="publish">
+      <div>
+        <h2>Ready to <em>publish?</em></h2>
+        <p>Check the page title, contact details, URLs and mobile layout. Follow the starter’s <code>README.md</code> for any demo settings. Stop the development server with Ctrl+C.</p>
+        <p>Hosting under a subfolder? Set the <code>ASTRO_BASE</code> environment variable to that path, such as <code>/work/</code>, for both build and preview.</p>
+      </div>
+      <div>
+        <Command lines={["npm run check", "npm run build", "npm run preview"]} />
+        <p>Check each command succeeds. Test the preview URL, then upload the contents of <code>dist/</code> to the matching directory on a static HTTPS host. Rebuild after edits.</p>
+      </div>
+    </section>
+    <section id="credits" class="chapter">
+      <h2>Assets and <em>credits.</em></h2>
+      <p>The code is MIT licensed. Fonts, illustrations and other demo material can have separate terms. Check <code>{setup?.credits ?? "README.md"}</code> in the ZIP, keep the license and notices, and use work you have permission to publish.</p>
     </section>
   </div>
   <section class="related">
-    <h2>Compare with</h2>
+    <h2>Compare <em>starters.</em></h2>
     {alternatives.map(other => (
       <a href={"/portfolios/" + other.slug + "/"}>
         <PreviewImage
@@ -91,43 +145,50 @@ const alternatives = item.related.map((key: string) => catalog.find(d => d.slug 
   </nav>
 </Layout>
 <style>
-.trail{display:flex;gap:12px;font-size:14px;margin-top:24px}
-.lead,.steps,.related{display:grid;align-items:center;gap:5vw;padding-block:clamp(42px,5.5vw,85px)}
-.lead{grid-template-columns:39fr 61fr;padding-top:clamp(26px,3vw,50px)}
-h1{font-size:clamp(64px,7.2vw,108px);margin:12px 0 20px}
-.who{font-size:clamp(20px,1.7vw,26px);font-weight:700;letter-spacing:-.035em;line-height:1.2}
-.lead p+p{margin-top:12px;max-width:52ch;font-size:17px;color:var(--muted)}
-small{color:var(--red)}
-.actions{margin-block:23px 12px}
-.source,figcaption{color:var(--muted);font-size:14px}
-.pair{display:block;position:relative;padding:6% 11% 9% 0}
-.pair :global(img){box-shadow:0 14px 32px #27221117,0 1px 3px #27221126;border-radius:6px}
-.pair :global([data-preview=mobile] img){position:absolute;bottom:3%;right:0;width:25%;border:4px solid var(--ink);border-radius:14px}
-figcaption{display:flex;gap:16px;margin-top:6px}
-.steps,.related{border-top:1px solid var(--rule);align-items:start;grid-template-columns:1fr 1fr}
-.steps{gap:8vw}
-.steps p{margin-block:16px;max-width:58ch}
-h3{font-size:23px;margin-top:30px}
-.related h2{grid-column:1/-1}
-.related{row-gap:28px}
-.more{margin-bottom:36px;display:flex;gap:16px 24px;flex-wrap:wrap}
-.more a{padding-block:10px}
-.related>a{display:grid;grid-template-columns:30% 1fr;align-items:start;text-decoration:none;font-size:15px;gap:20px}
-.related :global(img){border-radius:4px}
-.related strong{display:block;font-size:22px;letter-spacing:-.04em;margin-bottom:4px}
-@media(max-width:870px){
- .lead,.steps,.related{grid-template-columns:1fr;gap:26px}
- .pair{max-width:670px}
- h1{font-size:clamp(52px,13vw,80px)}
- .lead .pill{padding-inline:13px}
- .steps p{margin-block:15px}
-}
-@media(max-width:370px){.lead .pill{font-size:13px;padding-inline:10px}}
-@media(pointer:coarse){
- .trail{margin-top:12px;align-items:center}
- .trail a,figcaption a,.source a{display:inline-flex;align-items:center;min-height:44px}
- .lead{padding-top:16px}
- .actions{margin-bottom:0}
- figcaption{margin-top:0}
-}
+  .trail,.jump,.more,figcaption{display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap}
+  .trail{font-size:.88rem;gap:10px;margin-top:18px}
+  .lead,.chapter,.related{display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:4vw;align-items:center;padding-block:clamp(40px,4.4vw,74px)}
+  .lead{padding-top:clamp(16px,2vw,34px)}
+  h1{font-size:clamp(60px,6.45vw,100px);margin:12px 0 20px;line-height:.97;overflow-wrap:anywhere}
+  .who{font-size:clamp(20px,1.6vw,26px);font-weight:700;letter-spacing:-.035em;line-height:1.21}
+  .lead p+p{margin-top:14px;max-width:52ch;font-size:1.07rem;text-wrap:pretty}
+  .alternative,.source,figcaption{color:var(--muted)}
+  .actions{margin-block:24px 12px}
+  .source,figcaption{font-size:.91rem}
+  .pair{display:block;position:relative;padding:5% 11% 9% 0}
+  .pair :global(img){width:100%;box-shadow:0 14px 32px #27221118,0 0 0 1px var(--rule);border-radius:5px}
+  .pair :global([data-preview=mobile] img){position:absolute;bottom:3%;right:0;width:25%;border:4px solid var(--ink);border-radius:14px}
+  figcaption{margin-top:6px}
+  .jump{border-block:1px solid var(--ink);gap:0 clamp(20px,3vw,50px);font-weight:700;padding-block:8px}
+  .jump a,.more a{padding-block:10px}
+  .jump a{text-decoration-color:var(--accent);text-decoration-thickness:2px}
+  .chapter,.related{align-items:start;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:7vw}
+  .chapter+.chapter,.related{border-top:1px solid var(--rule)}
+  .chapter p{font-size:clamp(1rem,1.2vw,1.15rem);line-height:1.56;max-width:61ch;text-wrap:pretty}
+  .chapter :global(code){overflow-wrap:anywhere}
+  .chapter p :global(code){color:var(--red);font-size:.87em}
+  .chapter :global(.command:first-child){margin-top:0}
+  .chapter *+p{margin-top:12px}
+  h3{font-size:clamp(22px,1.75vw,27px);letter-spacing:-.04em}
+  p+h3{margin-top:26px}
+  .related{grid-template-columns:1fr 1fr;row-gap:28px}
+  .related h2{grid-column:1/-1}
+  .more{margin-bottom:36px;gap:2px 24px}
+  .related>a{display:grid;grid-template-columns:30% 1fr;align-items:start;text-decoration:none;font-size:.95rem;gap:20px}
+  .related :global(img){border-radius:4px;outline:1px solid var(--rule)}
+  .related strong{display:block;font-size:22px;letter-spacing:-.04em;margin-bottom:4px}
+  @media(max-width:870px){
+    .lead,.chapter,.related{grid-template-columns:minmax(0,1fr);gap:26px}
+    .pair{max-width:670px;padding-top:0}
+    h1{font-size:clamp(48px,12vw,80px)}
+    .lead .pill{padding-inline:13px}
+    .jump,.more{font-size:.93rem}
+  }
+  @media(max-width:370px){.lead .pill{font-size:13px;padding-inline:10px}}
+  @media(pointer:coarse){
+    .trail{margin-top:8px}
+    .trail a,figcaption a,.source a{display:inline-flex;align-items:center;min-height:44px}
+    .actions{margin-bottom:0}
+    figcaption{margin-top:0}
+  }
 </style>

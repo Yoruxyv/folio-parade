@@ -42,28 +42,17 @@ export const demoNotes: Record<string, string> = {
   "one-person-club": "The print stays on the easel as the room changes. The chart and recorder are illustrations. Visitors can read the notes without switching scenes.",
 };
 
-export const ownerNotes: Record<string, string> = {
-  northfall: "Put the full photograph in public/assets/. Check the subject position in frames.ts against the original, especially for portraits.",
-  "jam-parade": "Try two pieces in one category. The filters disappear. Set showMascot to false in the profile to use your own identity without Pippa.",
-  switchback: "Start with the route notes. Leave out the map until you have a plan you can share. Check each stop in walking order.",
-  footfall: "Start with one cleared take in public/assets/. Play it, then read the listening note with the sound off.",
-  selvedge: "Start with a full-length photograph or flat drawing and one construction note. Check the entire silhouette on a phone.",
-  trestle: "Use a photo of your piece and check the dimensions against the plan. With just one finish, give it a descriptive name.",
-  callout: "Set your service areas and exceptions in src/data/services.ts. Check the phone number before taking enquiries.",
-  "right-build": "Choose the cassette, the plain drive or a custom image in public/. Keep font notices in public/fonts/.",
-  sidecar: "Write local posts in src/entries/ and keep published addresses stable when adding corrections.",
-  "screen-test": "Import your captures from src/screens/. Background artwork is optional.",
-  cutaway: "Mark source phrases in samples.ts and reference them from the results. Put optional illustrations in src/images/ and set the filename in profile.ts.",
-  "cold-open": "Put the opening project first. Add a record with a new ID for each case page. Use a screenshot from public/ or paste a short terminal result you can share.",
-  "pocket-borough": "Give each project a stable ID. Add another record to extend the street, then choose a shop and paint color or keep the defaults.",
-  "last-train-home": "Pick the light and the objects on the sill. Add a project with a new ID, then use that ID in the interest’s related field to explain the connection.",
-  "parting-line": "Name the sender and recipient. Write the rule you own and supply a safe input and output. Add a project for the next handoff. The same illustration adapts to each one.",
-  "copy-night": "Choose a palette for each project. You can use a text excerpt or put an image in src/stock/. Check display, derivative and flyer permissions separately. Test the public HTTPS address printed on the sheet.",
-  "press-start-here": "Add stills in src/art/ and describe the player’s choices. To enable the press page, list the permitted uses and the files cleared for each one. Check the credit on a printed sheet.",
-  "double-bill": "Reuse work IDs to add a pair with its own slug. Write a return note only when the other direction has something to offer. Built-in patterns work without uploaded covers.",
-  "visiting-hours": "Add links in reading order. Set linkBack to your public home address, including any subfolder, to offer a downloadable button. Omit it for a simple card.",
-  "low-water": "Add a record for the successor and keep the retired project’s ID. Link the old entry to the current one and explain what carried over. Omit the replacement if the project has no successor.",
-  "one-person-club": "Start with one club and one piece. A short text sample can stand in for an image. To switch perspectives, add a second club and a matching note in the same order.",
+// Desktop captures of edited starter data. Only Screen Test and Press Start
+// Here supply custom images. The other examples use text and the bundled art.
+export const examples: Partial<Record<string, string>> = {
+  bitfield: "A help desk checks library accounts for duplicate cards. The student replaced the project text, removed the outage simulation and kept the built-in knot.",
+  trestle: "An 80 × 25 cm shoe rack with one finish. With no image or extension, the dimensions alone give the customer a plan view.",
+  "right-build": "Shift Export has a single Linux release. One upstream link replaces the sample installers. The drive illustration comes with the starter.",
+  "screen-test": "A volunteer check-in tool with one step. A single form screenshot replaces the landscape artwork. The starter supplies the striped backdrop.",
+  "parting-line": "A library scanner sends the same receipt twice. The label changes from Scanner to Ledger across the supplied joint. One line of evidence replaces the source listing.",
+  "copy-night": "A library loan audit in the lagoon palette. The terminal shows an excerpt instead of a screenshot. The built-in press sets the project title on the flyer.",
+  "press-start-here": "After closing time uses the paper style. One still of a text adventure takes the place of the entire illustrated racing scene.",
+  "one-person-club": "Saturday returns uses a single reading club and a line of sample text on the easel. The illustrated room comes with the starter.",
 };
 
 // Most starters separate the profile and the work. These keep both in one file.

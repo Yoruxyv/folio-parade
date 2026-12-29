@@ -1,5 +1,10 @@
 ---
 import PreviewImage from "../PreviewImage.astro";
+import sharp from "sharp";
+import Parade from "../Parade.astro";
+import Command from "../Command.astro";
+import "../picker.css";
+import "../gallery.css";
 import Layout from "../Layout.astro";
 import { catalog, categories } from "../catalog";
 import { searchAliases } from "../discovery";
@@ -7,16 +12,31 @@ import { widths } from "../previews";
 const pad = (n: number) => String(n).padStart(2, "0");
 const first = catalog[0].slug;
 const slugs = catalog.map(item => item.slug);
+// Keep a tiny, dimensionally correct image behind each responsive screenshot.
+// Even a cold deep link or a fast sequence of arrow presses has an immediate visual.
+async function tiny(slug: string, width: number) {
+  const buffer = await sharp("public/previews/" + slug + "-small.webp")
+    .resize(width).webp({ quality: 38 }).toBuffer();
+  return "url(data:image/webp;base64," + buffer.toString("base64") + ")";
+}
+const posters = await Promise.all(slugs.map(async slug => ({
+  "--wide": await tiny(slug, 40),
+  "--narrow": await tiny(slug + "-mobile", 20),
+})));
 const sizes = {
-  desktop: "(max-width: 500px) calc(100vw - 40px), (max-width: 860px) 92vw, (max-width: 1000px) calc(60.64vw - 16px), (max-width: 1143px) calc(88vw - 350px), min(58.08vw, 884px)",
+  desktop: "(max-width: 500px) calc(100vw - 40px), (max-width: 860px) 92vw, (max-width: 1000px) calc(89vw - 290px), min(61vw, 924px)",
   mobile: "(max-width: 430px) calc(100vw - 40px), 390px",
 };
 ---
 <Layout title={catalog.length + " free Astro website templates | Folio Parade"}
-  description="Compare 40 free Astro templates for developer portfolios, personal sites, businesses and landing pages. Try a live demo and download the TypeScript source.">
+  description="Browse 40 free, open-source Astro templates for portfolios, games, writing and businesses. Try live demos, download a starter and follow its editing guide.">
   <script slot="head" define:vars={{ gallery: { slugs, widths, sizes } }}>
     // Reserve the chooser before the server-rendered guide list paints.
     document.documentElement.classList.add("with-gallery");
+    // A dropped module request should leave the static guide grid usable.
+    document.addEventListener("DOMContentLoaded", () => {
+      if (document.querySelector(".collection[inert]")) document.documentElement.classList.remove("with-gallery");
+    });
     // Start the selected responsive preview while parsing. Filtered URLs must
     // wait until the gallery can resolve the first matching template.
     const { slugs, widths, sizes } = gallery;
@@ -41,38 +61,45 @@ const sizes = {
       }
     }
   </script>
-  <div class="intro">
-    <h1>{catalog.length} free Astro <em>templates.</em></h1>
-    <div class="search" inert>
-      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
-      </svg>
-      <input type="search" id="query" aria-label="Search templates" placeholder="Search by name, role or task"
-        aria-controls="templates guides" autocomplete="off" maxlength="80" />
-    </div>
+  <script>
+    import "../gallery";
+  </script>
+  <style is:inline set:html={catalog.map((item, i) =>
+    `[data-template="${item.slug}"],[data-print="${item.slug}"],#${item.slug}{--tiny:${posters[i]["--wide"]}}` +
+    `#${item.slug}{--narrow:${posters[i]["--narrow"]}}`
+  ).join("")} />
+  <div class="intro" slot="intro">
+    <h1>{catalog.length} free Astro templates.</h1>
+    <p>Open source. Pick one to download, customize and deploy.</p>
   </div>
+  <Parade slot="display" />
   <div inert class="collection">
-    <div class="chooser">
-      <div class="filter">
-        <select id="category" autocomplete="off" aria-label="Filter by category" aria-controls="templates guides">
-          <option value="all">All categories</option>
-          {categories.map(group => <option value={group.id}>{group.label}</option>)}
-        </select>
-        <div class="count">
-          <output id="results" for="category query" aria-live="polite">{catalog.length} templates</output>
-          <span hidden id="scroll-hint" aria-hidden="true">↕</span>
-        </div>
+    <div class="filter" role="search" aria-label="Find a template">
+      <div class="search">
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+        </svg>
+        <input type="search" id="query" aria-label="Search templates" aria-keyshortcuts="Control+/"
+          placeholder="Try developer, café or game" aria-controls="templates guides" autocomplete="off" maxlength="80" />
+        <kbd aria-hidden="true">Ctrl /</kbd>
+        <button type="button" aria-label="Clear search" hidden>×</button>
       </div>
-      <div id="templates" class="index" role="toolbar" aria-label="Choose a template" aria-orientation="vertical">
-        {catalog.map((item, i) => (
-          <button class="entry" data-template={item.slug} data-categories={item.groups.map(g => g.id).join(" ")} aria-controls={item.slug}
-            aria-pressed={i === 0 ? "true" : "false"}>
-            <small>{pad(item.number)}</small>
-            <strong>{item.name}</strong>
-            <span>{item.label}</span>
-          </button>
-        ))}
-      </div>
+      <select id="category" class="folio-picker" autocomplete="off" aria-label="Filter by category" aria-controls="templates guides">
+        <option value="all">All categories</option>
+        {categories.map(group => <option value={group.id}>{group.label}</option>)}
+      </select>
+      <output id="results" for="category query" aria-live="polite">{catalog.length} templates</output>
+    </div>
+    <div id="templates" class="index" role="toolbar" aria-label="Choose a template" aria-orientation="vertical">
+      {catalog.map((item, i) => (
+        <button class="entry" data-template={item.slug} data-categories={item.groups.map(g => g.id).join(" ")} aria-controls={item.slug}
+          aria-pressed={i === 0 ? "true" : "false"}>
+          <span class="print" style={{ "--print": "url(/prints/" + item.slug + ".avif)" }}></span>
+          <strong>{item.name}</strong>
+          <span>{item.label}</span>
+          <small>{pad(item.number)}</small>
+        </button>
+      ))}
     </div>
     <div class="empty" hidden>
       <h2>No matching <em>templates.</em></h2>
@@ -121,23 +148,27 @@ const sizes = {
       </div>
       <div aria-live="polite">
         {catalog.map((item, i) => (
-          <article data-audience={item.audience} data-terms={[item.title, item.focus, searchAliases[item.slug]].join(" ")}
+          <article data-audience={item.audience} data-terms={[item.title, item.focus, item.label, searchAliases[item.slug]].join(" ")}
             id={item.slug} hidden={i !== 0}>
-            <a class="cover" href={"/templates/" + item.slug + "/"} aria-label={"Open live preview of " + item.name}>
-              <template>
-                <PreviewImage
-                  slug={item.slug}
-                  alt={item.name + " desktop website screenshot"}
-                  sizes={sizes.desktop}
-                />
-                <PreviewImage
-                  phone
-                  slug={item.slug}
-                  alt={item.name + " phone website screenshot"}
-                  sizes={sizes.mobile}
-                />
-              </template>
-            </a>
+            <div class="frame">
+              <a class="cover" href={"/templates/" + item.slug + "/"} aria-label={"Open live preview of " + item.name}>
+                <template>
+                  <PreviewImage
+                    slug={item.slug}
+                    alt={item.name + " desktop website screenshot"}
+                    sizes={sizes.desktop}
+                  />
+                  <PreviewImage
+                    phone
+                    slug={item.slug}
+                    alt={item.name + " phone website screenshot"}
+                    sizes={sizes.mobile}
+                  />
+                </template>
+              </a>
+              <span class="loading">Loading {item.name}…</span>
+              <button class="retry" type="button" hidden>Preview unavailable · Retry</button>
+            </div>
             <div class="summary">
               <div>
                 <small>{pad(item.number)} / {item.style}</small>
@@ -155,20 +186,24 @@ const sizes = {
     </div>
   </div>
   <section id="choose">
-    <h2>Which one fits <em>your work?</em></h2>
-    <p>Compare what you’ll need. Each guide includes phone layouts, example edits and a standalone ZIP.</p>
+    <div class="section-title">
+      <h2>At a <em>glance.</em></h2>
+      <a href="#content">Back to search ↑</a>
+    </div>
+    <p>Open a guide to see what to bring, what to edit and how to publish.</p>
     <ul class="choices" id="guides">
       {catalog.map(item => (
         <li data-categories={item.groups.map(g => g.id).join(" ")}>
-          <a class="detail" href={"/portfolios/" + item.slug + "/"}>
-            <strong>{item.name} ↗</strong>
+          <a class="detail" data-print={item.slug} style={{ "--grid": "url(/previews/" + item.slug + "-480.avif)" }} href={"/portfolios/" + item.slug + "/"}>
+            <span class="print" style={{ "--print": "url(/prints/" + item.slug + ".avif)" }}></span>
+            <strong>{item.name} guide ↗</strong>
             <span>{item.category}</span>
             <span>{item.style}</span>
           </a>
           <p><b>{item.focus}.</b> {item.needs}</p>
           <div>
-            <a href={"/templates/" + item.slug + "/"} aria-label={"Preview " + item.name}>Preview</a>
-            <a download href={"/downloads/" + item.slug + ".zip"} aria-label={"Download " + item.name + " ZIP"}>ZIP ↓</a>
+            <a href={"/templates/" + item.slug + "/"} aria-label={"Live preview · " + item.name}>Live preview ↗</a>
+            <a download href={"/downloads/" + item.slug + ".zip"} aria-label={"ZIP download for " + item.name}>ZIP ↓</a>
           </div>
         </li>
       ))}
@@ -178,286 +213,14 @@ const sizes = {
     <div>
       <h2>Make it <em>yours.</em></h2>
       <p>Install Node.js 24 LTS. Extract one ZIP, then open a terminal in the folder containing <code>package.json</code>.</p>
+      <Command lines={["npm ci", "npm run dev"]} />
+      <p>Open the local URL. Your starter’s README shows which records and assets to replace.</p>
     </div>
-    <pre>npm ci<br/>npm run dev</pre>
-    <p>Open the local URL. Edit the owner file under <code>src/</code> or <code>src/data/</code>. Your starter’s README shows which records and assets to replace.</p>
-    <p>Run <code>npm run build</code> and upload <code>dist/</code> to a static host. Keep the MIT and font notices. Replace the sample work with your own.</p>
+    <div>
+      <h3>Publish your site</h3>
+      <p>Stop the development server with Ctrl+C. Check your changes and preview the production build.</p>
+      <Command lines={["npm run check", "npm run build", "npm run preview"]} />
+      <p>Upload the contents of <code>dist/</code> to a static host. Keep the MIT license and the font and media notices.</p>
+    </div>
   </section>
-    <script>
-      const entries = [...document.querySelectorAll<HTMLButtonElement>(".entry")];
-      const controls = document.querySelectorAll<HTMLButtonElement>("[data-view]");
-      const zip = document.querySelector<HTMLAnchorElement>(".zip")!;
-      const guide = document.querySelector<HTMLAnchorElement>(".info")!;
-      const launch = document.querySelector<HTMLAnchorElement>(".launch")!;
-      const category = document.querySelector<HTMLSelectElement>("#category")!;
-      const results = document.querySelector<HTMLOutputElement>("#results")!;
-      const scrollHint = document.getElementById("scroll-hint")!;
-      const guides = [...document.querySelectorAll<HTMLElement>(".choices li")];
-      const collection = document.querySelector<HTMLElement>(".collection")!;
-      const list = document.getElementById("templates")!;
-      const query = document.querySelector<HTMLInputElement>("#query")!;
-      const empty = document.querySelector<HTMLElement>(".empty")!;
-      const stage = document.querySelector<HTMLElement>(".stage")!;
-      const normalize = (value: string) => value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "")
-        .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-      // Index plain text once, without measuring layout or loading the demos.
-      const labels = new Map([...category.options].map(option => [option.value, normalize(option.text)]));
-      const options = entries.map((entry, i) => {
-        const article = document.getElementById(entry.dataset.template!)!;
-        const groups = entry.dataset.categories!.split(" ");
-        const terms = normalize([entry.dataset.template, article.dataset.terms].join(" "));
-        const text = normalize([terms, entry.textContent, article.dataset.audience, article.textContent,
-          guides[i].querySelector(".detail")!.textContent, ...groups.map(id => labels.get(id))].join(" "));
-        return { entry, article, guide: guides[i], groups, terms, text };
-      });
-      let visible = entries;
-      let pending: URL | undefined;
-
-      function filter() {
-        const phrase = normalize(query.value);
-        const words = phrase.split(" ");
-        const group = [...labels].find(([, label]) => label === phrase)?.[0];
-        const matches = options.filter(({ entry, guide, groups, text }) => {
-          const inGroup = category.value === "all" || groups.includes(category.value);
-          const found = group ? group === "all" || groups.includes(group) : words.every(word => text.includes(word));
-          entry.hidden = guide.hidden = !inGroup || !found;
-          return !entry.hidden;
-        });
-        // Prefer whole terms in names and guide titles over incidental substrings.
-        if (phrase && !group) {
-          const exact = (terms: string) => Number((" " + terms + " ").includes(" " + phrase + " "));
-          matches.sort((a, b) => exact(b.terms) - exact(a.terms));
-        }
-        // Keep keyboard and reading order identical to the ranked results.
-        if (matches.some(({ entry }, i) => entry !== visible[i])) {
-          list.append(...matches.map(match => match.entry));
-          document.getElementById("guides")!.append(...matches.map(match => match.guide));
-        }
-        visible = matches.map(match => match.entry);
-      }
-
-      // A held arrow can exceed the browser's history write limit in seconds.
-      function saveSelection() {
-        if (pending && pending.href !== location.href) history.replaceState(history.state, "", pending);
-        pending = undefined;
-      }
-
-      // The URL is the complete selection, including when a guide returns without a cached page.
-      function render(url: URL, change?: "category" | "template" | "view" | "repeat" | "q") {
-        const params = url.searchParams;
-        const key = params.get("category");
-        category.value = [...category.options].find(option => option.value === key)?.value ?? "all";
-        if (change !== "q") query.value = (params.get("q") ?? "").slice(0, query.maxLength);
-        if (!change || change === "category" || change === "q") filter();
-        results.value = visible.length + (visible.length === 1 ? " template" : " templates");
-        scrollHint.hidden = visible.length <= 6;
-        const requested = change === "q" ? null : params.get("template");
-        const current = visible.find(entry => entry.dataset.template === requested) ?? visible[0];
-        empty.hidden = !!current;
-        stage.hidden = list.hidden = !current;
-        const view = params.get("view");
-        if (view !== "mobile" && view !== "desktop") params.delete("view");
-        const mobile = (params.get("view") ?? document.documentElement.dataset.defaultView) === "mobile";
-        options.forEach(({ entry, article }) => {
-          const active = entry === current;
-          entry.setAttribute("aria-pressed", String(active));
-          entry.tabIndex = active ? 0 : -1;
-          article.hidden = !active;
-        });
-        collection.classList.toggle("mobile", mobile);
-        controls.forEach(button => {
-          button.setAttribute("aria-pressed", String(button.dataset.view === (mobile ? "mobile" : "desktop")));
-        });
-        if (current) {
-          const slug = current.dataset.template!;
-          const name = current.querySelector("strong")!.textContent;
-          guide.textContent = name + " guide ↗";
-          guide.href = "/portfolios/" + slug + "/";
-          launch.href = "/templates/" + slug + "/";
-          launch.setAttribute("aria-label", "Live preview of " + name);
-          zip.href = "/downloads/" + slug + ".zip";
-          zip.setAttribute("aria-label", "Download ZIP for " + name);
-          if (!change || change === "category" || change === "q") list.scrollTop = current.offsetTop - list.offsetTop;
-          if (change || requested !== null || key || query.value) params.set("template", slug);
-        } else {
-          params.delete("template");
-        }
-        if (query.value) params.set("q", query.value);
-        else params.delete("q");
-        if (category.value === "all") params.delete("category");
-        else params.set("category", category.value);
-        // A new category is a history stop. Browsing its items or changing size is not.
-        pending = change === "category" ? undefined : url;
-        if (change === "category") history.pushState(null, "", url);
-        if (change !== "repeat") saveSelection();
-      }
-
-      function update(key: "category" | "template" | "view" | "q", value: string, repeated = false) {
-        const url = pending ?? new URL(location.href);
-        url.searchParams.set(key, value);
-        render(url, repeated ? "repeat" : key);
-      }
-      query.addEventListener("input", () => update("q", query.value));
-      empty.querySelector("button")!.addEventListener("click", () => {
-        const url = new URL(location.href);
-        url.searchParams.delete("q");
-        url.searchParams.delete("category");
-        render(url, "category");
-        query.focus();
-      });
-      list.addEventListener("keyup", saveSelection);
-      list.addEventListener("focusout", event => {
-        if (!(event.relatedTarget instanceof Node && list.contains(event.relatedTarget))) saveSelection();
-      });
-      window.addEventListener("blur", saveSelection);
-      category.addEventListener("change", () => update("category", category.value));
-      controls.forEach(button =>
-        button.addEventListener("click", () => update("view", button.dataset.view!)),
-      );
-      window.addEventListener("popstate", () => render(new URL(location.href)));
-      window.addEventListener("pageshow", event => {
-        if (event.persisted) render(new URL(location.href));
-      });
-      entries.forEach(entry => {
-        entry.addEventListener("click", () => update("template", entry.dataset.template!));
-        entry.addEventListener("keydown", (event) => {
-          if (event.altKey || event.ctrlKey || event.metaKey) return;
-          const dir = ["ArrowUp", "ArrowLeft"].includes(event.key)
-            ? -1
-            : ["ArrowDown", "ArrowRight"].includes(event.key)
-              ? 1
-              : 0;
-          if (!dir && event.key !== "Home" && event.key !== "End") return;
-          event.preventDefault();
-          const index = (visible.indexOf(entry) + dir + visible.length) % visible.length;
-          const next = event.key === "Home" ? visible[0] : event.key === "End" ? visible.at(-1)! : visible[index];
-          next.focus({ preventScroll: true });
-          next.scrollIntoView({block:"nearest"});
-          update("template", next.dataset.template!, event.repeat);
-        });
-      });
-      render(new URL(location.href));
-      // Native lazy loading is disabled without JavaScript. Keep all pictures in
-      // templates until the selected article and viewport are known.
-      for (const source of collection.querySelectorAll<HTMLTemplateElement>(".cover template")) {
-        if (!source.closest("article")!.hidden) {
-          const view = collection.classList.contains("mobile") ? "mobile" : "desktop";
-          const hero = source.content.querySelector<HTMLImageElement>(`[data-preview="${view}"] img`)!;
-          hero.fetchPriority = "high";
-          hero.loading = "eager";
-        }
-        source.replaceWith(source.content);
-      }
-      collection.inert = false;
-      query.parentElement!.inert = false;
-    </script>
-
 </Layout>
-<style>
-.intro,.toolbar,.controls,.entry{display:flex;align-items:center}
-.intro,.toolbar{justify-content:space-between;gap:14px}
-.intro{padding-block:clamp(20px,min(3vw,2.9svh),46px);flex-wrap:wrap}
-.search{position:relative;width:clamp(300px,26vw,390px);max-width:100%}
-.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--red);pointer-events:none}
-.search input{font:16px DM,sans-serif;letter-spacing:-.02em;width:100%;min-height:48px;background:white;border:1px solid #aaa99e;border-radius:28px;color:var(--ink);padding:10px 16px 10px 47px}
-.search input::placeholder{color:var(--muted)}
-.empty{border-block:1px solid var(--rule);padding:40px 0}
-.empty p{margin:12px 0 20px}
-#choose>p,#start p{color:var(--muted);font-size:clamp(16px,1.25vw,19px)}
-.collection{display:grid;grid-template-columns:minmax(350px,34fr) minmax(0,66fr);gap:4vw;align-items:start}
-:global(html:not(.with-gallery)) :is(.search,.collection)[inert]{display:none}
-.chooser{container-type:inline-size}
-.filter{display:flex;align-items:center;gap:10px;margin-bottom:14px;min-height:44px}
-.filter select{flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid #85877c;border-radius:8px;color:inherit;background:var(--paper);font:700 16px DM,sans-serif;letter-spacing:-.025em;cursor:pointer}
-.count{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
-#scroll-hint{display:none}
-@container (max-width:345px){
- .filter{display:grid;gap:4px;grid-template-columns:minmax(0,1fr);margin-bottom:8px}
- .filter select{width:100%}
- .filter output{font-size:13px}
-}
-.entry:focus-visible{outline-offset:-4px}
-.entry[aria-pressed=true]:focus-visible{outline-color:#ff8b67}
-.index{max-height:clamp(23rem,69svh,58rem);overflow-y:auto;scrollbar-color:var(--muted) transparent;scrollbar-width:thin;border-bottom:1px solid var(--rule)}
-.entry{width:100%;border-top:1px solid var(--rule);gap:14px;padding:0 12px;min-height:clamp(48px,min(4.25vw,5.85svh),72px)}
-.entry strong{font-size:clamp(17px,1.44vw,22px);letter-spacing:-.04em}
-.entry small,.entry span{color:var(--muted)}
-.entry span{font-size:clamp(13px,1vw,15px);margin-left:auto;text-align:right}
-.entry:hover{background:#eeece4}
-.entry[aria-pressed=true]{background:var(--ink);color:white;border-radius:6px;border-color:transparent}
-.entry[aria-pressed=true] small{color:#ff9879;font-weight:bold}
-.entry[aria-pressed=true] span{color:#efede6}
-.stage{container-type:inline-size}
-.toolbar{margin:0 0 14px;flex-wrap:wrap}
-.toolbar .pill{padding-inline:16px;gap:8px}
-@container (max-width: 700px){
- .actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
-}
-.info{font-weight:bold;font-size:16px;text-decoration-color:var(--red);text-decoration-thickness:2px}
-.controls{gap:2px;padding:3px;background:#eae9e1;border-radius:40px}
-.controls button{display:flex;gap:6px;align-items:center;border-radius:40px;padding:7px 13px;font-size:14px}
-.controls [aria-pressed=true]{background:white;box-shadow:0 1px 3px #29211a25;font-weight:bold}
-.cover{display:grid;place-items:center;aspect-ratio:1.6;border-radius:8px;background:#e9e7df;box-shadow:0 2px 5px #2121180a,0 0 0 1px #25251e25;overflow:clip}
-/* Both states live in this component. Never stretch a phone capture past its CSS viewport. */
-.collection:not(.mobile) .cover :global([data-preview=mobile]),
-.collection.mobile .cover :global([data-preview=desktop]){display:none}
-.cover :global(img){width:100%;height:auto}
-.mobile .cover{aspect-ratio:auto;grid-template-columns:minmax(0,1fr);padding-block:16px}
-.mobile .cover :global(img){max-width:390px;border-radius:8px;box-shadow:0 6px 16px #231e171b}
-.summary{display:grid;grid-template-columns:1.6fr 1fr;gap:22px;margin-top:20px}
-.summary small{display:block;font-weight:700;color:var(--red)}
-.summary h2{margin-top:5px;font-size:clamp(26px,2.2vw,36px)}
-.summary p{margin-top:7px;color:var(--muted);text-wrap:pretty}
-.needs{border-left:1px solid var(--rule);padding-left:22px}
-.needs p{font-size:15px;color:var(--ink)}
-@container(max-width:550px){
- .summary{grid-template-columns:1fr;gap:14px}
- .needs{border:0;border-top:1px solid var(--rule);padding:14px 0 0}
-}
-@media(max-width:1080px){.intro{gap:12px}}
-#choose,#start{padding-block:clamp(44px,6vw,98px)}
-#choose>p,#start h2{margin-block:10px 18px}
-.choices{padding:0;margin:28px 0 0}
-.choices li{display:grid;align-items:center;grid-template-columns:25% 1fr auto;gap:4vw;border-top:1px solid var(--rule);padding:20px 0}
-.choices li:last-child{border-bottom:1px solid var(--rule)}
-.detail{text-decoration:none;display:grid;gap:2px}
-.detail strong{font-size:21px;letter-spacing:-.04em}
-.detail span{color:var(--muted);font-size:15px}
-.choices p{max-width:52ch}
-.choices li div{display:flex;gap:20px}
-#start{display:grid;grid-template-columns:1fr 1fr;gap:24px 6vw;padding-top:0;align-items:center}
-@media(max-width:1000px) and (min-width:861px){
- .collection{gap:24px;grid-template-columns:30fr 58fr}
- .entry{display:grid;grid-template-columns:auto 1fr;gap:0 10px;padding:6px 10px;text-align:left}
- .entry small{grid-row:span 2}.entry span{margin:0;text-align:left}
-}
-@media(max-width:860px){
- #scroll-hint{display:inline;margin-left:4px;font-weight:bold;color:var(--red)}
- .collection{display:block}
- .intro h1{font-size:clamp(44px,8vw,68px)}
- .search{flex:1 1 280px}
- .index{max-height:163px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-bottom:10px;scroll-snap-type:y proximity}
- .entry{display:grid;grid-template-columns:auto 1fr;gap:0 9px;text-align:left;padding:7px 8px;line-height:1.26;min-height:54px;scroll-snap-align:start}
- .entry small{grid-row:span 2}.entry span{margin:0;text-align:left}
- .choices li{grid-template-columns:1fr auto;gap:10px}
- .choices p{grid-column:span 2}.choices li div{grid-row:1;grid-column:2}
- #start{display:block}pre{margin-block:18px}#start>p+p{margin-top:12px}
-}
-@media(max-width:520px){
- .intro{padding:17px 0 14px;gap:10px}.intro h1{font-size:clamp(32px,8.55vw,44px)}
- .search input{min-height:44px}
- .entry{padding:7px 6px}.entry small{display:none}.entry span,.entry strong{grid-column:1/-1}
- .entry strong{font-size:16px}.entry span{font-size:12px}
- .controls button{padding:7px 10px;font-size:13px}.toolbar{gap:5px}.info{font-size:14px}
- .toolbar{row-gap:10px}
- .toolbar .pill{font-size:14px;padding-inline:6px;gap:6px}
- .choices li div{font-size:14px;gap:12px}
-}
-@media(max-width:430px){.mobile .cover{padding-block:0}}
-@media(max-width:385px){.controls svg{display:none}.entry span{font-size:11px}.entry strong{font-size:15px}.intro h1{font-size:8.35vw}}
-@media(max-width:350px){.controls button{padding-inline:5px}.info{font-size:13px}}
-@media(pointer: coarse){
- .info,.choices li div a{display:inline-flex;align-items:center;min-height:44px}
- .controls button{min-height:40px}
-}
-</style>

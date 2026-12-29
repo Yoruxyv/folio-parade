@@ -1,0 +1,59 @@
+---
+interface Props { lines: string[] }
+const { lines } = Astro.props;
+---
+<div class="command">
+  <pre><code>{lines.join("\n")}</code></pre>
+  <div>
+    <button type="button" hidden aria-label={"Copy commands starting with " + lines[0]}>Copy</button>
+    <span role="status"></span>
+  </div>
+</div>
+<script>
+  for (const box of document.querySelectorAll(".command")) {
+    const button = box.querySelector("button")!;
+    const status = box.querySelector("span")!;
+    const code = box.querySelector("code")!;
+    let reset: number;
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      clearTimeout(reset);
+      try {
+        await navigator.clipboard.writeText(code.textContent!);
+        button.textContent = "Copied";
+        status.textContent = "Commands copied";
+        status.classList.remove("manual");
+      } catch {
+        button.textContent = "Copy";
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        status.classList.add("manual");
+        status.textContent = "Copy manually";
+      }
+      reset = window.setTimeout(() => {
+        status.textContent = "";
+        button.textContent = "Copy";
+      }, 3800);
+    });
+  }
+</script>
+<style>
+  .command{background:#222128;color:#fff7e6;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;border-radius:9px;border:1px solid var(--strong-rule);min-height:6rem;margin-block:1em}
+  pre{line-height:1.7;margin:0;padding:1.1rem .4rem 1.1rem 1rem;white-space:pre-wrap;overflow-wrap:anywhere}
+  code{font-size:.94rem;color:inherit}
+  .command>div{display:grid;gap:4px;justify-items:end;width:6.5rem;padding:10px 10px 0 0}
+  button{font-size:.88rem;font-weight:bold;padding:8px 12px;min-height:42px;min-width:5.2em;text-align:center;border-radius:6px;border:1px solid #a4a1ab}
+  button:hover,button:focus-visible{color:#231f26;background:#fff5de}
+  button:focus-visible{outline-color:#ff9978}
+  span{font-size:.75rem;line-height:1.1;text-align:right;color:#ffc7ac}
+  span:not(.manual){position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+  .command>div:has([hidden]){display:none}
+  @container(max-width:15rem){
+    pre,.command>div{grid-column:1/-1}
+    .command>div{display:flex;flex-wrap:wrap;align-items:center;width:auto;padding:0 12px 12px;min-height:3.3rem}
+  }
+  @media(max-width:390px){pre{padding:1rem 0 1rem .75rem}code{font-size:.835rem}}
+</style>

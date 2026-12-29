@@ -1,5 +1,8 @@
 ---
 import { catalog, repository } from "../../catalog";
+import Appearance from "../../Appearance.astro";
+import ThemeHead from "../../ThemeHead.astro";
+import "../../picker.css";
 export function getStaticPaths() {
   return catalog.map((item) => ({ params: { slug: item.slug }, props: { item } }));
 }
@@ -14,15 +17,21 @@ const source =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <ThemeHead />
     <title>{item.name} · Live preview · Folio Parade</title>
     <meta name="robots" content="noindex" />
     <link rel="icon" href="/fan.svg" type="image/svg+xml" />
   </head>
   <body>
     <header aria-label="Folio Parade preview controls">
-      <nav aria-label="Collection">
-        <a href={"/?template=" + item.slug}>← All templates</a>
-        <select hidden id="picker" autocomplete="off" aria-label="Choose a template">
+      <nav class="collection" aria-label="Collection">
+        <a href={"/?template=" + item.slug} aria-label="All templates" title="All templates">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20">
+            <path d="M17 10H3m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.7" />
+          </svg>
+          <span>All templates</span>
+        </a>
+        <select hidden id="picker" class="folio-picker" autocomplete="off" aria-label="Choose a template">
           {catalog.map((entry) => (
             <option selected={entry.slug === item.slug} value={"/templates/" + entry.slug + "/"}>
               {entry.name}
@@ -31,21 +40,24 @@ const source =
         </select>
         <button hidden type="button" id="open">Open</button>
       </nav>
-      <div hidden role="group" aria-label="Preview width">
-        <button data-width="0" aria-pressed="true">
-          Fit
-        </button>
-        <button data-width="1440" aria-pressed="false">
-          Desktop
-        </button>
-        <button data-width="768" aria-pressed="false">
-          Tablet
-        </button>
-        <button data-width="390" aria-pressed="false">
-          Mobile
-        </button>
+      <div class="display">
+        <div hidden role="group" aria-label="Preview width">
+          <button data-width="0" aria-pressed="true">
+            Fit
+          </button>
+          <button data-width="1440" aria-pressed="false">
+            Desktop
+          </button>
+          <button data-width="768" aria-pressed="false">
+            Tablet
+          </button>
+          <button data-width="390" aria-pressed="false">
+            Mobile
+          </button>
+        </div>
+        <Appearance />
       </div>
-      <nav aria-label="Template">
+      <nav class="links" aria-label="Template">
         <a class="guide" href={"/portfolios/" + item.slug + "/"}>Guide</a>
         <a href={demo} target="_blank" rel="noopener">
           Full view{" "}
@@ -54,15 +66,18 @@ const source =
           </svg>
         </a>
         {repository && (
-            <a href={source} target="_blank" rel="noopener">
-              Source{" "}
-              <svg width="0.8em" height="0.8em" viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M2 14 14 2M3 2h11v11" stroke="currentColor" stroke-width="1.8" fill="none" />
-              </svg>
-            </a>
+          <a href={source} target="_blank" rel="noopener">
+            Source{" "}
+            <svg width="0.8em" height="0.8em" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M2 14 14 2M3 2h11v11" stroke="currentColor" stroke-width="1.8" fill="none" />
+            </svg>
+          </a>
         )}
         <a class="download" href={"/downloads/" + item.slug + ".zip"} aria-label={"Download ZIP for " + item.name} download>
-          Download ZIP ↓
+          Download ZIP
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20">
+            <path d="M10 2v11M5 8l5 5 5-5M3 15v3h14v-3" fill="none" stroke="currentColor" stroke-width="1.8" />
+          </svg>
         </a>
       </nav>
     </header>
@@ -71,7 +86,8 @@ const source =
       <iframe title={item.name + " website"} src={demo}></iframe>
     </main>
     <script>
-      const picker = document.querySelector("select")!;
+      import "../../picker";
+      const picker = document.querySelector<HTMLSelectElement>("#picker")!;
       const openButton = document.querySelector<HTMLButtonElement>("#open")!;
       const container = document.querySelector("main")!;
       const frame = document.querySelector("iframe")!;
@@ -140,81 +156,113 @@ const source =
     box-sizing: border-box;
   }
   body {
+    container-type: inline-size;
     margin: 0;
     height: 100dvh;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
-    background:
-      radial-gradient(#cbc9d6 1px, transparent 1px) 0 0/16px 16px,
-      #efedf5;
-    color: #151914;
-    font:
-      14px/1.25 Arial,
-      sans-serif;
+    background: var(--wash);
+    color: var(--ink);
+    font: 0.875rem/1.25 DM, sans-serif;
   }
   header,
   nav,
-  div {
+  .display,
+  [role="group"],
+  a {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
   }
   header {
-    background: #fafaf9;
-    padding: 12px 2vw;
-    border-bottom: 1px solid #c2c5bc;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    padding: 10px clamp(10px, 2vw, 34px);
+    gap: 8px 16px;
+    justify-content: space-between;
     flex-wrap: wrap;
   }
-  div {
-    gap: 2px;
-    border-radius: 5px;
-    background: #eaeaec;
-    padding: 3px;
+  .collection,
+  .display {
+    gap: 8px;
   }
-  select,
-  button,
-  .download {
-    font: inherit;
-    cursor: pointer;
-    color: inherit;
-    border: none;
-    background: none;
-    padding: 10px;
-    border-radius: 4px;
-  }
-  select {
-    font-weight: bold;
+  .collection {
     min-width: 0;
-    max-width: 190px;
-    border: 1px solid #c2c5bc;
+  }
+  .collection a {
+    margin-inline-end: 6px;
+  }
+  #picker {
+    width: 12rem;
+  }
+  button,
+  a {
+    min-height: 40px;
+    font: inherit;
+    font-weight: 700;
+    color: inherit;
+    cursor: pointer;
+  }
+  button {
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    padding-inline: 12px;
   }
   #open {
-    background: #eaeaec;
-    font-weight: bold;
+    border-radius: 8px;
+    color: var(--red);
+    border: 1px solid currentColor;
   }
   #open:hover {
-    background: #d9d9dc;
+    background: var(--wash);
   }
-  button[aria-pressed="true"],
-  .download {
-    background: #22231e;
-    color: #fff;
+  [role="group"] {
+    gap: 2px;
+    background: var(--wash);
+    border-radius: 9px;
+    padding: 3px;
+  }
+  [data-width] {
+    min-height: 34px;
+    font-size: 0.9375em;
+  }
+  [data-width]:hover {
+    color: var(--red);
+  }
+  [data-width][aria-pressed="true"] {
+    color: var(--ink);
+    background: var(--panel);
+    box-shadow: 0 1px 3px #0002;
+    outline: 1px solid var(--strong-rule);
+  }
+  .links {
+    gap: clamp(12px, 1.35vw, 24px);
   }
   a {
+    gap: 5px;
     text-decoration: none;
-    color: inherit;
-    padding: 10px 0;
-  }
-  a:hover {
-    text-decoration: underline;
     text-underline-offset: 4px;
   }
-  :focus-visible,
-  select:focus {
-    outline: 3px solid #2673c3;
-    outline-offset: 1px;
+  a:hover {
+    color: var(--red);
+    text-decoration: underline;
+  }
+  .download {
+    color: var(--on-ink);
+    background: var(--ink);
+    padding-inline: 14px;
+    border-radius: 8px;
+    gap: 8px;
+  }
+  .download:hover {
+    color: var(--on-ink);
+  }
+  a:focus-visible,
+  button:focus-visible,
+  [data-width][aria-pressed="true"]:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
   }
   main {
     display: flex;
@@ -227,6 +275,8 @@ const source =
   }
   iframe {
     display: block;
+    /* A showcase preference must not change the demo's media queries. */
+    color-scheme: light dark;
     background: white;
     border: 0;
     flex: none;
@@ -234,36 +284,104 @@ const source =
     width: 100%;
     height: 100%;
   }
-  @media (max-width: 1040px) {
-    header {
-      gap: 6px;
-      padding: 8px 3vw;
-    }
-    div {
-      order: 1;
+  @container (max-width: 26rem) or (63rem < width <= 74rem) {
+    .collection a {
       justify-content: center;
+      width: 40px;
+      margin: 0;
+      flex: none;
+    }
+    .collection span {
+      display: none;
+    }
+  }
+  @container (max-width: 74rem) {
+    header {
+      column-gap: 8px;
+    }
+    #picker {
+      width: 11rem;
+    }
+    [data-width] {
+      padding-inline: 8px;
+    }
+  }
+  @container (max-width: 63rem) {
+    .collection {
+      flex: 1;
+    }
+    .links {
+      justify-content: center;
+      gap: 3vw;
       width: 100%;
     }
-    button {
-      flex: 1;
-      padding: 9px 3px;
+  }
+  @container (max-width: 46rem) {
+    header {
+      padding-block: 6px;
+      gap: 6px;
+      font-size: 0.8125rem;
     }
-    #open {
+    .collection,
+    .display,
+    .links {
+      width: 100%;
       flex: none;
+      justify-content: space-between;
+    }
+    #picker,
+    [role="group"] {
+      flex: 1;
+    }
+    [data-width] {
+      padding-inline: 3px;
+      flex: auto;
+      font-size: inherit;
+    }
+    .links {
+      gap: 6px;
+    }
+    .download {
       padding-inline: 10px;
     }
   }
-  @media (max-width: 590px) {
-    nav {
+  @container (max-width: 26rem) {
+    .links {
+      font-size: 0.78125rem;
+    }
+    .download {
+      gap: 4px;
+      padding-inline: 8px;
+    }
+  }
+  @container (max-width: 21rem) {
+    .links a:not(.download) svg {
+      display: none;
+    }
+  }
+  @container (max-width: 18rem) {
+    .links,
+    [role="group"] {
+      flex-wrap: wrap;
+    }
+    .links {
+      justify-content: space-around;
+    }
+    [data-width] {
+      flex: 1 0 42%;
+    }
+  }
+  @container (max-width: 15rem) {
+    .collection {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+    }
+    #picker {
       width: 100%;
-      gap: 6px;
+      padding-inline: 6px;
     }
-    select {
-      flex: 1;
-      max-width: none;
-    }
-    body {
-      font-size: 13px;
+    #open {
+      grid-column: 2;
     }
   }
 </style>

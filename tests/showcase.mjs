@@ -1,0 +1,132 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { examples } from "../showcase/src/guide.ts";
+
+export function registerShowcaseTests(newPage) {
+  test("gallery keeps the focused print in view and searches every visible task label", async t => {
+    const p = await newPage({ viewport: { width: 390, height: 844 } });
+    t.after(() => p.close());
+    await p.goto("/");
+    const labels = await p.locator(".entry").evaluateAll(buttons =>
+      buttons.map(el => [el.dataset.template, el.querySelector("span:last-of-type").textContent]));
+    const query = p.locator("#query");
+    await p.keyboard.press("Control+/");
+    assert.ok(await query.evaluate(el => document.activeElement === el));
+    for (const [slug, label] of labels) {
+      await query.fill(label);
+      assert.ok(await p.locator('[data-template="' + slug + '"]').isVisible(), label);
+    }
+    await query.clear();
+    await p.locator("#category").selectOption("software");
+    await query.fill("CLI");
+    await p.locator(".search button").click();
+    assert.ok(await query.evaluate(el => !el.value && el === document.activeElement));
+    assert.equal(new URL(p.url()).searchParams.has("q"), false);
+    assert.equal(await p.locator("#category").inputValue(), "software");
+    await p.locator("#category").press("Tab");
+    for (let i = 0; i < 3; i++) await p.keyboard.press("ArrowRight");
+    assert.ok(await p.locator(".entry:focus").evaluate(el => {
+      const item = el.getBoundingClientRect();
+      const rail = el.parentElement.getBoundingClientRect();
+      return item.left >= rail.left - 1 && item.right <= rail.right + 1;
+    }));
+  });
+
+  test("gallery keeps the selected placeholder, ZIP and retry together across delayed images", async t => {
+    const p = await newPage({ reducedMotion: "reduce" });
+    t.after(() => p.close());
+    let attempts = 0;
+    const pending = Promise.withResolvers();
+    const received = Promise.withResolvers();
+    await p.route("**/previews/gutter-*", route => {
+      if (++attempts === 1) {
+        received.resolve();
+        return pending.promise.then(() => route.abort());
+      }
+      return route.continue();
+    });
+    await p.goto("/");
+    const cover = p.locator(".cover:visible");
+    const poster = () => cover.evaluate(el => getComputedStyle(el).backgroundImage);
+    const first = await poster();
+    await p.locator('[data-template="gutter"]').click();
+    await received.promise;
+    const gutter = await poster();
+    assert.match(gutter, /data:image\/webp/);
+    assert.notEqual(first, gutter);
+    assert.match(await p.locator(".loading:visible").innerText(), /Gutter/);
+    await p.locator('[data-template="trestle"]').click();
+    pending.resolve();
+    await p.locator("#gutter .failed").waitFor({ state: "attached" });
+    assert.equal(await p.locator(".retry:visible").count(), 0);
+    assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/trestle.zip");
+    await p.locator('[data-template="gutter"]').click();
+    await p.locator(".retry:visible").press("Enter");
+    await p.locator("#gutter .ready img").waitFor();
+    assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/gutter.zip");
+    assert.equal(attempts, 2);
+  });
+
+  test("showcase follows system changes and respects a stored or in-memory appearance", async t => {
+    const p = await newPage({ colorScheme: "dark" });
+    t.after(() => p.close());
+    const theme = () => p.locator("html").getAttribute("data-theme");
+    await p.goto("/");
+    assert.equal(await theme(), "dark");
+    await p.emulateMedia({ colorScheme: "light" });
+    await p.locator('html[data-theme="light"]').waitFor();
+    await p.locator("#appearance").click();
+    await p.locator('[data-mode="dark"]').click();
+    await p.goto("/portfolios/trestle/");
+    assert.equal(await theme(), "dark");
+    await p.addInitScript(() => {
+      Object.defineProperty(window, "localStorage", { get() { throw new Error("disabled"); } });
+    });
+    await p.goto("/404.html");
+    assert.equal(await theme(), "light");
+    await p.locator("#appearance").click();
+    await p.locator('[data-mode="dark"]').press("Enter");
+    assert.equal(await theme(), "dark");
+    assert.ok(await p.locator("#appearance:focus").count());
+  });
+
+  test("showcase copies plain commands and selects them when clipboard permission fails", async t => {
+    const p = await newPage({ viewport: { width: 320, height: 720 } });
+    t.after(() => p.close());
+    await p.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", { value: { async writeText(text) {
+        if (document.body.dataset.copied) throw new Error("permission denied");
+        document.body.dataset.copied = text;
+      } } });
+    });
+    for (const path of ["/", "/portfolios/bitfield/"]) {
+      await p.goto(path);
+      const commands = p.locator(".command");
+      for (const [i, lines] of ["npm ci\nnpm run dev", "npm run check\nnpm run build\nnpm run preview"].entries()) {
+        await p.evaluate(() => delete document.body.dataset.copied);
+        const button = commands.nth(i).locator("button");
+        await button.press("Enter");
+        assert.equal(await p.locator("body").getAttribute("data-copied"), lines);
+        assert.equal(await button.innerText(), "Copied");
+        await button.press("Enter");
+        assert.equal(await button.innerText(), "Copy");
+        assert.equal(await commands.nth(i).getByRole("status").innerText(), "Copy manually");
+        assert.equal(await p.evaluate(() => window.getSelection().toString()), lines);
+      }
+    }
+  });
+
+  test("guide owner comparisons show real captures and work without scripting", async t => {
+    const p = await newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 780 } });
+    t.after(() => p.close());
+    for (const slug of Object.keys(examples)) {
+      await p.goto("/portfolios/" + slug + "/");
+      const edited = p.locator(".replacement img");
+      assert.equal(await edited.getAttribute("src"), "/examples/" + slug + ".webp");
+      assert.ok(await edited.evaluate(async el => { await el.decode(); return el.naturalWidth >= 960; }));
+      await p.locator('label[for="original"]').click();
+      assert.ok(await p.locator(".original img").isVisible());
+      assert.ok(await edited.isHidden());
+    }
+  });
+}

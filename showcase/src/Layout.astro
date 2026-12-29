@@ -1,6 +1,8 @@
 ---
 import { catalog, repository } from "./catalog";
 import "./global.css";
+import ThemeHead from "./ThemeHead.astro";
+import Appearance from "./Appearance.astro";
 
 interface Props {
   title: string;
@@ -58,6 +60,7 @@ const structured = origin && {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeHead />
     <slot name="head" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -82,13 +85,18 @@ const structured = origin && {
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
-    <header class="mast">
-      <a href="/" class="word"><img src="/fan.svg" width="39" height="32" alt="" />Folio Parade</a>
+    <header class:list={["mast", { exhibition: !item && !notFound }]}>
+      <div class="identity">
+        <a href="/" class="word" aria-label="Folio Parade">Folio<img src="/fan.svg" width="80" height="50" alt="" />{" "}<i>Parade</i></a>
+        <slot name="intro" />
+      </div>
       <nav aria-label="Collection">
-        <a href={item || notFound ? "/#choose" : "#choose"}>{item || notFound ? "All templates" : "Which one?"}</a>
+        <a href={item || notFound ? "/#choose" : "#choose"}>{item || notFound ? "Templates" : "Grid"}</a>
         <a href={item || notFound ? "/#start" : "#start"}>Setup</a>
         {repository && <a href={repository} class="github">GitHub ↗</a>}
+        <Appearance />
       </nav>
+      <slot name="display" />
     </header>
     <main id="content"><slot /></main>
     <footer class="end">

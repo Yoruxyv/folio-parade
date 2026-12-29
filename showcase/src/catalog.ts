@@ -53,6 +53,14 @@ const labels: Record<string, string> = {
   "one-person-club": "Project + hobby",
 };
 
+// Gallery summaries distinguish essential content from optional demo fields.
+const requirements: Partial<Record<string, string>> = {
+  looseleaf: "One project, your role and contact details. Skills and campus entries are optional.",
+  "jam-parade": "A title, medium, category and brief. Add an image and alt text when cleared.",
+  "witness-mark": "One part, test question, method, observation and uncertainty. Next steps are optional.",
+  sidecar: "A byline and one dated Markdown note or publication summary. Projects are optional.",
+};
+
 const entries = import.meta.glob<Template>("../../templates/*/template.json", {
   eager: true,
   import: "default",
@@ -62,7 +70,7 @@ export const catalog = Object.entries(entries)
     const slug = file.split("/").at(-2)!;
     const groups = categories.filter(group => group.numbers.includes(data.number));
     return {
-      ...data, slug, groups, label: labels[slug] ?? data.focus,
+      ...data, slug, groups, needs: requirements[slug] ?? data.needs, label: labels[slug] ?? data.focus,
       style: styles[slug], related: alternatives(slug, data.related),
     };
   })
