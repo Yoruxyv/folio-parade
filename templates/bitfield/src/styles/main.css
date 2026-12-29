@@ -309,8 +309,8 @@ button {
   background: #0b1411ad;
 }
 button:hover,
-.tilt button:hover,
-#spin:hover,
+.controls button:is(:hover, :focus-visible),
+#spin:is(:hover, :focus-visible),
 #explore[aria-expanded="true"] {
   color: #10140b;
   background: var(--acid);
@@ -355,15 +355,16 @@ button:hover,
   font-size: 1.42em;
   margin-bottom: 3px;
 }
-#explore:hover .inspect-cue {
+#explore[aria-expanded="false"]:is(:hover, :focus-visible) {
+  border-color: var(--acid);
+}
+#explore:is(:hover, :focus-visible) .inspect-cue,
+#explore[aria-expanded="true"]:is(:hover, :focus-visible) {
   background: var(--fg);
 }
 #explore[aria-expanded="false"] .return,
 #explore[aria-expanded="true"] :is(.invitation, .inspect-cue) {
   display: none;
-}
-#explore:hover {
-  background: var(--fg);
 }
 .actions {
   margin-top: 28px;

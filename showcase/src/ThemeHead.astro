@@ -1,0 +1,97 @@
+<meta name="color-scheme" content="light dark" />
+<script is:inline>
+  // Resolve the preference before paint, including on direct guide and demo links.
+  (() => {
+    const root = document.documentElement;
+    const media = matchMedia("(prefers-color-scheme: dark)");
+    const key = "folio-appearance";
+    function apply(value) {
+      const choice = value === "light" || value === "dark" ? value : "system";
+      root.dataset.appearance = choice;
+      root.dataset.theme = choice === "system" ? (media.matches ? "dark" : "light") : choice;
+      for (const button of document.querySelectorAll("[data-mode]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.mode === choice));
+      }
+      document.getElementById("appearance")?.setAttribute("aria-label", "Appearance, " + choice);
+    }
+    function restore() {
+      let value = root.dataset.appearance;
+      try { value = localStorage.getItem(key); } catch { /* Keep the in-page choice. */ }
+      apply(value);
+    }
+    restore();
+    document.addEventListener("DOMContentLoaded", () => apply(root.dataset.appearance));
+    document.addEventListener("folio:appearance", event => {
+      apply(event.detail);
+      try { localStorage.setItem(key, root.dataset.appearance); } catch { /* Storage is optional. */ }
+    });
+    media.addEventListener("change", () => apply(root.dataset.appearance));
+    window.addEventListener("storage", restore);
+    window.addEventListener("pageshow", event => { if (event.persisted) restore(); });
+  })();
+</script>
+<style is:global>
+@font-face{font-family:DM;src:url(/type/DMSans_400Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:DM;src:url(/type/DMSans_700Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+  :root {
+    color-scheme: light dark;
+    --paper: light-dark(#faf8f1, #17171f);
+    --panel: light-dark(#fff, #242430);
+    --wash: light-dark(#efece2, #302f3d);
+    --hover: light-dark(#e7e3d8, #3b3a49);
+    --selected: light-dark(#fff, #4a4858);
+    --ink: light-dark(#1b1916, #fff5df);
+    --on-ink: light-dark(#fff, #191921);
+    --muted: light-dark(#5c574f, #c1bbbf);
+    --rule: light-dark(#cfcabf, #4c4953);
+    --strong-rule: light-dark(#888276, #918c99);
+    --indicator: #f0481c;
+    --accent: light-dark(var(--indicator), #ff8866);
+    --red: light-dark(#bc3212, #ff9777);
+    --focus: var(--red);
+    --radius: 9px;
+    --menu-shadow: 0 3px 6px #100e090d, 0 12px 32px #100e0921;
+    --ease: 140ms ease-out;
+  }
+  :root[data-theme="light"] { color-scheme: light }
+  :root[data-theme="dark"] { color-scheme: dark }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px }
+  .segments {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--radius);
+    background: var(--wash);
+  }
+  .segments button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    border-radius: calc(var(--radius) - 3px);
+    color: var(--muted);
+    font-weight: 400;
+    letter-spacing: -.015em;
+  }
+  .segments button[aria-pressed=false]:hover { color: var(--red) }
+  .segments [aria-pressed=true] {
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--selected);
+    box-shadow: 0 1px 2px #18130d14;
+  }
+  .segments button:focus-visible { outline-offset: -2px }
+  @media (pointer: coarse) {
+    .segments button { min-height: 44px }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Inverting text and surface together would erase the label mid-transition. */
+    :where(.segments button, .pill, .download, .folio-picker) { transition: background-color var(--ease), color var(--ease) }
+  }
+  @media (forced-colors: active) {
+    :root { --focus: Highlight }
+    .segments button[aria-pressed=true], button[data-mode][aria-pressed=true] { border: 2px solid Highlight }
+    .pill, .download, #open { border: 1px solid ButtonText }
+  }
+</style>
