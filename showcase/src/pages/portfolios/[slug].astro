@@ -3,6 +3,7 @@ import PreviewImage from "../../PreviewImage.astro";
 import { comparisons, demoNotes, ownerNotes, singleFile } from "../../guide";
 import Layout from "../../Layout.astro";
 import { catalog, repository } from "../../catalog";
+import { pageCopy } from "../../pageCopy";
 export function getStaticPaths() {
   return catalog.map(item => ({ params: { slug: item.slug }, props: { item } }));
 }
@@ -10,15 +11,14 @@ const { item } = Astro.props;
 const { name, slug } = item;
 const setup = singleFile[slug];
 const content = (setup?.directory ?? "src/data") + "/" + item.file;
-const source = repository && repository + "/tree/" + (import.meta.env.PUBLIC_SOURCE_REF || "main") + "/templates/" + slug;
+const revision = (import.meta.env.PUBLIC_SOURCE_REF || "main") + "/templates/" + slug;
 const alternatives = item.related.map((key: string) => catalog.find(d => d.slug === key)!);
 ---
-<Layout title={name + " | " + item.title + " for Astro"}
-  description={item.description + " Free Astro template."} item={item}>
+<Layout {...pageCopy[slug]} item={item}>
   <nav class="trail" aria-label="Breadcrumb"><a href="/">Folio Parade</a> / <span aria-current="page">{name}</span></nav>
   <div class="lead">
     <section>
-      <small>Free Astro template · No. {String(item.number).padStart(2, "0")}</small>
+      <small>Free Astro template · No. {String(item.number).padStart(2, "0")} · {item.style}</small>
       <h1>{name}</h1>
       <p class="who">{item.audience}.</p>
       <p>{item.description}</p>
@@ -26,12 +26,14 @@ const alternatives = item.related.map((key: string) => catalog.find(d => d.slug 
         <a class="pill" href={"/templates/" + slug + "/"}>Live preview ↗</a>
         <a class="pill outline" href={"/downloads/" + slug + ".zip"} download>Download ZIP ↓</a>
       </div>
-      {source ? <a class="source" href={source}>Source on GitHub ↗</a> : <p class="source">Full source included · MIT code</p>}
+      {repository ? <div class="source">
+        <a href={repository + "/tree/" + revision}>Source on GitHub ↗</a> · <a href={repository + "/blob/" + revision + "/README.md"}>Editing guide ↗</a>
+      </div> : <p class="source">Full source included · MIT code</p>}
     </section>
     <figure>
       <a href={"/templates/" + slug + "/"} class="pair" aria-label={"Try " + name + " at different screen sizes"}>
         <PreviewImage
-          slug={slug} alt={name + " on desktop"} eager priority
+          slug={slug} alt={name + " on desktop · " + item.style} eager priority
           sizes="(max-width: 500px) calc(89vw - 35.6px), (max-width: 870px) min(82vw, 597px), min(47.24vw, 720px)"
         />
         <PreviewImage
@@ -123,7 +125,7 @@ h3{font-size:23px;margin-top:30px}
 @media(max-width:370px){.lead .pill{font-size:13px;padding-inline:10px}}
 @media(pointer:coarse){
  .trail{margin-top:12px;align-items:center}
- .trail a,figcaption a,a.source{display:inline-flex;align-items:center;min-height:44px}
+ .trail a,figcaption a,.source a{display:inline-flex;align-items:center;min-height:44px}
  .lead{padding-top:16px}
  .actions{margin-bottom:0}
  figcaption{margin-top:0}

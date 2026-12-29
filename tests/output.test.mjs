@@ -87,6 +87,25 @@ test("hosted demonstration copies stay out of the index", () => {
     if (!path.endsWith(".html")) continue;
     const tags = [...elements(read("demos/" + path))];
     assert.ok(tags.some(t => t.name === "robots" && t.content === "noindex"), path);
+    assert.ok(!tags.some(t => t.rel === "canonical" || t.type === "application/ld+json"), path);
+  }
+});
+
+test("the deployable directory contains only public files and scopes indexing exclusions", () => {
+  const headers = read("_headers");
+  assert.match(headers, /^ +X-Content-Type-Options: nosniff$/m);
+  assert.match(headers, /frame-ancestors 'self'/);
+  assert.match(headers, /worker-src 'self' blob:/);
+  assert.match(headers, /\/downloads\/\*\s+X-Robots-Tag: noindex\s+Content-Disposition: attachment/);
+  const excluded = headers.split(/^(?=\/)/m).filter(rule => /X-Robots-Tag/i.test(rule));
+  assert.deepEqual(excluded.map(rule => rule.split("\n")[0]).sort(), ["/demos/*", "/downloads/*", "/templates/*"]);
+  for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
+    assert.ok(entry.isDirectory() || entry.isFile(), entry.name);
+    assert.doesNotMatch(entry.name, /^\.|\.map$|^node_modules$|^production\.env$|^_worker\.js$/i);
+    if (!entry.isFile()) continue;
+    const file = join(entry.parentPath, entry.name);
+    if (/\.(html|js|css|xml|svg|txt)$/.test(file))
+      assert.doesNotMatch(readFileSync(file, "utf8"), /https?:\/\/(?:localhost\b|127\.0\.0\.1\b|[\w.-]+\.(?:pages\.dev|netlify\.app|vercel\.app)\b)/i, file);
   }
 });
 
@@ -108,6 +127,8 @@ test("generated HTML resolves local links, images and scripts in the combined si
   const missing = [];
   for (const path of paths) {
     if (!path.endsWith(".html")) continue;
+    if (!path.startsWith("demos/") && path !== "404.html" && path !== "index.html")
+      assert.match(path, /^(portfolios|templates)\/[a-z0-9-]+\/index\.html$/, path);
     const base = new URL(path, origin);
     for (const tag of elements(read(path))) {
       const urls = [tag.href, tag.src, tag.poster, tag["data-src"]];
