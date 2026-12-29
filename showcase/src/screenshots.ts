@@ -46,6 +46,6 @@ export function mountPreviews(collection: HTMLElement) {
       entry.target.classList.add("near");
       prints.unobserve(entry.target);
     }
-  }, { rootMargin: "120px" });
+  });
   document.querySelectorAll(".print").forEach(el => prints.observe(el));
 }

@@ -37,10 +37,8 @@ export function registerShowcaseTests(newPage) {
     t.after(() => p.close());
     let attempts = 0;
     const pending = Promise.withResolvers();
-    const received = Promise.withResolvers();
     await p.route("**/previews/gutter-*", route => {
       if (++attempts === 1) {
-        received.resolve();
         return pending.promise.then(() => route.abort());
       }
       return route.continue();
@@ -49,8 +47,9 @@ export function registerShowcaseTests(newPage) {
     const cover = p.locator(".cover:visible");
     const poster = () => cover.evaluate(el => getComputedStyle(el).backgroundImage);
     const first = await poster();
+    const received = p.waitForRequest("**/previews/gutter-*");
     await p.locator('[data-template="gutter"]').click();
-    await received.promise;
+    await received;
     const gutter = await poster();
     assert.match(gutter, /data:image\/webp/);
     assert.notEqual(first, gutter);

@@ -86,7 +86,7 @@ const alternatives = item.related.map((key: string) => catalog.find(d => d.slug 
         <p>Open the local URL printed in the terminal. Leave the server running to see changes as you save.</p>
       </div>
     </section>
-    <section class="chapter" id="edit">
+    <section class:list={["chapter", { visual: example }]} id="edit">
       <div>
         <h2>Make it <em>yours.</em></h2>
         {setup ? (
@@ -96,21 +96,14 @@ const alternatives = item.related.map((key: string) => catalog.find(d => d.slug 
         )}
         <h3>Try one change</h3>
         <p><Instruction text={edit.example} /></p>
-        {example && <>
-          <h3>Adding and removing content</h3>
-          <p><Instruction text={edit.extend} /></p>
-          <h3>Design and code</h3>
-          <p><Instruction text={edit.style} /></p>
-        </>}
       </div>
-      {example ? <Compare slug={slug} name={name} example={example} /> : (
-        <div>
-          <h3>Adding and removing content</h3>
-          <p><Instruction text={edit.extend} /></p>
-          <h3>Design and code</h3>
-          <p><Instruction text={edit.style} /></p>
-        </div>
-      )}
+      <div>
+        <h3>Adding and removing content</h3>
+        <p><Instruction text={edit.extend} /></p>
+        <h3>Design and code</h3>
+        <p><Instruction text={edit.style} /></p>
+      </div>
+      {example && <Compare slug={slug} name={name} example={example} />}
     </section>
     <section class="chapter" id="publish">
       <div>
@@ -177,6 +170,10 @@ const alternatives = item.related.map((key: string) => catalog.find(d => d.slug 
   .related>a{display:grid;grid-template-columns:30% 1fr;align-items:start;text-decoration:none;font-size:.95rem;gap:20px}
   .related :global(img){border-radius:4px;outline:1px solid var(--rule)}
   .related strong{display:block;font-size:22px;letter-spacing:-.04em;margin-bottom:4px}
+  @media(min-width:871px){
+    .visual{row-gap:26px;grid-template-rows:auto 1fr}
+    .visual :global(fieldset){grid-area:1/2/3/3}
+  }
   @media(max-width:870px){
     .lead,.chapter,.related{grid-template-columns:minmax(0,1fr);gap:26px}
     .pair{max-width:670px;padding-top:0}
