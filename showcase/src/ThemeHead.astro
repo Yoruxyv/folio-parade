@@ -86,7 +86,8 @@
     .segments button { min-height: 44px }
   }
   @media (prefers-reduced-motion: no-preference) {
-    :where(button, .pill, .download, .folio-picker) { transition: background-color var(--ease), color var(--ease) }
+    /* Inverting text and surface together would erase the label mid-transition. */
+    :where(.segments button, .pill, .download, .folio-picker) { transition: background-color var(--ease), color var(--ease) }
   }
   @media (forced-colors: active) {
     :root { --focus: Highlight }
