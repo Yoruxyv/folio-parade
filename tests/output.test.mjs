@@ -32,7 +32,7 @@ for (const { slug, file } of catalog) {
     const data = singleFile[slug]
       ? [editable(slug, file), singleFile[slug].credits]
       : ["src/data/profile.ts", editable(slug, file)];
-    for (const filename of [...data, "LICENSE", "README.md", "package-lock.json", "template.json"]) {
+    for (const filename of [...data, "LICENSE", "README.md", "package-lock.json", "template.json", "src/pages/404.astro"]) {
       assert.ok(files[slug + "/" + filename]?.length, slug + " is missing " + filename);
     }
     for (const name of tracked) {
@@ -83,10 +83,25 @@ test("the sitemap excludes preview tools and hosted demonstration copies", () =>
   checkGallery(root, site, repo?.replace(/\/$/, ""));
 });
 
-test("hosted demonstration copies stay out of the index", () => {
+test("hosted demos have local icons and metadata and stay out of the index", () => {
   for (const path of readdirSync(root + "demos", { recursive: true })) {
     if (!path.endsWith(".html")) continue;
+    assert.ok(!path.endsWith("404.html"), "Hosted demos should use the gallery’s 404 page");
     const tags = [...elements(read("demos/" + path))];
+    const home = "/demos/" + path.split(/[\\/]/)[0] + "/";
+    assert.ok(tags.find(t => t.tag === "html")?.lang, path);
+    assert.ok(tags.find(t => t.tag === "title")?.text.trim(), path);
+    assert.ok(tags.find(t => t.name === "description")?.content?.trim(), path);
+    const icon = tags.find(t => t.rel === "icon")?.href;
+    assert.ok(icon, path + " favicon");
+    const url = new URL(icon, "https://local.invalid/demos/" + path);
+    assert.equal(url.origin, "https://local.invalid", path);
+    assert.ok(url.pathname.startsWith(home), path);
+    for (const tag of tags.filter(t => ["og:url", "og:image"].includes(t.property))) {
+      const share = new URL(tag.content);
+      assert.equal(share.protocol, "https:", path);
+      assert.ok(!share.hostname.endsWith(".example"), path + " " + tag.property);
+    }
     assert.ok(tags.some(t => t.name === "robots" && t.content === "noindex"), path);
     assert.ok(!tags.some(t => t.rel === "canonical" || t.type === "application/ld+json"), path);
   }
@@ -133,10 +148,11 @@ test("generated HTML resolves local links, images and scripts in the combined si
   const missing = [];
   for (const path of paths) {
     if (!path.endsWith(".html")) continue;
-    if (!path.startsWith("demos/") && path !== "404.html" && path !== "index.html")
+    if (!path.startsWith("demos/") && !["404.html", "index.html", "about/index.html"].includes(path))
       assert.match(path, /^(portfolios|templates)\/[a-z0-9-]+\/index\.html$/, path);
     const base = new URL(path, origin);
     for (const tag of elements(read(path))) {
+      if (tag.tag === "img") assert.ok(Object.hasOwn(tag, "alt"), path + " missing image alternative");
       const urls = [tag.href, tag.src, tag.poster, tag["data-src"]];
       // Gallery srcsets contain file URLs with optional width or density descriptors.
       if (tag.srcset && !tag.srcset.startsWith("data:"))
@@ -144,7 +160,11 @@ test("generated HTML resolves local links, images and scripts in the combined si
       for (const value of urls) {
         if (!value || value.startsWith("#")) continue;
         const url = new URL(value, base);
-        if (url.origin !== origin && url.origin + "/" !== site) continue;
+        if (url.origin !== origin && url.origin + "/" !== site) {
+          if (url.protocol === "http:" || (url.protocol === "https:" && tag.tag !== "a" && tag.rel !== "canonical"))
+            missing.push(path + " → unexpected external resource on " + tag.tag);
+          continue;
+        }
         const file = decodeURIComponent(url.pathname.slice(1));
         if (!paths.has(!file || file.endsWith("/") ? file + "index.html" : file))
           missing.push(path + " → " + value);

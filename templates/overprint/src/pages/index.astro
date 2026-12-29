@@ -1,10 +1,20 @@
 ---
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { imageMetadata } from "astro/assets/utils";
 import Page from "../layouts/Page.astro";
 import { profile } from "../data/profile";
 import { projects } from "../data/projects";
 
 import { asset } from "../asset";
 const hasPosters = projects.some((p) => asset(p.image));
+// Reserve the fitted print before either side of a swap has loaded.
+async function plateSize(image?: string) {
+  if (!image || !asset(image)) return;
+  const file = join("public/assets", image);
+  const size = await imageMetadata(readFileSync(file), file).catch(() => undefined);
+  if (size) return { "--plate-width": size.width + "px", "--plate-ratio": size.width / size.height };
+}
 ---
 
 <Page>
@@ -56,7 +66,7 @@ const hasPosters = projects.some((p) => asset(p.image));
       )}
     </div>
     <div id="editions" class:list={{ compact: !hasPosters }}>
-      {projects.map((project, i) => (
+      {projects.map(async (project, i) => (
         <article class:list={{ textOnly: !asset(project.image) }}>
           {asset(project.image) && (
             <div class="print">
@@ -84,6 +94,7 @@ const hasPosters = projects.some((p) => asset(p.image));
                   <img
                     src={asset(project.image)}
                     alt={project.alt}
+                    style={await plateSize(project.image)}
                     loading={i === 0 ? "eager" : "lazy"}
                   />
                 </a>
@@ -113,7 +124,11 @@ const hasPosters = projects.some((p) => asset(p.image));
             <p>{project.description}</p>
             {project.inset && asset(project.inset.image) && (
               <a href={asset(project.inset.image)} class="inset" target="_blank" rel="noopener">
-                <img src={asset(project.inset.image)} alt={project.inset.alt} />
+                <img
+                  src={asset(project.inset.image)}
+                  alt={project.inset.alt}
+                  style={await plateSize(project.inset.image)}
+                />
                 <span>{project.inset.caption || project.inset.alt || "Application"}</span>
               </a>
             )}

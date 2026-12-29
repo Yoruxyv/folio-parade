@@ -594,6 +594,14 @@ nav button:focus-visible {
 /* Before the selector mounts, reserve the same footprint for its controls
    and empty frame. With scripting off, the complete directory stays in reading order. */
 @media screen {
+  .with-sketches .directory article + article,
+  .with-sketches .about {
+    display: none;
+  }
+  .with-sketches header button[hidden] {
+    display: inline-flex !important;
+    visibility: hidden;
+  }
   .with-sketches .rail[hidden],
   .with-sketches .directory .surface[hidden] {
     display: block !important;

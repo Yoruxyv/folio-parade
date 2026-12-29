@@ -48,6 +48,21 @@ export const media = await Promise.all([...files].map(async file => {
   }
 }))
 export const image = (file:string) => media.find(f => f.file === file)!
+// Derive only the screenshot sizes used by the selector and gameplay guide.
+// Original files stay available for zoom, social previews and press downloads.
+export const previews = media.flatMap(item => {
+  if (!game.shots.some(shot => shot.file === item.file)) return []
+  const widths = game.shots.length > 1 ? [240, 800] : game.artwork ? [240] : []
+  return widths.filter(width => width < item.width).map(width => ({
+    item, width, name: width + '-' + item.file,
+  }))
+})
+export function candidates(file: string) {
+  const shot = image(file)
+  const sources = previews.filter(p => p.item === shot).map(p => base + 'previews/' + p.name + '.webp ' + p.width + 'w')
+  return [...sources, shot.url + ' ' + shot.width + 'w'].join(', ')
+}
+
 export const assets = game.files.map(item => ({ ...image(item.file), ...item }))
 export const logo = assets.find(item => item.file === game.wordmark)
 if (game.wordmark && !logo) throw new Error('Choose wordmark from your list of public files or omit it.')

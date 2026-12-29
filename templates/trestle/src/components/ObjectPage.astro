@@ -20,7 +20,7 @@ const { piece, size, image, finish, summary, mail } = Astro.props.selected;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={summary} />
     <title>{piece.title} · {size.title} · {finish.name} | {profile.name}</title>
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/svg+xml" href={import.meta.env.BASE_URL + "favicon.svg"} />
   </head>
   <body>
     <a class="skip" href="#dimensions">

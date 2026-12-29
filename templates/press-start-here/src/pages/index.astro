@@ -1,12 +1,12 @@
 ---
-import {game as g, assets, image, fileUrl} from '../press'
+import {game as g, assets, image, fileUrl, candidates} from '../press'
 import Icon from '../Icon.astro'
 import '../launch.css'
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/'
 const poster = g.artwork
-const shots = g.shots.map(s=>({...s,...image(s.file)}))
-const views = [...(poster ? [{title:'Launch poster',url:fileUrl(poster.background)}] : []), ...shots]
+const shots = g.shots.map(s=>({...s,...image(s.file),srcset:candidates(s.file)}))
+const views = [...(poster ? [{title:'Launch poster',url:fileUrl(poster.background),srcset:undefined}] : []), ...shots]
 const store = g.stores?.find(s=>!s.preview)
 const localList = !!g.sample && !store && g.status === 'Wishlist available'
 const verbs = {'Coming soon':'Follow','Wishlist available':'Wishlist','Demo available':'Get demo','Free download':'Download','Early access':'Get early access','Released':'Buy'}
@@ -20,12 +20,16 @@ const pad = (i:number)=>String(i+1).padStart(2,'0')
   <meta name="description" content={g.summary}/>
   <meta property="og:title" content={g.title}/>
   <meta property="og:description" content={g.summary}/>
-  <meta property="og:url" content={g.kitUrl}/>
   <meta property="og:type" content="website"/>
-  <meta property="og:image" content={shots[0].source}/>
-  <meta property="og:image:alt" content={shots[0].alt}/>
+  {!g.sample && <>
+    <meta property="og:url" content={g.kitUrl}/>
+    <meta property="og:image" content={shots[0].source}/>
+    <meta property="og:image:alt" content={shots[0].alt}/>
+    <meta property="og:image:width" content={String(shots[0].width)}/>
+    <meta property="og:image:height" content={String(shots[0].height)}/>
+  </>}
   <title>{g.title} · {g.studio}</title>
-  {g.racing && <link rel="icon" href={base+'mark.svg'}/>}
+  <link rel="icon" type="image/svg+xml" href={base+'mark.svg'}/>
 </head>
 <body class={g.style}>
   <a class="skip" href="#game">Skip to game</a>
@@ -48,7 +52,7 @@ const pad = (i:number)=>String(i+1).padStart(2,'0')
       <div class="spread">
         <div class="name">
           <h1 class:list={{long:g.title.length>17}} id="identity">
-            {poster?.title ? <img class="lettering" alt={g.title} src={fileUrl(poster.title)} fetchpriority="high"/> : g.title}
+            {poster?.title ? <img class="lettering" alt={g.title} src={fileUrl(poster.title)} width={image(poster.title).width} height={image(poster.title).height} fetchpriority="high"/> : g.title}
           </h1>
         </div>
         <div class="scene" data-swipe>
@@ -61,7 +65,7 @@ const pad = (i:number)=>String(i+1).padStart(2,'0')
           </div>}
           {shots.map((shot,i)=>
             <figure data-view hidden={!!poster||i!==0}>
-              <div class="window"><img alt={shot.alt} src={shot.url} width={shot.width} height={shot.height}/></div>
+              <div class="window"><img alt={shot.alt} src={shot.url} loading={poster || i ? "lazy" : "eager"} width={shot.width} height={shot.height}/></div>
               <figcaption><span>{shot.title}</span><button hidden data-js data-zoom={i}><Icon name="expand"/>Enlarge</button></figcaption>
             </figure>
           )}
@@ -85,7 +89,7 @@ const pad = (i:number)=>String(i+1).padStart(2,'0')
           <button class="arrow" data-prev aria-label="Previous view"><Icon name="left"/></button>
           <div class="strip">
             {views.map((v,i)=><button class="tile" data-pick={i} aria-label={(poster && i===0 ? '★' : pad(i-Number(!!poster)))+' · '+v.title} aria-pressed={i===0?'true':'false'}>
-              <img src={v.url} alt=""/>
+              <img src={v.url} srcset={v.srcset} sizes={v.srcset && "(max-width: 800px) 14vw, 160px"} alt=""/>
               {i===0&&poster?.subject && <img class="mini" src={fileUrl(poster.subject)} alt=""/>}
               <span>{poster && i===0 ? "★" : pad(i-Number(!!poster))}</span>
             </button>)}
@@ -117,7 +121,7 @@ const pad = (i:number)=>String(i+1).padStart(2,'0')
         {shots.map((s,i)=>
           <figure class="shot">
             {shots.length===1 ? <a data-zoom={i} href={s.url} class="revisit"><Icon name="expand"/> Inspect image</a> : <a data-zoom={i} href={s.url} aria-label={'Enlarge '+s.title}>
-              <img alt={s.alt} src={s.url} width={s.width} height={s.height}/>
+              <img alt={s.alt} src={s.url} srcset={s.srcset} sizes="(max-width: 800px) 90vw, min(49vw, 934px)" loading="lazy" width={s.width} height={s.height}/>
               <span aria-hidden="true"><Icon name="expand"/></span>
             </a>}
             <figcaption><h4>{shots.length>1 && <b>{pad(i)} </b>}{s.title}</h4><p>{s.caption}</p></figcaption>

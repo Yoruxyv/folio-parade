@@ -17,7 +17,7 @@ const hasScreens = collection.some(({ feature }) => feature.steps.some(step => s
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={profile.bio} />
     <meta name="theme-color" content="#100f14" />
-    {profile.logo && <link rel="icon" href={profile.logo.src} />}
+    <link rel="icon" href={profile.logo?.src ?? import.meta.env.BASE_URL + "favicon.svg"} />
     <title>{[profile.name, profile.role, apps.length === 1 ? apps[0].name : ""].filter(Boolean).join(" · ")}</title>
   </head>
   <body>

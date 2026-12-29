@@ -74,12 +74,13 @@ video {
   position: fixed;
   inset: 0 auto auto 8px;
   background: #fff;
-  color: #111;
   padding: 14px;
   transform: translateY(-150%);
   z-index: 100;
 }
 .skip:focus {
+  color: #111;
+  outline-offset: -4px;
   transform: none;
 }
 :focus-visible {

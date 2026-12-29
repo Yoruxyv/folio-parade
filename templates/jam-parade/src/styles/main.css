@@ -78,7 +78,7 @@ a:hover {
   text-underline-offset: 5px;
 }
 :focus-visible {
-  outline: 3px solid var(--focus, #1268d0);
+  outline: 3px solid var(--focus, #1261c8);
   outline-offset: 3px;
   box-shadow: 0 0 0 3px #fff;
 }

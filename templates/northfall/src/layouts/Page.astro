@@ -15,7 +15,11 @@ const { title = profile.name + " | " + profile.role, description = profile.bio }
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/svg+xml" href={import.meta.env.BASE_URL + "favicon.svg"} />
+    <script is:inline>
+      document.documentElement.classList.add("loading-frames");
+      document.addEventListener("DOMContentLoaded", () => document.documentElement.classList.remove("loading-frames"));
+    </script>
   </head>
   <body id="top">
     <a class="skip" href="#main">

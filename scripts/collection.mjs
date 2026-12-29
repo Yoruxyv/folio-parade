@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from "node:child_process";
-import { lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { zipSync } from "fflate";
 import { assemble } from "./release.mjs";
@@ -145,6 +145,8 @@ async function build(root, check) {
     await npm("templates/" + slug, ["run", "build", "--", "--outDir", demo], "/demos/" + slug + "/");
     check();
     page(demo, "");
+    // Pages serves the closest 404.html. Keep gallery recovery on hosted demos.
+    unlinkSync(join(demo, "404.html"));
     excludeDemoFromIndex(demo);
     archive(root, slug, names);
   }

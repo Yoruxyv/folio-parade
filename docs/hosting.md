@@ -1,6 +1,6 @@
 # Hosting the collection
 
-One Cloudflare Pages Free project, `folio-parade`, hosts the entire collection at `https://templates.yoruxyv.dev/`. Use [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) with Wrangler. GitHub Actions builds and tests the showcase and 40 starters once. Successful pushes to `main` automatically publish the verified artifact. Pull requests only run checks. A public upload includes all 40 source ZIPs, even if the repository is private.
+One Cloudflare Pages Free project, `folio-parade`, hosts the entire collection at `https://templates.yoruxyv.dev/`. Use [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) with Wrangler. GitHub Actions builds and tests the showcase and 40 starters once. Successful pushes to `main` automatically publish the verified artifact. Pull requests never publish the site. A public upload includes all 40 source ZIPs, even if the repository is private.
 
 ## Routine updates
 
@@ -43,7 +43,7 @@ Check the assigned hostname first. Before attaching `templates.yoruxyv.dev`, rec
 
 - Check all 40 guides, demos and ZIPs. Compare downloads with the artifact. Verify MIME types, [headers](../showcase/public/_headers), revalidation, a real 404, nested refreshes, search, Back, mobile downloads, Looseleaf’s worker and Noctilume’s embedded sketch.
 - [Pages can return HTTP 200 for range requests](https://developers.cloudflare.com/pages/configuration/serving-pages/#behavior). Check real responses, playback and repeated shot changes. Reload `/demos/dailies/#shot-sunrise` at six seconds. Try Footfall and Load-in audio.
-- Check `/robots.txt` and the 41 sitemap URLs. Only the homepage and guides should be indexable. Filter states share the homepage canonical. Verify `noindex` on `pages.dev`, viewers, demos and downloads. Keep them crawlable. Standalone ZIPs retain the owner’s domain settings. Sidecar and Visiting Hours support `SITE_URL`. Double Bill uses `home`.
+- Check `/robots.txt` and the 41 sitemap URLs. Only the homepage and guides should be indexable. Filter states share the homepage canonical. The [privacy and usage page](../showcase/src/pages/about.astro) is linked from the footer and excluded from the sitemap with its own `noindex` directive. Verify `noindex` on `pages.dev`, viewers, demos and downloads. Keep them crawlable. Standalone ZIPs retain the owner’s domain settings. Sidecar and Visiting Hours support `SITE_URL`. Double Bill uses `home`.
 
 ## Continuous deployment and rollback
 

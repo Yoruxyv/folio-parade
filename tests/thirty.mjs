@@ -57,6 +57,14 @@ export function registerThirty(visit, checkPage) {
     assert.equal(await p.locator("#decision").textContent(), "Unlisted");
     await p.locator("#request summary").press("Enter");
     assert.match(await p.locator("#draft").inputValue(), /Puncture repair in North Quay Point/);
+    await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await p.locator("#draft").fill("Please check my wheel.");
+    await p.locator("#copy").press("Enter");
+    await p.getByText("Copied. Paste into your own message.").waitFor();
+    await p.locator("#draft").fill("   ");
+    await p.locator("#copy").press("Enter");
+    assert.equal(await p.locator("#feedback").textContent(), "Enter an enquiry before copying.");
+    assert.equal(await p.evaluate(() => navigator.clipboard.readText()), "Please check my wheel.");
     await p.goBack();
     await p.locator('#result[data-status="covered"]').waitFor();
     assert.equal(await p.locator("#district").inputValue(), "quay");
@@ -236,6 +244,16 @@ export function registerThirty(visit, checkPage) {
         assert.match(text, /^Aftertalk 17/);
       }
     }
+  });
+
+  test("Aftertalk’s date poster leaves the header link clickable on wide screens", async t => {
+    const p = await visit(t, "/demos/aftertalk/", 1920);
+    const title = p.locator("h1 a");
+    await p.evaluate(() => document.fonts.ready);
+    assert.ok(await title.evaluate(link => {
+      const { x, y, width, height } = link.getBoundingClientRect();
+      return link.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    }));
   });
 
   test("Aftertalk identifies which archived talks have materials before opening them", async (t) => {

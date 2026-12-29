@@ -11,7 +11,7 @@ const kind = image ? (horn ? 'horn' : 'capture') : item.output ? 'terminal' : 'l
 // Only this starter's trusted drawing is inlined. Owner images always use <img>.
 // Give its paint servers independent IDs even when two records use the same proof.
 const drawing = home && image && horn ? readFileSync('public/art/horn.svg', 'utf8')
-  .replace(/<title>.*?<\/title>/, '')
+  .replace('<svg ', '<svg aria-hidden="true" ')
   .replace(/(id="|href="#|url\(#)/g, '$1print-' + item.id + '-') : '';
 ---
 <div class:list={['proof', kind]}>
