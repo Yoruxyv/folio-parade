@@ -16,7 +16,9 @@ npm test
 
 On Linux add `--with-deps` to the Playwright install if system libraries are missing. Run setup again after changing a project lock. It runs `npm ci` inside the showcase and each starter, replacing those installations. Use `npm run setup -- --parallel` and `npm run check -- --parallel` to work in pairs as CI does. Leave off the flag for serial output or limited memory. Don't run setup, checks or the collection build over one another.
 
-The **Quality gate** runs `npm run build:production` and `npm run test:production`. Both read `production.env`. Tests also build temporary galleries with and without GitHub links and check download paths and indexing. Neither command deploys. Start with a clean checkout and clear local overrides for `SITE_URL`, `PUBLIC_REPOSITORY_URL`, `PUBLIC_SOURCE_LINKS` and `PUBLIC_SOURCE_REF`. When enabled, source links must point to the checked-out commit, which can be GitHub's temporary merge commit on a PR. Rebuild after switching modes or changing source. The promoted output lives in `showcase/dist`.
+The **Quality gate** runs `npm run build:production` and `npm run test:production`. Both use [config/site.json](config/site.json). Start with a clean checkout and clear local overrides for `SITE_URL`, `PUBLIC_REPOSITORY_URL`, `PUBLIC_SOURCE_LINKS` and `PUBLIC_SOURCE_REF`. Neither command deploys.
+
+By default local production builds show links pinned to the checked-out commit. To simulate a private repository, set `PUBLIC_SOURCE_LINKS=false` for **both** commands. Tests also build temporary galleries for the opposite setting and for local development without overwriting `showcase/dist/`. Rebuild after switching modes or changing source.
 
 ## Tested site artifact
 
@@ -34,10 +36,10 @@ For an authorized release, select a completed, successful run for the intended `
 | Owner configurations and rejected content | `node --test tests/replacements.test.mjs` | ZIPs, installed starters and Chromium |
 | History, mobile geometry, keyboard controls and print | `node --test tests/browser-smoke.test.mjs` | Same as the gallery |
 
-For a production-configured build add `--env-file=production.env` immediately after `node`. For example, to investigate a single failing owner test, run
+For a production-configured build add `--import ./scripts/production.mjs` immediately after `node`. For example, to investigate a single failing owner test, run
 
 ```sh
-node --env-file=production.env --test --test-name-pattern="Sidecar keeps" tests/replacements.test.mjs
+node --import ./scripts/production.mjs --test --test-name-pattern="Sidecar keeps" tests/replacements.test.mjs
 ```
 
 Match the printed test name, including case. Confirm that the intended case ran. An unmatched filter can exit successfully. To diagnose interference, run `node --test --test-concurrency=1 tests/*.test.mjs` on a default build. Keep the first failure. A passing rerun alone doesn't resolve it.

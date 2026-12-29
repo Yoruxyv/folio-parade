@@ -28,12 +28,10 @@ function git(...args) {
   return execFileSync("git", args, { encoding: "utf8" }).trimEnd();
 }
 
-function checkSource(production) {
-  const { SITE_URL, PUBLIC_REPOSITORY_URL, PUBLIC_SOURCE_REF } = process.env;
+function checkSource() {
+  const { PUBLIC_REPOSITORY_URL, PUBLIC_SOURCE_REF } = process.env;
   if (process.env.PUBLIC_SOURCE_LINKS && !["true", "false"].includes(process.env.PUBLIC_SOURCE_LINKS))
     throw new Error("Set PUBLIC_SOURCE_LINKS to true or false.");
-  if (production && (!SITE_URL?.trim() || !PUBLIC_REPOSITORY_URL?.trim()))
-    throw new Error("Production requires SITE_URL and PUBLIC_REPOSITORY_URL. See production.env.");
   if (PUBLIC_REPOSITORY_URL && !/^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/?$/.test(PUBLIC_REPOSITORY_URL))
     throw new Error("Use a GitHub repository URL such as https://github.com/owner/repository");
   // Do not let a showcase-local .env silently opt a local build into source links.
@@ -131,8 +129,7 @@ function excludeDemoFromIndex(demo) {
 }
 
 async function build(root, check) {
-  const production = process.argv[2] === "production";
-  checkSource(production);
+  checkSource();
   const projects = sources();
   await npm("showcase", ["run", "build", "--", "--outDir", root]);
   check();
@@ -151,7 +148,7 @@ async function build(root, check) {
     excludeDemoFromIndex(demo);
     archive(root, slug, names);
   }
-  checkSource(production);
+  checkSource();
 }
 
 // Only independent working directories overlap. Settle the entire pair on
@@ -177,5 +174,6 @@ if (command === "install") {
 } else if (command === "check") {
   await runProjects(["run", "check"]);
 } else if (command === "build" || command === "production") {
+  if (command === "production") await import("./production.mjs");
   await assemble(resolve("showcase"), build);
 } else throw Error("Run npm run setup, npm run check or npm run build from the root.");
