@@ -1,6 +1,6 @@
 # What ships with the collection
 
-The [project license](../LICENSE) covers the code, original inline drawings, styles, sample writing and demonstration graphics to the extent of the contributors’ rights. Retain it in copies or substantial portions. Each starter includes its own copy.
+The [project license](../LICENSE) covers the code, original inline drawings, starter SVG icons, styles, sample writing and demonstration graphics to the extent of the contributors’ rights. Retain it in copies or substantial portions. Each starter includes its own copy.
 
 ## Templates 01–10
 

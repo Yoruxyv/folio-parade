@@ -1,0 +1,30 @@
+name: Template suggestion
+description: Suggest a new kind of site for the collection.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A rough idea is welcome. Please share only public material. [Report security concerns privately](https://github.com/Yoruxyv/folio-parade/blob/main/SECURITY.md).
+  - type: textarea
+    id: audience
+    attributes:
+      label: Who is the site for and what would it help them do?
+      description: Think about both the person publishing the site and their visitors.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How do you imagine it working?
+      description: Describe a creative direction, a piece of content or an interaction.
+  - type: textarea
+    id: gap
+    attributes:
+      label: What’s missing from the current templates?
+      description: Mention the closest alternative and where it falls short.
+  - type: textarea
+    id: references
+    attributes:
+      label: Inspiration
+      description: Link to examples and tell us what you like about them.

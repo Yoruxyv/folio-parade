@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-// Compare the rendered text and surface colors, including buttons that let
-// the page's dark background show through.
-async function checkContrast(button, copy = button) {
-  const surface = await button.evaluate(el => {
+// Transparent controls in these examples show the page background.
+async function checkContrast(surfaceElement, control = surfaceElement, property = "color") {
+  const surface = await surfaceElement.evaluate(el => {
     const background = getComputedStyle(el).backgroundColor;
     return background === "rgba(0, 0, 0, 0)" ? getComputedStyle(document.body).backgroundColor : background;
   });
-  const foreground = await copy.evaluate(el => getComputedStyle(el).color);
+  const foreground = await control.evaluate((el, key) => getComputedStyle(el)[key], property);
   function luminance(rgb) {
     // CSS color-mix() serializes sRGB channels as fractions.
     const channels = rgb.startsWith("color(srgb ")
@@ -20,10 +19,37 @@ async function checkContrast(button, copy = button) {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   }
   const [low, high] = [luminance(surface), luminance(foreground)].sort((a, b) => a - b);
-  assert.ok((high + 0.05) / (low + 0.05) >= 4.5, foreground + " on " + surface);
+  const minimum = property === "outlineColor" ? 3 : 4.5;
+  assert.ok((high + 0.05) / (low + 0.05) >= minimum, foreground + " on " + surface);
 }
 
 export function registerPickerTests(visit, checkPage) {
+  for (const slug of ["dailies", "footfall", "gutter"]) {
+    test(slug + " keeps the keyboard skip link readable under the pointer", async t => {
+      const p = await visit(t, "/demos/" + slug + "/");
+      await p.keyboard.press("Tab");
+      const skip = p.getByRole("link", { name: "Skip to content" });
+      await skip.hover();
+      assert.ok(await skip.evaluate(el => el.matches(":focus-visible:hover")));
+      await checkContrast(skip);
+    });
+  }
+
+  for (const [slug, surface, target] of [
+    ["callout", "footer", "footer a[href='#top']"],
+    // The darker squares in the check pattern show the body color.
+    ["jam-parade", "body", ".filters [aria-pressed=true]"],
+  ]) {
+    test(slug + " keeps the focus ring distinct from the surrounding surface", async t => {
+      const p = await visit(t, "/demos/" + slug + "/");
+      const control = p.locator(target);
+      await control.focus();
+      assert.ok(await control.evaluate(el => el.matches(":focus-visible") &&
+        getComputedStyle(el).outlineStyle !== "none" && parseFloat(getComputedStyle(el).outlineWidth) > 0));
+      await checkContrast(p.locator(surface), control, "outlineColor");
+    });
+  }
+
   test("Bitfield's invitation remains readable on hover, focus and return from Inspect", async t => {
     const p = await visit(t, "/demos/bitfield/");
     const card = p.locator("#explore");

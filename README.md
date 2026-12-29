@@ -204,6 +204,10 @@ Test the links, downloads and print views at phone and desktop sizes. Deploy the
 
 If your site lives in a subdirectory, set `ASTRO_BASE` before building and previewing. Use `export ASTRO_BASE=/my-work/` in a shell or `$env:ASTRO_BASE = "/my-work/"` in PowerShell. Open that same path when checking the result.
 
+Before publishing, edit the page titles, descriptions, icon and image descriptions to match your content. Follow the starter README for any domain settings. Use your final HTTPS address for canonical links, absolute social image URLs and any sitemap. Configure your host to serve `404.html` with status 404 for missing paths.
+
+Review storage and third-party services on your own site and explain how you use visitor data. The examples have no submission server. If you connect a form, validate input and payload size on the server, limit repeat submissions and show success only after delivery is confirmed.
+
 ## Preview the collection
 
 Start in a separate directory with Node.js 24 LTS (24.16 or later in the 24.x line). One build creates a gallery with working previews, guides and individual ZIP downloads. Use a Git clone because the packager reads tracked files. A source archive without Git history still works for [an individual starter](#run-one-template).
@@ -228,7 +232,7 @@ These are independent design interpretations. Folio Parade has no affiliation wi
 
 ## Contributing
 
-[Contributing](CONTRIBUTING.md) covers focused changes and reproducible bug reports. See [Testing](TESTING.md) for the full checks and [Security](SECURITY.md) for private reporting.
+[Report a bug, request a feature or suggest a template](https://github.com/Yoruxyv/folio-parade/issues/new/choose) without writing code. [Contributing](CONTRIBUTING.md) covers feedback and focused changes. See [Testing](TESTING.md) for the full checks and [Security](SECURITY.md) for private reporting.
 
 The [catalogue script](scripts/catalogue.mjs) pairs the short captions with the starter names, preview headings and existing desktop captures. Run `node scripts/catalogue.mjs` after editing those entries. It updates only the marked section above.
 

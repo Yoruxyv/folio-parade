@@ -4,6 +4,55 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 export function registerCreative(visit, checkPage) {
+  test("Starter pages keep content in place during startup and show all work if scripts fail", async t => {
+    const p = await visit(t, "/demos/bitfield/", 390);
+    const origin = new URL(p.url()).origin;
+    let gate;
+    // Delay the first module without changing the order of inline and external scripts.
+    await p.route("**/pending.mjs", async route => {
+      await gate.promise;
+      await route.fulfill({ contentType: "text/javascript", body: "" });
+    });
+    await p.route("**/demos/*/", async route => {
+      const response = await route.fetch();
+      const html = await response.text();
+      const body = gate
+        ? html.replace("</head>", '<script type="module" src="/pending.mjs"></script></head>')
+        : html.replaceAll('<script type="module"', '<script type="text/plain"');
+      await route.fulfill({ response, body });
+    });
+    for (const [slug, width, anchor, fallback, count] of [
+      ["bitfield", 390, "#builds", "summary", 3],
+      ["noctilume", 1440, "footer", ".actions a", 3],
+      ["northfall", 390, "#photographer", ".original", 3],
+      ["first-run", 390, "[data-initial] .strip", "article", 6],
+    ]) {
+      const url = origin + "/demos/" + slug + "/";
+      await p.setViewportSize({ width, height: 844 });
+      gate = Promise.withResolvers();
+      const top = () => p.locator(anchor).first().evaluate(async el => {
+        await document.fonts.ready;
+        return el.getBoundingClientRect().top;
+      });
+      let before;
+      try {
+        await p.goto(url, { waitUntil: "commit" });
+        await p.waitForFunction(() => document.readyState === "interactive" &&
+          [...document.querySelectorAll('link[rel="stylesheet"]')].every(link => link.sheet));
+        before = await top();
+      } finally {
+        gate.resolve();
+      }
+      await p.waitForLoadState("load");
+      const after = await top();
+      // The Northfall link becomes a button two pixels shorter on phones.
+      assert.ok(Math.abs(after - before) <= 2, slug + " moved from " + before + " to " + after);
+      gate = null;
+      await p.reload();
+      assert.equal(await p.locator(fallback + ":visible").count(), count, slug);
+    }
+  });
+
   test("Noctilume draws only the final fold when a drag ends with Pause", async t => {
     const p = await visit(t, "/demos/noctilume/assets/light-study.html", 390, "no-preference");
     await p.waitForFunction(() => document.querySelector("#phase").textContent);

@@ -74,10 +74,9 @@ export function registerForty(visit, checkPage) {
 
   test("parting-line exposes the selected contribution and restores the assembly", async t => {
     const p = await visit(t, "/demos/parting-line/");
-    const toggle = p.locator("[data-extract]:visible");
-    for (const value of ["true", "false"]) {
-      await toggle.press("Enter");
-      assert.equal(await toggle.getAttribute("aria-expanded"), value);
+    for (const [name, value] of [["Show my part", "true"], ["Reassemble", "false"]]) {
+      await p.getByRole("button", { name, exact: true }).press("Enter");
+      assert.equal(await p.locator("[data-extract]:visible").getAttribute("aria-expanded"), value);
     }
   });
 
@@ -93,10 +92,15 @@ export function registerForty(visit, checkPage) {
     const p = await visit(t, "/demos/press-start-here/");
     assert.ok(await p.locator('img[alt="Slipjet"]').count());
     const tile = p.locator('[data-pick="1"]');
+    const full = await p.locator('.guide a[data-zoom="0"]').evaluate(link => link.href);
+    await tile.locator("img").evaluate(img => img.decode());
+    assert.notEqual(await tile.locator("img").evaluate(img => img.currentSrc), full);
+    assert.ok(!await p.evaluate(url => performance.getEntriesByName(url).length, full));
     await tile.press("Enter");
     assert.equal(await tile.getAttribute("aria-pressed"), "true");
     await p.locator('.guide a[data-zoom="0"]').press("Enter");
     await p.locator("dialog[open] img").evaluate(img => img.decode());
+    assert.equal(await p.locator("dialog[open] img").evaluate(img => img.currentSrc), full);
     await p.keyboard.press("Escape");
     await p.locator("dialog").waitFor({ state: "hidden" });
     await p.locator("a.kit").press("Enter");

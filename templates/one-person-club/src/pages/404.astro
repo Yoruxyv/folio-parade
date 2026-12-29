@@ -1,0 +1,30 @@
+---
+import { owner } from "../data/owner";
+import { examples } from "../data/examples";
+const profile = examples[process.env.P4_OWNER ?? ""] ?? owner;
+const home = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content={"Page not found · " + profile.room} />
+    <title>Page not found · {profile.room}</title>
+    <link rel="icon" href={home + "assets/bird.svg"} />
+  </head>
+  <body>
+    <main>
+      <p>{profile.room}</p>
+      <h1>404 · Page not found</h1>
+      <a href={home}>See all work</a>
+    </main>
+  </body>
+</html>
+<style>
+  body { margin: 12vh auto; padding: 1.5rem; max-width: 38rem; overflow-wrap: anywhere;
+    background: #fff9e7; color: #223e39; font: 1.125rem/1.4 Georgia, serif; }
+  a { display: inline-block; padding: .75rem 0; color: #a23925; text-underline-offset: .2em; }
+  a:focus-visible { outline: 3px solid; outline-offset: 4px; }
+</style>

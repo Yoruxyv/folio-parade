@@ -432,6 +432,10 @@ header {
 #work > div {
   gap: 0;
 }
+#work > div[hidden] {
+  display: flex !important;
+  visibility: hidden;
+}
 #editions article:first-child {
   border-top: 0;
 }
@@ -453,7 +457,7 @@ header {
   margin: 12px;
 }
 .print img:not(.inset) {
-  aspect-ratio: auto;
+  aspect-ratio: auto var(--plate-ratio);
 }
 #editions:not(.compact) .copy {
   border-left: 2px solid;
@@ -567,7 +571,7 @@ header {
 @font-face {
   font-family: narrow-fallback;
   src: local("Arial"), local("Liberation Sans");
-  size-adjust: 64%;
+  size-adjust: 58%;
 }
 
 #work {
@@ -598,8 +602,9 @@ header {
   cursor: zoom-in;
 }
 .bed img {
-  width: auto;
-  max-height: 67svh;
+  --limit: 67svh;
+  width: min(var(--plate-width), var(--limit) * var(--plate-ratio));
+  max-height: var(--limit);
   object-fit: contain;
 }
 .inset {
@@ -864,7 +869,7 @@ button.inset span:before {
     box-shadow: none;
   }
   .print:has(.legend) .bed img {
-    max-height: min(52svh, 78vw);
+    --limit: min(52svh, 78vw);
     box-shadow: 0 3px 10px #55311022;
   }
   .print .inset {

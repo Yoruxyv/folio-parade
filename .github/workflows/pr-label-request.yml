@@ -1,0 +1,16 @@
+name: PR label request
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+# Signal a default-branch workflow without giving PR code a write token.
+permissions: {}
+
+jobs:
+  request:
+    if: github.event.action != 'edited' || github.event.changes.title != null || github.event.changes.base != null
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo 'See the PR labels workflow in Actions for the classification result.' >> "$GITHUB_STEP_SUMMARY"

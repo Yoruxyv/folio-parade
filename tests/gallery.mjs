@@ -8,6 +8,8 @@ const publicPages = ["", ...slugs.map(slug => "portfolios/" + slug + "/")];
 
 // Parse without executing scripts or requesting any external resources.
 function* walk(node) {
+  // Only the head title names the document. Inline SVGs can have their own titles.
+  if (node.tagName === "title" && node.parentNode?.tagName !== "head") return;
   if (node.tagName) {
     const attrs = Object.fromEntries(node.attrs.map(a => [a.name, a.value]));
     if (node.tagName === "title" || attrs.type === "application/ld+json")
@@ -58,7 +60,6 @@ function checkMetadata(tags, site, path, root, data) {
     assert.deepEqual(page.mainEntity.itemListElement.map(link => [link.position, link.name, link.url]),
       catalog.map(({ name, slug }, i) => [i + 1, name, site + "portfolios/" + slug + "/"]));
   }
-  return page;
 }
 
 export function checkGallery(root, site, repository) {
@@ -70,7 +71,7 @@ export function checkGallery(root, site, repository) {
   assert.deepEqual(read("robots.txt").split("\n").filter(line => line.startsWith("Sitemap:")),
     site ? ["Sitemap: " + site + "sitemap.xml"] : []);
   const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-  const pages = [...publicPages, ...slugs.map(slug => "templates/" + slug + "/"), "404.html"];
+  const pages = [...publicPages, ...slugs.map(slug => "templates/" + slug + "/"), "404.html", "about/"];
   const titles = new Set();
   const descriptions = new Set();
   for (const path of pages) {
@@ -83,11 +84,18 @@ export function checkGallery(root, site, repository) {
     assert.deepEqual(tags.filter(t => t.name === "robots").map(t => t.content), indexed ? [] : ["noindex"], path);
     const data = tags.filter(t => t.type === "application/ld+json");
     assert.equal(data.length, indexed ? 1 : 0, path);
-    if (indexed) {
-      const page = checkMetadata(tags, site, path, root, data[0]);
-      assert.ok(!titles.has(page.name) && !descriptions.has(page.description), path);
-      titles.add(page.name);
-      descriptions.add(page.description);
+    if (indexed) checkMetadata(tags, site, path, root, data[0]);
+    const title = tags.filter(t => t.tag === "title").map(t => t.text);
+    const description = tags.filter(t => t.name === "description").map(t => t.content);
+    assert.ok(title.length === 1 && title[0]?.trim() && !titles.has(title[0]), path);
+    assert.ok(description.length === 1 && description[0]?.trim() && !descriptions.has(description[0]), path);
+    titles.add(title[0]);
+    descriptions.add(description[0]);
+    if (path === "about/") {
+      for (const id of ["privacy", "usage"]) assert.ok(tags.some(t => t.id === id));
+      assert.equal(tags.some(t => t.id === "feedback"), !!repository);
+      assert.equal(tags.some(t => t.href === repository + "/issues/new/choose"), !!repository);
+      continue;
     }
     if (!path || path === "404.html") continue;
     const slug = path.split("/")[1];

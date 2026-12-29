@@ -72,9 +72,9 @@ function matchResult(log: string, value: string) {
                 </div>
               </div>
               <div class="actions">
-                <button id={id + "-toggle"} hidden data-extract aria-expanded="false" aria-controls={id + '-part'}>
+                <button id={id + "-toggle"} hidden data-extract aria-expanded="false" aria-controls={id + '-part'} aria-labelledby={id + '-toggle-label'}>
                   <Icon name="up"/>
-                  <span>Show my part</span>
+                  <span id={id + '-toggle-label'}>Show my part</span>
                 </button>
                 <a data-case href={'#' + id + '-case'}>Read case <Icon name="arrow"/></a>
               </div>

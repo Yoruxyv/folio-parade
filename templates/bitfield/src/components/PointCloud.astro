@@ -3,6 +3,13 @@ interface Props { multiple: boolean }
 const { multiple } = Astro.props;
 ---
 
+<script is:inline>
+  {
+    const stage = document.currentScript.parentElement;
+    stage.classList.add("loading-model");
+    document.addEventListener("DOMContentLoaded", () => stage.classList.remove("loading-model"));
+  }
+</script>
 <figure id="instrument" hidden aria-label="Interactive project sculpture">
   <div class="scope">
     <div class="orbit" aria-hidden="true"></div>

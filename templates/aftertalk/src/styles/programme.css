@@ -34,6 +34,8 @@ main.single{display:block}
 .issue{grid-template-columns:var(--pl) minmax(0,1fr);min-height:calc(100svh - var(--bar))}
 .issue + .issue{border-top:1px solid var(--ink)}
 .enhanced .issue{border:none}
+/* At wide sizes the date’s glyph box extends over the header link. */
+.poster{pointer-events:none}
 .poster-inner{position:sticky;top:0;padding:1.35vw var(--pad) 2vw;min-height:calc(100svh - var(--bar));display:flex;flex-direction:column;justify-content:space-between}
 .date{container-type:inline-size}
 .day{font-size:86cqi;line-height:.78;letter-spacing:-.085em;margin-left:-.045em;font-weight:880;font-variant-numeric:tabular-nums;white-space:nowrap}

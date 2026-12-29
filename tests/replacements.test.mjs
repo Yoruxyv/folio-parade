@@ -13,6 +13,7 @@ import {
 import { dirname, resolve, sep, join } from "node:path";
 import { tmpdir } from "node:os";
 import { chromium } from "playwright";
+import { elements } from "./gallery.mjs";
 import { registerOwnerBoundaries } from "./owner-boundaries.mjs";
 import { registerAccuracyOwners } from "./refine-accuracy.mjs";
 import { registerCreativeOwners, checkCreativeOwner } from "./refine-creative.mjs";
@@ -58,7 +59,11 @@ async function build(t, slug, paired, customize) {
   } catch (error) {
     throw new Error(slug + " owner build failed: " + error.message, { cause: error });
   }
-  return join(dir, "dist");
+  const dist = join(dir, "dist");
+  const errorPage = [...elements(readFileSync(join(dist, "404.html"), "utf8"))];
+  assert.ok(errorPage.some(t => t.name === "robots" && t.content === "noindex"), slug);
+  assert.ok(errorPage.some(t => t.tag === "a" && t.href === "/"), slug + " recovery link");
+  return dist;
 }
 
 async function visit(t, dist) {

@@ -14,7 +14,7 @@ for (const work of owner.projects) {
   if (!/^[a-z][a-z0-9-]*$/.test(work.id)) {
     throw new Error('Use a stable lowercase project slug for ' + work.title);
   }
-  for (const id of [work.id, ...['case', 'part', 'toggle', 'title', 'proof', 'source'].map(s => work.id + '-' + s)]) {
+  for (const id of [work.id, ...['case', 'part', 'toggle', 'toggle-label', 'title', 'proof', 'source'].map(s => work.id + '-' + s)]) {
     if (ids.has(id)) throw new Error('Duplicate or reserved fragment: ' + id);
     ids.add(id);
   }

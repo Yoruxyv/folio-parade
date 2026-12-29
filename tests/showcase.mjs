@@ -3,6 +3,22 @@ import { test } from "node:test";
 import { examples } from "../showcase/src/guide.ts";
 
 export function registerShowcaseTests(newPage) {
+  test("the footer leads to privacy and licensing information and back to the gallery", async t => {
+    const p = await newPage({ viewport: { width: 320, height: 640 }, colorScheme: "dark" });
+    t.after(() => p.close());
+    await p.goto("/portfolios/looseleaf/");
+    await p.getByRole("link", { name: "Privacy" }).press("Enter");
+    await p.waitForURL("**/about/#privacy");
+    assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320);
+    await p.getByRole("link", { name: "Usage and licenses" }).press("Enter");
+    await p.waitForURL("**/about/#usage");
+    assert.equal(await p.locator("#usage a").first().getAttribute("href"), "/license.txt");
+    await p.getByRole("link", { name: "Browse all", exact: true }).press("Enter");
+    await p.waitForURL("**/#choose");
+    assert.equal(await p.locator("#guides li:visible").count(), 40);
+  });
+
   test("category keyboard browsing keeps unconfirmed choices out of the results", async t => {
     const p = await newPage({ viewport: { width: 768, height: 560 }, reducedMotion: "reduce" });
     t.after(() => p.close());

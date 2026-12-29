@@ -111,6 +111,7 @@ dd b{display:block}
 footer{padding:3rem 0;background:var(--ink);color:var(--chalk);text-align:center}
 footer p{margin:.6rem auto;max-width:38rem}
 footer a:hover{color:var(--sun)}
+footer a:focus-visible{outline-color:var(--sun)}
 @media(max-width:50rem){
  .bar{flex-wrap:wrap;padding:.7rem 0;gap:.6rem}
  nav{order:3;width:100%;justify-content:space-around;gap:.5rem;font-size:.94rem}

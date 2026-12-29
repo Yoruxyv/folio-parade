@@ -54,6 +54,7 @@ for (const job of jobs) {
   switcher.addEventListener("click", () => {
     [front.src, back.src] = [back.src, front.src];
     [front.alt, back.alt] = [back.alt, front.alt];
+    [front.style.cssText, back.style.cssText] = [back.style.cssText, front.style.cssText];
     [caption.textContent, next.textContent] = [next.textContent, caption.textContent];
     main.href = front.src;
     label();

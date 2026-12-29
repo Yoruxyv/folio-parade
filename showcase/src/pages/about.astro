@@ -1,0 +1,50 @@
+---
+import Layout from "../Layout.astro";
+import { repository } from "../catalog";
+const source = repository + "/blob/" + (import.meta.env.PUBLIC_SOURCE_REF || "main") + "/";
+---
+<Layout title="Privacy and usage | Folio Parade"
+  description="How the gallery and live demos use browser storage, what comes with a free starter and which licenses to keep." unlisted>
+  <article>
+    <h1>About <em>Folio Parade</em></h1>
+    <section id="privacy">
+      <h2>Privacy</h2>
+      <p>The gallery and live demos serve static files, including fonts and starter ZIPs.
+        You can browse and download without an account. Our code sets no cookies and includes no analytics or advertising scripts.</p>
+      <p>Cloudflare Pages hosts this site. When you visit or download a file, Cloudflare can process your IP address, browser information and requested URL to serve and protect the site.
+        See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</p>
+      <p>Search runs in your browser. Search terms, filters and selections can appear in the address bar, browser history and links you share.
+        Opening or reloading a link sends the path and query to the host. Keep private information out of searches and demos.</p>
+      <h3>On your device</h3>
+      <p>Local storage remembers a theme you choose and the sample wishlist in Press Start Here.
+        Three demos use session storage in the current tab. Second Edition remembers text size, Trestle restores focus and Counterform carries your test text between typefaces.
+        Clear site data in your browser to remove saved choices.</p>
+      <p>Copy buttons write to your clipboard. Enquiry tools prepare text for you to send yourself.
+        If you follow an external link or open an email draft, the destination site or email app handles what you share there.</p>
+    </section>
+    <section id="usage">
+      <h2>Usage and licenses</h2>
+      <p>Each free ZIP contains one standalone Astro site. You can use, change and redistribute the code, including commercially.
+        Keep the copyright and <a href="/license.txt">MIT license notice</a> with copies or substantial portions. The software comes without warranty.</p>
+      <p>Bundled fonts use the SIL Open Font License. Keep their copyright and license files with them.
+        Check each starter’s credits before reusing artwork, audio or other assets.{" "}
+        {repository && <a href={source + "docs/asset-register.md"}>See the asset register on GitHub.</a>}</p>
+      <p>Sample projects and identities are fictional. Some images and audio were generated.
+        Replace the examples, claims, contacts and downloads with material you have permission to publish.
+        Your own site needs privacy information suited to your host, forms and integrations.</p>
+    </section>
+    {repository && <section id="feedback">
+      <h2>Give feedback</h2>
+      <p><a href={repository + "/issues/new/choose"}>Report a bug, request a feature or suggest a template</a> on GitHub.
+        Issues are public. For security concerns, follow the <a href={source + "SECURITY.md"}>private reporting instructions</a>.</p>
+    </section>}
+    <a class="pill" href="/#choose">Browse all templates ↗</a>
+  </article>
+</Layout>
+<style>
+  article{max-width:43rem;margin:auto;padding:clamp(32px,6vw,96px) 0;font-size:clamp(1rem,1.6vw,1.125rem);line-height:1.6}
+  section{margin-block:2.5rem;scroll-margin-block-start:1rem;border-top:1px solid var(--rule);padding-top:2rem}
+  h3{margin-top:1.5rem;letter-spacing:-.025em}
+  p{margin-top:1em}
+  .pill{width:fit-content}
+</style>

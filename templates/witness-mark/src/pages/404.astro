@@ -1,0 +1,28 @@
+---
+import { profile } from "../data/profile";
+const home = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content={"Page not found · " + profile.name} />
+    <title>Page not found · {profile.name}</title>
+    <link rel="icon" href={home + "favicon.svg"} />
+  </head>
+  <body>
+    <main>
+      <p>{profile.name}</p>
+      <h1>404 · Page not found</h1>
+      <a href={home}>View the trials</a>
+    </main>
+  </body>
+</html>
+<style>
+  body { margin: 12vh auto; padding: 1.5rem; max-width: 38rem; overflow-wrap: anywhere;
+    background: #f9faf9; color: #131b25; font: 1.125rem/1.4 monospace; }
+  a { display: inline-block; padding: .75rem 0; color: #1039c5; text-underline-offset: .2em; }
+  a:focus-visible { outline: 3px solid; outline-offset: 4px; }
+</style>

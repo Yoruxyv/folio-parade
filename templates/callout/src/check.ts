@@ -85,6 +85,11 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-link]")) 
 draft.addEventListener("input", () => { revision++; set("feedback"); });
 document.getElementById("copy")!.addEventListener("click", async () => {
   const attempt = ++revision;
+  if (!draft.value.trim()) {
+    feedback.textContent = "Enter an enquiry before copying.";
+    draft.focus();
+    return;
+  }
   try {
     await navigator.clipboard.writeText(draft.value);
     if (attempt === revision) feedback.textContent = "Copied. Paste into your own message.";

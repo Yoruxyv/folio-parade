@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | `src/screens/window.webp`, `pack.webp`, `offline.webp` | Three 780 × 1688 captures of the original HTML, CSS, SVG and Canvas layouts in `src/artwork/screen.html` | MIT, see LICENSE |
 | `src/screens/*-scene.webp` | Three original 1860 × 1200 panoramas drawn by `src/artwork/horizon.js` | MIT |
-| `src/screens/mira.svg`, `src/components/TopBar.astro`, `Icon.astro`, `Stage.astro`, `src/styles/stage.css` | Original identity, line icons, frame and slatted backdrop | MIT |
+| `src/screens/mira.svg`, `public/favicon.svg`, `src/components/TopBar.astro`, `Icon.astro`, `Stage.astro`, `src/styles/stage.css` | Original identity, line icons, frame and slatted backdrop | MIT |
 | `src/fonts/bricolage.woff2` | Bricolage Grotesque Project Authors, local Folio Parade font asset | SIL OFL 1.1, [notice](../public/assets/bricolage-OFL.txt) |
 | `src/fonts/sans.woff2` | DM Sans Project Authors, local Folio Parade font asset | SIL OFL 1.1, [notice](../public/assets/sans-OFL.txt) |
 
