@@ -259,7 +259,7 @@ export const edits: Record<string, Edit> = {
   },
   "pocket-borough": {
     needs: "Start with a name, role, email and one project with a summary and contribution. A single shop works. An example, screenshot or link can add evidence.",
-    media: "The starter builds its own storefronts. For a project screenshot, put a PNG in public/ and set image.file to its relative name, with alt. Without a picture, use example for a short text result.",
+    media: "The template builds its own storefronts. For a project screenshot, put a PNG in public/ and set image.file to its relative name, with alt. Without a picture, use example for a short text result.",
     example: "Give a study-room calendar the ID room-booking, shop clock and paint honey. Explain in contribution how you kept simultaneous bookings apart. Remove Inkwell’s example, snippet and both sample imports.",
     extend: "Move project records to rearrange the street. Add a new ID for another shop and work page. Leaving shop out picks a building from the ID, so keep published IDs stable.",
     style: "Use src/styles/base.css for page colors. To draw another storefront or change the five paint palettes, edit src/art/shops.ts.",

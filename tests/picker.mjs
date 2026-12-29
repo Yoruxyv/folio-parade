@@ -10,8 +10,11 @@ async function checkContrast(button, copy = button) {
   });
   const foreground = await copy.evaluate(el => getComputedStyle(el).color);
   function luminance(rgb) {
-    const [r, g, b] = rgb.match(/\d+/g).map(channel => {
-      const x = Number(channel) / 255;
+    // CSS color-mix() serializes sRGB channels as fractions.
+    const channels = rgb.startsWith("color(srgb ")
+      ? rgb.slice("color(srgb ".length, -1).split(" ").map(Number)
+      : rgb.match(/\d+/g).map(channel => Number(channel) / 255);
+    const [r, g, b] = channels.map(x => {
       return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
     });
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -86,14 +89,13 @@ export function registerPickerTests(visit, checkPage) {
     assert.ok(await picker.evaluate(el => el.matches(":focus")));
   });
 
-  test("the preview theme menu stays reachable on a narrow phone without recoloring the demo", async t => {
+  test("the preview theme toggle stays reachable on a narrow phone without recoloring the demo", async t => {
     const p = await visit(t, "/templates/bitfield/", 320);
     await p.emulateMedia({ colorScheme: "light" });
-    const appearance = p.locator("#appearance");
+    const appearance = p.getByRole("button", { name: "Switch to dark mode" });
+    const target = await appearance.boundingBox();
+    assert.ok(target.x >= 0 && target.x + target.width <= 320 && target.width >= 44 && target.height >= 44);
     await appearance.press("Enter");
-    const menu = await p.locator("#modes").boundingBox();
-    assert.ok(menu.x >= 0 && menu.x + menu.width <= 320);
-    await p.locator('[data-mode="dark"]').click();
     assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
     assert.equal(await p.frameLocator("iframe").locator("html").evaluate(() =>
       matchMedia("(prefers-color-scheme: dark)").matches), false);

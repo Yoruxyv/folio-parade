@@ -47,12 +47,12 @@ export const demoNotes: Record<string, string> = {
 export const examples: Partial<Record<string, string>> = {
   bitfield: "A help desk checks library accounts for duplicate cards. The student replaced the project text, removed the outage simulation and kept the built-in knot.",
   trestle: "An 80 × 25 cm shoe rack with one finish. With no image or extension, the dimensions alone give the customer a plan view.",
-  "right-build": "Shift Export has a single Linux release. One upstream link replaces the sample installers. The drive illustration comes with the starter.",
-  "screen-test": "A volunteer check-in tool with one step. A single form screenshot replaces the landscape artwork. The starter supplies the striped backdrop.",
+  "right-build": "Shift Export has a single Linux release. One upstream link replaces the sample installers. The drive illustration comes with the template.",
+  "screen-test": "A volunteer check-in tool with one step. A single form screenshot replaces the landscape artwork. The template supplies the striped backdrop.",
   "parting-line": "A library scanner sends the same receipt twice. The label changes from Scanner to Ledger across the supplied joint. One line of evidence replaces the source listing.",
   "copy-night": "A library loan audit in the lagoon palette. The terminal shows an excerpt instead of a screenshot. The built-in press sets the project title on the flyer.",
   "press-start-here": "After closing time uses the paper style. One still of a text adventure takes the place of the entire illustrated racing scene.",
-  "one-person-club": "Saturday returns uses a single reading club and a line of sample text on the easel. The illustrated room comes with the starter.",
+  "one-person-club": "Saturday returns uses a single reading club and a line of sample text on the easel. The illustrated room comes with the template.",
 };
 
 // Most starters separate the profile and the work. These keep both in one file.

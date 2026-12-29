@@ -10,6 +10,9 @@ const launch = document.querySelector<HTMLAnchorElement>(".launch")!;
 const category = document.querySelector<HTMLSelectElement>("#category")!;
 const results = document.querySelector<HTMLOutputElement>("#results")!;
 const guides = [...document.querySelectorAll<HTMLElement>(".choices li")];
+const guideSummary = document.querySelector<HTMLSpanElement>("#choose > p span")!;
+const guideIntro = guideSummary.textContent;
+const showAll = document.querySelector<HTMLAnchorElement>("#choose > p a")!;
 const collection = document.querySelector<HTMLElement>(".collection")!;
 const list = document.getElementById("templates")!;
 const query = document.querySelector<HTMLInputElement>("#query")!;
@@ -36,9 +39,9 @@ function filter() {
     item.entry.hidden = item.guide.hidden = !matches.includes(item);
   }
   clear.hidden = !query.value;
-  document.querySelector<HTMLParagraphElement>("#choose > p")!.textContent = matches.length
-    ? "Open a guide to see what to bring, what to edit and how to publish."
-    : "No matches. Change your search or category above.";
+  showAll.hidden = !query.value && category.value === "all";
+  guideSummary.textContent = showAll.hidden ? guideIntro :
+    matches.length === 1 ? "1 template matches." : matches.length + " templates match.";
   // Keep keyboard and reading order identical to the ranked results.
   if (matches.some(({ entry }, i) => entry !== visible[i])) {
     list.append(...matches.map(match => match.entry));
@@ -67,6 +70,13 @@ function align(reset = true) {
 }
 new ResizeObserver(() => align(false)).observe(list);
 
+function withoutFilters(current: URL | string) {
+  const url = new URL(current);
+  url.searchParams.delete("q");
+  url.searchParams.delete("category");
+  return url;
+}
+
 // A held arrow can exceed the browser's history write limit in seconds.
 function saveSelection() {
   if (pending && pending.href !== location.href) history.replaceState(history.state, "", pending);
@@ -80,7 +90,8 @@ function render(url: URL, change?: "category" | "template" | "view" | "repeat" |
   category.value = [...category.options].find(option => option.value === key)?.value ?? "all";
   if (change !== "q") query.value = (params.get("q") ?? "").slice(0, query.maxLength);
   if (!change || change === "category" || change === "q") filter();
-  const requested = change === "q" ? null : params.get("template");
+  // Rank a new search first, but keep the selection when clearing it.
+  const requested = change === "q" && query.value ? null : params.get("template");
   const current = visible.find(entry => entry.dataset.template === requested) ?? visible[0];
   empty.hidden = !!current;
   stage.hidden = list.hidden = !current;
@@ -115,6 +126,11 @@ function render(url: URL, change?: "category" | "template" | "view" | "repeat" |
   else params.delete("q");
   if (category.value === "all") params.delete("category");
   else params.set("category", category.value);
+  if (!showAll.hidden) {
+    const target = withoutFilters(url);
+    target.hash = "choose";
+    showAll.href = target.href;
+  }
   // A new category is a history stop. Browsing its items or changing size is not.
   pending = change === "category" ? undefined : url;
   if (change === "category") history.pushState(null, "", url);
@@ -128,10 +144,7 @@ function update(key: "category" | "template" | "view" | "q", value: string, repe
 }
 query.addEventListener("input", () => update("q", query.value));
 empty.querySelector("button")!.addEventListener("click", () => {
-  const url = new URL(location.href);
-  url.searchParams.delete("q");
-  url.searchParams.delete("category");
-  render(url, "category");
+  render(withoutFilters(location.href), "category");
   query.focus();
 });
 list.addEventListener("keyup", saveSelection);

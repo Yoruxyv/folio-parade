@@ -25,11 +25,11 @@ const source =
   <body>
     <header aria-label="Folio Parade preview controls">
       <nav class="collection" aria-label="Collection">
-        <a href={"/?template=" + item.slug} aria-label="All templates" title="All templates">
+        <a href={"/?template=" + item.slug} aria-label="Back to gallery" title="Back to gallery">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20">
             <path d="M17 10H3m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.7" />
           </svg>
-          <span>All templates</span>
+          <span>Gallery</span>
         </a>
         <select hidden id="picker" class="folio-picker" autocomplete="off" aria-label="Choose a template">
           {catalog.map((entry) => (
@@ -235,7 +235,7 @@ const source =
   }
   .download {
     color: var(--on-ink);
-    background: var(--ink);
+    background: var(--solid);
     padding-inline: 14px;
     border-radius: var(--radius);
     gap: 8px;
@@ -258,7 +258,6 @@ const source =
     display: block;
     /* A showcase preference must not change the demo's media queries. */
     color-scheme: light dark;
-    background: white;
     border: 0;
     flex: none;
     transform-origin: top center;

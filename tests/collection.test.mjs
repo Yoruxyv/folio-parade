@@ -288,13 +288,42 @@ test("returning from a guide keeps the selected starter, screenshot and real ZIP
   await page.goBack();
   await page.reload();
   await checkSelection();
-  for (const hash of ["choose", "start"]) {
-    // Setup joins the navigation above the narrow-phone breakpoint.
-    if (hash === "start") await page.setViewportSize({ width: 1024, height: 768 });
-    await page.locator(`nav a[href="#${hash}"]`).click();
+  for (const [hash, name] of [["choose", "Browse all"], ["start", "Getting started"]]) {
+    await page.getByRole("link", { name, exact: true }).click();
     assert.equal(new URL(page.url()).hash, "#" + hash);
     await checkSelection();
   }
+});
+
+test("guide navigation returns to the right gallery section with the same template", async t => {
+  const page = await visit(t, "/portfolios/first-run/", 320);
+  for (const [name, hash] of [["Browse all", "#choose"], ["Getting started", "#start"]]) {
+    await page.getByRole("link", { name, exact: true }).press("Enter");
+    await page.waitForURL(url => url.pathname === "/" && url.hash === hash);
+    assert.equal(await page.locator(".info").getAttribute("href"), "/portfolios/first-run/");
+    assert.equal(await page.locator(".zip").getAttribute("href"), "/downloads/first-run.zip");
+    await page.goBack();
+  }
+});
+
+test("Browse all can clear a search and category without losing the selected template", async t => {
+  const page = await visit(t, "/?category=software&q=cli&view=mobile&ref=docs", 320);
+  await page.getByRole("link", { name: "Browse all", exact: true }).click();
+  const cards = page.locator("#guides li:visible");
+  assert.equal(await cards.count(), 1);
+  const reset = page.getByRole("link", { name: "Clear filters and show all 40 templates" });
+  assert.match(await page.locator("#choose > p").innerText(), /1 template matches\.\s+Clear filters/);
+  await reset.click();
+  const url = new URL(page.url());
+  assert.equal(url.hash, "#choose");
+  assert.deepEqual(Object.fromEntries(url.searchParams), { template: "first-run", view: "mobile", ref: "docs" });
+  assert.equal(await cards.count(), slugs.length);
+  assert.ok(await reset.isHidden());
+  assert.equal(await page.locator(".zip").getAttribute("href"), "/downloads/first-run.zip");
+  await page.goBack();
+  assert.equal(await cards.count(), 1);
+  assert.equal(await page.locator("#query").inputValue(), "cli");
+  assert.equal(await page.locator("#category").inputValue(), "software");
 });
 
 test("gallery validates shared state and preserves overlapping choices in category history", async (t) => {
@@ -462,7 +491,7 @@ test("preview lets a keyboard user browse the closed picker without changing the
   await page.getByRole("button", { name: "Mobile" }).press("Enter");
   const start = page.url();
   const picker = page.getByRole("combobox", { name: "Choose a template" });
-  await page.getByRole("link", { name: /All templates/ }).press("Tab");
+  await page.getByRole("link", { name: "Back to gallery" }).press("Tab");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
   assert.equal(await picker.inputValue(), "/templates/bitfield/");
@@ -1588,12 +1617,14 @@ test("all template guides and their download paths work without JavaScript", asy
     const instructions = await page.locator(".steps code").allTextContents();
     assert.ok(instructions.includes(editable(slug, file)), slug);
     assert.ok(instructions.includes(singleFile[slug]?.credits ?? "src/data/profile.ts"), slug);
+    if (slug === "sidecar") assert.ok((await page.locator("#edit code").allTextContents()).includes("src/entries/"));
     const note = page.getByRole("heading", { name: "About the demo" }).locator("xpath=following-sibling::p[1]");
     assert.ok((await note.innerText()).length > 20, slug);
     assert.equal(original.length, [
       "cold-open", "last-train-home", "parting-line", "press-start-here",
       "double-bill", "visiting-hours", "low-water",
     ].includes(slug) ? 3 : 2, slug);
+    assert.equal(await page.locator(".related h2").textContent(), "Compare templates.");
     assert.equal(new Set(related).size, related.length, slug);
     assert.ok(related.every(other => other !== slug && slugs.includes(other)), slug);
     assert.deepEqual(

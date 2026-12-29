@@ -1,60 +1,118 @@
 <meta name="color-scheme" content="light dark" />
 <script is:inline>
-  // Resolve the preference before paint, including on direct guide and demo links.
   (() => {
     const root = document.documentElement;
     const media = matchMedia("(prefers-color-scheme: dark)");
     const key = "folio-appearance";
-    function apply(value) {
-      const choice = value === "light" || value === "dark" ? value : "system";
-      root.dataset.appearance = choice;
-      root.dataset.theme = choice === "system" ? (media.matches ? "dark" : "light") : choice;
-      for (const button of document.querySelectorAll("[data-mode]")) {
-        button.setAttribute("aria-pressed", String(button.dataset.mode === choice));
+    const tint = document.createElement("meta");
+    tint.name = "theme-color";
+    let button, timer;
+    let unsaved = false;
+
+    function apply(value, animate = false) {
+      const manual = value === "dark" || value === "light";
+      const dark = manual ? value === "dark" : media.matches;
+      const theme = dark ? "dark" : "light";
+      if (button && root.dataset.theme !== theme) {
+        // Suspend hover fades so controls follow the canvas, including on restore.
+        clearTimeout(timer);
+        root.dataset.switching = animate ? "manual" : "instant";
+        timer = setTimeout(() => delete root.dataset.switching, animate ? 410 : 100);
       }
-      document.getElementById("appearance")?.setAttribute("aria-label", "Appearance, " + choice);
+      root.dataset.appearance = manual ? value : "system";
+      root.dataset.theme = theme;
+      tint.content = dark ? "#1e1c1a" : "#faf8f1";
+      if (button) {
+        button.title = dark ? "Switch to light mode" : "Switch to dark mode";
+        button.setAttribute("aria-label", button.title);
+      }
     }
     function restore() {
       let value = root.dataset.appearance;
-      try { value = localStorage.getItem(key); } catch { /* Keep the in-page choice. */ }
+      try {
+        value = localStorage.getItem(key);
+        unsaved = false;
+      } catch { /* Keep the in-page choice. */ }
       apply(value);
     }
+    // Set the saved preference synchronously, before any stylesheet or page content.
     restore();
-    document.addEventListener("DOMContentLoaded", () => apply(root.dataset.appearance));
-    document.addEventListener("folio:appearance", event => {
-      apply(event.detail);
-      try { localStorage.setItem(key, root.dataset.appearance); } catch { /* Storage is optional. */ }
+    document.head.append(tint);
+    document.addEventListener("DOMContentLoaded", () => {
+      button = document.getElementById("appearance");
+      apply(root.dataset.appearance);
+      button.addEventListener("click", () => {
+        const next = root.dataset.theme === "light" ? "dark" : "light";
+        apply(next, true);
+        try {
+          localStorage.setItem(key, next);
+          unsaved = false;
+        } catch { unsaved = true; }
+      });
     });
-    media.addEventListener("change", () => apply(root.dataset.appearance));
-    window.addEventListener("storage", restore);
-    window.addEventListener("pageshow", event => { if (event.persisted) restore(); });
+    media.addEventListener("change", () => {
+      if (root.dataset.appearance === "system") apply("system");
+    });
+    window.addEventListener("storage", event => {
+      if (event.key === key || event.key === null) restore();
+    });
+    // A full store can still return a stale preference on back/forward navigation.
+    window.addEventListener("pageshow", event => { if (event.persisted && !unsaved) restore(); });
   })();
 </script>
+<!-- Paint the canvas even while the shared stylesheet is still on the wire. -->
+<style is:inline>
+  @property --night { syntax: "<percentage>"; inherits: false; initial-value: 0% }
+  :root {
+    color-scheme: light dark;
+    --night: 0%;
+    --paper: color-mix(in srgb, #faf8f1, #1e1c1a var(--night));
+    background-color: var(--paper);
+  }
+  :root[data-theme=light] { color-scheme: light }
+  :root[data-theme=dark] { color-scheme: dark; --night: 100% }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) { --night: 100% }
+  }
+</style>
 <style is:global>
 @font-face{font-family:DM;src:url(/type/DMSans_400Regular.woff2) format("woff2");font-display:swap}
 @font-face{font-family:DM;src:url(/type/DMSans_700Bold.woff2) format("woff2");font-weight:700;font-display:swap}
   :root {
-    color-scheme: light dark;
-    --paper: light-dark(#faf8f1, #17171f);
-    --panel: light-dark(#fff, #242430);
-    --wash: light-dark(#efece2, #302f3d);
-    --hover: light-dark(#e7e3d8, #3b3a49);
-    --selected: light-dark(#fff, #4a4858);
-    --ink: light-dark(#1b1916, #fff5df);
-    --on-ink: light-dark(#fff, #191921);
-    --muted: light-dark(#5c574f, #c1bbbf);
-    --rule: light-dark(#cfcabf, #4c4953);
-    --strong-rule: light-dark(#888276, #918c99);
-    --indicator: #f0481c;
-    --accent: light-dark(var(--indicator), #ff8866);
-    --red: light-dark(#bc3212, #ff9777);
+    --panel: color-mix(in srgb, #fff, #292624 var(--night));
+    --wash: color-mix(in srgb, #efece2, #302d2a var(--night));
+    --hover: color-mix(in srgb, #e7e3d8, #3d3834 var(--night));
+    --selected: color-mix(in srgb, #fff, #514a43 var(--night));
+    --rule: color-mix(in srgb, #cfcabf, #514b44 var(--night));
+    --strong-rule: color-mix(in srgb, #888276, #948c82 var(--night));
+    --solid: color-mix(in srgb, #1b1916, #ede4d5 var(--night));
+    --text: var(--night);
+    --inverse: var(--night);
+    --boost: 0%;
+    --contrast: color-mix(in srgb, #000, #fff var(--text));
+    --ink: color-mix(in srgb, color-mix(in srgb, #1b1916, #f0e8db var(--text)), var(--contrast) var(--boost));
+    --on-ink: color-mix(in srgb, #fff, color-mix(in srgb, #211e1b, #000 var(--boost)) var(--inverse));
+    --muted: color-mix(in srgb, color-mix(in srgb, #5c574f, #c1b9ae var(--text)), var(--contrast) var(--boost));
+    --indicator: #ee4519;
+    --accent: color-mix(in srgb, var(--indicator), #ff8866 var(--night));
+    --red: color-mix(in srgb, color-mix(in srgb, #bc3212, #ff9876 var(--text)), var(--contrast) var(--boost));
     --focus: var(--red);
     --radius: 9px;
     --menu-shadow: 0 3px 6px #100e090d, 0 12px 32px #100e0921;
     --ease: 140ms ease-out;
   }
-  :root[data-theme="light"] { color-scheme: light }
-  :root[data-theme="dark"] { color-scheme: dark }
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    @supports (opacity: round(1, 1)) {
+      /* Keep labels legible on the way through middle grey. The paper and
+         selected rows cross it at different points, even when reversing. */
+      :root[data-switching=manual] {
+        transition: --night 310ms cubic-bezier(.42,0,.3,1);
+        --text: round(down, var(--night) + 41%, 100%);
+        --inverse: round(down, var(--night) + 55%, 100%);
+        --boost: min(100%, var(--night) * 2, (100% - var(--night)) * 2.7);
+      }
+    }
+  }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px }
   .segments {
     display: flex;
@@ -87,11 +145,11 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     /* Inverting text and surface together would erase the label mid-transition. */
-    :where(.segments button, .pill, .download, .folio-picker) { transition: background-color var(--ease), color var(--ease) }
+    :where(:root:not([data-switching])) :where(.segments button, .pill, .download, .folio-picker) { transition: background-color var(--ease), color var(--ease) }
   }
   @media (forced-colors: active) {
     :root { --focus: Highlight }
-    .segments button[aria-pressed=true], button[data-mode][aria-pressed=true] { border: 2px solid Highlight }
+    .segments button[aria-pressed=true] { border: 2px solid Highlight }
     .pill, .download, #open { border: 1px solid ButtonText }
   }
 </style>
