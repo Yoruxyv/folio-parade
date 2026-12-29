@@ -95,6 +95,7 @@ test("the deployable directory contains only public files and scopes indexing ex
   const headers = read("_headers");
   assert.match(headers, /^ +X-Content-Type-Options: nosniff$/m);
   assert.match(headers, /frame-ancestors 'self'/);
+  assert.match(headers, /font-src 'self' data:/, "Copy Night embeds a specimen font");
   assert.match(headers, /worker-src 'self' blob:/);
   assert.match(headers, /\/downloads\/\*\s+X-Robots-Tag: noindex\s+Content-Disposition: attachment/);
   const excluded = headers.split(/^(?=\/)/m).filter(rule => /X-Robots-Tag/i.test(rule));
