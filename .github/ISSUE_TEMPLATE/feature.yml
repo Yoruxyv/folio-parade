@@ -1,0 +1,25 @@
+name: Feature request or feedback
+description: Ask for an improvement or tell us what could be clearer.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You don’t need to implement the change. Leave out private information. [Report security concerns privately](https://github.com/Yoruxyv/folio-parade/blob/main/SECURITY.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What were you trying to do?
+      description: Mention the page, template or editing step if relevant. What was difficult or missing?
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What would help?
+      description: Describe the result you’d like, even if you’re unsure how to get there.
+  - type: textarea
+    id: context
+    attributes:
+      label: Workarounds or other context
+      description: Share what you’ve tried or a relevant example.

@@ -30,6 +30,7 @@ For an authorized release, select a completed, successful run for the intended `
 
 | Concern | Command | Inputs |
 | --- | --- | --- |
+| PR title, path and label changes | `node --test tests/labels.test.mjs` | Node only, with simulated GitHub responses |
 | Build locking, recovery, input checks and child failures | `node --test tests/release.test.mjs` | Root dependencies and Git |
 | Files, ZIP contents, source links and indexing | `node --test tests/output.test.mjs` | Combined build and checkout, no browser |
 | Gallery, responsive layouts and interactions | `node --test tests/collection.test.mjs` | Combined build, showcase dependencies and Chromium |
@@ -66,3 +67,9 @@ In PowerShell set `$env:FOLIO_BROWSER = "webkit"` before the Node command, then 
 Keep deterministic checks in the smallest applicable suite. Add a browser interaction when rendered behavior matters. The entry files ending in `.test.mjs` register the tests. A separate helper file must be imported and called. Use unique names with the affected template and outcome. Check that the old behavior fails for the intended reason. Wait for the specific frame, decoded image or visible control. Give each case its own page and temporary data, and register cleanup immediately. Both full commands run at most two test files at once.
 
 When updating the workflow, verify each pinned action SHA against the official release tag, update the version comment, and check the actual job and steps on the new PR revision. A successful filtered local run cannot stand in for the complete gate.
+
+## Pull request labels
+
+**PR label request** signals an update without write permissions. **PR labels** runs separately on the default branch and reads the current title, changed paths and label history from GitHub. Check that second run in Actions for the result. A fork may need approval before the request runs.
+
+Keep the [type and area mappings](.github/labels.mjs) in sync with repository labels. Create new labels before enabling a mapping. Only stale classifications last applied by GitHub Actions are removed. The quality gate and deployment use neither workflow.

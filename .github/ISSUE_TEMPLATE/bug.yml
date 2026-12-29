@@ -1,0 +1,34 @@
+name: Bug report
+description: Report a problem with a page, starter, download or build.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Remove personal details and credentials. [Report security concerns privately](https://github.com/Yoruxyv/folio-parade/blob/main/SECURITY.md).
+  - type: input
+    id: where
+    attributes:
+      label: Which page or template?
+      description: Include the name or URL and how you opened it, such as a hosted demo, ZIP or Git clone.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: List the shortest steps or the command that failed.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened instead?
+      description: You can attach a screenshot or recording if it helps.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Device or build details
+      description: For page problems, share your browser, device, screen size or assistive technology. For builds, include your Node.js version and the relevant error.
