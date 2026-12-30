@@ -4,6 +4,101 @@ import { slugs } from "./catalog.mjs";
 import { examples } from "../showcase/src/guide.ts";
 
 export function registerShowcaseTests(newPage) {
+  test("related guides pair each screenshot with its own text at phone and laptop widths", async t => {
+    const p = await newPage({ javaScriptEnabled: false });
+    t.after(() => p.close());
+    await p.goto("/portfolios/bitfield/");
+    for (const width of [320, 1280]) {
+      await p.setViewportSize({ width, height: 720 });
+      await p.evaluate(() => document.fonts.ready);
+      const links = p.locator(".related > a");
+      assert.ok(await links.count() > 0);
+      for (const link of await links.all()) {
+        const image = await link.locator("img").boundingBox();
+        const text = await link.locator("span").boundingBox();
+        assert.ok(image.x + image.width <= text.x && Math.abs(image.y - text.y) < 1,
+          JSON.stringify({ width, image, text }));
+        assert.ok(await link.locator("span").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      }
+    }
+  });
+
+  test("preview reserves the toolbar while the controls are loading", async t => {
+    const p = await newPage({ viewport: { width: 768, height: 850 } });
+    t.after(() => p.close());
+    const pending = Promise.withResolvers();
+    await p.route("**/_astro/*.js", route => pending.promise.then(() => route.continue()));
+    await p.goto("/templates/looseleaf/?width=390", { waitUntil: "commit" });
+    const frame = p.locator("iframe");
+    await frame.waitFor();
+    await p.evaluate(() => document.fonts.ready);
+    const start = await frame.boundingBox();
+    assert.ok(await p.locator("#picker").isHidden());
+    pending.resolve();
+    await p.locator("#picker").waitFor();
+    const end = await frame.boundingBox();
+    assert.equal(end.y, start.y);
+    assert.equal(start.width, 390);
+    assert.equal(end.x, start.x);
+  });
+
+  test("filtered links wait for the real results without showing the first template", async t => {
+    const p = await newPage({ viewport: { width: 768, height: 1024 } });
+    t.after(() => p.close());
+    let pending = Promise.withResolvers();
+    await p.route("**/_astro/*.js", route => pending.promise.then(() => route.continue()));
+    await p.goto("/", { waitUntil: "commit" });
+    await p.locator("#guides").waitFor({ state: "attached" });
+    const total = await p.locator("#results").innerText();
+    pending.resolve();
+    await p.waitForLoadState();
+    assert.equal(total, slugs.length + " templates");
+    pending = Promise.withResolvers();
+    await p.goto("/?category=software&q=Gutter", { waitUntil: "commit" });
+    await p.locator("#guides").waitFor({ state: "attached" });
+    const loading = await p.locator("#results").innerText();
+    const stale = await p.locator(".zip").isVisible();
+    pending.resolve();
+    await p.locator(".empty").waitFor();
+    assert.equal(await p.locator("#results").innerText(), "0 templates");
+    assert.equal(stale, false);
+    assert.match(loading, /loading/i);
+    await p.locator("#category").selectOption("all");
+    assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/gutter.zip");
+  });
+
+  test("preview names the current ZIP while a different template awaits Open", async t => {
+    const p = await newPage({ viewport: { width: 320, height: 640 } });
+    t.after(() => p.close());
+    await p.goto("/templates/two-ways-to-say-it/");
+    await p.evaluate(() => document.fonts.ready);
+    const picker = p.locator("#picker");
+    const download = p.locator(".download");
+    assert.equal(await download.innerText(), "Download ZIP");
+    const start = await download.boundingBox();
+    await picker.selectOption("/templates/bitfield/");
+    // Wait for the filename font before comparing the final layout.
+    await p.evaluate(() => document.fonts.ready);
+    assert.match(await download.innerText(), /Two Ways to Say It/);
+    assert.equal((await download.innerText()).replace(/\s+/g, " "), await download.getAttribute("aria-label"));
+    assert.equal(await download.getAttribute("href"), "/downloads/two-ways-to-say-it.zip");
+    assert.deepEqual(await download.boundingBox(), start);
+    await picker.selectOption("/templates/two-ways-to-say-it/");
+    assert.doesNotMatch(await download.innerText(), /Two Ways to Say It/);
+  });
+
+  test("gallery screenshot controls keep their bounds when switching sizes", async t => {
+    const p = await newPage({ viewport: { width: 1280, height: 720 } });
+    t.after(() => p.close());
+    await p.goto("/");
+    await p.evaluate(() => document.fonts.ready);
+    const bounds = () => p.locator("[data-view]").evaluateAll(buttons =>
+      buttons.map(button => [button.offsetLeft, button.offsetWidth]));
+    const start = await bounds();
+    await p.locator('[data-view="mobile"]').press("Enter");
+    assert.deepEqual(await bounds(), start);
+  });
+
   test("the footer leads to privacy and licensing information and back to the gallery", async t => {
     const p = await newPage({ viewport: { width: 320, height: 640 }, colorScheme: "dark" });
     t.after(() => p.close());
@@ -123,6 +218,7 @@ export function registerShowcaseTests(newPage) {
     assert.equal(await p.locator(".retry:visible").count(), 0);
     assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/trestle.zip");
     await p.locator('[data-template="gutter"]').click();
+    assert.match(await p.locator(".retry:visible").innerText(), /screenshot/i);
     await p.locator(".retry:visible").press("Enter");
     await p.locator("#gutter .ready img").waitFor();
     assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/gutter.zip");

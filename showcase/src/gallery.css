@@ -2,6 +2,10 @@
 .intro p{font-size:clamp(16px,1.23vw,19px);letter-spacing:-.019em;color:var(--muted)}
 .collection{container-type:inline-size;display:grid;grid-template-columns:minmax(290px,31fr) minmax(0,61fr);gap:clamp(20px,2vw,30px) 3vw;align-items:start}
 html:not(.with-gallery) .collection[inert]{display:none}
+/* A filtered link has no known first result until the search module runs. */
+html:not(.filtering) .filter-status,.filtering #results span:first-child{display:none}
+.filtering .collection[inert] :is(.index,.stage){visibility:hidden}
+.with-gallery.filtering .collection[inert]~section{content-visibility:auto}
 .filter{grid-column:1/-1;display:flex;align-items:stretch;padding-top:14px}
 .search{flex:1;position:relative;min-width:0}
 .search::after{content:"";position:absolute;inset:25% 0 25% auto;border-right:1px solid var(--rule)}
@@ -55,7 +59,8 @@ html:not(.with-gallery) .collection[inert]{display:none}
 .cover .ready img{opacity:1}
 .loading,.retry{position:absolute;left:50%;translate:-50%;top:min(42%,18vh);text-align:center;border-radius:6px;background:var(--solid);color:var(--on-ink);font-weight:bold;padding:12px 18px;width:max-content;max-width:96%;font-size:.94rem}
 .loading{pointer-events:none}
-.retry{display:none;text-decoration:underline;text-underline-offset:3px}
+.retry{display:none;text-underline-offset:3px}
+.retry:hover{background:var(--red)}
 .collection:not(.mobile) .frame:has([data-preview=desktop]:is(.ready,.failed)) .loading,
 .mobile .frame:has([data-preview=mobile]:is(.ready,.failed)) .loading{display:none}
 .collection:not(.mobile) .frame:has([data-preview=desktop].failed) .retry,
