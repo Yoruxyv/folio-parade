@@ -145,7 +145,19 @@ const num = (n: number) => String(n + 1).padStart(2, "0");
       import { move } from "../move";
       const tabs = document.getElementById("tabs");
       if (tabs) {
+        // With scripting off, each key links directly to a project. Once enhanced,
+        // use native buttons for selection and keep the Read key as a link.
         const links = Array.from(tabs.querySelectorAll("a"));
+        const targets = links.map((a) => a.hash);
+        const keys = links.map((link) => {
+          const key = document.createElement("button");
+          key.type = "button";
+          key.id = link.id;
+          key.className = link.className;
+          key.append(...link.childNodes);
+          link.replaceWith(key);
+          return key;
+        });
         const panel = document.querySelector<HTMLElement>(".screen")!;
         const panels = Array.from(panel.querySelectorAll("div"));
         const read = document.querySelector<HTMLAnchorElement>("#open")!;
@@ -153,36 +165,31 @@ const num = (n: number) => String(n + 1).padStart(2, "0");
         tabs.setAttribute("aria-label", "Project summaries");
         panel.hidden = false;
         const select = (index: number, focus: boolean) => {
-          for (const [i, a] of links.entries()) {
+          for (const [i, a] of keys.entries()) {
             a.tabIndex = i === index ? 0 : -1;
             a.setAttribute("aria-selected", String(i === index));
             panels[i].hidden = i !== index;
           }
-          const a = links[index];
-          read.href = a.hash;
+          const a = keys[index];
+          read.href = targets[index];
           read.setAttribute(
             "aria-label",
             "Read " + a.querySelector("strong")!.textContent,
           );
           if (focus) a.focus({ preventScroll: true });
         };
-        links.forEach((a, i) => {
+        keys.forEach((a, i) => {
           a.setAttribute("role", "tab");
           a.setAttribute("aria-controls", panels[i].id);
           panels[i].setAttribute("role", "tabpanel");
           panels[i].setAttribute("aria-labelledby", a.id);
-          a.onclick = (e) => {
-            if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
-              e.preventDefault();
-              select(i, true);
-            }
-          };
+          a.onclick = () => select(i, true);
           a.onkeydown = (e) => {
             if (
               ["ArrowLeft", "ArrowRight", "Home", "End", " "].includes(e.key)
             ) {
               e.preventDefault();
-              select(move(e.key, i, links.length), true);
+              select(move(e.key, i, keys.length), true);
             } else if (e.key === "Enter") {
               e.preventDefault();
               read.click();
@@ -190,10 +197,10 @@ const num = (n: number) => String(n + 1).padStart(2, "0");
           };
         });
         function reflect() {
-          const index = links.findIndex((link) => link.hash === location.hash);
+          const index = targets.indexOf(location.hash);
           if (index >= 0) select(index, false);
           if (location.hash === "#deck")
-            links.find((a) => a.tabIndex === 0)?.focus({ preventScroll: true });
+            keys.find((a) => a.tabIndex === 0)?.focus({ preventScroll: true });
         }
         select(0, false);
         reflect();

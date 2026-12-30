@@ -100,7 +100,7 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
           <span>Engineering records</span>
         </div>
         {p.work.map((x, i) => (
-          <article id={x.id} tabindex="-1">
+          <article id={"record-" + x.id} tabindex="-1">
             <div class="index">
               <span>Fig. {n(i + 1)}</span>
               <svg

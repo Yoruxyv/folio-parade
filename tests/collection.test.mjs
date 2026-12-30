@@ -314,6 +314,8 @@ test("Browse all can clear a search and category without losing the selected tem
   const reset = page.getByRole("link", { name: `Clear filters and show all ${slugs.length} templates` });
   assert.match(await page.locator("#choose > p").innerText(), /1 template matches\.\s+Clear filters/);
   await reset.click();
+  await reset.waitFor({ state: "hidden" });
+  await cards.first().waitFor();
   const url = new URL(page.url());
   assert.equal(url.hash, "#choose");
   assert.deepEqual(Object.fromEntries(url.searchParams), { template: "first-run", view: "mobile", ref: "docs" });
@@ -321,6 +323,7 @@ test("Browse all can clear a search and category without losing the selected tem
   assert.ok(await reset.isHidden());
   assert.equal(await page.locator(".zip").getAttribute("href"), "/downloads/first-run.zip");
   await page.goBack();
+  await page.waitForFunction(() => document.querySelector("#query").value === "cli");
   assert.equal(await cards.count(), 1);
   assert.equal(await page.locator("#query").inputValue(), "cli");
   assert.equal(await page.locator("#category").inputValue(), "software");
@@ -334,16 +337,18 @@ test("gallery validates shared state and preserves overlapping choices in catego
   assert.ok(await p.locator('[data-preview="mobile"] img:visible').count());
   await picker.selectOption("developer");
   assert.equal(await slug(), "sidecar");
+  const lastDeveloper = await p.locator(".entry:visible").last().getAttribute("data-template");
+  assert.ok(lastDeveloper && lastDeveloper !== "sidecar");
   await p.locator('[data-template="sidecar"]').press("End");
   await p.locator('[data-view="desktop"]').click();
-  assert.equal(await slug(), "low-water");
+  assert.equal(await slug(), lastDeveloper);
   assert.equal(new URL(p.url()).searchParams.get("ref"), "docs");
   await p.goBack();
   assert.equal(await picker.inputValue(), "software");
   assert.equal(await slug(), "sidecar");
   assert.ok(await p.locator('[data-preview="mobile"] img:visible').count());
   await p.goForward();
-  assert.equal(await slug(), "low-water");
+  assert.equal(await slug(), lastDeveloper);
   assert.ok(await p.locator('[data-preview="desktop"] img:visible').count());
 
   const home = new URL("/", p.url());
@@ -570,7 +575,37 @@ for (const slug of ["daymark", "second-edition"]) {
   });
 }
 
+test("project keys switch summaries before opening a stable case address", async t => {
+  const page = await visit(t, "/demos/key-travel/", 375);
+  const tabs = page.getByRole("tab");
+  await tabs.first().press("End");
+  const last = tabs.last();
+  assert.equal(await last.getAttribute("aria-selected"), "true");
+  const target = await page.locator("#open").getAttribute("href");
+  assert.equal(new URL(page.url()).hash, "");
+  await last.press("Enter");
+  await page.waitForURL(url => url.hash === target);
+  assert.ok(await page.locator(target).isVisible());
+  await page.goBack();
+  assert.equal(new URL(page.url()).hash, "");
+});
+
+test("a collections record cannot take over the footer address", async t => {
+  const page = await visit(t, "/demos/field-glass/", 375);
+  await page.locator('nav a[href="#contact"]').first().press("Enter");
+  assert.equal(await page.locator("#contact").evaluate(el => el.tagName), "FOOTER");
+});
+
 const interactions = {
+  murmur: ["#play:not([hidden])", '#play:has-text("Free flock")'],
+  "hand-to-hand": ["#exchange:not([hidden])", '#step:has-text("02 /")'],
+  "two-ways-to-say-it": ["#turn:not([hidden])", '#stage[data-scene="1"]'],
+  "photo-finish": ["#replay:not([hidden])", "#race:not([hidden])"],
+  "breathing-room": [".verb:enabled", '.verb[aria-pressed="true"]'],
+  "fold-distance": ["#fold:not([hidden])", '#fold[aria-expanded="true"]'],
+  penumbra: ["#ninety", '#ninety[aria-pressed="true"]'],
+  "thread-count": ["#weave:not([hidden])", ".warp.arrival"],
+  "field-glass": ["#points button:nth-child(2)", '#points button:nth-child(2)[aria-pressed="true"]'],
   northfall: [".thumbs button:nth-child(2)", '.thumbs button:nth-child(2)[aria-pressed="true"]'],
   bitfield: ["summary", "details[open]"],
   sill: [".entries button:nth-child(2)", "figure:nth-child(2):visible"],
