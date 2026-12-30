@@ -44,7 +44,9 @@ const sizes = {
     // The preload and the chooser must agree before any screenshot can load.
     const defaultView = matchMedia("(max-width: 520px)").matches ? "mobile" : "desktop";
     document.documentElement.dataset.defaultView = defaultView;
-    if (!params.has("category") && !params.has("q")) {
+    if (params.has("category") || params.has("q")) {
+      document.documentElement.classList.add("filtering");
+    } else {
       const slug = params.get("template") || slugs[0];
       if (slugs.includes(slug)) {
         const requested = params.get("view");
@@ -70,7 +72,7 @@ const sizes = {
   ).join("")} />
   <div class="intro" slot="intro">
     <h1>{catalog.length} free Astro templates.</h1>
-    <p>Open source. Pick one to download, customize and publish.</p>
+    <p>Open source. Download, edit and publish.</p>
   </div>
   <Parade slot="display" />
   <div inert class="collection">
@@ -93,7 +95,10 @@ const sizes = {
         <option value="all">All categories</option>
         {categories.map(group => <option value={group.id}>{group.label}</option>)}
       </select>
-      <output id="results" for="category query" aria-live="polite">{catalog.length} templates</output>
+      <output id="results" for="category query" aria-live="polite">
+        <span>{catalog.length} templates</span>
+        <span class="filter-status">Loading…</span>
+      </output>
     </div>
     <div id="templates" class="index" role="toolbar" aria-label="Choose a template" aria-orientation="vertical">
       {catalog.map((item, i) => (
@@ -172,7 +177,7 @@ const sizes = {
                 </template>
               </a>
               <span class="loading">Loading {item.name}…</span>
-              <button class="retry" type="button" hidden>Preview unavailable · Retry</button>
+              <button class="retry" type="button" hidden>Screenshot failed to load. <u>Retry</u></button>
             </div>
             <div class="summary">
               <div>

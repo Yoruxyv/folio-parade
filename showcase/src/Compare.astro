@@ -15,7 +15,7 @@ const { slug, name, example } = Astro.props;
   <div class="replacement">
     <img src={"/examples/" + slug + ".webp"} loading="lazy" decoding="async" width="1120" height="700" alt={name + " with replacement content"} />
   </div>
-  <p><strong>Owner example</strong> · {example}</p>
+  <p><strong>What the owner changed</strong> {example}</p>
 </fieldset>
 <style>
   fieldset{border:0;margin:0;padding:0;min-width:0}
@@ -29,5 +29,6 @@ const { slug, name, example } = Astro.props;
   div{margin-top:8px;border-radius:var(--radius);overflow:hidden;aspect-ratio:1.6}
   div :global(img){width:100%}
   p{margin-top:12px;font-size:.97rem;max-width:63ch;color:var(--muted)}
+  strong{display:block;color:var(--ink);margin-bottom:4px}
   @media(forced-colors:active){input{position:static;width:auto;height:auto;opacity:1}}
 </style>
