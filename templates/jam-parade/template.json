@@ -2,14 +2,14 @@
   "name": "Jam Parade",
   "number": 7,
   "category": "Illustration",
-  "description": "Hang prints by category and let clients start an email about a specific piece. Pippa skates across the sign when visitors change filters.",
+  "description": "Open a print and start a commission email about that piece. On larger walls Pippa skates across the sign when visitors change categories.",
   "focus": "Prints + commissions",
   "title": "Illustration portfolio for prints and commissions",
   "audience": "Illustrators, printmakers and artists taking commissions",
   "needs": "One piece, its medium, category and brief. Add the artwork and alt text.",
   "file": "artworks.ts",
   "example": "Start with a poster. Add an editorial piece to reveal the category controls. Opening a print shows its brief and prepares a commission email with the title and medium. You can keep the skating mascot, replace it with a still or turn it off.",
-  "mobile": "Prints reflow into smaller rows. Tap a category to replay the skate or open a piece directly. Reduced motion keeps the mascot still.",
+  "mobile": "Prints reflow into smaller rows. Open any piece directly. Walls of five or more pieces can also use category filters. Reduced motion keeps the mascot still.",
   "related": [
     "overprint",
     "gutter"
