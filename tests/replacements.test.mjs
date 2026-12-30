@@ -485,6 +485,10 @@ test("Pocket Borough links similar shop names to distinct directory numbers", as
     const number = shop.locator(".number");
     assert.ok(await number.isVisible());
     assert.equal(await number.innerText(), (i + 1) + ".");
+    const visits = page.locator("#projects [data-visit]");
+    assert.equal(await visits.count(), titles.length);
+    assert.ok(await visits.nth(i).isHidden());
+    assert.ok(await visits.nth(1 - i).isVisible());
     assert.equal(await page.locator("#projects h3").nth(i).innerText(), (i + 1) + ". " + title);
     assert.equal(await page.locator(".preview:not([hidden]) h2").innerText(), title);
   }
