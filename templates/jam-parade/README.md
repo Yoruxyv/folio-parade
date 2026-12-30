@@ -18,7 +18,7 @@ npm run dev
 ## Make it yours
 
 1. Edit [profile.ts](src/data/profile.ts). Set `lang` for the page language and replace the name, role, email, bio and remaining personal details. This also updates the page metadata.
-2. Edit [artworks.ts](src/data/artworks.ts). Set `intro` and `booking` in your profile. Keep one piece, write the medium, category and brief, then supply its image and alt text. A blank image leaves a readable brief. The filter appears when you have two or more categories.
+2. Edit [artworks.ts](src/data/artworks.ts). Set `intro` and `booking` in your profile. Keep one piece, write the medium, category and brief, then supply its image and alt text. A blank image leaves a readable brief.
 3. Place your own files in [public/assets](public/assets) and use the exact filenames. Remove unused example records. Keep at least one record. Open the piece and inspect the commission email draft. The work title and medium should match. Sending is up to the visitor.
 
 You can do all three steps without touching an Astro component. Colors and typography are in `src/styles/main.css`. Keep fonts with their OFL notices. Replace sample work and any demo artwork with your own before using the portfolio professionally.

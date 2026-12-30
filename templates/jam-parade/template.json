@@ -8,7 +8,7 @@
   "audience": "Illustrators, printmakers and artists taking commissions",
   "needs": "One piece, its medium, category and brief. Add the artwork and alt text.",
   "file": "artworks.ts",
-  "example": "Start with a poster. Add an editorial piece to reveal the category controls. Opening a print shows its brief and prepares a commission email with the title and medium. You can keep the skating mascot, replace it with a still or turn it off.",
+  "example": "Start with a poster. With five pieces in two categories you can also filter the wall. Opening a print shows its brief and prepares a commission email with the title and medium. You can keep the skating mascot, replace it with a still or turn it off.",
   "mobile": "Prints reflow into smaller rows. Open any piece directly. Walls of five or more pieces can also use category filters. Reduced motion keeps the mascot still.",
   "related": [
     "overprint",
