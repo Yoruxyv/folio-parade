@@ -93,3 +93,5 @@ npm run preview
 Clear that setting with `Remove-Item Env:ASTRO_BASE` when returning to the domain root. No server rewrite rules are required.
 
 See [ASSETS.md](src/ASSETS.md) for editable screen sources, licences and export instructions. Keep [LICENSE](LICENSE) and both font notices when redistributing the starter.
+
+Set website in src/data/profile.ts to link the byline to your portfolio. With only email configured the name opens a draft email. With neither it remains plain text. For a text tour omit capture and scene together and give each step a concrete result.

@@ -738,3 +738,13 @@ article.standalone {
     grid-column: 1 / -1;
   }
 }
+
+/* A linked study can carry a full title without crowding its description. */
+.standalone .actions { max-width: min(28vw, 22rem); }
+.standalone .actions a { white-space: normal; overflow-wrap: anywhere; max-width: 100%; height: auto; }
+@media (max-width: 840px) {
+  article.standalone { grid-template-columns: minmax(0, 1fr); }
+  .standalone .actions { grid-area: auto / 1; max-width: 100%; align-items: start; }
+  .standalone .description { grid-column: 1; }
+  .standalone h2.extended { font-size: clamp(2rem, 8vw, 3.5rem); }
+}

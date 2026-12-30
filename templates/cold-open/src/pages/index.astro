@@ -59,7 +59,7 @@ const count = projects.length;
             <div class="words">
               <p>{item.contribution}</p>
             </div>
-            <a href={work(item.id)} class="read" data-case>View project <Arrow/></a>
+            <a href={work(item.id)} class="read" data-case><span>Read {item.title}</span> <Arrow/></a>
           </div>
         </article>
       ))}

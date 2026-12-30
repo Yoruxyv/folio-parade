@@ -373,3 +373,7 @@
   .about h3 { font-size: 1.37em; }
   .about > div, .words { font-size:1rem; }
 }
+
+.read { max-width: 100%; }
+.read span { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.read svg { flex: none; }

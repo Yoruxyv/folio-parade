@@ -80,3 +80,5 @@ Everything in `public` is copied to the build. Delete unused captures and person
 ## Artwork and rights
 
 See [ARTWORK.md](ARTWORK.md) for editable files, capture instructions and font provenance. The code, authored artwork and sample data are covered by [LICENSE](LICENSE). The four bundled font families have separate SIL Open Font License 1.1 notices.
+
+Each title is a normal link to its case page. With JavaScript, selecting a title on the poster updates the featured text and the Read link. Share the case URL directly for readers without scripting. The #work- fragment changes the poster selection only with scripting enabled.

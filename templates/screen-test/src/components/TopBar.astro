@@ -9,7 +9,9 @@ const initials = profile.name.trim().split(/\s+/).slice(0, 2).map(word => [...wo
     {profile.logo
       ? <img class="mark" src={profile.logo.src} width="44" height="40" alt="" />
       : <span class="mark" aria-hidden="true">{initials}</span>}
-    <div><h1>{profile.name}</h1><p>{profile.role}</p></div>
+    <div><h1>{profile.website || profile.email ? (
+      <a href={profile.website?.url ?? "mailto:" + profile.email}>{profile.name} <Icon name="open" /></a>
+    ) : profile.name}</h1><p>{profile.role}</p></div>
   </div>
   <div class="menu">
     {collection.length > 1 && <>

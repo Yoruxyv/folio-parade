@@ -116,7 +116,7 @@ function localStudy(file = "") {
                   )}
                   {web(s.demo) && (
                     <a href={s.demo} target="_blank" rel="noopener">
-                      Launch demo ↗
+                      {src ? "Launch demo" : "Open " + s.title} ↗
                     </a>
                   )}
                   {web(s.source) && (
