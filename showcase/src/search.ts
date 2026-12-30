@@ -32,6 +32,22 @@ function near(word: string, candidate: string) {
     word.slice(i + 2) === candidate.slice(i + 2);
 }
 
+// Keep constraints atomic, especially negations. Never turn "no animation"
+// into a request for pages with reduced-motion support.
+function intent(query: string) {
+  return normalize(query)
+    .replace(/\b(?:no|without) (?:screenshot|image|photo)\b/g, "textready")
+    .replace(/\b(?:low|minimal|little|reduced) (?:motion|animation)\b/g, "quietmotion")
+    .replace(/\b(?:no|without) (?:motion|animation)\b/g, "staticonly")
+    .replace(/\b(?:two|2) project\b/g, "pairfit")
+    .replace(/\b(?:one|1|single) (?:substantial |large )?project\b/g, "singlefit")
+    .replace(/\beasy to (?:maintain|customize|edit)\b/g, "simpleedit")
+    .replace(/\bi (am|have|maintain|want|prefer)\b/g, "")
+    .replace(/\b(?:a|an|with|something)\b/g, "")
+    .replace(/\s+/g, " ").trim()
+    .replace(/^backend portfolio$/, "backend");
+}
+
 export function createSearch<T extends SearchEntry>(entries: T[], labels: Map<string, string>) {
   const categories = new Map([...labels].map(([id, label]) => [normalize(label), id]));
   const index = entries.map(item => {
@@ -50,7 +66,8 @@ export function createSearch<T extends SearchEntry>(entries: T[], labels: Map<st
   }
 
   return (query: string, category = "all"): T[] => {
-    const parts = normalize(query).split(" ").map(correct);
+    const input = intent(query) || normalize(query);
+    const parts = input.split(" ").map(correct);
     const phrase = parts.join(" ");
     // "Developer" and "developer portfolios" both mean the portfolio filter.
     const group = categories.get(phrase) ?? categories.get(phrase + " portfolio");
