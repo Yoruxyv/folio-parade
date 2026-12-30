@@ -33,3 +33,7 @@ An example object for an existing **stores** entry is `{ name: 'itch.io', url: '
 ## What changes on the page
 
 The arrows, thumbnails, horizontal swipes and arrow keys within the selector change the artwork and copy. Selecting the current still again or using Enlarge opens the viewer. The viewer supports left, right, Escape and swiping. Reduced motion removes the entrance and wipe. The full guide is readable with script disabled. The press route has its own styles and small enhancement script. The build validates image formats and permission IDs in **src/press.ts**. No playback, analytics, remote storage or real game files are bundled.
+
+## Before distributing a press kit
+
+Replace the gallery and the downloadable originals together. Check each file, credit and permission in the generated press page and credits.txt. Test the downloads from a clean build and remove unused samples from public. The sample save stays in the browser. Clear the sample flag and supply a verified store destination for a real wishlist.

@@ -1,4 +1,5 @@
 ---
+import Target from "./Target.astro";
 import type { Build } from "../lib/catalogue";
 import { axes, options } from "../lib/catalogue";
 import { profile } from "../data/profile";
@@ -43,10 +44,12 @@ const config = { variants, version, labels: profile.labels, colors: profile.colo
   )}
   <div id="announcement" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="result">
+    {builds.length === 1 ? <Target build={active} version={version} /> : <>
     <noscript>
       <p>Each available build has an installation guide below. See <a href="#changes">release notes</a> for withdrawn versions.</p>
     </noscript>
     <a href="#downloads" class="action">See all builds ↓</a>
+    </>}
   </div>
 </div>
 <script>

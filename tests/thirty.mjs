@@ -20,6 +20,7 @@ export function registerThirty(visit, checkPage) {
     const p = await visit(t, "/demos/right-build/", 390);
     const download = p.locator("#result a[download]");
     await p.locator('input[value="portable"]').press("Space");
+    assert.match(await p.locator("#result .file").innerText(), /Text only/);
     assert.match(await download.getAttribute("download"), /win-x64\.zip\.txt$/);
     await p.locator('input[value="arm64"]').press("Space");
     assert.equal(await download.count(), 0);
