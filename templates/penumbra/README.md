@@ -10,15 +10,14 @@ Use Node 24 and npm. Run `npm ci` and `npm run dev`. Run `npm test` for the loca
 
 Edit [src/data/portfolio.ts](src/data/portfolio.ts). Start with your name, role, introduction, biography and email. Use plain text and unique lowercase URL-safe ids. Keep existing ids for shared links. Remove optional employment, résumé and source links you do not use. Remove the sample flag after replacing the fictional material.
 
-One incident with observations you can share safely. Add to incidents. Keep the display linked to a relevant case. Omit the checkout exercise if another incident needs a different explanation.
+The incidents, trace details and order IDs are fictional. Write one approved account in `incidents`. Reconstruct the sequence with invented identifiers and amounts. Leave out raw logs, customer details, tokens and internal URLs. State what you verified and what remains unknown.
 
-Describe the duplicate order, inspect the two request records and explain which operation should share a key. Include a remaining failure mode.
-
-The bronze instrument is reusable. A diagram is optional for every case. Start with the colors and type sizes in src/style.css. Check the narrow layout before changing the spacing.
+- Match `display.id` to the incident. The optional `exercise` runs [replay.ts](src/replay.ts), which submits the same key twice to a fresh in-memory map. One stored order demonstrates sequential reuse only. It cannot establish database durability, concurrent safety or payment behavior.
+- [optics.ts](src/optics.ts) projects designed cross sections as the light moves. The brass, glow and placement are art-directed. Changing the captions leaves the shapes intact. For a different silhouette, supply new geometry and matching artwork. Omit `display` for the general optical study when the checkout metaphor does not fit.
 
 ## Review the result
 
-Move the light to the second stop. Open the case and retry the same operation. Use either light stop or drag the control. The case link opens the written evidence.
+Move the light between stops or drag the control. If you kept the checkout exercise, follow the case link to the written evidence and retry the same operation.
 
 The brass study uses designed silhouette geometry. The checkout demonstration runs locally on fictional data. The initial HTML includes the reading route. Check it with scripts disabled and with reduced motion. Use the keyboard to test the work links, then open a copied project fragment and check Back. Check the longest title at phone width, remove unused public files and verify outbound links before publishing.
 

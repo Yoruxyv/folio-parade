@@ -17,6 +17,10 @@ On a POSIX shell, `P4_OWNER=2 npm run dev` shows Box Up, `P4_OWNER=3 npm run dev
 5. Keep **uses** and **files** empty to omit the press page. Otherwise add a use ID, label and terms, then choose the allowed use IDs on each downloadable file. Give each a distinct name, alt and rights credit. The page at **press/** can print the selected still with its source and terms. Without JavaScript it prints all applicable groups. Download **credits.txt** for the complete ledger. List restricted material by name under **byRequest**. Never put the private originals in the repository or public directory. An image on the player page can still be saved by a visitor.
 6. Set **ASTRO_BASE** at build time for subdirectories, for example `ASTRO_BASE=/games/bay/ npm run build`. Serve at that path. Test direct entry, refresh, keyboard, image download, printed facts, a blocked font and narrow widths. Replace **public/mark.svg** to change the browser icon on both pages. Inspect **dist/media**. Only referenced images are included. The build uses Sharp to make smaller WebP copies for the selector and gameplay guide in **dist/previews**. Keep that directory when deploying. Zoom and press downloads use the originals. Review **ARTWORK.md** and the license notices before sharing.
 
+## Check the handoff to press
+
+The Slipjet renders, logo and studio credits illustrate a release. See [ARTWORK.md](ARTWORK.md) for their actual origins and licences. Confirm with each rightsholder which original files others may republish, where and with what credit. A screenshot or promotional title on the player page needs separate review before you list it in `files`. Download each original from `press/` and compare its filename, image, permitted uses and attribution with `credits.txt`. Check the logo separately from the stills.
+
 ## Destinations
 
 | Status | Primary action when a store is configured |

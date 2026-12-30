@@ -72,6 +72,8 @@ preview: {
 docs: { label: "Read the manual", url: "manual.pdf" },
 ```
 
+Without a selection link, the selector starts on the first current build. It never inspects the visitor’s device. List only tested combinations in `releases.ts`. Distinguish the OS version from the processor (for example Windows 11 on Arm64 versus x64) in `requires`. Check each package against those requirements and its stated size. Try a missing combination and confirm the previous download disappears.
+
 ### Publish real destinations
 
 Keep `fictional: true` while rehearsing with `sample` or `{ kind: "sample-store", label: "Official listing" }`. Before launch, replace **every** target including past versions and set `fictional: false`. This removes the demo notices and noindex tag.

@@ -42,7 +42,9 @@ export const projects = [{
 
 For a text-only portfolio, set `showModel: false` in `src/data/profile.ts`. The first build opens with its constraint, outcome and links. The disclosures work without JavaScript. No model, inspection controls or replay appear.
 
-With `showModel: true` (the default), the first ordinary build shows its constraint and outcome beside **Inspect**. Other builds keep both in the list. Editing the fields changes the text, links and model layers. Only the supplied Relaybox example runs the queue replay.
+With `showModel: true` (the default), the first ordinary build shows its constraint and outcome beside **Inspect**. Other builds keep both in the list. Editing the fields changes the text, links and model layers.
+
+Relaybox’s power-cut result is fictional. **Cut link** and replay animate a fixed sequence (three acknowledgements, then receipts 04–06). Rotation and layer separation recalculate point positions. Neither the model nor the replay writes a queue to disk or measures throughput. In `outcome`, describe your own test input, procedure and observed result. Link the test if you can share it.
 
 ## Try the model
 
