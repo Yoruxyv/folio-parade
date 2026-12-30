@@ -118,7 +118,6 @@ function start(ctx: CanvasRenderingContext2D) {
       spinSpeed *= Math.exp(-dt / 340);
       view.phase += dt * (spinSpeed + 0.000124 - 0.000061 * view.explode);
     }
-    const s = 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, elapsed / 1100));
     view.explode = startExplode + (Number(index >= 0) - startExplode) * Math.min(1, elapsed / 1310);
     if (view.queue && !view.queue.stalled && view.queue.progress < 1) {
       view.queue.progress = Math.min(1, view.queue.progress + dt / 1560);
