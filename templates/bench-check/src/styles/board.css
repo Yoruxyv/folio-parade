@@ -1,3 +1,9 @@
+/* Match Oswald’s condensed capitals so the title keeps its line breaks during swap. */
+@font-face {
+  font-family:"Title fallback";
+  src:local("Arial Bold"),local("Liberation Sans Bold"),local("Helvetica Neue Bold"),local("Roboto Bold"),local("Arimo Bold"),local("DejaVu Sans Bold");
+  size-adjust:76%;
+}
 @font-face{font-family:Oswald;src:url("../fonts/display.woff2") format("woff2");font-weight:200 700;font-display:swap}
 @font-face{font-family:Work;src:url("../fonts/text.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root{--ink:#0c2c43;--paper:#fff8e7;--accent:#ff753c;--sub:#bbd0dc;--line:#466073;--red:#973610;--ruler:#a9afa7;--gap:clamp(20px,3vw,62px);--pad:max(4.6vw,(100vw - 1580px)/2);color:var(--paper);background:var(--ink);font:440 100%/1.45 Work,system-ui,sans-serif}
@@ -31,7 +37,7 @@ a:focus-visible,button:focus-visible,input:focus-visible+.punch,summary:focus-vi
 .when span+span{padding-left:1rem;border-left:1px solid var(--line)}
 .signal{gap:4vw;margin:.8rem 0 1.35rem}
 h2,h3,.cap [data-progress],.stamp,footer,.bottom{font-family:Oswald,"Arial Narrow",sans-serif;text-transform:uppercase}
-h2{font-size:clamp(4.1rem,8.2vw,9.15rem);letter-spacing:-.036em;line-height:1.04;font-weight:580;max-width:80%;text-wrap:balance}
+h2{font-family:Oswald,"Title fallback","Arial Narrow",sans-serif;font-size:clamp(4.1rem,8.2vw,9.15rem);letter-spacing:-.036em;line-height:1.04;font-weight:580;max-width:80%;text-wrap:balance}
 .trace{min-width:12%;flex:1 0 12%;height:clamp(5rem,8.1vw,9rem);color:var(--line)}
 .bar{stroke:var(--accent)}
 .banner p{font-size:clamp(1rem,1.3vw,1.4rem);max-width:64ch;letter-spacing:-.017em}

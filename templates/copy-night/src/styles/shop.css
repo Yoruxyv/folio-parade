@@ -1,3 +1,9 @@
+/* Match Anton’s condensed capitals so the title keeps its line breaks during swap. */
+@font-face {
+  font-family:"Title fallback";
+  src:local("Arial Bold"),local("Liberation Sans Bold"),local("Helvetica Neue Bold"),local("Roboto Bold"),local("Arimo Bold"),local("DejaVu Sans Bold");
+  size-adjust:69%;
+}
 @font-face{font-family:Anton;font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/Anton.ttf") format("truetype")}
 @font-face{font-family:Archivo Heavy;font-style:normal;font-weight:900;font-display:swap;src:url("../fonts/ArchivoBlack.ttf") format("truetype")}
 @font-face{font-family:Archivo;font-style:normal;font-display:swap;font-weight:100 900;src:url("../fonts/archivo.woff2") format("woff2")}
@@ -73,7 +79,7 @@ h1 span{display:inline-block;margin-inline-start:12px;font:500 15px/1.2 Archivo,
 .tagline i{display:inline-block;width:29px;height:29px;background:repeating-linear-gradient(111deg,var(--black) 0 6px,transparent 6px 10px);transform:skewX(-1deg);clip-path:polygon(40% 0,100% 0,60% 100%,0 100%);margin-inline:-22px -7px}
 .title{
  width:100%;max-width:100%;text-transform:uppercase;
- font:400 clamp(78px,min(8.95vw,14.5vh),173px)/1.04 var(--tall);
+ font:400 clamp(78px,min(8.95vw,14.5vh),173px)/1.04 Anton,"Title fallback","Type specimen",Impact,sans-serif;
  letter-spacing:-.017em;transform:skewX(-7deg);transform-origin:left bottom;
  margin:clamp(14px,2vh,26px) 0 clamp(11px,1.73vh,22px) -3px;
  text-wrap:balance;
