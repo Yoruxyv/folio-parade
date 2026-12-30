@@ -165,6 +165,16 @@ export function registerAccuracyOwners(build, visit, layout) {
     await layout(page);
   });
 
+  test("Aftertalk excludes retired handouts and retains the font notice", async t => {
+    const dist = await build(t, "aftertalk", false, dir => {
+      const path = join(dir, "src/data/events.ts");
+      writeFileSync(path, readFileSync(path, "utf8").replaceAll("status: 'completed'", "status: 'postponed'"));
+    });
+    const assets = readdirSync(join(dist, "assets"));
+    assert.ok(assets.includes("archivo-OFL.txt"));
+    assert.ok(!assets.includes("tunnels.txt") && !assets.includes("second-send.txt"));
+  });
+
   test("Copy Night separates display, derivative and export permissions in the built starter", async t => {
     const dist = await build(t, "copy-night", false, dir => {
       const image = { file: "map.svg", display: true, derivative: true, alt: "Street map" };
@@ -203,7 +213,7 @@ export function registerAccuracyOwners(build, visit, layout) {
       assert.match(await page.locator("#" + id + " .outcome").innerText(), /Public preview · Export disabled/);
       assert.equal(await page.locator("#" + id + " :is(.save,.print)").count(), 0);
       assert.ok(plate(id).includes('"destination":null'));
-      assert.ok(plate(id).includes('"headline":"COMMUNITY LIBRARY"'));
+      assert.ok(plate(id).includes('"headline":"COMMUNITY LIBRARY BORROWING HISTORY"'));
     }
     assert.equal(await page.locator("#screen .save, #approved .save").count(), 2);
     for (const id of ["screen", "withheld"]) {

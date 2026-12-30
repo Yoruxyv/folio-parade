@@ -64,13 +64,8 @@ export const entries=owner.projects.map((p,i)=>{
   const link = flyerLink(p.flyer)
   const image = stock(p)
   const key = keyFor(p)
-  // A long name can shrink to one generic word on the key. Use both
-  // lines of the poster, respecting a deliberate key or headline.
-  const firstPair = p.name.trim().split(/\s+[—–-]\s+/)[0].split(/\s+/).slice(0,2)
-  const headline = p.flyer.headline?.trim() || (
-    !p.key?.trim() && key!==p.name.trim() && firstPair.length===2 &&
-    firstPair.every(word=>Array.from(word).length<=14) ? firstPair.join(' ') : key
-  )
+  // The physical key can be abbreviated. Only the owner can shorten the print title.
+  const headline = p.flyer.headline?.trim() || p.key?.trim() || p.name.trim()
   return {
     p:{...p, key}, headline, number: String(i+1).padStart(2,'0'),
     link, image,
