@@ -36,7 +36,7 @@ const size = (n: number) => "calc(" + n + " * var(--u))";
           </span>}
           <span aria-hidden="true" class="marker"></span>
           <span class="plate">
-            {projects.length > 1 && <span class="number" aria-hidden="true">{i + 1}.</span>}
+            {projects.length > 1 && <span class="number" aria-hidden="true">{i + 1}{project.title.length <= 26 ? "." : ""}</span>}
             {project.title.length <= 26 ? <span class="title">{project.title}</span> : projects.length === 1 && <span class="title">Project</span>}
           </span>
           <span class="ripple" aria-hidden="true"></span>

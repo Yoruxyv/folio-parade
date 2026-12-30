@@ -1,6 +1,6 @@
 # Jam Parade
 
-**Illustrators, printmakers and artists taking commissions.** Hang prints by category and let clients start an email about a specific piece. Pippa skates across the sign when visitors change filters.
+**Illustrators, printmakers and artists taking commissions.** Hang prints by category and let clients start an email about a specific piece. On larger walls Pippa skates across the sign when visitors change filters.
 
 **Start with** one piece, its medium, category and brief. Add the artwork and alt text.
 

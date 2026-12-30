@@ -1,6 +1,6 @@
 # Overprint
 
-**Brand designers, graphic designers and studios.** Show an identity on a real application. Swap between the original and a second supplied image, or scan the credits in a compact list.
+**Brand designers, graphic designers and studios.** Show an identity on a real application. Swap between the original and a second supplied image, or scan the credits in a compact list on larger sites.
 
 **Start with** one project, service, year and brief. A second image enables the swap.
 
