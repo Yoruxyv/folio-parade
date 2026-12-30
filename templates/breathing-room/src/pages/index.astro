@@ -95,9 +95,9 @@ const num = (v: number) => String(v).padStart(2, "0");
             <div id="results" hidden>
               <div class="head">
                 <span id="count" role="status"></span>
-                <button id="reset" type="button">
+                {p.projects.length > 4 && <button id="reset" type="button">
                   Clear
-                </button>
+                </button>}
               </div>
               <div id="matches"></div>
               <label id="bend" hidden>
@@ -107,19 +107,19 @@ const num = (v: number) => String(v).padStart(2, "0");
                   98%
                 </output>
               </label>
-              <p id="empty" hidden>
+              {p.projects.length > 4 && <p id="empty" hidden>
                 <span aria-hidden="true">Ø</span>No match for this combination.{" "}
                 <button id="undo" type="button">
                   Remove last skill
                 </button>
-              </p>
+              </p>}
             </div>
           </div>
         )}
         <p class="guide">
           <span>{p.intro}</span>
           <span id="prompt" hidden>
-            Choose skills to filter work
+            {p.projects.length > 4 ? "Choose skills to filter work" : "Explore one skill at a time"}
           </span>
           <a href="#work">
             {num(p.projects.length)}{" "}

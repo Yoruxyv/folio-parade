@@ -53,3 +53,5 @@ The motion toggle controls stars, smoke, water, the boat, shop activity and came
 ## License
 
 MIT covers original code, illustrations and sample content to the extent of the contributors’ rights. See LICENSE. The two fonts keep their own SIL Open Font Licenses. See ASSETS.md.
+
+Street signs use a number for titles over 26 characters. The full name stays on the link, the selected description and the text directory. Each entry opens directly from All projects.

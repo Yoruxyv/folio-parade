@@ -609,9 +609,7 @@ const interactions = {
   northfall: [".thumbs button:nth-child(2)", '.thumbs button:nth-child(2)[aria-pressed="true"]'],
   bitfield: ["summary", "details[open]"],
   sill: [".entries button:nth-child(2)", "figure:nth-child(2):visible"],
-  "jam-parade": [".filters button:nth-child(2)", ".tiles article[hidden]"],
   estuary: ["summary", "details[open] blockquote"],
-  overprint: ["#list", "#editions.compact"],
   looseleaf: ['[aria-controls="campus"]', "#campus:visible"],
   noctilume: ["nav button:nth-child(2)", 'nav button:nth-child(2)[aria-pressed="true"]'],
 };
@@ -1324,7 +1322,7 @@ test("Estuary selects the citation for manual copying if clipboard access fails"
   assert.match(await paper.locator('[role="status"]').innerText(), /Selected/);
 });
 
-test("Overprint swaps real originals and retains both links in list mode", async (t) => {
+test("Overprint swaps real originals without a layout switch", async (t) => {
   const p = await visit(t, "/demos/overprint/");
   assert.equal(await p.locator(".pull,canvas").count(), 0);
   const image = p.locator(".bed img").first(),
@@ -1335,12 +1333,8 @@ test("Overprint swaps real originals and retains both links in list mode", async
     assert.ok((await image.getAttribute("src")).endsWith(file + ".webp"));
     assert.match(await p.locator(".legend").innerText(), file === "stock" ? /stationery/i : /cover/i);
   }
-  await p.locator("#list").press("Enter");
-  for (const row of await p.locator("article").all()) {
-    const source = await row.locator(".originals a").first().getAttribute("href");
-    assert.ok(await row.locator(".originals a").first().isVisible());
-    assert.equal(source, await row.locator(".bed img").evaluate((n) => new URL(n.src).pathname));
-  }
+  assert.equal(await p.locator("#list, #posters").count(), 0);
+  assert.equal(await p.locator("article[id^=plate-]").count(), 3);
 });
 test("Looseleaf reaches projects in one action and the shortcut stays out of print", async (t) => {
   const p = await visit(t, "/demos/looseleaf/", 390);
@@ -1356,86 +1350,21 @@ test("Looseleaf reaches projects in one action and the shortcut stays out of pri
   await p.locator("#resume").click();
   assert.ok(await p.locator(".find-work").isHidden());
 });
-test("Jam Parade can change categories rapidly and reopen a matching print", async (t) => {
-  const p = await visit(t, "/demos/jam-parade/", 390, "no-preference");
-  const controls = p.locator(".filters button");
-  for (const i of [1, 0, 2]) await controls.nth(i).press("Enter");
-  const tile = p.locator(".tiles article:visible").first();
-  assert.equal(await tile.getAttribute("data-kind"), await controls.nth(2).textContent());
-  await tile.locator("button").press("Enter");
-  await p.locator("dialog[open] .commission").waitFor();
-  await p.keyboard.press("Escape");
-  await checkPage(p);
-});
-
-test("Jam Parade skates across the sign on each filter change and respects reduced motion", async (t) => {
-  const page = await visit(t, "/demos/jam-parade/", 1440, "no-preference");
-  for (const width of [1440, 390, 320]) {
-    await page.setViewportSize({ width, height: 844 });
-    const run = await page.evaluate(async () => {
-      await document.fonts.ready;
-      const [, posters, editorial] = document.querySelectorAll(".filters button");
-      const dog = () => document.querySelector(".pip");
-      const x = () => dog().getBoundingClientRect().left;
-      const home = document.querySelector(".rink").getBoundingClientRect().left;
-      posters.click();
-      const skate = dog().getAnimations()[0];
-      skate.pause();
-      const track = [];
-      for (let ms = 0; ms <= 1500; ms += 25) {
-        skate.currentTime = ms;
-        track.push(x());
-      }
-      // Switching again partway through a pass must still use the resting position.
-      skate.currentTime = 660;
-      editorial.click();
-      const replay = dog().getAnimations();
-      const spinning = dog().querySelector(".wheel").getAnimations().length > 0;
-      replay[0].finish();
-      return { home, track, count: replay.length, spinning, end: x() };
-    });
-    assert.ok(Math.max(...run.track) > width - 2, "The dog exits on the right");
-    assert.ok(Math.min(...run.track) < 0, "The dog enters from the left");
-    assert.equal(run.count, 1);
-    assert.ok(run.spinning);
-    assert.ok(Math.abs(run.end - run.home) < 1);
-    await checkPage(page);
+test("Small walls open directly and skill choices replace each other", async (t) => {
+  const wall = await visit(t, "/demos/jam-parade/", 320);
+  assert.equal(await wall.locator(".filters").count(), 0);
+  assert.equal(await wall.locator(".tiles article:visible").count(), 4);
+  await wall.locator(".tiles button").first().press("Enter");
+  await wall.locator("dialog[open] .commission").waitFor();
+  const p = await visit(t, "/demos/breathing-room/", 390);
+  for (const index of [0, 1]) {
+    await p.locator(".verb").nth(index).press("Enter");
+    assert.equal(await p.locator('.verb[aria-pressed=true]').count(), 1);
+    assert.ok(await p.locator("#matches a").count());
   }
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.locator(".filters button").first().press("Enter");
-  assert.equal(
-    await page.locator(".pip").evaluate((el) => el.getAnimations({ subtree: true }).length),
-    0,
-  );
-  assert.equal(await page.locator(".tiles article[hidden]").count(), 0);
-});
-
-test("Each Jam Parade category replays the approved full skate from rest on touch", async (t) => {
-  const p = await browser.newPage({
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    reducedMotion: "no-preference",
-  });
-  t.after(() => p.close());
-  await p.goto(server.origin + "/demos/jam-parade/");
-  for (const index of [0, 0, 2, 2, 1, 1, 0]) {
-    await p.locator(".filters button").nth(index).tap();
-    assert.ok(
-      await p.evaluate((i) => {
-        const pip = document.querySelector(".pip"),
-          moves = pip.getAnimations();
-        const active = document.querySelectorAll(".filters button")[i].getAttribute("aria-pressed");
-        return (
-          active === "true" &&
-          moves.length === 1 &&
-          moves[0].effect.getTiming().duration === 1500 &&
-          [".wheel", ".push", ".scarf", ".tail", ".ear"].every(
-            (s) => pip.querySelector(s).getAnimations().length > 0,
-          )
-        );
-      }, index),
-    );
-  }
+  assert.equal(await p.locator("#reset, #empty").count(), 0);
+  await p.locator(".verb").nth(1).press("Enter");
+  assert.ok(await p.locator("#results").isHidden());
 });
 
 test("Every static portfolio has real work and destinations with scripting disabled", async (t) => {

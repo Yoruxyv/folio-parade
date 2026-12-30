@@ -42,7 +42,14 @@ const num = (n: number) => String(n + 1).padStart(2, "0");
           <h1 class:list={{ long: p.name.length > 15 }}>{p.name}</h1>
           <p>{p.intro}</p>
         </div>
-        {p.work.length > 0 && (
+        {p.work.length === 1 && (
+          <div class="machine"><div id="deck">
+            <a href={"#" + p.work[0].id} class="cap direct">
+              <span><small>Read test notes ↵</small><strong>{p.work[0].title}</strong></span>
+            </a>
+          </div></div>
+        )}
+        {p.work.length > 1 && (
           <div class="machine">
             <div class="rim">
               <div class="indicators">
@@ -99,15 +106,16 @@ const num = (n: number) => String(n + 1).padStart(2, "0");
               <small>{x.stack}</small>
             </div>
             <div class="case">
+              <blockquote>
+                <strong>Test procedure</strong> {x.check}
+              </blockquote>
               <h4>What I built</h4>
               <p>{x.built}</p>
               <h4>Limit</h4>
               <p>{x.cost}</p>
-              <blockquote>
-                <strong>Check</strong> {x.check}
-              </blockquote>
+
               {x.url && <a href={x.url}>View source ↗</a>}
-              <a href="#deck">Return to keys ↑</a>
+              <a href={p.work.length === 1 ? "#top" : "#deck"}>{p.work.length === 1 ? "Back to top" : "Return to keys"} ↑</a>
             </div>
           </article>
         ))}

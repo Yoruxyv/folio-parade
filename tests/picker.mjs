@@ -38,7 +38,7 @@ export function registerPickerTests(visit, checkPage) {
   for (const [slug, surface, target] of [
     ["callout", "footer", "footer a[href='#top']"],
     // The darker squares in the check pattern show the body color.
-    ["jam-parade", "body", ".filters [aria-pressed=true]"],
+    ["jam-parade", "body", ".tiles article:first-child button"],
   ]) {
     test(slug + " keeps the focus ring distinct from the surrounding surface", async t => {
       const p = await visit(t, "/demos/" + slug + "/");

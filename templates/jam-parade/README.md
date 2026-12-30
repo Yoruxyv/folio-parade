@@ -25,7 +25,7 @@ You can do all three steps without touching an Astro component. Colors and typog
 
 `showMascot` and `showAwning` work independently. The latter also controls the gingham. With `showMascot: true` and `mascot: ""`, Pippa skates for 1.5 seconds whenever a category is selected, including repeats. Reduced motion keeps her still. A custom `mascot` filename shows your own static mark. Set `showMascot: false` to remove it.
 
-A single category needs no filter. The commission link opens an editable email draft with the piece, medium, intended use, deadline and budget. Visitors can copy your email from the biography. Without scripts the briefs and links appear under each print.
+Filters appear above four pieces when there is more than one category. The commission link opens an editable email draft with the piece, medium, intended use, deadline and budget. Visitors can copy your email from the biography. Without scripts the briefs and links appear under each print.
 
 ## Publish
 

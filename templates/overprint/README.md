@@ -19,7 +19,7 @@ npm run dev
 
 1. Edit [profile.ts](src/data/profile.ts). Set `lang` for the page language and replace the name, role, email, bio and remaining personal details. This also updates the page metadata.
 2. Edit [projects.ts](src/data/projects.ts). Set one title, service, year and brief. Use `image` and `alt` for the main image. Set `inset: null` to remove the extra detail. Leave `image` empty for a text credit. If no image is present the page opens as a list.
-3. Add your own files to [public/assets](public/assets), remove unused records and open each artwork from Posters and List.
+3. Add your own files to [public/assets](public/assets), remove unused records and open each artwork from its plate. Use #plate-1 for the first position. Above four projects with artwork, also check the compact List view.
 
 You can do all three steps without touching an Astro component. Colors and typography are in `src/styles/main.css`. Keep fonts with their OFL notices. Replace sample work and any demo artwork with your own before using the portfolio professionally.
 

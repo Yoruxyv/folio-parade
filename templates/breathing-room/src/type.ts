@@ -183,7 +183,8 @@ function reveal() {
     out.replaceChildren();
     bend.hidden = true;
     results.classList.toggle("vacant", !selected.length);
-    get("empty").hidden = !!selected.length;
+    const empty = document.getElementById("empty");
+    if (empty) empty.hidden = !!selected.length;
     get("count").textContent =
       chosen.join(" + ") +
       " / " +
@@ -289,24 +290,27 @@ function reveal() {
   animate(start);
 }
 if (buttons.length) {
+  const reset = document.getElementById("reset");
+  const prompt = get("prompt").textContent;
   get("prompt").hidden = false;
   buttons.forEach((b) => {
+    if (!papers.some((p) => p.skills.includes(b.dataset.key!))) return;
     b.disabled = false;
     b.addEventListener("click", () => {
-      chosen = toggle(chosen, b.dataset.key!);
+      chosen = toggle(reset || chosen.includes(b.dataset.key!) ? chosen : [], b.dataset.key!);
       get("prompt").textContent = chosen.length
         ? "Pick again to remove"
-        : "Choose skills to filter work";
+        : prompt;
       reveal();
     });
   });
-  get("undo").onclick = () => {
+  document.getElementById("undo")?.addEventListener("click", () => {
     const key = chosen.at(-1);
     const button = buttons.find((b) => b.dataset.key === key);
     button?.click();
     button?.focus({ preventScroll: true });
-  };
-  get("reset").addEventListener("click", () => {
+  });
+  reset?.addEventListener("click", () => {
     chosen = [];
     reveal();
     buttons[0].focus({ preventScroll: true });

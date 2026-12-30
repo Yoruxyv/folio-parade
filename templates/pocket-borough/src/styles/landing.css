@@ -93,7 +93,7 @@
   box-shadow: 0 0 0 2px #84789d, 0 0 0 5px #111432, 0 6px 0 3px #111432;
 }
 .plate .number { flex: none; }
-.plate .title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plate .title { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
 .address:hover .plate, .address:focus-visible .plate {
   color: var(--paper); background: #423458;
   box-shadow: 0 0 0 3px var(--amber), 0 0 0 5px #111432;
