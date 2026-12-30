@@ -21,30 +21,33 @@ export function registerCreative(visit, checkPage) {
         : html.replaceAll('<script type="module"', '<script type="text/plain"');
       await route.fulfill({ response, body });
     });
-    for (const [slug, width, anchor, fallback, count] of [
+    for (const [slug, width, anchor, fallback, count, dimension = "top"] of [
       ["bitfield", 390, "#builds", "summary", 3],
       ["noctilume", 1440, "footer", ".actions a", 3],
       ["northfall", 390, "#photographer", ".original", 3],
       ["first-run", 390, "[data-initial] .strip", "article", 6],
+      ["switchback", 1024, ".entry", ".entry", 3],
+      ["gutter", 1024, ".book figure", "figure", 6, "width"],
+      ["breathing-room", 1440, ".word", ".verb:disabled", 3, "height"],
     ]) {
       const url = origin + "/demos/" + slug + "/";
       await p.setViewportSize({ width, height: 844 });
       gate = Promise.withResolvers();
-      const top = () => p.locator(anchor).first().evaluate(async el => {
+      const measure = () => p.locator(anchor).first().evaluate(async (el, key) => {
         await document.fonts.ready;
-        return el.getBoundingClientRect().top;
-      });
+        return el.getBoundingClientRect()[key];
+      }, dimension);
       let before;
       try {
         await p.goto(url, { waitUntil: "commit" });
         await p.waitForFunction(() => document.readyState === "interactive" &&
           [...document.querySelectorAll('link[rel="stylesheet"]')].every(link => link.sheet));
-        before = await top();
+        before = await measure();
       } finally {
         gate.resolve();
       }
       await p.waitForLoadState("load");
-      const after = await top();
+      const after = await measure();
       // The Northfall link becomes a button two pixels shorter on phones.
       assert.ok(Math.abs(after - before) <= 2, slug + " moved from " + before + " to " + after);
       gate = null;
@@ -52,6 +55,20 @@ export function registerCreative(visit, checkPage) {
       assert.equal(await p.locator(fallback + ":visible").count(), count, slug);
     }
   });
+
+  for (const [slug, selector] of [["switchback", ".map"], ["field-glass", ".original"]]) {
+    test(slug + " reserves the image ratio before decode", async t => {
+      const p = await visit(t, "/demos/" + slug + "/");
+      const [declared, actual] = await p.locator(selector).evaluate(async img => {
+        await img.decode();
+        return [
+          Number(img.getAttribute("width")) / Number(img.getAttribute("height")),
+          img.naturalWidth / img.naturalHeight,
+        ];
+      });
+      assert.ok(Math.abs(declared - actual) < 0.01, slug + " needs the source aspect ratio");
+    });
+  }
 
   test("Noctilume draws only the final fold when a drag ends with Pause", async t => {
     const p = await visit(t, "/demos/noctilume/assets/light-study.html", 390, "no-preference");

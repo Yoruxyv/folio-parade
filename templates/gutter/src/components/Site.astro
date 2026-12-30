@@ -65,6 +65,8 @@ const many = pages.length > 1;
           <figure
             id={"page-" + p.slug}
             data-pair={groups[i]}
+            style={"--row:" + groups[i]}
+            data-single={groups[i - 1] !== groups[i] && groups[i + 1] !== groups[i] || undefined}
             data-folio={p.folio}
             class:list={{ spread: p.spread }}
           >

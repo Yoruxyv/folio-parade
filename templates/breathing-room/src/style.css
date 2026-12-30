@@ -710,8 +710,12 @@ footer {
 
 /* Approximate the calibrated height during font discovery. */
 @media (scripting: enabled) {
+  .verb:disabled {
+    container-type: size;
+  }
   .verb:disabled .word {
-    font-size: min(16vw, 25svh);
+    font-size: min(20vw, 100cqh);
+    font-variation-settings: "wdth" 151, "opsz" 26;
   }
   .guide #prompt[hidden] {
     display: inline !important;

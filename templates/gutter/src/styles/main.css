@@ -118,6 +118,32 @@ figure img {
   background: var(--bone);
   object-fit: contain;
 }
+/* Lay out every spread in reading order while the module loads. The strip
+   stays available if scripts fail, including links to later pages. */
+@media screen and (min-width: 850px) and (scripting: enabled) {
+  main:has(.tools[hidden]) .book {
+    grid-template-columns: repeat(2, minmax(0, 50svh));
+    column-gap: min(1.1vw, 0.95rem);
+  }
+  main:has(.tools[hidden]) figure {
+    grid-row: var(--row);
+    width: 100%;
+  }
+  main:has(.tools[hidden]) figure[data-single] {
+    grid-column: 1 / -1;
+    justify-self: center;
+    max-width: 50svh;
+  }
+  main:has(.tools[hidden]) figure.spread {
+    max-width: 100svh;
+  }
+  .reverse:has(.tools[hidden]) .book {
+    direction: rtl;
+  }
+  .reverse:has(.tools[hidden]) figure {
+    direction: ltr;
+  }
+}
 .facing {
   display: flex;
   gap: min(1.1vw, 0.95rem);

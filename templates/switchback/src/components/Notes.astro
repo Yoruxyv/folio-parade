@@ -16,7 +16,7 @@ const { stops, written } = Astro.props;
     </span>
   </p>
   {stops.map((x, i) => (
-    <article id={x.slug}>
+    <article id={x.slug} class:list={{ selected: !written && i === 0 }}>
       <div class="stop">
         <h2>
           <a href={"#" + x.slug}>

@@ -1,7 +1,10 @@
 ---
+import { readFileSync } from "node:fs";
+import { imageMetadata } from "astro/assets/utils";
 import { portfolio as p } from "../data/portfolio";
 import "../style.css";
 const image = p.specimen?.image ?? "specimen.webp";
+const { width, height } = await imageMetadata(readFileSync("public/" + image));
 const marks = p.specimen?.points ?? [];
 const n = (i: number) => String(i + 1).padStart(2, "0");
 ---
@@ -48,6 +51,8 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
             <img
               class="original"
               src={"/" + image}
+              width={width}
+              height={height}
               fetchpriority="high"
               alt={p.specimen?.alt ?? "An illustrated blue butterfly"}
             />
