@@ -18,7 +18,7 @@ Open the address Astro prints. Run `npm run check` for Astro and strict TypeScri
 ## Make the first edit
 
 1. In [src/data/profile.ts](src/data/profile.ts), replace Mira’s name, role, biography and email. The three example owners and organizations are fictional. Replace the reserved example email with your own address before publishing.
-2. Keep one item in `projects`. Use a stable lowercase ID such as `retry-policy`. Describe the situation in `intro`, give the part you own a short noun in `component`, and write your decision in the first person under `rule`. State who sends the value and who receives the answer. Avoid assigning work to imaginary teammates. An external service or device can be a neighbor.
+2. Keep one item in `projects`. Use a stable lowercase ID such as `page-budget`. Describe the situation in `intro`, give the part you own a short noun in `component`, and write your decision in the first person under `rule`. State who sends the value and who receives the answer. Avoid assigning work to imaginary teammates. An external service or device can be a neighbor.
 3. Replace `evidence` with a safe, literal sample. The default cases calculate outputs during the build using the three small source files in [src/data/examples](src/data/examples). You can remove their imports and use plain strings instead. One line is enough. Avoid private data, customer records or credentials.
 4. Delete unwanted fields or add another project object. The index, contact, case links, next project, metadata and assembly captions follow the selected record. Project IDs are checked for collisions with the page and other fragment names. Keep IDs unchanged when renaming a project so existing links survive.
 
@@ -34,15 +34,15 @@ export const profile: Owner = {
   bio: 'I maintain tools for independent publishers.',
   plate: '#9ed8ff',
   projects: [{
-    id: 'retry-policy',
-    title: 'Retry policy',
-    intro: 'A slow checkout sent the same invoice twice.',
-    component: 'Retry guard',
-    rule: 'I return the saved receipt when the sender repeats a request ID.',
-    constraint: 'The app cannot tell whether a timeout happened before or after a write.',
-    input: { from: 'Checkout', sample: 'request 407' },
-    output: { to: 'Billing', sample: 'receipt 36' },
-    evidence: 'Retry 407 → receipt 36 · one invoice stored'
+    id: 'page-budget',
+    title: 'Page budget',
+    intro: 'A short zine needed to fit a folded sheet.',
+    component: 'Imposition check',
+    rule: 'I round the page count up to the next multiple of four.',
+    constraint: 'Each folded sheet contributes four pages, even if some are blank.',
+    input: { from: 'Editor', sample: '17 pages' },
+    output: { to: 'Print layout', sample: '5 sheets' },
+    evidence: '20 available pages minus 17 used leaves three blanks.'
   }]
 };
 ```
