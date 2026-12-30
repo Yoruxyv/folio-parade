@@ -178,7 +178,7 @@ const fieldwork = currentResearch(profile.fieldwork);
                 <details open={records.length === 1}>
                   <summary>{paper.abstract?.trim() ? "Abstract & citation" : "Citation"}</summary>
                   {paper.abstract && <p>{paper.abstract}</p>}
-                  <blockquote>{citation}</blockquote>
+                  <blockquote>{paper.sample && "Fictional citation · "}{citation}</blockquote>
                   <button hidden class="copy">
                     Copy reference
                   </button>
