@@ -1,4 +1,4 @@
-// Check the unconfigured gallery without a second build of forty demos.
+// Check the unconfigured gallery without a second build of the starter demos.
 // Run before starting the preview servers so Astro has exclusive cache access.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";

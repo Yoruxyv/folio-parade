@@ -1,0 +1,17 @@
+{
+  "name": "Photo Finish",
+  "number": 44,
+  "category": "Performance engineering",
+  "description": "Race two implementations on the same clock, stop at the first observed difference and inspect the measurements behind the finish.",
+  "focus": "Timing traces",
+  "title": "Performance engineering portfolio",
+  "audience": "Performance, systems and mobile engineers",
+  "needs": "One implementation choice. Pairs of elapsed times and completed units are optional.",
+  "file": "portfolio.ts",
+  "example": "Compare record imports on the same device. Keep the work unit and target fixed. Report setup overhead even when the batch wins.",
+  "mobile": "Choose a pair above the track. Expand the timing controls for individual samples.",
+  "related": [
+    "witness-mark",
+    "thread-count"
+  ]
+}

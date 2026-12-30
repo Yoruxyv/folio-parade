@@ -1,0 +1,653 @@
+---
+import { portfolio as owner } from "../data/portfolio.ts";
+import {
+  align,
+  number,
+  clock,
+  splitText,
+  type Run,
+  type Match,
+} from "../lib/traces.ts";
+import "../styles.css";
+function plot(run: Run, match: Match) {
+  const duration = Math.max(1, match.rows.at(-1)?.at ?? 0);
+  return run.samples
+    .flatMap((r) =>
+      r.work === null
+        ? []
+        : [
+            "M" +
+              (6 + (308 * r.at) / duration).toFixed(2) +
+              " " +
+              (139 - (132 * r.work) / run.total).toFixed(2) +
+              "h.01",
+          ],
+    )
+    .join("");
+}
+const work = owner.work;
+const ids = work.map((p) => p.id);
+if (
+  ids.some((id) => !/^[a-z0-9][a-z0-9-]*$/.test(id)) ||
+  new Set(ids).size !== ids.length
+)
+  throw new Error(
+    "Use unique lowercase project IDs with letters, numbers and hyphens.",
+  );
+const two = (n: number) => String(n).padStart(2, "0");
+const hasHistory = !!owner.history?.length;
+const races = work.flatMap((p) =>
+  (p.comparisons ?? []).map((pair, i) => ({
+    id: p.id,
+    name: p.name,
+    key: p.id + "-" + i,
+    pair,
+    match: align(pair),
+  })),
+);
+const valid = races.filter((set) => set.match.available);
+const first = valid[0];
+const multi = new Set(valid.map((s) => s.id)).size > 1;
+const lead = work.find((p) => p.id === first?.id) ?? work[0];
+const identity = owner.name.trim().split(/\s+/);
+const initials =
+  (identity[0]?.charAt(0) ?? "") +
+  (identity.length > 1 ? (identity.at(-1)?.charAt(0) ?? "") : "");
+const lines =
+  identity.length > 1
+    ? [identity.slice(0, -1).join(" "), identity.at(-1)!]
+    : identity;
+const badge = first
+  ? first.pair.a.total % 1000 === 0
+    ? first.pair.a.total / 1000 + "K"
+    : number(first.pair.a.total)
+  : two(work.length);
+const density = lines.some((l) => l.length > 8);
+const actor = "/images/sprinter.webp";
+const raceData = JSON.stringify(
+  valid.map(({ id, name, key, pair }) => ({ id, name, key, pair })),
+).replaceAll("<", "\\u003c");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>{owner.name} · {owner.role}</title>
+    <meta name="description" content={owner.intro} />
+    <meta name="theme-color" content="#ff5829" />
+
+    <link rel="icon" href="/flag.svg" />
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" class="defs">
+      <defs>
+        <symbol id="arrow" viewBox="0 0 32 32">
+          <path
+            d="M2 16h26M16 4l12 12-12 12"
+            stroke="currentColor"
+            stroke-width="3.2"
+            fill="none"
+          />
+        </symbol>
+        <symbol id="diagonal" viewBox="0 0 32 32">
+          <path
+            d="M4 28 28 4M6 4h22v22"
+            stroke="currentColor"
+            stroke-width="3"
+            fill="none"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <a class="skip" href={work.length ? "#work" : "#about"}>
+      Skip to {work.length ? "projects" : "profile"}
+    </a>
+    <main>
+      <div class="venue" id="start">
+        <header class="mast">
+          <a class="signature" href="#start" aria-label={"Home, " + owner.name}>
+            <i aria-hidden="true"></i>
+            {initials} / {lead?.year ?? "Portfolio"}
+          </a>
+          <span class="meta specialty">{owner.role}</span>
+          <nav aria-label="Main">
+            {work.length > 0 && <a href="#work">Projects</a>}
+            <a href="#about">About</a>
+            {hasHistory && (
+              <a href="#experience" class="desktop">
+                Experience
+              </a>
+            )}
+            <a href="#contact">Contact</a>
+          </nav>
+        </header>
+        <div id="poster">
+          <section
+            class:list={["intro", { density }]}
+            aria-label="Introduction"
+          >
+            <div class="identity">
+              <span class="meta mobile">{owner.role}</span>
+              <h1>
+                {lines.map((l) => (
+                  <span
+                    class="fit"
+                    style={"--letters:" + Math.max(l.length, 5)}
+                  >
+                    {l}
+                  </span>
+                ))}
+              </h1>
+              <p>{owner.intro}</p>
+            </div>
+            <div class="image-field" aria-hidden="true">
+              <div class="sun"></div>
+              <div class="rules"></div>
+              <div class="figure">
+                <img
+                  id="athlete"
+                  alt=""
+                  src={actor}
+                  width="1312"
+                  height="1199"
+                  fetchpriority="high"
+                />
+              </div>
+              <div class="stamp">
+                <span>{first ? "Fixture" : "Record"}</span>
+                <strong>{badge}</strong>
+                <span>{first ? first.pair.a.unit : "Works"}</span>
+              </div>
+            </div>
+          </section>
+          <div class="marquee">
+            {lead ? (
+              <>
+                <div>
+                  <div class="meta">
+                    {two(1 + work.indexOf(lead))} / Featured work
+                  </div>
+                  <h2 class:list={{ "long-title": lead.name.length > 22 }}>
+                    {lead.name}
+                  </h2>
+                </div>
+                <div class="brief">
+                  <p>{lead.summary}</p>
+                  {first && (
+                    <span>
+                      {first.pair.synthetic
+                        ? "Synthetic data"
+                        : "Recorded data"}
+                      <em> · Shared clock</em>
+                    </span>
+                  )}
+                </div>
+                <div class="actions">
+                  {first && (
+                    <button type="button" id="replay" class="action" hidden>
+                      Start both runs{" "}
+                      <svg aria-hidden="true">
+                        <use href="#arrow" />
+                      </svg>
+                    </button>
+                  )}
+                  <a class="action" id="direct" href={"#case-" + lead.id}>
+                    Read the project{" "}
+                    <svg aria-hidden="true">
+                      <use href="#arrow" />
+                    </svg>
+                  </a>
+                </div>
+              </>
+            ) : (
+              <>
+                <h2>About my work</h2>
+                <a class="action" href="#about">
+                  Read my profile{" "}
+                  <svg aria-hidden="true">
+                    <use href="#arrow" />
+                  </svg>
+                </a>
+              </>
+            )}
+          </div>
+        </div>
+        {first && (
+          <section id="race" hidden aria-labelledby="race-title">
+            <p class="sr">
+              {owner.name} · {owner.role}
+            </p>
+            <script
+              is:inline
+              type="application/json"
+              id="pairs"
+              set:html={raceData}
+            ></script>
+            <div class="event-head">
+              <div>
+                <a href="#start" class="minor" id="poster-link">
+                  ← Back to poster
+                </a>
+                <h2 id="race-title" tabindex="-1">
+                  {first.name}
+                </h2>
+              </div>
+              <div class="time-panel">
+                <span class="meta">Elapsed</span>
+                <strong class="clock">0.000 s</strong>
+              </div>
+              <div class="selection">
+                <span id="kind" class="meta">
+                  Synthetic data
+                </span>
+                <fieldset id="runpick" hidden={valid.length < 2}>
+                  <legend class="sr">Choose comparison</legend>
+                  {valid.map((s, i) => (
+                    <label>
+                      <input
+                        type="radio"
+                        name="run"
+                        checked={i === 0}
+                        value={s.key}
+                      />
+                      <span>
+                        {multi ? s.name + " / " : ""}
+                        {s.pair.label}
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              </div>
+            </div>
+            <div class="track">
+              {["a", "b"].map((l) => (
+                <div class="lane" id={"lane-" + l}>
+                  <div class="lane-title">
+                    <span class="lane-letter">{l.toUpperCase()}</span>
+                    <span class="lane-build"></span>
+                  </div>
+                  <div class="runway" aria-hidden="true">
+                    <canvas></canvas>
+                    <span class="marker"></span>
+                  </div>
+                  <div class="lane-data">
+                    <span class="lane-work"></span>
+                    <span class="lane-time"></span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div class="console">
+              <div class="buttons">
+                <button id="toggle" class="primary">
+                  Pause
+                </button>
+                <button id="restart">Restart</button>
+              </div>
+              <details class="playback">
+                <summary>Inspect the timeline</summary>
+                <div class="seek-bar">
+                  <label class="meta" for="seek">
+                    Elapsed time
+                  </label>
+                  <input
+                    aria-label="Select elapsed time"
+                    id="seek"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="0"
+                  />
+                  <span id="total" class="meta"></span>
+                </div>
+                <div class="buttons">
+                  {" "}
+                  <button
+                    id="previous"
+                    aria-label="Previous observation"
+                    title="Previous observation"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    id="advance"
+                    aria-label="Next observation"
+                    title="Next observation"
+                  >
+                    Next
+                  </button>
+                  <button id="split">First difference</button>
+                </div>
+              </details>
+              <div class="callout">
+                <div>
+                  <h3 id="caption">Same clock, different work.</h3>
+                  <p>
+                    <span id="explain"></span>{" "}
+                    <a href={"#case-" + first.id} id="change-link" hidden>
+                      Read my change ↗
+                    </a>
+                  </p>
+                </div>
+                <a href={"#log-" + first.key} id="log-link" class="action">
+                  View data{" "}
+                  <svg aria-hidden="true">
+                    <use href="#arrow" />
+                  </svg>
+                </a>
+              </div>
+              <span class="sr" id="announce" role="status"></span>
+            </div>
+          </section>
+        )}
+      </div>
+      {work.length > 0 && (
+        <section
+          class="index"
+          id="work"
+          aria-labelledby="work-title"
+          tabindex="-1"
+        >
+          <div class="work-head">
+            <div>
+              <i class="bars" aria-hidden="true"></i>
+              <h2 id="work-title">Season record</h2>
+            </div>
+            <p class="meta">
+              {owner.name} / {two(work.length)}{" "}
+              {work.length === 1 ? "project" : "projects"}
+            </p>
+          </div>
+          <ol>
+            {work.map((p, i) => (
+              <li>
+                <h3>
+                  <a
+                    class="case-link"
+                    aria-controls={"case-" + p.id}
+                    href={"#case-" + p.id}
+                  >
+                    <span class="meta">{two(i + 1)}</span>
+                    <span class="case-name">{p.name}</span>
+                    <span class="stack">{p.tools}</span>
+                    <span class="case-summary">{p.summary}</span>
+                    <svg aria-hidden="true">
+                      <use href="#diagonal" />
+                    </svg>
+                  </a>
+                </h3>
+                <article
+                  class="case"
+                  id={"case-" + p.id}
+                  tabindex="-1"
+                  aria-label={p.name}
+                >
+                  <div class="case-intro">
+                    <div class="meta">
+                      Project {two(i + 1)} / {p.year}
+                    </div>
+                    <h4>{p.name}</h4>
+                    <p>{p.role}</p>
+                    <div class="tools">{p.tools}</div>
+                    {p.links?.map((link) => (
+                      <a class="minor" href={link.url}>
+                        {link.label} ↗
+                      </a>
+                    ))}
+                    {valid.some((t) => t.id === p.id) && (
+                      <button class="minor rerun" hidden data-case={p.id}>
+                        Replay comparison ↗
+                      </button>
+                    )}
+                  </div>
+                  <div class="report">
+                    <div>
+                      <h5>The constraint</h5>
+                      <p>{p.issue}</p>
+                    </div>
+                    <div>
+                      <h5>My change</h5>
+                      <p>{p.decision}</p>
+                    </div>
+                    <div>
+                      <h5>The trade-off</h5>
+                      <p>{p.cost}</p>
+                    </div>
+                    <div>
+                      <h5>How I check it</h5>
+                      <p>{p.check}</p>
+                    </div>
+                  </div>
+                  {races
+                    .filter((r) => r.id === p.id)
+                    .map(({ key, pair, match }) => (
+                      <details class="log" id={"log-" + key}>
+                        <summary>
+                          <span>{pair.label}</span>
+                          <span class="meta">
+                            {pair.synthetic ? "Synthetic" : "Recorded"} run log
+                          </span>
+                        </summary>
+                        <div class="records">
+                          <div class="conditions">
+                            <h5>{pair.a.task}</h5>
+                            {pair.a.task !== pair.b.task && (
+                              <p>B uses a different task · {pair.b.task}</p>
+                            )}
+                            <p>
+                              A · {pair.a.name} / {pair.a.setup} /{" "}
+                              {number(pair.a.total)} {pair.a.unit}
+                            </p>
+                            <p>
+                              B · {pair.b.name} / {pair.b.setup} /{" "}
+                              {number(pair.b.total)} {pair.b.unit}
+                            </p>
+                            <p>{pair.method}</p>
+                            {match.available && (
+                              <figure class="contact-sheet">
+                                <svg viewBox="0 0 320 146" aria-hidden="true">
+                                  {Array.from({ length: 5 }, (_, i) => (
+                                    <path
+                                      d={"M6 " + (7 + 33 * i) + "H314"}
+                                      stroke="currentColor"
+                                      stroke-opacity=".36"
+                                      stroke-dasharray="2 2"
+                                    />
+                                  ))}
+                                  {[pair.a, pair.b].map((run, lane) => (
+                                    <path
+                                      stroke={lane ? "#b72c09" : "#201545"}
+                                      stroke-width="3.5"
+                                      stroke-linecap="round"
+                                      d={plot(run, match)}
+                                    />
+                                  ))}
+                                </svg>
+                                <figcaption>
+                                  <b>● A</b> <b>● B</b>
+                                  {pair.synthetic
+                                    ? "Synthetic samples"
+                                    : "Recorded samples"}
+                                  <br />
+                                  Time → 0 to{" "}
+                                  {clock(match.rows.at(-1)?.at ?? 0)} · Work ↑ 0
+                                  to {number(pair.a.total)} {pair.a.unit}
+                                </figcaption>
+                              </figure>
+                            )}
+                            {!match.available && (
+                              <p>
+                                {[pair.a, pair.b]
+                                  .map(
+                                    (run, k) =>
+                                      (k ? "B" : "A") +
+                                      " · " +
+                                      (run.samples.find(
+                                        (r) => r.work === run.total,
+                                      )
+                                        ? clock(
+                                            run.samples.find(
+                                              (r) => r.work === run.total,
+                                            )!.at,
+                                          )
+                                        : "No finish"),
+                                  )
+                                  .join(" / ")}
+                              </p>
+                            )}
+                            <p>
+                              {match.available
+                                ? splitText(match, pair.a.unit, pair.a.singular)
+                                : match.reason}
+                            </p>
+                            {match.available && (
+                              <p>
+                                Each row shows observations at one elapsed time.
+                                The finish in each lane is the first observation
+                                of complete work. The first difference cannot
+                                establish a cause.
+                              </p>
+                            )}
+                            {match.available && (
+                              <a class="minor csv" hidden>
+                                Download both traces ↓
+                              </a>
+                            )}
+                          </div>
+                          {match.available && (
+                            <div
+                              class="log-window"
+                              role="region"
+                              aria-label="Observation table"
+                              tabindex="0"
+                            >
+                              <table>
+                                <caption>
+                                  Shared checkpoints · {pair.a.unit}
+                                </caption>
+                                <thead>
+                                  <tr>
+                                    <th scope="col">Elapsed</th>
+                                    <th scope="col">A / {pair.a.name}</th>
+                                    <th scope="col">B / {pair.b.name}</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {match.rows
+                                    .filter(
+                                      (r, i) =>
+                                        i === 0 ||
+                                        i === match.first ||
+                                        r.at === match.finishA ||
+                                        r.at === match.finishB ||
+                                        i === match.rows.length - 1,
+                                    )
+                                    .map((r) => (
+                                      <tr
+                                        class:list={{
+                                          "split-row":
+                                            r.at ===
+                                            match.rows[match.first]?.at,
+                                        }}
+                                      >
+                                        <th scope="row">{clock(r.at)}</th>
+                                        <td>
+                                          {r.a === null
+                                            ? "No sample"
+                                            : number(r.a)}
+                                        </td>
+                                        <td>
+                                          {r.b === null
+                                            ? "No sample"
+                                            : number(r.b)}
+                                        </td>
+                                      </tr>
+                                    ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          )}
+                        </div>
+                      </details>
+                    ))}
+                  <a class="minor to-index" href="#work">
+                    ↑ Back to season record
+                  </a>
+                </article>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      <div class="club">
+        <section id="about" tabindex="-1">
+          <div class="meta">About / {owner.name}</div>
+          <h2>Off the track</h2>
+          <p>{owner.about}</p>
+          {owner.resume && (
+            <a href={owner.resume} class="minor">
+              Résumé ↗
+            </a>
+          )}
+        </section>
+        {hasHistory && (
+          <section id="experience" tabindex="-1">
+            <h2>Experience</h2>
+            <ol>
+              {owner.history?.map((job) => (
+                <li>
+                  <span class="meta">{job.dates}</span>
+                  <div>
+                    <h3>{job.role}</h3>
+                    <p>{job.note}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+        <div class="bursts" aria-hidden="true">
+          <div class="figure"></div>
+        </div>
+      </div>
+      <footer id="contact" tabindex="-1">
+        <div class="finish-line"></div>
+        <div class="footer-meta">
+          <h2>Contact</h2>
+          <a href="#start" class="minor">
+            Back to the start ↑
+          </a>
+        </div>
+        <a class="email" href={"mailto:" + owner.email}>
+          <span class="fit">{owner.email}</span>
+          <svg aria-hidden="true">
+            <use href="#diagonal" />
+          </svg>
+        </a>
+        <div class="end">
+          <a class="minor" href={"mailto:" + owner.email}>
+            Send a note
+          </a>
+          {owner.links?.map((link) => (
+            <a href={link.url} class="minor">
+              {link.label} ↗
+            </a>
+          ))}
+          <span class="meta">
+            {owner.sample ? "Fictional portfolio / " : ""}
+            {owner.name} / {owner.role}
+          </span>
+        </div>
+      </footer>
+    </main>
+    <script>
+      import "../boot.ts";
+    </script>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 # Hosting the collection
 
-One Cloudflare Pages Free project, `folio-parade`, hosts the entire collection at `https://templates.yoruxyv.dev/`. Use [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) with Wrangler. GitHub Actions builds and tests the showcase and 40 starters once. Successful pushes to `main` automatically publish the verified artifact. Pull requests never publish the site. A public upload includes all 40 source ZIPs, even if the repository is private.
+One Cloudflare Pages Free project, `folio-parade`, hosts the entire collection at `https://templates.yoruxyv.dev/`. Use [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) with Wrangler. GitHub Actions builds and tests the showcase and each starter once. Successful pushes to `main` automatically publish the verified artifact. Pull requests never publish the site. A public upload includes all source ZIPs, even if the repository is private.
 
 ## Routine updates
 
@@ -15,7 +15,7 @@ The README links to the public gallery. The reverse links depend on GitHub visib
 For a new project, leave `CLOUDFLARE_PAGES_ENABLED` unset until the first manual upload, hostname checks and domain association are complete. Automatic deployment requires an existing project with the domain already attached. Skip this setup for a working site.
 
 1. In **Actions → Portfolio checks**, open the successful push or manual run for the current `main` commit. Download [the tested artifact](../TESTING.md#tested-site-artifact) named `showcase-<full SHA>-<attempt>` within one day. Never use a pull request, temporary merge, local build or previous `dist`.
-2. Compare the ZIP’s SHA-256 with the upload step’s digest. In a clean PowerShell directory containing that one download, use `Get-FileHash -Algorithm SHA256 .\showcase-*.zip`. Extract it into an empty `site` directory outside the checkout. Confirm that `index.html`, `404.html`, `_headers`, `sitemap.xml`, `license.txt` and `robots.txt` are at its root. Inspect the site and all 40 archives under `downloads/` for secrets, private data and missing asset permissions or notices. Exclude Git metadata, environment files, engineering reports and staging directories. Stop on discrepancies.
+2. Compare the ZIP’s SHA-256 with the upload step’s digest. In a clean PowerShell directory containing that one download, use `Get-FileHash -Algorithm SHA256 .\showcase-*.zip`. Extract it into an empty `site` directory outside the checkout. Confirm that `index.html`, `404.html`, `_headers`, `sitemap.xml`, `license.txt` and `robots.txt` are at its root. Inspect the site and all archives under `downloads/` for secrets, private data and missing asset permissions or notices. Exclude Git metadata, environment files, engineering reports and staging directories. Stop on discrepancies.
 3. Use Node.js 24 and PowerShell from the parent of `site`. Sign in through the browser and confirm the account and project.
 
 ```powershell
@@ -41,9 +41,9 @@ Match the production deployment’s source and message in **Workers & Pages → 
 
 Check the assigned hostname first. Before attaching `templates.yoruxyv.dev`, record the current portfolio response and inspect the authoritative DNS for `templates`. Stop for owner approval on any conflict. In **Custom domains → Set up a custom domain**, add only `templates.yoruxyv.dev`. Confirm the proposed CNAME if Cloudflare handles DNS. For [external DNS](https://developers.cloudflare.com/pages/configuration/custom-domains/#add-a-custom-subdomain), create a single `templates` CNAME pointing to the assigned project hostname after associating the domain in Pages. Leave the apex, `www`, mail and nameservers untouched. Wait for active HTTPS, check redirects, repeat acceptance on the custom domain and confirm the portfolio is unchanged.
 
-- Check all 40 guides, demos and ZIPs. Compare downloads with the artifact. Verify MIME types, [headers](../showcase/public/_headers), revalidation, a real 404, nested refreshes, search, Back, mobile downloads, Looseleaf’s worker and Noctilume’s embedded sketch.
+- Check all guides, demos and ZIPs. Compare downloads with the artifact. Verify MIME types, [headers](../showcase/public/_headers), revalidation, a real 404, nested refreshes, search, Back, mobile downloads, Looseleaf’s worker and Noctilume’s embedded sketch.
 - [Pages can return HTTP 200 for range requests](https://developers.cloudflare.com/pages/configuration/serving-pages/#behavior). Check real responses, playback and repeated shot changes. Reload `/demos/dailies/#shot-sunrise` at six seconds. Try Footfall and Load-in audio.
-- Check `/robots.txt` and the 41 sitemap URLs. Only the homepage and guides should be indexable. Filter states share the homepage canonical. The [privacy and usage page](../showcase/src/pages/about.astro) is linked from the footer and excluded from the sitemap with its own `noindex` directive. Verify `noindex` on `pages.dev`, viewers, demos and downloads. Keep them crawlable. Standalone ZIPs retain the owner’s domain settings. Sidecar and Visiting Hours support `SITE_URL`. Double Bill uses `home`.
+- Check `/robots.txt` and the sitemap URLs. Only the homepage and guides should be indexable. Filter states share the homepage canonical. The [privacy and usage page](../showcase/src/pages/about.astro) is linked from the footer and excluded from the sitemap with its own `noindex` directive. Verify `noindex` on `pages.dev`, viewers, demos and downloads. Keep them crawlable. Standalone ZIPs retain the owner’s domain settings. Sidecar and Visiting Hours support `SITE_URL`. Double Bill uses `home`.
 
 ## Continuous deployment and rollback
 
@@ -57,7 +57,7 @@ To [roll back](https://developers.cloudflare.com/pages/configuration/rollbacks/)
 
 ## Discovery
 
-The canonical site has 41 indexable URLs. Keep previews, demos, downloads and Pages aliases crawlable so search engines can [observe `noindex`](https://developers.google.com/search/docs/crawling-indexing/block-indexing).
+The canonical site indexes the homepage and one guide per registered starter. Keep previews, demos, downloads and Pages aliases crawlable so search engines can [observe `noindex`](https://developers.google.com/search/docs/crawling-indexing/block-indexing).
 
 1. In Search Console, select the verified [Domain property](https://support.google.com/webmasters/answer/34592) for `yoruxyv.dev` if available. It covers this subdomain. For a separate view, verify the URL-prefix property `https://templates.yoruxyv.dev/`.
 2. In **Sitemaps**, [submit](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) `https://templates.yoruxyv.dev/sitemap.xml` once. Use **URL inspection** on the homepage and a guide. Check live access and the selected canonical. Confirm that a demo is excluded.

@@ -29,7 +29,7 @@ const sizes = {
 };
 ---
 <Layout title={catalog.length + " free Astro website templates | Folio Parade"}
-  description="Browse 40 free, open-source Astro templates for portfolios, games, writing and businesses. Try live demos, download a template and follow its editing guide.">
+  description={`Browse ${catalog.length} free, open-source Astro templates for portfolios, games, writing and businesses. Try live demos, download a template and follow its editing guide.`}>
   <script slot="head" define:vars={{ gallery: { slugs, widths, sizes } }}>
     // Reserve the chooser before the server-rendered guide list paints.
     document.documentElement.classList.add("with-gallery");

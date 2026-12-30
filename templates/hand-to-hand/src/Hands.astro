@@ -1,0 +1,294 @@
+---
+import { teeth } from "./record.ts";
+interface Props {
+  first?: string;
+}
+const { first = "" } = Astro.props;
+// Registration coordinates belong to the original 2172 by 724 print. Each end
+// has another 360 units of cuff outside the frame to support a full extension.
+const prints = [
+  {
+    name: "redSleeve",
+    x: -360,
+    y: 147,
+    w: 789,
+    h: 392,
+  },
+  {
+    name: "redPalm",
+    x: 371,
+    y: 50,
+    w: 441,
+    h: 346,
+  },
+  {
+    name: "redMiddle",
+    x: 675,
+    y: 50,
+    w: 331,
+    h: 203,
+  },
+  {
+    name: "redKnuckle",
+    x: 661,
+    y: 79,
+    w: 255,
+    h: 146,
+  },
+  {
+    name: "redIndex",
+    x: 804,
+    y: 133,
+    w: 175,
+    h: 182,
+  },
+  {
+    name: "redThumb",
+    x: 535,
+    y: 247,
+    w: 249,
+    h: 143,
+  },
+  {
+    name: "redTip",
+    x: 726,
+    y: 305,
+    w: 173,
+    h: 98,
+  },
+  {
+    name: "blueSleeve",
+    x: 1668,
+    y: 339,
+    w: 864,
+    h: 361,
+  },
+  {
+    name: "bluePalm",
+    x: 1249,
+    y: 341,
+    w: 483,
+    h: 314,
+  },
+  {
+    name: "blueThumb",
+    x: 1305,
+    y: 348,
+    w: 272,
+    h: 123,
+  },
+  {
+    name: "blueBack",
+    x: 1195,
+    y: 460,
+    w: 213,
+    h: 114,
+  },
+  {
+    name: "blueRing",
+    x: 1040,
+    y: 427,
+    w: 249,
+    h: 170,
+  },
+  {
+    name: "blueMiddle",
+    x: 1083,
+    y: 404,
+    w: 257,
+    h: 209,
+  },
+  {
+    name: "blueFinger",
+    x: 1192,
+    y: 480,
+    w: 255,
+    h: 142,
+  },
+  {
+    name: "blueTip",
+    x: 1164,
+    y: 430,
+    w: 135,
+    h: 129,
+  },
+];
+const marks = teeth(16);
+---
+
+<svg
+  id="print"
+  class="print"
+  viewBox="0 0 2172 724"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    {prints.map(({ name, x, y, w, h }) => (
+      <image
+        id={"part-" + name}
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        href={"/prints/" + name + ".webp"}
+      />
+    ))}
+    <polygon id="paper-edge" points={marks} />
+    <pattern
+      id="screen"
+      patternUnits="userSpaceOnUse"
+      width="7"
+      height="7"
+      patternTransform="rotate(-33)"
+    >
+      <circle r="1.65" cx="3.5" cy="3.5" fill="currentColor" />
+    </pattern>
+    <linearGradient id="flex">
+      <stop stop-color="#541014" stop-opacity=".52" />
+      <stop offset=".42" stop-color="#641132" stop-opacity=".06" />
+      <stop offset=".51" stop-color="#ffffdb" stop-opacity=".7" />
+      <stop offset="1" stop-color="#fff" stop-opacity=".01" />
+    </linearGradient>
+    <g id="blue-open">
+      <use href="#part-blueSleeve" />
+      <use href="#part-bluePalm" />
+      <use href="#part-blueThumb" />
+      <use href="#part-blueBack" />
+      <use href="#part-blueRing" />
+      <use href="#part-blueMiddle" />
+      <use href="#part-blueFinger" />
+      <use href="#part-blueTip" />
+    </g>
+    <g id="burst">
+      {Array.from({ length: 11 }, (_, i) => (
+        <path
+          transform={"rotate(" + i * 32.72 + ")"}
+          d={"M-6 -144L4 -" + (i % 2 ? 239 : 197) + "L10 -144Z"}
+          fill={i % 3 === 0 ? "#2022c7" : "#c9381b"}
+        />
+      ))}
+    </g>
+  </defs>
+  <g id="return-mark" fill="none" stroke="currentColor" opacity="0">
+    <path
+      id="arc"
+      stroke-dasharray="1"
+      stroke-dashoffset="1"
+      pathLength="1"
+      stroke-width="4.5"
+      d="M1750 259C1623 123 1388 42 1145 182"
+    />
+    <path
+      id="tip"
+      stroke-width="5.7"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      d="M1160 129L1145 182L1204 193"
+    />
+  </g>
+  <g id="cool-back" transform="translate(110 4)">
+    <use id="b-sleeve" href="#part-blueSleeve" />
+    <use href="#part-bluePalm" />
+    <use id="b-thumb" href="#part-blueThumb" />
+    <use href="#part-blueBack" />
+  </g>
+  <g id="warm-back">
+    <use id="a-sleeve" href="#part-redSleeve" />
+    <use href="#part-redPalm" />
+    <use id="a-middle" href="#part-redMiddle" />
+  </g>
+  <g id="token" transform="translate(993 357) rotate(-13)">
+    <use id="rays" href="#burst" opacity="0" />
+    <use
+      id="shade"
+      href="#paper-edge"
+      transform="translate(3 9)"
+      fill="currentColor"
+    />
+    <g id="paper">
+      <g id="stub" opacity="0" transform="translate(18 50)">
+        <path
+          d="M-76 -24H76V109L57 96 38 109 19 96 0 109 -19 96 -38 109 -57 96 -76 109Z"
+          transform="translate(6 6)"
+          fill="currentColor"
+        />
+        <path
+          d="M-76 -24H76V109L57 96 38 109 19 96 0 109 -19 96 -38 109 -57 96 -76 109Z"
+          stroke="currentColor"
+          stroke-width="4"
+          fill="#fff2d8"
+        />
+        <path
+          d="M-60 26H60M-60 42H24M-60 58H12"
+          stroke="currentColor"
+          stroke-width="7"
+        />
+        <g transform="translate(43 65)">
+          <circle r="25" fill="#bb2b10" />
+          <path
+            d="M-11 -11L11 11M-11 11L11 -11"
+            stroke="white"
+            stroke-width="7"
+          />
+        </g>
+      </g>
+      <use id="stock" href="#paper-edge" fill="#ffdd31" />
+      <use href="#paper-edge" fill="url(#screen)" opacity=".13" />
+      <circle r="94" stroke="currentColor" fill="none" stroke-width="3" />
+      <circle
+        r="88"
+        stroke="currentColor"
+        fill="none"
+        stroke-dasharray="2 5"
+        stroke-width="2"
+      />
+      <path d="M-39 53L39 53" stroke="currentColor" stroke-width="2" />
+      <g id="register" opacity="0" stroke="#bb2b10" fill="none">
+        <circle r="96" stroke-width="7" stroke-dasharray="52 7 101 3" />
+      </g>
+      <g id="ink" text-anchor="middle" fill="currentColor">
+        <text
+          id="seal-top"
+          x="0"
+          y="-22"
+          font-size="22"
+          font-family="Mono, monospace"
+          letter-spacing="3"
+        >
+          {first ? "PATCH" : "OPEN"}
+        </text>
+        <text
+          id="seal-main"
+          x="0"
+          y="36"
+          font-size="55"
+          font-family="Grotesk, sans-serif"
+          font-weight="700"
+          letter-spacing="-2.6"
+        >
+          {first || "WORK"}
+        </text>
+      </g>
+      <use id="crease" href="#paper-edge" fill="url(#flex)" opacity="0" />
+    </g>
+  </g>
+  <g id="warm-grip">
+    <g id="a-index">
+      <use href="#part-redKnuckle" />
+      <use id="a-tip" href="#part-redIndex" />
+    </g>
+    <g id="a-grab">
+      <use href="#part-redThumb" />
+      <use id="a-thumb" href="#part-redTip" />
+    </g>
+  </g>
+  <g id="cool-grip" transform="translate(110 4)">
+    <use id="b-ring" href="#part-blueRing" />
+    <use id="b-middle" href="#part-blueMiddle" />
+    <g id="b-finger">
+      <use href="#part-blueFinger" />
+      <use id="b-tip" href="#part-blueTip" />
+    </g>
+  </g>
+</svg>

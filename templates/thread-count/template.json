@@ -1,0 +1,17 @@
+{
+  "name": "Thread Count",
+  "number": 48,
+  "category": "Data engineering",
+  "description": "Switch a textile between arrival order and sequence order. A broken diamond shows what happens when a pipeline treats delivery time as row order.",
+  "focus": "Event order",
+  "title": "Data engineering portfolio",
+  "audience": "Data pipeline and streaming engineers",
+  "needs": "One data project, its ordering rule and a check for late events.",
+  "file": "portfolio.ts",
+  "example": "A sensor resends a batch after reconnecting. Explain the reorder buffer and how long you wait for a missing row.",
+  "mobile": "The woven sample occupies its own row. A full-width control changes the order beneath it.",
+  "related": [
+    "selvedge",
+    "photo-finish"
+  ]
+}

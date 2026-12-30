@@ -329,4 +329,84 @@ export const edits: Record<string, Edit> = {
     style: "Choose fold for the accent, light for the room and a six-digit hex color for fabric. Edit src/styles/studio.css for the stage and src/components/Kits.astro for the props.",
     alternative: "Use Jam Parade to organize a larger catalogue of commission work.",
   },
+  "murmur": {
+    "needs": "A project, the constraint you faced and a technical decision.",
+    "media": "Keep the landscape. The project essays need no screenshots.",
+    "example": "For a field recorder, explain how you keep a recording intact when the battery dies. Name the file format and its recovery cost.",
+    "extend": "Add a record to work with a unique id. Keep project names short enough to scan. The scene runs independently of the project count.",
+    "style": "Start with the colors and type sizes in src/styles.css. Check the narrow layout before changing the spacing.",
+    "alternative": "Choose Noctilume to publish a playable sketch for each project."
+  },
+  "hand-to-hand": {
+    "needs": "One contribution, your part and the people you can credit.",
+    "media": "Keep the cut paper hands. Add evidence links only for shareable records.",
+    "example": "Show how the parser lost an empty argument. Credit the reporter and the test author separately and link to the public regression test.",
+    "extend": "Choose a featured project by id. Match each story credit to an entry in credits. Omit the story for an ordinary contribution. Replace the shared author name at the top of the file.",
+    "style": "Start with the colors and type sizes in src/style.css. Check the narrow layout before changing the spacing.",
+    "alternative": "Choose Upstream to list contributions across several repositories."
+  },
+  "two-ways-to-say-it": {
+    "needs": "One component, its context and an implementation choice.",
+    "media": "The sign draws its text separately from the tiger. No lettering edits are needed in the image.",
+    "example": "Compare saving a draft with saving money. Explain why the controls need separate keys and how each handles an error.",
+    "extend": "Add a project to work. Copy its sign data only when two contexts clarify your decision. Edit the word, labels and message keys together.",
+    "style": "Start with the colors and type sizes in src/styles.css. Check the narrow layout before changing the spacing.",
+    "alternative": "Choose Counterform to let readers try different typefaces and words."
+  },
+  "photo-finish": {
+    "needs": "One implementation choice. Pairs of elapsed times and completed units are optional.",
+    "media": "The illustrated athlete and track can stay with any dataset.",
+    "example": "Compare record imports on the same device. Keep the work unit and target fixed. Report setup overhead even when the batch wins.",
+    "extend": "Add comparisons only when you can describe the test conditions. Preserve gaps and use the same units. Delete the sample traces before sharing your own results.",
+    "style": "Start with the colors and type sizes in src/styles.css. Check the narrow layout before changing the spacing.",
+    "alternative": "Choose Witness Mark to describe a physical test and its uncertainty."
+  },
+  "breathing-room": {
+    "needs": "A list of skills and a project tagged with the skills you used.",
+    "media": "Use a supplied study, choose none or add your own image with alternative text.",
+    "example": "Tag a shader tutorial with both drawing and teaching. Leave teaching off a private rendering experiment.",
+    "extend": "Give each skill a consistent name. Use the same spelling on projects. Keep the verb short and supply a contribution for each project.",
+    "style": "Start with the colors and type sizes in src/style.css. Check the narrow layout before changing the spacing.",
+    "alternative": "Choose Daymark to walk through a single product design decision."
+  },
+  "fold-distance": {
+    "needs": "A decision and its context. Two comparable dated entries enable a comparison.",
+    "media": "One mountain panorama spans every panel. Journal entries need no photos.",
+    "example": "Compare a network build with an offline print kit. Record where the old bundling rule is still useful.",
+    "extend": "Add to entries with a stable id and the relevant topic. Keep dates honest. Leave records without a comparable decision in the archive.",
+    "style": "Start with the colors and type sizes in src/style.css. Check the narrow layout before changing the spacing.",
+    "alternative": "Choose Low Water to explain a retirement and migration path."
+  },
+  "penumbra": {
+    "needs": "One incident with observations you can share safely.",
+    "media": "The bronze instrument is reusable. A diagram is optional for every case.",
+    "example": "Describe the duplicate order, inspect the two request records and explain which operation should share a key. Include a remaining failure mode.",
+    "extend": "Add to incidents. Keep the display linked to a relevant case. Omit the checkout exercise if another incident needs a different explanation.",
+    "style": "Start with the colors and type sizes in src/style.css. Check the narrow layout before changing the spacing.",
+    "alternative": "Choose Bitfield to describe a design choice through a model."
+  },
+  "thread-count": {
+    "needs": "One data project, its ordering rule and a check for late events.",
+    "media": "All strips are drawn locally from paths and repeatable stitches.",
+    "example": "A sensor resends a batch after reconnecting. Explain the reorder buffer and how long you wait for a missing row.",
+    "extend": "Add work records with the cost of your decision. For a new example, set order to a permutation of the twelve indices from 0 to 11. The textile illustrates order only.",
+    "style": "Start with the colors and type sizes in src/style.css. Check the narrow layout before changing the spacing.",
+    "alternative": "Choose Selvedge to show how you actually constructed a garment."
+  },
+  "key-travel": {
+    "needs": "One project, the behavior under test and a reproducible keyboard check.",
+    "media": "The key faces use your text. The keyboard needs no external images.",
+    "example": "Record where focus lands after closing a dialog. Include the test sequence and what happens if the opener disappears.",
+    "extend": "Add a short title to each work record and put the full test sequence in check. Keep ids stable for shared links.",
+    "style": "Start with the colors and type sizes in src/style.css. Check the narrow layout before changing the spacing.",
+    "alternative": "Choose Screen Test to walk through the screens of a mobile app."
+  },
+  "field-glass": {
+    "needs": "One project. A high-resolution image and annotated points are optional.",
+    "media": "Place the file in public/ and check permission for enlarged views. Remove the bundled plate if you replace it.",
+    "example": "Mark a faint detail near an image edge. Explain how you keep it under the lens after a resize and give it a keyboard target.",
+    "extend": "Replace specimen with a local image filename, alternative text and named points. Coordinates are percentages from the top left. Omit specimen for a text catalogue.",
+    "style": "Start with the colors and type sizes in src/style.css. Check the narrow layout before changing the spacing.",
+    "alternative": "Choose Northfall to present a series of photographs with a zoom viewer."
+  },
 };

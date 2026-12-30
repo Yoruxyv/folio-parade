@@ -1,0 +1,322 @@
+---
+import { portfolio as owner } from "../data/portfolio.ts";
+import { catalogue, splitName } from "../labels.ts";
+import Hibiscus from "../Hibiscus.astro";
+import "../styles.css";
+const work = catalogue(owner.work);
+const feature = work.find((item) => item.pair);
+const parts = splitName(owner.name);
+const title = owner.name + " / " + owner.role;
+const hasHistory = !!owner.experience?.length;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={owner.intro} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={owner.intro} />
+    <meta name="theme-color" content="#083c31" />
+    <title>{title}</title>
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body id="top">
+    <a class="skip" href="#work">
+      Skip to selected work
+    </a>
+    <header>
+      <nav class="wide" aria-label="Main">
+        <a class="brand" href="#top">
+          {owner.name}
+        </a>
+        <span class="type">{owner.role}</span>
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        {hasHistory && (
+          <a class="historyLink" href="#experience">
+            Experience
+          </a>
+        )}
+        <a href="#contact">Email</a>
+      </nav>
+    </header>
+    <main id="main">
+      <section
+        id="shop"
+        aria-label="Introduction"
+        class:list={["awning", { simple: !feature }]}
+      >
+        <div class="wide shop-grid" id="stage" data-scene="0">
+          <div class="broadside">
+            <div class="mast">
+              <p class="mobileRole type">{owner.role}</p>
+              <h1
+                class:list={[
+                  "name",
+                  {
+                    long: owner.name.length > 11,
+                    "very-long": owner.name.length > 20,
+                  },
+                ]}
+                aria-label={owner.name}
+              >
+                {parts.map((part, i) => (
+                  <span
+                    style={"--letters:" + Math.max(i ? 4 : 4.55, part.length)}
+                  >
+                    {part}
+                  </span>
+                ))}
+              </h1>
+              <p class="actTitle" aria-hidden="true" hidden></p>
+            </div>
+            <div id="story">
+              <p id="intro">{owner.intro}</p>
+              {feature && (
+                <>
+                  <p id="meaning" hidden></p>
+                  <div hidden id="message-map">
+                    <dl></dl>
+                    <p></p>
+                  </div>
+                  <a
+                    id="open-case"
+                    aria-label={"Read " + feature.title}
+                    href={"#" + feature.id}
+                  >
+                    {feature.number} / {feature.title}{" "}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </>
+              )}
+            </div>
+          </div>
+          <div class="instrument" id="specimen">
+            {owner.showTiger !== false ? (
+              <div class="mascot">
+                <img
+                  id="painting"
+                  alt="A painted tiger leaping over two red hibiscus flowers."
+                  width="1536"
+                  height="1024"
+                  src="/tiger.webp"
+                />
+                <canvas
+                  aria-hidden="true"
+                  id="tiger"
+                  width="1"
+                  height="1"
+                ></canvas>
+              </div>
+            ) : (
+              <Hibiscus class="plainFlower" />
+            )}
+            {feature?.pair && (
+              <div class="cabinet">
+                <div class="rim">
+                  <div class="rotor" id="rotor" aria-hidden="true">
+                    <div class="poster first">
+                      <small>One word</small>
+                      <strong>{feature.pair?.word}</strong>
+                    </div>
+                    <div class="poster second" hidden></div>
+                  </div>
+                  <div class="hardware" aria-hidden="true">
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+          {feature && (
+            <div class="control">
+              <button
+                id="turn"
+                type="button"
+                aria-controls="story rotor"
+                hidden
+              >
+                <svg
+                  viewBox="0 0 32 32"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  aria-hidden="true"
+                >
+                  <path d="M5 17a11 11 0 1 0 5 -10M3 6l1 12 10 -4" />
+                </svg>
+                <span>Turn the sign</span>
+              </button>
+              <a class="textLink" id="staticGo" href={"#" + feature.id}>
+                Read both meanings of “{feature.pair?.word}”
+              </a>
+              <p id="live" class="sr" aria-live="polite" aria-atomic="true">
+                One word on the sign. {feature.pair?.word}.
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+      <section id="work" class="awning paper" aria-labelledby="workTitle">
+        <div class="wide">
+          <div class="shelfTitle">
+            <h2 id="workTitle">Selected work</h2>
+            <Hibiscus />
+          </div>
+          <div class="directory">
+            {work.map((p) => (
+              <a href={"#" + p.id}>
+                <span class="type">{p.number}</span>
+                <strong>{p.title}</strong>
+                <span class="subject">{p.subject}</span>
+                <span class="tools">{p.tools}</span>
+                <span aria-hidden="true" class="arrow">
+                  ↗
+                </span>
+              </a>
+            ))}
+            {!work.length && <p>New project notes are in preparation.</p>}
+          </div>
+          {work.map((p) => (
+            <article
+              class="docket"
+              id={p.id}
+              tabindex="-1"
+              aria-label={p.title}
+            >
+              <div class="bar">
+                <p class="type">
+                  Project {p.number} / {p.year}
+                </p>
+              </div>
+              <h3>{p.title}</h3>
+              <p class="byline">
+                {p.role} · {p.tools}
+              </p>
+              {p.pair && (
+                <>
+                  <div class="context-word" aria-hidden="true">
+                    <Hibiscus /> <em>{p.pair.word}</em> <Hibiscus />
+                  </div>
+                  <div class="counter">
+                    {p.pair.readings.map((r) => (
+                      <div>
+                        <h4 class="type">{r.context}</h4>
+                        <strong>{r.label}</strong>
+                        <code>{r.key}</code>
+                        <p>{r.behavior}</p>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+              <div class="copy">
+                {[
+                  ["The problem", p.problem],
+                  ["My decision", p.decision],
+                  ["The cost", p.tradeoff],
+                  ["How to check", p.test],
+                ].map(([label, text]) => (
+                  <div>
+                    <h4>{label}</h4>
+                    <p>{text}</p>
+                  </div>
+                ))}
+              </div>
+              {p.excerpt && (
+                <details>
+                  <summary>See the message keys</summary>
+                  <pre><code>{p.excerpt}</code></pre>
+                </details>
+              )}
+              <div class="bar">
+                {p.pair && (
+                  <a class="try" href="#shop" data-id={p.id} hidden>
+                    Put “{p.pair.word}” on the sign{" "}
+                    <span aria-hidden="true">↑</span>
+                  </a>
+                )}
+                {p.source && (
+                  <a href={p.source}>
+                    Source code <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+                <a href="#work">
+                  All work <span aria-hidden="true">↑</span>
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section id="about" class="wide">
+        <div class="line">
+          <h2>About me</h2>
+          <div>
+            <p class="bio">{owner.about}</p>
+            {(owner.github || owner.resume) && (
+              <div class="links">
+                {owner.github && <a href={owner.github}>GitHub ↗</a>}
+                {owner.resume && <a href={owner.resume}>Résumé ↗</a>}
+              </div>
+            )}
+          </div>
+        </div>
+        {hasHistory && (
+          <div class="line" id="experience">
+            <h2>Experience</h2>
+            <ol>
+              {owner.experience?.map((job) => (
+                <li>
+                  <span class="type">{job.dates}</span>
+                  <div>
+                    <h3>{job.role}</h3>
+                    <p>{job.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </section>
+    </main>
+    <footer class="awning" id="contact">
+      <div class="wide">
+        <Hibiscus />
+        <h2>Let’s talk.</h2>
+        <a href={"mailto:" + owner.email}>
+          {owner.email} <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="colophon wide">
+        <span>
+          {owner.name}
+          {owner.sample && " / Fictional portfolio"}
+        </span>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+    <script
+      type="application/json"
+      id="examples"
+      set:html={JSON.stringify(
+        work
+          .filter((p) => p.pair)
+          .map(({ id, title, number, pair }) => ({
+            id,
+            title,
+            number,
+            ...pair,
+          })),
+      ).replaceAll("<", "\\u003c")}
+    ></script>
+    <script>
+      import "../counter.ts";
+    </script>
+  </body>
+</html>

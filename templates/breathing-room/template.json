@@ -1,0 +1,17 @@
+{
+  "name": "Breathing Room",
+  "number": 45,
+  "category": "Creative coding",
+  "description": "Select two skills to see which projects actually use both. The type narrows to make space for the matching work and your part in it.",
+  "focus": "Skill overlap",
+  "title": "Creative coding portfolio",
+  "audience": "Developer educators and multidisciplinary engineers",
+  "needs": "A list of skills and a project tagged with the skills you used.",
+  "file": "portfolio.ts",
+  "example": "Tag a shader tutorial with both drawing and teaching. Leave teaching off a private rendering experiment.",
+  "mobile": "Tap the large verbs in sequence. Undo the last choice or clear the selection to return to all work.",
+  "related": [
+    "daymark",
+    "murmur"
+  ]
+}

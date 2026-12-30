@@ -1,0 +1,17 @@
+{
+  "name": "Penumbra",
+  "number": 47,
+  "category": "Backend systems",
+  "description": "Move a light from a symptom to its cause. Follow the shadow into an incident report that separates the evidence, the fix and the remaining doubt.",
+  "focus": "Incident evidence",
+  "title": "Backend systems portfolio",
+  "audience": "Backend engineers and reliability specialists",
+  "needs": "One incident with observations you can share safely.",
+  "file": "portfolio.ts",
+  "example": "Describe the duplicate order, inspect the two request records and explain which operation should share a key. Include a remaining failure mode.",
+  "mobile": "Use either light stop or drag the control. The case link opens the written evidence.",
+  "related": [
+    "bitfield",
+    "fold-distance"
+  ]
+}

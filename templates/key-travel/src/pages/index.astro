@@ -1,0 +1,211 @@
+---
+import { portfolio as p } from "../data/portfolio";
+import "../style.css";
+const num = (n: number) => String(n + 1).padStart(2, "0");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{p.name} · {p.role}</title>
+    <meta name="description" content={p.intro} />
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body>
+    <a class="skip" href="#work">
+      Skip to all work
+    </a>
+    <main>
+      <section id="top">
+        <nav aria-label="Main">
+          <span class="wordmark">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 52 38"
+              width="42"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="4"
+            >
+              <rect x="2" y="2" width="48" height="34" rx="8" />
+              <path d="M9 13h6m5 0h6m5 0h9M12 25h28" />
+            </svg>
+            {p.role}
+          </span>
+          <a href="#work">Work</a>
+          <a href="#about">About</a>
+          <a href="#contact">Email ↗</a>
+        </nav>
+        <div class="hello">
+          <h1 class:list={{ long: p.name.length > 15 }}>{p.name}</h1>
+          <p>{p.intro}</p>
+        </div>
+        {p.work.length > 0 && (
+          <div class="machine">
+            <div class="rim">
+              <div class="indicators">
+                <i></i>
+                <i></i>
+                <i></i>
+              </div>
+              <span>Project selector</span>
+              <span aria-hidden="true">Ⅳ</span>
+            </div>
+            <div id="deck">
+              <div id="tabs">
+                {p.work.map((x, i) => (
+                  <a id={"key-" + x.id} href={"#" + x.id} class="cap">
+                    <span>
+                      <small>{num(i)}</small>
+                      <strong>{x.title}</strong>
+                    </span>
+                  </a>
+                ))}
+              </div>
+              <a class="cap enter" id="open" href={"#" + p.work[0].id}>
+                <span>
+                  <small>Read</small>
+                  <b aria-hidden="true">↵</b>
+                </span>
+              </a>
+            </div>
+            <div class="screen" hidden>
+              {p.work.map((x, i) => (
+                <div id={"note-" + x.id} hidden={i !== 0}>
+                  <small>
+                    {num(i)} / {x.year}
+                  </small>
+                  <p>{x.summary}</p>
+                </div>
+              ))}
+              <small class="hint">← → Select &nbsp; Enter to read</small>
+            </div>
+          </div>
+        )}
+      </section>
+      <section id="work">
+        <h2>Test notes</h2>
+        {p.work.map((x, i) => (
+          <article id={x.id} tabindex="-1">
+            <div class="tag">
+              <b>{num(i)}</b>
+              <span>{x.year}</span>
+            </div>
+            <div>
+              <h3>{x.title}</h3>
+              <p>{x.summary}</p>
+              <small>{x.stack}</small>
+            </div>
+            <div class="case">
+              <h4>What I built</h4>
+              <p>{x.built}</p>
+              <h4>Limit</h4>
+              <p>{x.cost}</p>
+              <blockquote>
+                <strong>Check</strong> {x.check}
+              </blockquote>
+              {x.url && <a href={x.url}>View source ↗</a>}
+              <a href="#deck">Return to keys ↑</a>
+            </div>
+          </article>
+        ))}
+      </section>
+      <section id="about">
+        <div>
+          <h2>About me</h2>
+          <p>{p.bio}</p>
+        </div>
+        <div>
+          {p.history?.map((x) => (
+            <div class="job">
+              <small>{x.period}</small>
+              <h3>{x.title}</h3>
+              <p>{x.note}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </main>
+    <footer id="contact">
+      <h2>Write to me.</h2>
+      <a class="contact" href={"mailto:" + p.email}>
+        {p.email}
+        <b aria-hidden="true">↵</b>
+      </a>
+      <nav aria-label="More links">
+        {p.sample && <small>Fictional portfolio</small>}
+        {p.github && <a href={p.github}>GitHub</a>}
+        {p.resume && <a href={p.resume}>Résumé</a>}
+        <a href="#top">Top ↑</a>
+      </nav>
+    </footer>
+    <script>
+      import { move } from "../move";
+      const tabs = document.getElementById("tabs");
+      if (tabs) {
+        // With scripting off, each key links directly to a project. Once enhanced,
+        // use native buttons for selection and keep the Read key as a link.
+        const links = Array.from(tabs.querySelectorAll("a"));
+        const targets = links.map((a) => a.hash);
+        const keys = links.map((link) => {
+          const key = document.createElement("button");
+          key.type = "button";
+          key.id = link.id;
+          key.className = link.className;
+          key.append(...link.childNodes);
+          link.replaceWith(key);
+          return key;
+        });
+        const panel = document.querySelector<HTMLElement>(".screen")!;
+        const panels = Array.from(panel.querySelectorAll("div"));
+        const read = document.querySelector<HTMLAnchorElement>("#open")!;
+        tabs.setAttribute("role", "tablist");
+        tabs.setAttribute("aria-label", "Project summaries");
+        panel.hidden = false;
+        const select = (index: number, focus: boolean) => {
+          for (const [i, a] of keys.entries()) {
+            a.tabIndex = i === index ? 0 : -1;
+            a.setAttribute("aria-selected", String(i === index));
+            panels[i].hidden = i !== index;
+          }
+          const a = keys[index];
+          read.href = targets[index];
+          read.setAttribute(
+            "aria-label",
+            "Read " + a.querySelector("strong")!.textContent,
+          );
+          if (focus) a.focus({ preventScroll: true });
+        };
+        keys.forEach((a, i) => {
+          a.setAttribute("role", "tab");
+          a.setAttribute("aria-controls", panels[i].id);
+          panels[i].setAttribute("role", "tabpanel");
+          panels[i].setAttribute("aria-labelledby", a.id);
+          a.onclick = () => select(i, true);
+          a.onkeydown = (e) => {
+            if (
+              ["ArrowLeft", "ArrowRight", "Home", "End", " "].includes(e.key)
+            ) {
+              e.preventDefault();
+              select(move(e.key, i, keys.length), true);
+            } else if (e.key === "Enter") {
+              e.preventDefault();
+              read.click();
+            }
+          };
+        });
+        function reflect() {
+          const index = targets.indexOf(location.hash);
+          if (index >= 0) select(index, false);
+          if (location.hash === "#deck")
+            keys.find((a) => a.tabIndex === 0)?.focus({ preventScroll: true });
+        }
+        select(0, false);
+        reflect();
+        window.addEventListener("hashchange", reflect);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "Key Travel",
+  "number": 49,
+  "category": "Accessibility engineering",
+  "description": "Navigate projects on a miniature keyboard. Use the keys themselves to try the focus behavior described in the case studies.",
+  "focus": "Keyboard cases",
+  "title": "Accessibility engineering portfolio",
+  "audience": "Accessibility testers and frontend engineers",
+  "needs": "One project, the behavior under test and a reproducible keyboard check.",
+  "file": "portfolio.ts",
+  "example": "Record where focus lands after closing a dialog. Include the test sequence and what happens if the opener disappears.",
+  "mobile": "Tap a project key and then the wide return key. Direct links remain below the keyboard.",
+  "related": [
+    "screen-test",
+    "field-glass"
+  ]
+}

@@ -67,3 +67,18 @@ Keep published IDs and slugs stable. Remove sample downloads and private metadat
 | [One-Person Club](../templates/one-person-club/README.md) · [`src/data/owner.ts`](../templates/one-person-club/src/data/owner.ts) | Contact details, one club, one work, a short note and the story behind a decision. A text sample can replace an image. | With two clubs, match the order of the notes to the clubs. Switch perspectives, inspect the print and read the story on its back. |
 
 After editing, run `npm run check`, `npm run build` and `npm run preview`. Try the check for your starter in the preview. Open a saved link on a narrow screen, tab through the main controls and verify external links and contact details.
+
+## Templates 41–50
+
+| Starter and content | Minimum material | Try it |
+| --- | --- | --- |
+| [Murmur](../templates/murmur/README.md) · [`src/data/portfolio.ts`](../templates/murmur/src/data/portfolio.ts) | A project, the constraint you faced and a technical decision. | Watch the flock gather, or use Replay. Follow a project title to its notes. |
+| [Hand to Hand](../templates/hand-to-hand/README.md) · [`src/data/portfolio.ts`](../templates/hand-to-hand/src/data/portfolio.ts) | One contribution, your part and the people you can credit. | Send the patch, read the failing case and send the revision. |
+| [Two Ways to Say It](../templates/two-ways-to-say-it/README.md) · [`src/data/portfolio.ts`](../templates/two-ways-to-say-it/src/data/portfolio.ts) | One component, its context and an implementation choice. | Turn the SAVE sign twice to compare a draft action with a discount. |
+| [Photo Finish](../templates/photo-finish/README.md) · [`src/data/portfolio.ts`](../templates/photo-finish/src/data/portfolio.ts) | One implementation choice. Pairs of elapsed times and completed units are optional. | Start the race. Try the slower batch and the tie, then open the timing controls. |
+| [Breathing Room](../templates/breathing-room/README.md) · [`src/data/portfolio.ts`](../templates/breathing-room/src/data/portfolio.ts) | A list of skills and a project tagged with the skills you used. | Select BUILD and TEACH together. Change the combination to see the type adjust. |
+| [Fold Distance](../templates/fold-distance/README.md) · [`src/data/portfolio.ts`](../templates/fold-distance/src/data/portfolio.ts) | A decision and its context. Two comparable dated entries enable a comparison. | Choose two years and fold. Open the interval to read the exceptions. |
+| [Penumbra](../templates/penumbra/README.md) · [`src/data/portfolio.ts`](../templates/penumbra/src/data/portfolio.ts) | One incident with observations you can share safely. | Move the light to the second stop. Open the case and retry the same operation. |
+| [Thread Count](../templates/thread-count/README.md) · [`src/data/portfolio.ts`](../templates/thread-count/src/data/portfolio.ts) | One data project, its ordering rule and a check for late events. | Use arrival order, inspect the broken pattern and restore row order. |
+| [Key Travel](../templates/key-travel/README.md) · [`src/data/portfolio.ts`](../templates/key-travel/src/data/portfolio.ts) | One project, the behavior under test and a reproducible keyboard check. | Focus a project key and press an arrow or End. Press Enter to read the selected case. |
+| [Field Glass](../templates/field-glass/README.md) · [`src/data/portfolio.ts`](../templates/field-glass/src/data/portfolio.ts) | One project. A high-resolution image and annotated points are optional. | Try Copper ring, then drag the lens to a wingtip. |

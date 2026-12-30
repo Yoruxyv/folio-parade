@@ -1,0 +1,144 @@
+---
+interface Props {
+  n: number;
+}
+const { n } = Astro.props;
+const key = "cove-" + n;
+const pick = n % 3;
+const [top, mid, low, sun] = [
+  ["#5a5797", "#ee8c84", "#ffcf86", "#ffeeb2"],
+  ["#45447e", "#a991c3", "#f9d1b3", "#ffdaa2"],
+  ["#222e59", "#645791", "#faab9a", "#ffecca"],
+][pick]!;
+const x = [236, 111, 278][pick]!,
+  y = [82, 60, 75][pick]!;
+const ridge = (j: number) =>
+  "M0 140 " +
+  Array.from({ length: 173 }, (_, i) => {
+    const u = i / 172,
+      a = 4 * j + n * 6;
+    const z =
+      88 +
+      11 * j +
+      Math.sin(7 * u + a) * 13 +
+      Math.cos(15 * u + 0.4 * a) * 6 +
+      Math.sin(42 * u + a) * 3 +
+      Math.cos(92 * u + a) * 1.2 +
+      Math.sin(i * 813 + a) * 1.7;
+    return "L" + 2 * i + " " + z.toFixed(1);
+  }).join(" ") +
+  " L344 140Z";
+const path = "M-20 101 C 82 42 126 108 193 64 S 274 13 366 36";
+---
+
+<svg class="cove" viewBox="0 0 344 172" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient
+      id={key}
+      x1="0"
+      y1="0"
+      x2="0"
+      y2="1"
+      gradientUnits="objectBoundingBox"
+    >
+      <stop stop-color={top} />
+      <stop offset=".56" stop-color={mid} />
+      <stop offset=".78" stop-color={low} />
+      <stop offset="1" stop-color={top} />
+    </linearGradient>
+    <clipPath id={key + "frame"}>
+      <path d="M0 0h344v172H0z" />
+    </clipPath>
+  </defs>
+  <g clip-path={"url(#" + key + "frame)"}>
+    <path d="M0 0h344v172H0z" fill={"url(#" + key + ")"} />
+    {Array.from({ length: 40 }, (_, i) => (
+      <circle
+        cx={(i * 83) % 344}
+        cy={4 + ((i * 137) % 76)}
+        r={0.16 + ((i * 7) % 11) * 0.063}
+        fill="#fff1d5"
+        opacity=".8"
+      />
+    ))}
+    <circle cx={x} cy={y} r={pick === 1 ? 22 : 32} fill={sun} />
+    {pick === 1 && <circle cx={x + 10} cy={y - 4} r="19" fill="#887bb2" />}
+    {[0, 1, 2, 3].map((j) => (
+      <path d={ridge(j)} fill="#10173a" opacity={0.13 + j * 0.18} />
+    ))}
+    <path d="M0 141H344V172H0Z" fill="#1c2251" opacity=".41" />
+    {Array.from({ length: 33 }, (_, k) => (
+      <path
+        d={
+          "M" +
+          (x - 9 + Math.sin(71 * k) * 8) +
+          " " +
+          (141 + k * 0.93) +
+          "h" +
+          (16 + Math.cos(14 * k) * 14)
+        }
+        stroke={sun}
+        opacity={0.82 - k * 0.019}
+        stroke-width=".75"
+      />
+    ))}
+    <path
+      d={path}
+      stroke={sun}
+      stroke-width=".95"
+      fill="none"
+      stroke-dasharray="3 4"
+      opacity=".8"
+    />
+    <g fill="#121934">
+      {Array.from({ length: 7 }, (_, i) => (
+        <path
+          transform={
+            "translate(" +
+            (pick === 1 ? 200 + i * 12 : 48 + i * 12) +
+            " " +
+            (64 + 11 * Math.sin(i * 0.65 + n)) +
+            ") rotate(" +
+            (-13 + i * 3) +
+            ") scale(" +
+            (i === 3 ? 1.04 : 0.64) +
+            ")"
+          }
+          d="M-10 -3Q-3 -3 0 0 Q4 -5 12 -6 Q5 -4 0 4 Q-4 -1 -10 -3"
+        />
+      ))}
+    </g>
+    {[
+      [37, 77],
+      [177, 73],
+      [284, 31],
+    ].map(([a, b], j) => (
+      <circle
+        cx={a}
+        cy={b}
+        r={j === pick ? 4 : 2.4}
+        fill={j === pick ? "#141933" : sun}
+        stroke={sun}
+      />
+    ))}
+    <path
+      fill="#101632"
+      d="M0 109q19 8 25 17l22 3 6 5 14 1 28 14 33 7 17 5 44 11H0z M344 130l-24 3-8 6-27 3-16 4-13 1-61 25h149z"
+    />
+    {Array.from({ length: 26 }, (_, i) => (
+      <path
+        fill="#101632"
+        transform={
+          "translate(" +
+          i * 3 +
+          " " +
+          (117 + i * 1.33) +
+          ") scale(" +
+          (Math.abs(Math.sin(i * 432)) * 0.5 + 0.12) +
+          ")"
+        }
+        d="M0 -42L-4 -28H-2L-6 -18H-4L-9 -6H-6L-10 4H10L6 -6H9L4 -18H6L2 -28H4Z"
+      />
+    ))}
+  </g>
+</svg>

@@ -363,3 +363,93 @@ Exhibit a project twice. Switch from the craft to the personal story while the s
 <a href="../showcase/public/previews/one-person-club-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/one-person-club-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/one-person-club-mobile-780.avif"><img src="../showcase/public/previews/one-person-club-mobile.webp" loading="lazy" width="22%" alt="One-Person Club on a phone. The pinned print and its two readings."></picture></a>
 
 [Editing guide](../templates/one-person-club/) · Preview `/templates/one-person-club/` · ZIP `/downloads/one-person-club.zip` · Compare `/portfolios/one-person-club/`
+
+## Murmur · Creative development
+
+Give visitors a short route from a living sunset to your project notes. Hundreds of birds gather into one silhouette above the water.
+
+<a href="../showcase/public/previews/murmur.jpg"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/murmur-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="../showcase/public/previews/murmur-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/murmur-1792.avif"><img src="../showcase/public/previews/murmur.jpg" loading="lazy" width="76%" alt="Murmur on desktop. A flock over a peach sunset and a mountain lake."></picture></a>
+<a href="../showcase/public/previews/murmur-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/murmur-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/murmur-mobile-780.avif"><img src="../showcase/public/previews/murmur-mobile.webp" loading="lazy" width="22%" alt="Murmur on a phone. The flock gathers over the phone-sized lake. Work links jump directly to the notes."></picture></a>
+
+[Editing guide](../templates/murmur/) · Preview `/templates/murmur/` · ZIP `/downloads/murmur.zip` · Compare `/portfolios/murmur/`
+
+## Hand to Hand · Open source
+
+Pass a change to a reviewer and see it come back with a failing test. Each handoff leads to a named contribution in the record.
+
+<a href="../showcase/public/previews/hand-to-hand.jpg"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/hand-to-hand-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="../showcase/public/previews/hand-to-hand-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/hand-to-hand-1792.avif"><img src="../showcase/public/previews/hand-to-hand.jpg" loading="lazy" width="76%" alt="Hand to Hand on desktop. Two screenprinted hands exchanging a paper patch."></picture></a>
+<a href="../showcase/public/previews/hand-to-hand-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/hand-to-hand-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/hand-to-hand-mobile-780.avif"><img src="../showcase/public/previews/hand-to-hand-mobile.webp" loading="lazy" width="22%" alt="Hand to Hand on a phone. Tap the handoff control below the print or open the contributor record directly."></picture></a>
+
+[Editing guide](../templates/hand-to-hand/) · Preview `/templates/hand-to-hand/` · ZIP `/downloads/hand-to-hand.zip` · Compare `/portfolios/hand-to-hand/`
+
+## Two Ways to Say It · Interface engineering
+
+Turn a sign to show how one word changes meaning across two controls. Pair each label with a message key and the behavior it triggers.
+
+<a href="../showcase/public/previews/two-ways-to-say-it.jpg"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/two-ways-to-say-it-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="../showcase/public/previews/two-ways-to-say-it-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/two-ways-to-say-it-1792.avif"><img src="../showcase/public/previews/two-ways-to-say-it.jpg" loading="lazy" width="76%" alt="Two Ways to Say It on desktop. A painted tiger leaning over a green and gold shop sign."></picture></a>
+<a href="../showcase/public/previews/two-ways-to-say-it-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/two-ways-to-say-it-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/two-ways-to-say-it-mobile-780.avif"><img src="../showcase/public/previews/two-ways-to-say-it-mobile.webp" loading="lazy" width="22%" alt="Two Ways to Say It on a phone. The painted sign fits above the case notes. Tap to turn it and compare the two controls."></picture></a>
+
+[Editing guide](../templates/two-ways-to-say-it/) · Preview `/templates/two-ways-to-say-it/` · ZIP `/downloads/two-ways-to-say-it.zip` · Compare `/portfolios/two-ways-to-say-it/`
+
+## Photo Finish · Performance engineering
+
+Race two implementations on the same clock, stop at the first observed difference and inspect the measurements behind the finish.
+
+<a href="../showcase/public/previews/photo-finish.jpg"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/photo-finish-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="../showcase/public/previews/photo-finish-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/photo-finish-1792.avif"><img src="../showcase/public/previews/photo-finish.jpg" loading="lazy" width="76%" alt="Photo Finish on desktop. A vermilion track poster with an indigo sprinter."></picture></a>
+<a href="../showcase/public/previews/photo-finish-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/photo-finish-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/photo-finish-mobile-780.avif"><img src="../showcase/public/previews/photo-finish-mobile.webp" loading="lazy" width="22%" alt="Photo Finish on a phone. Choose a pair above the track. Expand the timing controls for individual samples."></picture></a>
+
+[Editing guide](../templates/photo-finish/) · Preview `/templates/photo-finish/` · ZIP `/downloads/photo-finish.zip` · Compare `/portfolios/photo-finish/`
+
+## Breathing Room · Creative coding
+
+Select two skills to see which projects actually use both. The type narrows to make space for the matching work and your part in it.
+
+<a href="../showcase/public/previews/breathing-room.jpg"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/breathing-room-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="../showcase/public/previews/breathing-room-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/breathing-room-1792.avif"><img src="../showcase/public/previews/breathing-room.jpg" loading="lazy" width="76%" alt="Breathing Room on desktop. Oversized black letters on a chartreuse and violet poster."></picture></a>
+<a href="../showcase/public/previews/breathing-room-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/breathing-room-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/breathing-room-mobile-780.avif"><img src="../showcase/public/previews/breathing-room-mobile.webp" loading="lazy" width="22%" alt="Breathing Room on a phone. Tap the large verbs in sequence. Undo the last choice or clear the selection to return to all work."></picture></a>
+
+[Editing guide](../templates/breathing-room/) · Preview `/templates/breathing-room/` · ZIP `/downloads/breathing-room.zip` · Compare `/portfolios/breathing-room/`
+
+## Fold Distance · Software architecture
+
+Fold two dated decisions together, then reopen the years between them. Keep the counterexample that explains why an older approach still works.
+
+<a href="../showcase/public/previews/fold-distance.jpg"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/fold-distance-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="../showcase/public/previews/fold-distance-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/fold-distance-1792.avif"><img src="../showcase/public/previews/fold-distance.jpg" loading="lazy" width="76%" alt="Fold Distance on desktop. A folded alpine panorama marked with copper pins."></picture></a>
+<a href="../showcase/public/previews/fold-distance-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/fold-distance-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/fold-distance-mobile-780.avif"><img src="../showcase/public/previews/fold-distance-mobile.webp" loading="lazy" width="22%" alt="Fold Distance on a phone. Choose two records with the selectors and tap the fold control. The journal stays readable in one column."></picture></a>
+
+[Editing guide](../templates/fold-distance/) · Preview `/templates/fold-distance/` · ZIP `/downloads/fold-distance.zip` · Compare `/portfolios/fold-distance/`
+
+## Penumbra · Backend systems
+
+Move a light from a symptom to its cause. Follow the shadow into an incident report that separates the evidence, the fix and the remaining doubt.
+
+<a href="../showcase/public/previews/penumbra.jpg"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/penumbra-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="../showcase/public/previews/penumbra-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/penumbra-1792.avif"><img src="../showcase/public/previews/penumbra.jpg" loading="lazy" width="76%" alt="Penumbra on desktop. A bronze instrument casting a long amber shadow."></picture></a>
+<a href="../showcase/public/previews/penumbra-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/penumbra-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/penumbra-mobile-780.avif"><img src="../showcase/public/previews/penumbra-mobile.webp" loading="lazy" width="22%" alt="Penumbra on a phone. Use either light stop or drag the control. The case link opens the written evidence."></picture></a>
+
+[Editing guide](../templates/penumbra/) · Preview `/templates/penumbra/` · ZIP `/downloads/penumbra.zip` · Compare `/portfolios/penumbra/`
+
+## Thread Count · Data engineering
+
+Switch a textile between arrival order and sequence order. A broken diamond shows what happens when a pipeline treats delivery time as row order.
+
+<a href="../showcase/public/previews/thread-count.jpg"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/thread-count-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="../showcase/public/previews/thread-count-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/thread-count-1792.avif"><img src="../showcase/public/previews/thread-count.jpg" loading="lazy" width="76%" alt="Thread Count on desktop. A woven maroon and orange diamond on pink paper."></picture></a>
+<a href="../showcase/public/previews/thread-count-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/thread-count-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/thread-count-mobile-780.avif"><img src="../showcase/public/previews/thread-count-mobile.webp" loading="lazy" width="22%" alt="Thread Count on a phone. The woven sample occupies its own row. A full-width control changes the order beneath it."></picture></a>
+
+[Editing guide](../templates/thread-count/) · Preview `/templates/thread-count/` · ZIP `/downloads/thread-count.zip` · Compare `/portfolios/thread-count/`
+
+## Key Travel · Accessibility engineering
+
+Navigate projects on a miniature keyboard. Use the keys themselves to try the focus behavior described in the case studies.
+
+<a href="../showcase/public/previews/key-travel.jpg"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/key-travel-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="../showcase/public/previews/key-travel-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/key-travel-1792.avif"><img src="../showcase/public/previews/key-travel.jpg" loading="lazy" width="76%" alt="Key Travel on desktop. Cream mechanical keycaps on a periwinkle keyboard."></picture></a>
+<a href="../showcase/public/previews/key-travel-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/key-travel-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/key-travel-mobile-780.avif"><img src="../showcase/public/previews/key-travel-mobile.webp" loading="lazy" width="22%" alt="Key Travel on a phone. Tap a project key and then the wide return key. Direct links remain below the keyboard."></picture></a>
+
+[Editing guide](../templates/key-travel/) · Preview `/templates/key-travel/` · ZIP `/downloads/key-travel.zip` · Compare `/portfolios/key-travel/`
+
+## Field Glass · Digital collections
+
+Give readers a movable lens and named points on one image. Pair the close views with the engineering behind a collection viewer.
+
+<a href="../showcase/public/previews/field-glass.jpg"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/field-glass-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="../showcase/public/previews/field-glass-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/field-glass-1792.avif"><img src="../showcase/public/previews/field-glass.jpg" loading="lazy" width="76%" alt="Field Glass on desktop. A cobalt butterfly under a brass reading lens."></picture></a>
+<a href="../showcase/public/previews/field-glass-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/field-glass-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/field-glass-mobile-780.avif"><img src="../showcase/public/previews/field-glass-mobile.webp" loading="lazy" width="22%" alt="Field Glass on a phone. Tap an annotation or drag the lens over the plate. Read the note below the image."></picture></a>
+
+[Editing guide](../templates/field-glass/) · Preview `/templates/field-glass/` · ZIP `/downloads/field-glass.zip` · Compare `/portfolios/field-glass/`

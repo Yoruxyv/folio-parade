@@ -1,0 +1,200 @@
+---
+import { portfolio as p } from "../data/portfolio";
+import { comparable } from "../plan";
+import "../style.css";
+const groups = comparable(p.entries);
+const sorted = p.entries.slice().sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>{p.name} · {p.role}</title>
+    <meta name="description" content={p.intro} />
+
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body>
+    <a class="skip" href="#work">
+      Skip to archive
+    </a>
+    <main>
+      <section class="opening" id="top">
+        <header>
+          <a class="name" href="#about">
+            {p.name}
+          </a>
+          <span>{p.role}</span>
+          <nav aria-label="Portfolio">
+            <a href="#work">Projects</a>
+            <a href="#about">About</a>
+            {!!p.experience?.length && <a href="#history">Experience</a>}
+            <a href="#contact">Email</a>
+          </nav>
+        </header>
+        <div class="headline">
+          <h1>
+            {p.headline} <em>{p.subject}</em>
+          </h1>
+          <p>{p.intro}</p>
+        </div>
+        <div id="terrain">
+          <div
+            class="flat"
+            role="img"
+            aria-label="An alpine ridge rising through clouds, printed in deep blue on warm paper."
+          ></div>
+          <div id="mount" aria-hidden="true"></div>
+          <div aria-hidden="true" class="margin-note" id="before"></div>
+          <div class="margin-note" id="after" aria-hidden="true"></div>
+        </div>
+        {groups.length > 0 && (
+          <div
+            id="controls"
+            hidden
+            data-groups={JSON.stringify(groups.map((g) => g.map((e) => e.id)))}
+          >
+            <div class="picks">
+              {groups.length > 1 && (
+                <label>
+                  Topic{" "}
+                  <select id="group">
+                    {groups.map((g, i) => (
+                      <option value={i}>{g[0].topic}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <label>
+                From{" "}
+                <span class="picker">
+                  <select id="first"></select>
+                </span>
+              </label>
+              <span class="rule"></span>
+              <label>
+                To{" "}
+                <span class="picker">
+                  <select id="last"></select>
+                </span>
+              </label>
+            </div>
+            <button id="fold" aria-expanded="false" aria-controls="compare">
+              Fold the years between
+            </button>
+          </div>
+        )}
+        <p id="caption" aria-live="polite">
+          Read the engineering observations below.
+        </p>
+        <section id="compare" hidden aria-label="The two decisions">
+          <div id="pair"></div>
+          <p id="missing"></p>
+        </section>
+      </section>
+      <section id="work">
+        <div class="banner">
+          <div>
+            <span>
+              Project archive / {String(p.entries.length).padStart(2, "0")}
+            </span>
+            <h2>Route notes</h2>
+          </div>
+        </div>
+        <div class="index">
+          {!sorted.length && (
+            <p>
+              My field journal is between editions.{" "}
+              <a href="#contact">Ask about my current work.</a>
+            </p>
+          )}
+          {sorted.map((e) => (
+            <article id={"record-" + e.id} data-year={e.year ?? "Undated"}>
+              <a class="route" href={"#case-" + e.id}>
+                <span>{e.year ?? "Undated"}</span>
+                <h3>{e.name}</h3>
+                <p>{e.title}</p>
+                <svg
+                  viewBox="0 0 40 40"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path d="M3 37L36 4H6M36 4V34" />
+                </svg>
+              </a>
+              <div class="case" tabindex="-1" id={"case-" + e.id}>
+                <div>
+                  <span>
+                    {e.topic ?? "Field note"} / {e.year ?? "Undated"}
+                  </span>
+                  <h4>{e.title}</h4>
+                  <p class="context">{e.context}</p>
+                </div>
+                <div class="essay">
+                  <h5>My decision</h5>
+                  <p>{e.decision}</p>
+                  <h5>Trade-off</h5>
+                  <p class="trade">{e.trade}</p>
+                  <h5>How I checked it</h5>
+                  <p>{e.proof}</p>
+                  <div class="links">
+                    {e.source && <a href={e.source}>Source</a>}
+                    <a href="#work">All notes</a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section id="about">
+        <h2>About</h2>
+        <p>{p.about}</p>
+      </section>
+      {!!p.experience?.length && (
+        <section id="history">
+          <h2>Experience</h2>
+          <div>
+            {p.experience.map((e) => (
+              <div class="job">
+                <span>{e.period}</span>
+                <h3>{e.role}</h3>
+                <p>{e.detail}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </main>
+    <footer id="contact">
+      <div class="closing">
+        <span>End of the route</span>
+        <h2>
+          <a href={"mailto:" + p.email}>
+            Say <em>hello.</em>
+          </a>
+        </h2>
+        <a href={"mailto:" + p.email}>{p.email}</a>
+      </div>
+      <div class="foot">
+        <span>
+          {p.name}
+          {p.sample && " · Fictional portfolio"}
+        </span>
+        {p.github && <a href={p.github}>GitHub</a>}
+        {p.resume && <a href={p.resume}>Résumé</a>}
+        <a href="#top">Back to top</a>
+      </div>
+    </footer>
+    <script>
+      import "../hinges.ts";
+    </script>
+  </body>
+</html>

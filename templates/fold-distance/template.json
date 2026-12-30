@@ -1,0 +1,17 @@
+{
+  "name": "Fold Distance",
+  "number": 46,
+  "category": "Software architecture",
+  "description": "Fold two dated decisions together, then reopen the years between them. Keep the counterexample that explains why an older approach still works.",
+  "focus": "Decision history",
+  "title": "Software architecture portfolio",
+  "audience": "Software architects and infrastructure engineers",
+  "needs": "A decision and its context. Two comparable dated entries enable a comparison.",
+  "file": "portfolio.ts",
+  "example": "Compare a network build with an offline print kit. Record where the old bundling rule is still useful.",
+  "mobile": "Choose two records with the selectors and tap the fold control. The journal stays readable in one column.",
+  "related": [
+    "low-water",
+    "penumbra"
+  ]
+}

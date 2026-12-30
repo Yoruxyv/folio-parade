@@ -1,0 +1,42 @@
+---
+import { portfolio } from "../data/portfolio";
+const home = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href={home + "mark.svg"} />
+    <title>Page not found | {portfolio.name}</title>
+  </head>
+  <body>
+    <main>
+      <p>{portfolio.name} / 404</p>
+      <h1>Page not found</h1>
+      <a href={home}>Return to the portfolio</a>
+    </main>
+  </body>
+</html>
+<style>
+  body {
+    background: #f9edce;
+    color: #201827;
+    font: 1.3rem/1.5 system-ui;
+    padding: 12vh 8vw;
+    overflow-wrap: anywhere;
+  }
+  h1 {
+    font:
+      500 clamp(3rem, 10vw, 9rem)/0.99 Georgia,
+      serif;
+    letter-spacing: -0.05em;
+    margin: 0.35em 0;
+  }
+  a {
+    color: inherit;
+    text-underline-offset: 0.27em;
+  }
+</style>

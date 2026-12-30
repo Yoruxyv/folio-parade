@@ -1,0 +1,440 @@
+---
+import "../style.css";
+import Hands from "../Hands.astro";
+import { portfolio as p } from "../data/portfolio.ts";
+import { feature, handoff, teeth, two } from "../record.ts";
+
+const featured = feature(p);
+const story = handoff(featured);
+const opening = story[0];
+const projects = featured
+  ? [featured, ...p.projects.filter((item) => item !== featured)]
+  : [];
+const destination = featured ? "#case-" + featured.id : "#about";
+const heroTitle = opening?.headline || "Code changes";
+const heroWord = opening?.emphasis || "hands.";
+const logo = teeth(12, 21, 15);
+const copy = JSON.stringify(story);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content={p.introduction} />
+    <meta name="theme-color" content="#fff2d8" />
+
+    <title>{p.name} · {p.role}</title>
+
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body id="home">
+    <a class="skip" href={featured ? "#work" : "#about"}>
+      Skip the illustration
+    </a>
+    <svg
+      class="symbols"
+      width="0"
+      height="0"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <g id="arrow">
+          <path
+            d="M2 22 22 2M2 2H22V22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          />
+        </g>
+        <g id="emblem">
+          <polygon points={logo} fill="#eb421e" transform="translate(23 22)" />
+          <polygon points={logo} fill="#2022c7" transform="translate(47 22)" />
+          <circle cx="35" cy="22" r="5" fill="#ffdd31" />
+        </g>
+      </defs>
+    </svg>
+    <header class="page-width">
+      <a class="brand" href="#home">
+        <svg width="70" height="44" viewBox="0 0 70 44" aria-hidden="true">
+          <use href="#emblem" />
+        </svg>
+        {p.name}
+      </a>
+      <span class="label role">{p.role}</span>
+      <nav aria-label="Main">
+        {featured && <a href="#work">Work</a>}
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+    <main>
+      <section
+        class="opening"
+        aria-label="Featured contribution"
+        data-frames={copy}
+      >
+        <div class="topline page-width">
+          <span class="label mobile-role">
+            {p.role}
+            {p.fictional ? " · Demo" : ""}
+          </span>
+          {featured && (
+            <a class="label project-tag" href={destination}>
+              <span>{p.fictional ? "Fictional example" : "01"}</span>
+              <span>/</span>
+              {featured.name}
+              <span>+</span>
+              {featured.item}
+            </a>
+          )}
+          <h1
+            class:list={[
+              "headline",
+              { "long-title": heroTitle.length + heroWord.length > 23 },
+            ]}
+          >
+            <span id="title">{heroTitle}</span> <em id="word">{heroWord}</em>
+          </h1>
+        </div>
+        <div class="painting">
+          <Hands
+            first={
+              opening?.seal && opening.seal.length > 7 ? "01" : opening?.seal
+            }
+          />
+        </div>
+        <div class="cue-row page-width">
+          <div id="cue" aria-live="polite" aria-atomic="true">
+            <span id="who" class="visually-hidden">
+              {opening ? opening.actor + " · " + opening.role + ". " : ""}
+            </span>
+            <p id="caption">{opening?.caption ?? featured?.name ?? p.name}</p>
+            <p id="explanation">{opening?.explanation ?? p.introduction}</p>
+          </div>
+          <div class="actions">
+            <a class="action fallback" href={destination}>
+              {featured ? "Read the work" : "About me"}
+            </a>
+            {opening && (
+              <button id="exchange" class="action" type="button" hidden>
+                {opening.next ?? "Pass it on"}
+              </button>
+            )}
+          </div>
+          {opening && (
+            <div class="context">
+              <div class="label current">
+                <span id="step">01 / {two(story.length)}</span>{" "}
+                <span id="role">
+                  {opening.actor} · {opening.role}
+                </span>
+              </div>
+              <div class="extras">
+                <a href="#credits">Contributions</a>
+                <button type="button" id="restart" hidden>
+                  Replay
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+      {featured && (
+        <section id="work" tabindex="-1">
+          <div class="work-band">
+            <div class="page-width">
+              <div>
+                <p class="label">
+                  Work index &nbsp; / &nbsp; {two(projects.length)}{" "}
+                  {projects.length === 1 ? "entry" : "entries"}
+                </p>
+                <h2>
+                  Still in <em>good hands.</em>
+                </h2>
+                <p>{p.introduction}</p>
+              </div>
+              <svg viewBox="0 0 480 366" aria-hidden="true">
+                <g transform="translate(227 180) rotate(-15)">
+                  <rect
+                    x="-135"
+                    y="-99"
+                    width="274"
+                    height="216"
+                    fill="#211944"
+                  />
+                  <rect
+                    x="-144"
+                    y="-107"
+                    width="274"
+                    height="216"
+                    fill="#fff2d8"
+                    stroke="#211944"
+                    stroke-width="3"
+                  />
+                  <path
+                    d="M-124 -67H110M-124 -42H110M-124 54H110M-124 78H110"
+                    stroke="#211944"
+                    stroke-width="2"
+                  />
+                  <path
+                    d="M-119 22L-79 -13L-38 22M-79 -13V34"
+                    fill="none"
+                    stroke="#eb421e"
+                    stroke-width="10"
+                  />
+                </g>
+                <g transform="translate(250 176) rotate(12)">
+                  <rect
+                    x="-132"
+                    y="-96"
+                    width="274"
+                    height="216"
+                    fill="#211944"
+                  />
+                  <rect
+                    x="-141"
+                    y="-105"
+                    width="274"
+                    height="216"
+                    fill="#fff2d8"
+                    stroke="#211944"
+                    stroke-width="3"
+                  />
+                  <rect
+                    x="-141"
+                    y="-105"
+                    width="274"
+                    height="31"
+                    fill="#2022c7"
+                  />
+                  <circle cx="-121" cy="-90" r="6" fill="#ffdd31" />
+                  <circle cx="-101" cy="-90" r="6" fill="#fff2d8" />
+                  <path
+                    d="M-122 -49H98M-122 -25H47M-122 -1H101M-122 23H3M-122 47H74M-122 71H56"
+                    stroke="#211944"
+                    stroke-width="8"
+                  />
+                  <g transform="translate(96 30) scale(.73) rotate(-26)">
+                    <use href="#paper-edge" x="3" y="7" fill="currentColor" />
+                    <use href="#paper-edge" fill="#ffdd31" />
+                    <circle
+                      r="86"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      fill="none"
+                    />
+                    <path
+                      d="M-48 0 -14 33 50 -34"
+                      stroke="currentColor"
+                      stroke-width="18"
+                      fill="none"
+                    />
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <ol class="work-list page-width">
+            {projects.map((work, i) => (
+              <li>
+                <a class="case-link" href={"#case-" + work.id}>
+                  <span class="label">{two(i + 1)}</span>
+                  <span class="serif">{work.name}</span>
+                  <span class="work-title">{work.item}</span>
+                  <strong>{work.work}</strong>
+                  <span class="label year">{work.year}</span>
+                  <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#arrow" />
+                  </svg>
+                </a>
+              </li>
+            ))}
+          </ol>
+          {p.fictional && (
+            <p class="sample page-width">
+              Fictional portfolio. The people, projects and credit records are
+              illustrative.
+            </p>
+          )}
+        </section>
+      )}
+      {projects.map((work, i) => (
+        <article
+          tabindex="-1"
+          class:list={["case", { lead: i === 0 }]}
+          id={"case-" + work.id}
+        >
+          <div class="page-width">
+            <div class="report">
+              <div>
+                <p class="label">
+                  {two(i + 1)} &nbsp; / &nbsp; {work.work}
+                </p>
+                <h2>{work.name}</h2>
+                <p class="deck">{work.item}</p>
+                {work.source && (
+                  <a class="source" href={work.source}>
+                    View source ↗
+                  </a>
+                )}
+              </div>
+              <div class="column">
+                <p>{work.decision}</p>
+                <p>{work.trade}</p>
+                {work.excerpt && (
+                  <details>
+                    <summary>{work.excerpt.label}</summary>
+                    <p class="label">Example input and expected result</p>
+                    <pre><code>{work.excerpt.code}</code></pre>
+                  </details>
+                )}
+              </div>
+            </div>
+            <section
+              id={i === 0 ? "credits" : "credits-" + work.id}
+              class="ledger"
+              tabindex="-1"
+            >
+              <div class="ledger-top">
+                <h3>{i === 0 ? "Contribution record" : "Contributors"}</h3>
+                {work.year && (
+                  <p class="label">
+                    {work.name} &nbsp; / &nbsp; {work.year}
+                  </p>
+                )}
+              </div>
+              {work.credits?.length ? (
+                <ol>
+                  {work.credits.map((credit, j) => (
+                    <li>
+                      <span class="label">{credit.date || two(j + 1)}</span>
+                      <span class="person">
+                        <i aria-hidden="true">{two(j + 1)}</i>
+                        {credit.person}
+                      </span>
+                      <span class="duty">{credit.role}</span>
+                      <span>
+                        {credit.action}
+                        {credit.evidence && (
+                          <a class="source" href={credit.evidence.url}>
+                            {credit.evidence.label} ↗
+                          </a>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p class="missing">
+                  No individual credits are listed for this project.
+                </p>
+              )}
+              <div class="owner">
+                <p>
+                  <strong>Current responsibility</strong>
+                  {work.owner || "Ownership is unconfirmed."}
+                </p>
+                <a href="#work">Work index ↑</a>
+              </div>
+            </section>
+          </div>
+        </article>
+      ))}
+      <section id="about" tabindex="-1">
+        <div class="page-width">
+          <div class="bio">
+            <h2>
+              About <em>me.</em>
+            </h2>
+            <p>{p.about}</p>
+          </div>
+          {p.experience?.length && p.experience.length > 0 ? (
+            <div class="experience" id="experience">
+              <h3>Experience</h3>
+              <ol>
+                {p.experience.map((job) => (
+                  <li>
+                    <strong>{job.role}</strong>
+                    <span class="label">{job.date}</span>
+                    <p>{job.note}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ) : null}
+          {(p.github || p.resume) && (
+            <div class="external">
+              {p.github && <a href={p.github}>GitHub ↗</a>}
+              {p.resume && <a href={p.resume}>Résumé ↗</a>}
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
+    <footer id="contact" tabindex="-1">
+      <div class="page-width">
+        <p class="label">Contact</p>
+        <h2>
+          Build something <em>together?</em>
+        </h2>
+        <a class="email" href={"mailto:" + p.email}>
+          {p.email} ↗
+        </a>
+        <svg class="post" viewBox="890 15 1270 708" aria-hidden="true">
+          <use href="#blue-open" />
+          <g transform="translate(1330 312) rotate(-13)">
+            <rect
+              x="-215"
+              y="-105"
+              width="462"
+              height="276"
+              fill="currentColor"
+            />
+            <rect
+              x="-227"
+              y="-115"
+              width="462"
+              height="276"
+              fill="#ffdd31"
+              stroke="currentColor"
+              stroke-width="5"
+            />
+            <path
+              d="M-227 160L-22 -14L235 160"
+              fill="#ffd029"
+              stroke="currentColor"
+              stroke-width="5"
+            />
+            <path
+              d="M-227 -115L2 53L235 -115Z"
+              fill="#ffe65d"
+              stroke="currentColor"
+              stroke-width="5"
+            />
+            <g transform="translate(6 42) scale(.54)">
+              <use href="#paper-edge" fill="#eb421e" />
+              <use href="#paper-edge" fill="url(#screen)" opacity=".28" />
+            </g>
+          </g>
+          <use href="#part-blueRing" />
+          <use href="#part-blueMiddle" />
+          <use href="#part-blueFinger" />
+          <use href="#part-blueTip" />
+        </svg>
+        <div class="end">
+          <span>
+            {p.name}
+            {p.fictional ? " · Fictional portfolio" : ""}
+          </span>
+          <a href="#home">Back to top ↑</a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      import "../motion.ts";
+    </script>
+  </body>
+</html>

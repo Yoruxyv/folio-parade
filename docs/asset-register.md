@@ -81,3 +81,16 @@ The [responsive previews](../showcase/public/previews) come from two browser cap
 The [fan mark](../showcase/public/fan.svg) is an original SVG. The [cover](../showcase/public/folio-parade.jpg) combines the mark, gallery fonts and browser captures of Last Train Home, Jam Parade and Looseleaf. The [banner script](../scripts/banner.mjs) recreates the composition. The [two short captures](motion) show the working notebook and skating interactions. The [Looseleaf](looseleaf-example.webp) and [Bitfield](bitfield-example.webp) examples show each starter with a single project. Both were captured at 1120 × 900 and 2× density, then reduced to 1568 pixels wide.
 
 The gallery reuses DM Sans and Instrument Serif. Both licenses are in [the gallery type folder](../showcase/public/type). Preserve those notices with the fonts.
+
+## Templates 41–50
+
+- [Murmur](../templates/murmur/ASSETS.md) · Generated mountain and sky plates, separated ridges and paper grain in public/land. Individual birds, reflected sunlight and flight paths are drawn in code.
+- [Hand to Hand](../templates/hand-to-hand/ASSETS.md) · Generated screenprint artwork separated into articulated fingers, sleeves and palms in public/prints, with an ink texture.
+- [Two Ways to Say It](../templates/two-ways-to-say-it/ASSETS.md) · Generated tiger print and paper fibers. Painted sign slats, decorative flowers and moving character details are rendered separately.
+- [Photo Finish](../templates/photo-finish/ASSETS.md) · Generated poster sprinter and paper surface in public/images. The running sequence uses a joint model and procedural drawing.
+- [Breathing Room](../templates/breathing-room/ASSETS.md) · Programmed type composition, vector studies and a rose curve. The bundled variable font supplies the width axis.
+- [Fold Distance](../templates/fold-distance/ASSETS.md) · Generated alpine panorama in public/ice.webp, mapped across hinged panels. Pins and paper lighting are drawn in code.
+- [Penumbra](../templates/penumbra/ASSETS.md) · Generated bronze surface, procedural instrument and designed shadow profiles. The instrument uses a constructed projection with layered slices, without a physical light simulation.
+- [Thread Count](../templates/thread-count/ASSETS.md) · Original vector textile, stitches and registration mark generated with local code.
+- [Key Travel](../templates/key-travel/ASSETS.md) · Original mechanical keys built with CSS, type and vector details.
+- [Field Glass](../templates/field-glass/ASSETS.md) · Generated butterfly illustration in public/specimen.webp, optimized as a study plate. It is a fictional illustration and has no taxonomic authority.

@@ -1,0 +1,17 @@
+{
+  "name": "Hand to Hand",
+  "number": 42,
+  "category": "Open source",
+  "description": "Pass a change to a reviewer and see it come back with a failing test. Each handoff leads to a named contribution in the record.",
+  "focus": "Patch review",
+  "title": "Open source portfolio",
+  "audience": "Open-source contributors, maintainers and reviewers",
+  "needs": "One contribution, your part and the people you can credit.",
+  "file": "portfolio.ts",
+  "example": "Show how the parser lost an empty argument. Credit the reporter and the test author separately and link to the public regression test.",
+  "mobile": "Tap the handoff control below the print or open the contributor record directly.",
+  "related": [
+    "upstream",
+    "two-ways-to-say-it"
+  ]
+}

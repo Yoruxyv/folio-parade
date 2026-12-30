@@ -1,3 +1,4 @@
+import { registered } from "../showcase/src/inventory.ts";
 import { execFileSync, spawn } from "node:child_process";
 import { lstatSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -54,8 +55,8 @@ function sources() {
   const files = git("ls-files", "-z", "--", "templates").split("\0").filter(Boolean);
   const extra = git("ls-files", "-o", "--exclude-standard", "--", "templates");
   if (extra) throw new Error("Stage new template files or move them outside templates:\n" + extra);
-  if (folders.length !== 40) throw new Error("Expected 40 starter directories, found " + folders.length);
-  const numbers = new Set();
+  if (!folders.length) throw new Error("No starter directories found.");
+  const entries = [];
   const projects = new Map();
   for (const slug of folders) {
     const prefix = `templates/${slug}/`;
@@ -64,14 +65,12 @@ function sources() {
       "template.json", "src/pages/index.astro", "LICENSE", "README.md"]) {
       if (!names.includes(name)) throw new Error("Missing tracked file: " + prefix + name);
     }
-    const { number } = JSON.parse(readFileSync(prefix + "template.json", "utf8"));
+    entries.push({ ...JSON.parse(readFileSync(prefix + "template.json", "utf8")), slug });
     const { name } = JSON.parse(readFileSync(prefix + "package.json", "utf8"));
-    if (name !== slug || !/^[a-z0-9-]+$/.test(slug) || !Number.isInteger(number) ||
-        number < 1 || number > folders.length || numbers.has(number))
-      throw new Error("Check package name and unique template number in " + prefix);
-    numbers.add(number);
+    if (name !== slug) throw new Error("Check package name in " + prefix);
     projects.set(slug, names);
   }
+  registered(entries);
   return projects;
 }
 
