@@ -1684,7 +1684,7 @@ test("all template guides and their download paths work without JavaScript", asy
   assert.equal(descriptions.size, slugs.length);
 });
 
-registerReadingAccessTests(visit, checkPage, () => browser.newPage({ baseURL: server.origin }));
+registerReadingAccessTests(visit, checkPage, () => browser.newPage({ baseURL: server.origin }), checkResizedPage);
 registerProjectReadingTests(visit, checkPage);
 registerFlagships(visit, checkPage, () => browser.newPage({ baseURL: server.origin }));
 
