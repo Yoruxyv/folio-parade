@@ -49,7 +49,7 @@ for (const o of offers) {
   {work && <aside class="example">
     <div class="wrap">
       <details id="work">
-        <summary><strong>Recent work</strong><span>{work.name} / {work.outcome}</span><Icon name="plus"/></summary>
+        <summary><strong>Recent work</strong><span>{work.name} / {work.outcome}{work.role && <> · {work.role}</>}</span><Icon name="plus"/></summary>
         <div class="case">
           <p>{work.story}</p>
           {work.steps?.length && <ol>{work.steps.map(step=><li>{step}</li>)}</ol>}

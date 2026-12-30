@@ -19,9 +19,6 @@ const ticket = contact(
 );
 const art = asset(profile.art);
 const photo = asset(item.image?.file);
-const credit = (asset(item.performance?.file) || item.performance?.href)
-  ? item.performance?.credit
-  : undefined;
 ---
 
 <!doctype html>
@@ -118,9 +115,9 @@ const credit = (asset(item.performance?.file) || item.performance?.href)
       {photo && (
         <img class="show" src={photo} alt={item.image?.alt} loading="lazy" />
       )}
-      {(profile.demo || credit) && (
+      {profile.demo && (
         <p class="notice">
-          {profile.demo && "Fictional act. Dates are illustrative."} {credit}
+          Fictional act. Dates are illustrative.
         </p>
       )}
     </footer>

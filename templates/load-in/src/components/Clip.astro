@@ -19,6 +19,7 @@ const clip = asset(take.file);
       {take.place} · {take.date}
     </h2>
     <p>{take.description}</p>
+    {(clip || take.href) && take.credit && <p><small>{take.credit}</small></p>}
     {clip && (
       <audio aria-label={take.place} controls preload="none" src={clip}></audio>
     )}
