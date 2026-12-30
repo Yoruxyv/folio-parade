@@ -1318,5 +1318,4 @@ footer a {
 
 .choices a, [data-case], [data-print] { scroll-margin-block: 12px; }
 
-.room-label { font-size: .86rem; font-weight: 700; align-self: center; padding: .4rem; }
-.choices { flex-wrap: wrap; }
+.room-label { display: block; font-size: .86rem; letter-spacing: .04em; margin-top: .75rem; }

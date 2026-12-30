@@ -122,7 +122,6 @@ const index = (i: number) => String(i + 1).padStart(2, "0");
             {
               clubs.length > 1 && (
                 <nav class="choices" aria-label="Room notes" hidden>
-                  <span class="room-label">Room notes</span>
                   {clubs.map((club, i) => (
                     <a
                       data-reading={i}
@@ -158,6 +157,7 @@ const index = (i: number) => String(i + 1).padStart(2, "0");
                     </div>
                     <h2>{project.title}</h2>
                     <p class="detail">{project.detail}</p>
+                    {project.notes.length > 1 && <strong class="room-label">Room notes</strong>}
                     <div class="readings">
                       {project.notes.map((note, j) => (
                         <div data-note={j} hidden={j !== 0}>
