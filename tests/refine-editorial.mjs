@@ -10,7 +10,7 @@ export function registerEditorial(visit, checkPage) {
     assert.equal(await p.locator('output[for="weight"]').innerText(), await weight.inputValue());
     await weight.press("End");
     assert.equal(await weight.inputValue(), await weight.getAttribute("max"));
-    await p.goto("/demos/fold-distance/");
+    await p.goto(new URL("/demos/fold-distance/", p.url()).href);
     const first = p.locator("#first");
     await first.selectOption({ index: 2 });
     assert.ok((await first.boundingBox()).width > 220);
