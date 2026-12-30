@@ -512,7 +512,7 @@ article small {
   font-weight: 400;
   font-size: 14px;
 }
-.tiles:has([hidden]),
+.tiles:has(article[hidden]),
 .tiles:not(:has(article:nth-child(3))) {
   grid-template-columns: repeat(auto-fit, minmax(30%, 1fr));
   max-width: 58em;
