@@ -23,3 +23,7 @@ Choose two years and fold. Open the interval to read the exceptions. Choose two 
 The dated notes are fictional. Reopen the folded years to see where an older decision still makes sense. The initial HTML includes the reading route. Check it with scripts disabled and with reduced motion. Use the keyboard to test the work links, then open a copied project fragment and check Back. Check the longest title at phone width, remove unused public files and verify outbound links before publishing.
 
 See [ASSETS.md](ASSETS.md) for artwork and font notices and [LICENSE](LICENSE) for code terms.
+
+### Pair two decisions
+
+Give at least two entries a numeric year and the same nonblank topic, for example `year: 2023, topic: "Page rendering"` and `year: 2026, topic: "Page rendering"`. Use exactly the same spelling, spaces and capitalization. Any descriptive topic string works. The largest eligible group opens first. Choose a different topic if more than one qualifies. Notes without a match remain in the archive. If no group qualifies, the page stays in reading mode. Leave unrelated notes unpaired.

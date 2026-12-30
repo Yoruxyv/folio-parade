@@ -2,6 +2,23 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 export function registerEditorial(visit, checkPage) {
+  test("Narrow specimens and date choices leave usable travel and readable labels", async t => {
+    const p = await visit(t, "/demos/counterform/", 320);
+    const weight = p.locator("#weight");
+    assert.ok((await weight.boundingBox()).width >= 160);
+    await weight.press("Home");
+    assert.equal(await p.locator('output[for="weight"]').innerText(), await weight.inputValue());
+    await weight.press("End");
+    assert.equal(await weight.inputValue(), await weight.getAttribute("max"));
+    await p.goto("/demos/fold-distance/");
+    const first = p.locator("#first");
+    await first.selectOption({ index: 2 });
+    assert.ok((await first.boundingBox()).width > 220);
+    assert.ok((await p.locator("#last").boundingBox()).y > (await first.boundingBox()).y);
+    assert.match(await p.locator("#selection").textContent(), /Weather Desk.*Cloud Line/);
+    await checkPage(p);
+  });
+
   async function changeFamily(page, slug) {
     await page.locator("summary").press("Enter");
     await page.locator('.picker a[href*="/family/' + slug + '/"]').press("Enter");

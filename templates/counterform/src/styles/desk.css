@@ -405,9 +405,21 @@ h1 {
   .entry input {
     border-bottom: 1px solid var(--ink);
   }
+  .weight {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
   .weight input {
-    width: 16vw;
-    max-width: 110px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+  }
+  .weight output {
+    min-width: 3ch;
+    font-variant-numeric: tabular-nums;
   }
   .entry input {
     font-size: 18px;
@@ -478,5 +490,12 @@ h1 {
 @media (max-width: 680px) {
   .entry label .short {
     display: inline;
+  }
+}
+
+@media (forced-colors: active) {
+  .weight input {
+    appearance: auto;
+    background: none;
   }
 }

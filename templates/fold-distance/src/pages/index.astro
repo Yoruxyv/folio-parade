@@ -89,8 +89,11 @@ const sorted = p.entries.slice().sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
             </button>
           </div>
         )}
+        {groups.length > 0 && <p id="selection" aria-live="polite"></p>}
         <p id="caption" aria-live="polite">
-          Read the engineering observations below.
+          {!groups.length && p.entries.length > 1
+            ? "These notes cover different topics or lack paired dates. Read them individually below."
+            : "Read the engineering observations below."}
         </p>
         <section id="compare" hidden aria-label="The two decisions">
           <div id="pair"></div>

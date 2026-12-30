@@ -923,3 +923,26 @@ footer {
     appearance: auto;
   }
 }
+
+#selection {
+  max-width: 48rem;
+  margin: 0.75rem auto 0;
+  font-size: 1rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+#selection:empty {
+  display: none;
+}
+@media (max-width: 520px) {
+  .picks {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .picks label {
+    min-width: 0;
+  }
+  .picks select {
+    padding-inline: 12px 32px;
+  }
+}
