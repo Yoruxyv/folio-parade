@@ -82,6 +82,7 @@ test("owner constraints intersect with the subject and keep motion claims precis
     ["I have technical writing", "sidecar"],
     ["I have one substantial project", "key-travel"],
   ]) assert.ok(results(query).includes(slug), query);
+  assert.deepEqual(results("deploy"), results(""));
   assert.deepEqual(results("no animation"), []);
   assert.deepEqual(results("backend no motion"), []);
   assert.ok(!results("no screenshots").includes("northfall"));

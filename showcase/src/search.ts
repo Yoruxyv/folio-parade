@@ -67,6 +67,9 @@ export function createSearch<T extends SearchEntry>(entries: T[], labels: Map<st
 
   return (query: string, category = "all"): T[] => {
     const input = intent(query) || normalize(query);
+    // Publishing instructions apply to every starter, including future additions.
+    if (/^(deploy|deployment|publish)$/.test(input))
+      return entries.filter(item => category === "all" || item.groups.includes(category));
     const parts = input.split(" ").map(correct);
     const phrase = parts.join(" ");
     // "Developer" and "developer portfolios" both mean the portfolio filter.
