@@ -19,7 +19,7 @@ const dates = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", y
     <Window/>
     <div class="sill-panel">
       <div class="current">
-        <p>I’m building <a class="feature" href={projectPath(feature.id)} data-feature>{feature.title}<Icon name="up"/></a>{hobby && <> and {hobby.lead} <em>{hobby.title}</em></>}.</p>
+        <p>Current project · <a class="feature" href={projectPath(feature.id)} data-feature>{feature.title}<Icon name="up"/></a>{hobby && <>. Away from work, I’m {hobby.lead} <em>{hobby.title}</em></>}.</p>
         <p class="purpose">{feature.summary}</p>
         {connection && (
           <details id="connection">

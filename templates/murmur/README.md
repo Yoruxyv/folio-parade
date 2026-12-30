@@ -23,3 +23,5 @@ Watch the flock gather, or use Replay. Follow a project title to its notes. The 
 The bird formation plays once without recording project visits. The three field tools are fictional. The initial HTML includes the reading route. Check it with scripts disabled and with reduced motion. Use the keyboard to test the work links, then open a copied project fragment and check Back. Check the longest title at phone width, remove unused public files and verify outbound links before publishing.
 
 See [ASSETS.md](ASSETS.md) for artwork and font notices and [LICENSE](LICENSE) for code terms.
+
+The opening flock is credited separately from your projects. Keep this distinction when you change the selected work. Only describe the implementation as your own if you wrote it.

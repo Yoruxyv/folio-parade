@@ -75,7 +75,7 @@ export function registerPickerTests(visit, checkPage) {
     await checkContrast(card, card.locator(".return"));
     await card.click();
     await checkInvitation();
-    const change = p.locator("#change");
+    const change = p.locator(".tilt button").first();
     await change.hover();
     await checkContrast(change);
   });
