@@ -81,12 +81,8 @@ const hasHistory = !!owner.experience?.length;
                     <dl></dl>
                     <p></p>
                   </div>
-                  <a
-                    id="open-case"
-                    aria-label={"Read " + feature.title}
-                    href={"#" + feature.id}
-                  >
-                    {feature.number} / {feature.title}{" "}
+                  <a id="open-case" href={"#" + feature.id}>
+                    <span>{feature.number} / {feature.title}{" "}</span>
                     <span aria-hidden="true">↗</span>
                   </a>
                 </>

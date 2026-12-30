@@ -2,6 +2,34 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 export function registerProjectReadingTests(visit, checkPage) {
+  for (const slug of ["murmur", "photo-finish"]) {
+    test(slug + " names home links with the visible signature", async t => {
+      const p = await visit(t, "/demos/" + slug + "/");
+      const links = p.locator("a.signature");
+      assert.equal(await links.count(), slug === "murmur" ? 2 : 1);
+      for (const width of [1440, 390]) {
+        await p.setViewportSize({ width, height: 844 });
+        for (const link of await links.all()) {
+          const text = await link.evaluate(a => a.innerText.trim());
+          const home = link.and(p.getByRole("link", { name: /home/i }));
+          assert.equal(await home.count(), 1);
+          if (text) assert.equal(await home.and(p.getByRole("link", { name: text })).count(), 1);
+        }
+      }
+    });
+  }
+
+  test("Two Ways to Say It names the case link for the current scene", async t => {
+    const p = await visit(t, "/demos/two-ways-to-say-it/", 390);
+    const link = p.locator("#open-case");
+    for (const scene of [0, 1, 2, 0]) {
+      const text = (await link.innerText()).replace("↗", "").trim();
+      assert.match(text, scene === 2 ? /^read /i : /^\d+ *\//);
+      assert.equal(await link.and(p.getByRole("link", { name: text })).count(), 1);
+      await p.locator("#turn").press("Enter");
+    }
+  });
+
   test("Daymark gives the decision and result before the two reading routes", async t => {
     const page = await visit(t, "/demos/daymark/", 320);
     for (const width of [320, 1440]) {
