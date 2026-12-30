@@ -98,6 +98,6 @@ const number = (i:number) => String(i+1).padStart(2,"0");
 </article>)}
 </main>
 <div id="announce" class="sr" role="status"></div>
-<footer>{p.demo && <span>Fictional workshop</span>} <span>Your checks stay on this page until you reload.</span><a href="#classes">Top ↑</a></footer>
+<footer>{p.demo && <span>Fictional workshop</span>} <span>Your checks stay on this page until you reload.</span>{workshops.length > 1 && <a href="#classes">Top ↑</a>}</footer>
 <script>import "../board";</script>
 </body></html>

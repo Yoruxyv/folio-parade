@@ -198,6 +198,7 @@ function animate() {
   }
   function stopAuto() {
     auto = still = false;
+    replay.style.visibility = stage ? "visible" : "hidden";
     replay.textContent = quiet.matches ? "Start over" : "Replay";
   }
   function rest() {
@@ -225,6 +226,7 @@ function animate() {
       return;
     }
     stage++;
+    replay.style.visibility = "visible";
     if (quiet.matches) rest();
     else {
       start = performance.now();
@@ -262,7 +264,10 @@ function animate() {
     }
     stage = 0;
     rest();
-    if (!quiet.matches) {
+    if (quiet.matches) {
+      stopAuto();
+      button.focus({ preventScroll: true });
+    } else {
       auto = true;
       replay.textContent = "Pause";
       timer = window.setTimeout(advance, 670);

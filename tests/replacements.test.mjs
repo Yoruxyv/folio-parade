@@ -161,7 +161,7 @@ for (const slug of Object.keys(cases)) {
         }));
         const direct = page.locator("#work .direct");
         assert.equal(await direct.getAttribute("href"), "/work/delivery/");
-        assert.equal(await page.locator("#work [data-open]").getAttribute("href"), "/work/delivery/");
+        assert.equal(await page.locator("#work [data-open], dialog").count(), 0);
         if (width < 400) {
           const copy = await direct.boundingBox();
           assert.ok(copy.y + copy.height <= (await page.locator("#work .vision").boundingBox()).y);
@@ -294,10 +294,8 @@ for (const slug of Object.keys(cases)) {
         const open = page.locator(".open");
         assert.ok((await open.innerText()).includes(status));
         assert.equal(await page.locator(".memo, .sequence:visible").count(), 0);
-        await open.locator("[data-open]").press("Enter");
-        assert.equal(await page.locator("dialog[open] h3").count(), 0);
-        assert.ok((await page.locator("dialog[open]").innerText()).includes(status));
-        await page.locator(".permalink").click();
+        assert.equal(await open.locator("[data-open]").count(), 0);
+        await open.locator(".direct").press("Enter");
         await page.waitForURL("**/work/delivery/");
         assert.ok((await page.locator("main").innerText()).includes(status));
         assert.equal(await page.locator(".frame").count(), 0);
