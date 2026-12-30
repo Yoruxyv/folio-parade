@@ -58,13 +58,13 @@ const tag = (i: number) => String(i + 1).padStart(2, "0");
             <span>Use arrival order</span>
             <b aria-hidden="true">↝</b>
           </button>
-          <output id="report">Rows 01 to 12 in sequence.</output>
+          <output id="report">Illustration · Rows 01 to 12 in sequence.</output>
         </div>
       </section>
       <section id="work">
         <h2>Project log</h2>
         {p.work.map((e, i) => (
-          <details id={e.id}>
+          <details id={e.id} open={i === 0}>
             <summary>
               <span class="stamp">{tag(i)}</span>
               <strong>{e.title}</strong>
@@ -76,9 +76,9 @@ const tag = (i: number) => String(i + 1).padStart(2, "0");
                 {e.year} / {e.stack}
               </p>
               <div>
-                <h3>Implementation</h3>
+                <h3>Process</h3>
                 <p>{e.built}</p>
-                <h3>Compromise</h3>
+                <h3>What it costs</h3>
                 <p>{e.cost}</p>
               </div>
               <div>
@@ -95,7 +95,7 @@ const tag = (i: number) => String(i + 1).padStart(2, "0");
           <h2>Profile</h2>
           <p>{p.bio}</p>
         </div>
-        {p.history?.length && (
+        {!!p.history?.length && (
           <ol>
             {p.history.map((j) => (
               <li>
@@ -140,7 +140,7 @@ const tag = (i: number) => String(i + 1).padStart(2, "0");
           }))
           .sort((a, b) => a.slot - b.slot);
         document.getElementById("report")!.textContent =
-          (mixed ? "Received" : "Sorted") +
+          (mixed ? "Illustrated arrival" : "Sorted") +
           " / " +
           rows.map((r) => r.row).join(" · ");
       };
