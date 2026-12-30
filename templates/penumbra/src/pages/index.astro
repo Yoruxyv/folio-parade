@@ -1,0 +1,378 @@
+---
+import { portfolio as p } from "../data/portfolio";
+import { project, orbit } from "../optics";
+import { replay } from "../replay";
+import code from "../replay.ts?raw";
+import "../style.css";
+const work = p.incidents.find((e) => e.id === p.display?.id);
+const num = work ? String(p.incidents.indexOf(work) + 1).padStart(2, "0") : "";
+const show = work ? p.display : undefined;
+const demo = show?.exercise;
+const proof = demo ? replay(demo.key, demo.order) : undefined;
+const labels = [
+  "Symptom",
+  "Initial assumption",
+  "What I found",
+  "My change",
+  "Verification",
+  "Still uncertain",
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>{p.name} / {p.role}</title>
+    <meta name="description" content={p.intro} />
+
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body>
+    <a class="skip" href="#work">
+      Skip to incident archive
+    </a>
+    <main>
+      <section class="exhibit" id="top">
+        <header>
+          <h1>{p.name}</h1>
+          <span>{p.role}</span>
+          <nav aria-label="Portfolio">
+            <a href="#work">Work</a>
+            <a href="#about">About</a>
+            {!!p.experience?.length && <a href="#experience">Experience</a>}
+            <a href="#contact">Contact</a>
+          </nav>
+        </header>
+        <div id="set">
+          <div id="copy">
+            <p class="serial">
+              {work
+                ? num +
+                  "  /  " +
+                  work.name +
+                  "   ·   " +
+                  (p.sample ? "Illustrative case" : "Case study")
+                : "Optical study"}
+            </p>
+            {show ? (
+              <div id="posts" aria-live="polite">
+                <div id="symptom">
+                  <h2>
+                    {show.start[0]} <em>{show.start[1]}</em>
+                  </h2>
+                  <p>{show.before}</p>
+                </div>
+                <div id="fix" hidden>
+                  <h2>
+                    {show.end[0]} <em>{show.end[1]}</em>
+                  </h2>
+                  <p>{show.after}</p>
+                </div>
+              </div>
+            ) : (
+              <h2 class="quiet">{p.intro}</h2>
+            )}
+          </div>
+          <div class="installation" aria-hidden="true">
+            <div class="scope">
+              <canvas id="armillary"></canvas>
+            </div>
+            <svg
+              class="optics"
+              viewBox="0 0 820 780"
+              xmlns="http://www.w3.org/2000/svg"
+              focusable="false"
+            >
+              <defs>
+                <radialGradient id="lamp" cx=".48" cy=".53" r=".55">
+                  <stop stop-color="#fff4b1" />
+                  <stop offset=".34" stop-color="#ffce64" />
+                  <stop offset=".81" stop-color="#fa932e" />
+                  <stop offset=".98" stop-color="#cb5c16" />
+                  <stop offset="1" stop-color="#a84711" />
+                </radialGradient>
+                <radialGradient id="base">
+                  <stop stop-color="#0b0703" stop-opacity=".95" />
+                  <stop offset="1" stop-color="#080605" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="fall">
+                  <stop stop-color="#080604" />
+                  <stop offset="1" stop-color="#100d09" stop-opacity=".35" />
+                </linearGradient>
+                <linearGradient
+                  id="gleam"
+                  x1="0"
+                  x2="1"
+                  gradientUnits="objectBoundingBox"
+                >
+                  <stop stop-color="#ffbf3b" stop-opacity="0" />
+                  <stop offset=".41" stop-color="#ffb83d" stop-opacity=".12" />
+                  <stop offset=".515" stop-color="#fff7c1" stop-opacity=".87" />
+                  <stop offset=".58" stop-color="#ffb633" stop-opacity=".18" />
+                  <stop offset="1" stop-color="#ffa540" stop-opacity="0" />
+                </linearGradient>
+                <image
+                  id="metal"
+                  width="396"
+                  height="594"
+                  href="/bronze.webp"
+                />
+                <mask id="silhouette" style="mask-type:alpha">
+                  <use href="#metal" />
+                </mask>
+                <clipPath id="pool">
+                  <circle cx="550" cy="317" r="249" />
+                </clipPath>
+                <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+                  <feGaussianBlur stdDeviation="1.15" />
+                </filter>
+              </defs>
+              <circle cx="550" cy="317" r="250" fill="url(#lamp)" />
+              <g stroke="#ffd48b" opacity=".83" fill="none" stroke-width=".9">
+                <circle cx="550" cy="317" r="258" stroke-dasharray="1.2 4" />
+                {Array.from({ length: 96 }, (_, i) => (
+                  <path
+                    d={"M550 55v-" + (i % 8 === 0 ? 14 : 4)}
+                    transform={"rotate(" + i * 3.75 + " 550 317)"}
+                  />
+                ))}
+              </g>
+              <g id="needle" transform="rotate(-45 550 317)">
+                <path
+                  d="M550 8v27 M541 23l9 10 9-10"
+                  stroke="#ffd589"
+                  stroke-width="2"
+                  fill="none"
+                />
+                <circle cx="550" cy="47" r="11" stroke="#ffce79" fill="none" />
+                <circle cx="550" cy="47" r="6" fill="#ffbd51" />
+              </g>
+              <g clip-path="url(#pool)">
+                <g
+                  id="shadow"
+                  transform="translate(550 317) rotate(11) scale(1.19)"
+                  fill="#27160a"
+                  filter="url(#soft)"
+                >
+                  <path
+                    id="slice"
+                    d={show ? project(0) : orbit(0)}
+                    fill-rule={show ? "nonzero" : "evenodd"}
+                  />
+                </g>
+              </g>
+              <ellipse fill="url(#base)" cx="201" cy="685" rx="210" ry="40" />
+              <g
+                id="cast"
+                opacity=".68"
+                style="filter:blur(2px)"
+                transform="translate(191 683) matrix(1 0 -.98 .18 0 0)"
+              >
+                <g
+                  transform="scale(1 -1) translate(-198 -586)"
+                  mask="url(#silhouette)"
+                >
+                  <rect width="396" height="594" fill="#080605" opacity=".88" />
+                </g>
+              </g>
+              <g class="original" transform="translate(0 99)">
+                <use href="#metal" />
+                <g mask="url(#silhouette)" style="mix-blend-mode:screen">
+                  <rect width="396" height="594" fill="url(#gleam)" />
+                </g>
+              </g>
+            </svg>
+          </div>
+          <div class="actions">
+            <button type="button" id="shift" hidden>
+              Move the light
+            </button>
+            {work ? (
+              <a href={"#case-" + work.id} id="story">
+                Case &amp; evidence
+              </a>
+            ) : (
+              <a href="#work">View archive</a>
+            )}
+          </div>
+          <div id="console" hidden>
+            <label for="light" class="lamp-label">
+              Drag to move the light
+            </label>
+            <div class="readout">
+              <button type="button" id="zero">
+                {work ? "Symptom" : "Edge"}
+              </button>
+              <output aria-live="off" for="light" id="angle">
+                0°
+              </output>
+              <button type="button" id="ninety">
+                {work ? "Correction" : "Face"}
+              </button>
+            </div>
+            <input
+              id="light"
+              type="range"
+              min="0"
+              max="90"
+              step="1"
+              value="0"
+              aria-describedby="angle"
+            />
+          </div>
+        </div>
+      </section>
+      <section id="work">
+        <div class="label">
+          <h2>
+            Case <em>notes</em>
+          </h2>
+          <span>
+            {p.incidents.length} {p.incidents.length === 1 ? "case" : "cases"} /
+            Incident archive
+          </span>
+        </div>
+        {!p.incidents.length && (
+          <p>
+            New case notes are in progress. <a href="#contact">Contact me</a>{" "}
+            for a walkthrough.
+          </p>
+        )}
+        {p.incidents.map((issue, i) => (
+          <article>
+            <a class="incident-link" href={"#case-" + issue.id}>
+              <small>{String(i + 1).padStart(2, "0")}</small>
+              <h3>{issue.name}</h3>
+              <p>{issue.title}</p>
+              <span>{issue.year ?? ""}</span>
+              <svg
+                viewBox="0 0 36 36"
+                width="34"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                aria-hidden="true"
+              >
+                <path d="M4 32L32 4H5M32 4V31" />
+              </svg>
+            </a>
+            <div class="case" id={"case-" + issue.id} tabindex="-1">
+              <div>
+                <span>{issue.role}</span>
+                <h3>{issue.title}</h3>
+                <div class="links">
+                  {issue.source && <a href={issue.source}>Source</a>}
+
+                  <a href="#work">Close case</a>
+                </div>
+              </div>
+              <div class="notes">
+                {[
+                  issue.symptom,
+                  issue.assumption,
+                  issue.evidence,
+                  issue.change,
+                  issue.verification,
+                  issue.unknown,
+                ].map((note, j) => (
+                  <div>
+                    <h4>{labels[j]}</h4>
+                    <p>{note}</p>
+                  </div>
+                ))}
+              </div>
+              {issue === work && proof && demo && (
+                <section id="proof" tabindex="-1">
+                  <div>
+                    <span>{num} / A local exercise</span>
+                    <h2>
+                      One <em>result.</em>
+                    </h2>
+                    <p>
+                      I discarded the first reply and submitted the same key
+                      again. The small example below keeps both attempts in
+                      memory.
+                    </p>
+                  </div>
+                  <div>
+                    <table>
+                      <caption>Illustrative calls · sequential only</caption>
+                      <thead>
+                        <tr>
+                          <th>Attempt</th>
+                          <th>Key</th>
+                          <th>Order</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <th>First call</th>
+                          <td>{demo.key}</td>
+                          <td>{proof.created}</td>
+                        </tr>
+                        <tr>
+                          <th>Retry</th>
+                          <td>{demo.key}</td>
+                          <td>{proof.retried}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <details>
+                      <summary>Show the test code</summary>
+                      <pre><code>{code}</code></pre>
+                    </details>
+                  </div>
+                </section>
+              )}
+            </div>
+          </article>
+        ))}
+      </section>
+      <section id="about">
+        <h2>About</h2>
+        <div>
+          <p>{p.about}</p>
+          <p>{p.intro}</p>
+        </div>
+      </section>
+      {!!p.experience?.length && (
+        <section id="experience">
+          <h2>Experience</h2>
+          <div>
+            {p.experience.map((e) => (
+              <div class="job">
+                <span>{e.period}</span>
+                <h3>{e.role}</h3>
+                <p>{e.detail}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </main>
+    <footer id="contact">
+      <span>Correspondence</span>
+      <h2>
+        Get in <em>touch.</em>
+      </h2>
+      <a href={"mailto:" + p.email}>{p.email}</a>
+      <div class="foot">
+        <span>
+          {p.name}
+          {p.sample && " · Fictional portfolio"}
+        </span>
+        {p.github && <a href={p.github}>GitHub</a>}
+        {p.resume && <a href={p.resume}>Résumé</a>}
+        <a href="#top">Top</a>
+      </div>
+    </footer>
+    <script>
+      import "../light.ts";
+    </script>
+  </body>
+</html>

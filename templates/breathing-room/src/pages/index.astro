@@ -1,0 +1,221 @@
+---
+import { portfolio as p } from "../data/portfolio";
+import Study from "../Study.astro";
+import Rose from "../Rose.astro";
+import "../style.css";
+const num = (v: number) => String(v).padStart(2, "0");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>{p.name} / {p.role}</title>
+    <meta name="description" content={p.intro} />
+
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body>
+    <a class="skip" href="#work">
+      Skip to all work
+    </a>
+    <main>
+      <section id="type" aria-label="Explore skills">
+        <header>
+          <h1>{p.name}</h1>
+          <span class="role">{p.role}</span>
+          <nav aria-label="Portfolio">
+            <a href="#work">All work</a>
+            <a href="#about">About</a>
+            {!!p.experience?.length && <a href="#history">Experience</a>}
+            <a href="#contact">Email</a>
+          </nav>
+        </header>
+        {p.skills.length > 0 && (
+          <div id="stage" style={"--num:" + p.skills.length}>
+            <div id="verbs">
+              {p.skills.map((skill, i) => (
+                <button
+                  type="button"
+                  class="verb"
+                  data-key={skill}
+                  aria-pressed="false"
+                  aria-controls="results"
+                  disabled
+                >
+                  <span class="serial" aria-hidden="true">
+                    {num(i + 1)}
+                  </span>
+                  <span class="word">{skill}</span>
+                  <svg
+                    aria-hidden="true"
+                    class="mark"
+                    viewBox="-100 -100 200 200"
+                  >
+                    {i % 3 === 0
+                      ? Array.from({ length: 12 }, (_, j) => (
+                          <rect
+                            x="-6"
+                            y="-96"
+                            width="12"
+                            height="192"
+                            transform={"rotate(" + 15 * j + ")"}
+                          />
+                        ))
+                      : i % 3 === 1
+                        ? Array.from({ length: 13 }, (_, j) => (
+                            <ellipse
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="5"
+                              cx={j * 9 - 54}
+                              cy="0"
+                              rx="32"
+                              ry="83"
+                              transform="skewY(-12)"
+                            />
+                          ))
+                        : Array.from({ length: 5 }, (_, j) => (
+                            <path
+                              d="M-88 0L-88 84L-4 84Z"
+                              transform={
+                                "translate(" + j * 22 + " " + -j * 22 + ")"
+                              }
+                            />
+                          ))}
+                  </svg>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+              ))}
+            </div>
+            <div id="results" hidden>
+              <div class="head">
+                <span id="count" role="status"></span>
+                <button id="reset" type="button">
+                  Clear
+                </button>
+              </div>
+              <div id="matches"></div>
+              <label id="bend" hidden>
+                Ease{" "}
+                <input id="tension" type="range" min="0" max="100" value="98" />{" "}
+                <output id="amount" for="tension">
+                  98%
+                </output>
+              </label>
+              <p id="empty" hidden>
+                <span aria-hidden="true">Ø</span>No match for this combination.{" "}
+                <button id="undo" type="button">
+                  Remove last skill
+                </button>
+              </p>
+            </div>
+          </div>
+        )}
+        <p class="guide">
+          <span>{p.intro}</span>
+          <span id="prompt" hidden>
+            Choose skills to filter work
+          </span>
+          <a href="#work">
+            {num(p.projects.length)}{" "}
+            {p.projects.length === 1 ? "project" : "projects"} ↓
+          </a>
+        </p>
+      </section>
+      <section id="work" aria-labelledby="all">
+        <h2 id="all">All work</h2>
+        {p.projects.map((x, i) => (
+          <article data-skills={JSON.stringify(x.skills)}>
+            <a href={"#case-" + x.id} class="work-link">
+              <span class="serial">{num(i + 1)}</span>
+              <h3>{x.name}</h3>
+              <span>
+                <b>{x.skills.join(" + ")}</b>
+                {x.intro}
+              </span>
+              <span class="arrow" aria-hidden="true">
+                <svg
+                  viewBox="0 0 100 100"
+                  width="100%"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="6"
+                >
+                  <path d="M10,90L90,10M13,10H90V87" />
+                </svg>
+              </span>
+            </a>
+            <div id={"case-" + x.id} class="case" tabindex="-1">
+              <div class="figure">
+                <Study item={x} index={i} />
+                <small>{x.tools}</small>
+              </div>
+              <div class="essay">
+                <h4>{x.name}</h4>
+                <p>{x.contribution}</p>
+                <h5>Technical decision</h5>
+                <p>{x.decision}</p>
+                <h5>How I checked it</h5>
+                <p>{x.check}</p>
+                <div class="links">
+                  {x.source && <a href={x.source}>Source</a>}
+                  <a href="#work">All work ↑</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+        {!p.projects.length && (
+          <p>
+            My project notes are in progress.{" "}
+            <a href="#contact">Ask about my work.</a>
+          </p>
+        )}
+      </section>
+      <section id="about">
+        <h2>About</h2>
+        <p>{p.about}</p>
+      </section>
+      {!!p.experience?.length && (
+        <section id="history">
+          <h2>Experience</h2>
+          <div>
+            {p.experience.map((e) => (
+              <div class="job">
+                <span>{e.period}</span>
+                <h3>
+                  {e.role}, {e.place}
+                </h3>
+                <p>{e.description}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </main>
+    <footer id="contact">
+      <div class="top">
+        <a href={"mailto:" + p.email}>{p.email}</a>
+        {p.github && <a href={p.github}>GitHub</a>}
+        {p.resume && <a href={p.resume}>Résumé</a>}
+        <a href="#type">Top ↑</a>
+      </div>
+      <a class="goodbye" href={"mailto:" + p.email}>
+        <span>Say hi</span>
+        <Rose />
+      </a>
+      <small>
+        {p.name}
+        {p.sample && " / Fictional portfolio"}
+      </small>
+    </footer>
+    <script>
+      import "../type.ts";
+    </script>
+  </body>
+</html>

@@ -40,6 +40,16 @@ export const demoNotes: Record<string, string> = {
   "visiting-hours": "The postmark uses your initials. The optional site button gives visitors HTML they can copy. Replace the sample domain before sharing it.",
   "low-water": "Lower the water to compare a retired project with its successor. The project pages can preserve old addresses within the site. Redirects from a previous domain need separate hosting rules.",
   "one-person-club": "The print stays on the easel as the room changes. The chart and recorder are illustrations. Visitors can read the notes without switching scenes.",
+  "murmur": "The bird formation plays once without recording project visits. The three field tools are fictional.",
+  "hand-to-hand": "The people, patch and review are fictional. Use names and public evidence only with permission.",
+  "two-ways-to-say-it": "Both examples use English. The sign illustrates different component behavior in a fictional interface.",
+  "photo-finish": "The race uses synthetic observations. It makes no claim about the speed of a real application.",
+  "breathing-room": "Each match comes from the skills listed on the fictional projects. Selecting more verbs narrows the results.",
+  "fold-distance": "The dated notes are fictional. Reopen the folded years to see where an older decision still makes sense.",
+  "penumbra": "The brass study uses designed silhouette geometry. The checkout demonstration runs locally on fictional data.",
+  "thread-count": "This is a fixed sequence of twelve sample rows. It illustrates reordering without a live data stream.",
+  "key-travel": "The keycaps are navigation controls. The fictional case studies include checks you can repeat with a keyboard.",
+  "field-glass": "The illustrated butterfly is a study image. Its labels explain the viewer mechanics without making biological claims.",
 };
 
 // Desktop captures of edited starter data. Only Screen Test and Press Start
@@ -67,6 +77,46 @@ export const singleFile: Partial<Record<string, { directory: string; credits: st
   "visiting-hours": { directory: "src", credits: "ARTWORK.md" },
   "low-water": { directory: "src", credits: "ASSETS.md" },
   "one-person-club": { directory: "src/data", credits: "public/assets/ORIGINS.md" },
+  "murmur": {
+    "directory": "src/data",
+    "credits": "ASSETS.md"
+  },
+  "hand-to-hand": {
+    "directory": "src/data",
+    "credits": "ASSETS.md"
+  },
+  "two-ways-to-say-it": {
+    "directory": "src/data",
+    "credits": "ASSETS.md"
+  },
+  "photo-finish": {
+    "directory": "src/data",
+    "credits": "ASSETS.md"
+  },
+  "breathing-room": {
+    "directory": "src/data",
+    "credits": "ASSETS.md"
+  },
+  "fold-distance": {
+    "directory": "src/data",
+    "credits": "ASSETS.md"
+  },
+  "penumbra": {
+    "directory": "src/data",
+    "credits": "ASSETS.md"
+  },
+  "thread-count": {
+    "directory": "src/data",
+    "credits": "ASSETS.md"
+  },
+  "key-travel": {
+    "directory": "src/data",
+    "credits": "ASSETS.md"
+  },
+  "field-glass": {
+    "directory": "src/data",
+    "credits": "ASSETS.md"
+  },
 };
 
 // Keep the comparison about the visitor’s next decision, even across categories.
@@ -162,5 +212,45 @@ export const comparisons: Record<string, Record<string, string>> = {
   "one-person-club": {
     "jam-parade": "Organize many illustrations into categories and invite commissions for individual pieces.",
     sidecar: "Follow the making of a project through successive notes, corrections and releases.",
+  },
+  "murmur": {
+    "noctilume": "Choose Noctilume to publish a playable sketch for each project.",
+    "breathing-room": "Compress a type poster to find projects that share skills."
+  },
+  "hand-to-hand": {
+    "upstream": "Choose Upstream to list contributions across several repositories.",
+    "two-ways-to-say-it": "Turn a shop sign to explain two meanings of one word."
+  },
+  "two-ways-to-say-it": {
+    "counterform": "Choose Counterform to let readers try different typefaces and words.",
+    "key-travel": "Use a working keyboard to visit accessibility cases."
+  },
+  "photo-finish": {
+    "witness-mark": "Choose Witness Mark to describe a physical test and its uncertainty.",
+    "thread-count": "Reorder woven strips to explain late data."
+  },
+  "breathing-room": {
+    "daymark": "Choose Daymark to walk through a single product design decision.",
+    "murmur": "Lead from a living sunset into engineering field notes."
+  },
+  "fold-distance": {
+    "low-water": "Choose Low Water to explain a retirement and migration path.",
+    "penumbra": "Move a light to uncover an incident mechanism."
+  },
+  "penumbra": {
+    "bitfield": "Choose Bitfield to describe a design choice through a model.",
+    "fold-distance": "Fold an engineering timeline to compare decisions."
+  },
+  "thread-count": {
+    "selvedge": "Choose Selvedge to show how you actually constructed a garment.",
+    "photo-finish": "Race two implementations on one clock."
+  },
+  "key-travel": {
+    "screen-test": "Choose Screen Test to walk through the screens of a mobile app.",
+    "field-glass": "Inspect annotated details through a movable lens."
+  },
+  "field-glass": {
+    "northfall": "Choose Northfall to present a series of photographs with a zoom viewer.",
+    "hand-to-hand": "Pass a patch between author and reviewer."
   },
 };

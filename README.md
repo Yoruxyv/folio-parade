@@ -1,10 +1,10 @@
-[![Folio Parade — Forty free Astro website templates. Jam Parade prints, a Looseleaf notebook and the view from Last Train Home.](showcase/public/folio-parade.jpg)](#which-template-should-i-choose)
+[![Folio Parade — Free Astro website templates. Jam Parade prints, a Looseleaf notebook and the view from Last Train Home.](showcase/public/folio-parade.jpg)](#which-template-should-i-choose)
 
 # Folio Parade
 
-**40 free Astro templates for portfolios, products and small businesses.** Turn a class project into a printable résumé, help someone pick the right installer or publish a café’s supper menu. Each starter is a standalone static site with local fonts, editable TypeScript data and an [MIT license](LICENSE).
+**Free Astro templates for portfolios, products and small businesses.** Turn a class project into a printable résumé, help someone pick the right installer or publish a café’s supper menu. Each starter is a standalone static site with local fonts, editable TypeScript data and an [MIT license](LICENSE).
 
-**[Live gallery][gallery]** · [All 40 previews](#which-template-should-i-choose) · [Run one](#run-one-template) · [See two one-project portfolios](#one-project-two-ways) · [License and assets](#license-and-example-content)
+**[Live gallery][gallery]** · [All previews](#which-template-should-i-choose) · [Run one](#run-one-template) · [See two one-project portfolios](#one-project-two-ways) · [License and assets](#license-and-example-content)
 
 | [Looseleaf](templates/looseleaf/) | [Jam Parade](templates/jam-parade/) |
 | --- | --- |
@@ -64,6 +64,21 @@ Select a **name** for its source and editing guide, or a **screenshot** for desk
 | [![Bitfield desktop and phone comparison](showcase/public/previews/bitfield-small.webp)](docs/previews.md#bitfield--software-engineering) | [![Upstream desktop and phone comparison](showcase/public/previews/upstream-small.webp)](docs/previews.md#upstream--open-source-contributions) |
 | Explain an engineering constraint, your decision and the result.<br>[Guide](https://templates.yoruxyv.dev/portfolios/bitfield/) · [Demo](https://templates.yoruxyv.dev/templates/bitfield/) · [ZIP](https://templates.yoruxyv.dev/downloads/bitfield.zip) | Show your open source work across code, reviews and translations.<br>[Guide](https://templates.yoruxyv.dev/portfolios/upstream/) · [Demo](https://templates.yoruxyv.dev/templates/upstream/) · [ZIP](https://templates.yoruxyv.dev/downloads/upstream.zip) |
 
+| 41 · [Murmur](templates/murmur/) | 42 · [Hand to Hand](templates/hand-to-hand/) |
+| --- | --- |
+| [![Murmur desktop and phone comparison](showcase/public/previews/murmur-small.webp)](docs/previews.md#murmur--creative-development) | [![Hand to Hand desktop and phone comparison](showcase/public/previews/hand-to-hand-small.webp)](docs/previews.md#hand-to-hand--open-source) |
+| Lead from a living sunset into engineering field notes.<br>[Guide](https://templates.yoruxyv.dev/portfolios/murmur/) · [Demo](https://templates.yoruxyv.dev/templates/murmur/) · [ZIP](https://templates.yoruxyv.dev/downloads/murmur.zip) | Pass a patch between author and reviewer.<br>[Guide](https://templates.yoruxyv.dev/portfolios/hand-to-hand/) · [Demo](https://templates.yoruxyv.dev/templates/hand-to-hand/) · [ZIP](https://templates.yoruxyv.dev/downloads/hand-to-hand.zip) |
+
+| 45 · [Breathing Room](templates/breathing-room/) | 46 · [Fold Distance](templates/fold-distance/) |
+| --- | --- |
+| [![Breathing Room desktop and phone comparison](showcase/public/previews/breathing-room-small.webp)](docs/previews.md#breathing-room--creative-coding) | [![Fold Distance desktop and phone comparison](showcase/public/previews/fold-distance-small.webp)](docs/previews.md#fold-distance--software-architecture) |
+| Compress a type poster to find projects that share skills.<br>[Guide](https://templates.yoruxyv.dev/portfolios/breathing-room/) · [Demo](https://templates.yoruxyv.dev/templates/breathing-room/) · [ZIP](https://templates.yoruxyv.dev/downloads/breathing-room.zip) | Fold an engineering timeline to compare decisions.<br>[Guide](https://templates.yoruxyv.dev/portfolios/fold-distance/) · [Demo](https://templates.yoruxyv.dev/templates/fold-distance/) · [ZIP](https://templates.yoruxyv.dev/downloads/fold-distance.zip) |
+
+| 47 · [Penumbra](templates/penumbra/) | 49 · [Key Travel](templates/key-travel/) |
+| --- | --- |
+| [![Penumbra desktop and phone comparison](showcase/public/previews/penumbra-small.webp)](docs/previews.md#penumbra--backend-systems) | [![Key Travel desktop and phone comparison](showcase/public/previews/key-travel-small.webp)](docs/previews.md#key-travel--accessibility-engineering) |
+| Move a light to uncover an incident mechanism.<br>[Guide](https://templates.yoruxyv.dev/portfolios/penumbra/) · [Demo](https://templates.yoruxyv.dev/templates/penumbra/) · [ZIP](https://templates.yoruxyv.dev/downloads/penumbra.zip) | Use a working keyboard to visit accessibility cases.<br>[Guide](https://templates.yoruxyv.dev/portfolios/key-travel/) · [Demo](https://templates.yoruxyv.dev/templates/key-travel/) · [ZIP](https://templates.yoruxyv.dev/downloads/key-travel.zip) |
+
 ### Creative portfolios
 
 | 07 · [Jam Parade](templates/jam-parade/) | 05 · [Northfall](templates/northfall/) |
@@ -103,6 +118,11 @@ Select a **name** for its source and editing guide, or a **screenshot** for desk
 | [![Copy Night desktop and phone comparison](showcase/public/previews/copy-night-small.webp)](docs/previews.md#copy-night--software-engineering) | [![Low Water desktop and phone comparison](showcase/public/previews/low-water-small.webp)](docs/previews.md#low-water--software-development) |
 | Turn a software release into a printable flyer.<br>[Guide](https://templates.yoruxyv.dev/portfolios/copy-night/) · [Demo](https://templates.yoruxyv.dev/templates/copy-night/) · [ZIP](https://templates.yoruxyv.dev/downloads/copy-night.zip) | Show what replaced a retired tool and how to migrate.<br>[Guide](https://templates.yoruxyv.dev/portfolios/low-water/) · [Demo](https://templates.yoruxyv.dev/templates/low-water/) · [ZIP](https://templates.yoruxyv.dev/downloads/low-water.zip) |
 
+| 43 · [Two Ways to Say It](templates/two-ways-to-say-it/) | 44 · [Photo Finish](templates/photo-finish/) |
+| --- | --- |
+| [![Two Ways to Say It desktop and phone comparison](showcase/public/previews/two-ways-to-say-it-small.webp)](docs/previews.md#two-ways-to-say-it--interface-engineering) | [![Photo Finish desktop and phone comparison](showcase/public/previews/photo-finish-small.webp)](docs/previews.md#photo-finish--performance-engineering) |
+| Turn a shop sign to explain two meanings of one word.<br>[Guide](https://templates.yoruxyv.dev/portfolios/two-ways-to-say-it/) · [Demo](https://templates.yoruxyv.dev/templates/two-ways-to-say-it/) · [ZIP](https://templates.yoruxyv.dev/downloads/two-ways-to-say-it.zip) | Race two implementations on one clock.<br>[Guide](https://templates.yoruxyv.dev/portfolios/photo-finish/) · [Demo](https://templates.yoruxyv.dev/templates/photo-finish/) · [ZIP](https://templates.yoruxyv.dev/downloads/photo-finish.zip) |
+
 ### Games and creative coding
 
 | 36 · [Press Start Here](templates/press-start-here/) | 12 · [Switchback](templates/switchback/) |
@@ -138,6 +158,11 @@ Select a **name** for its source and editing guide, or a **screenshot** for desk
 | --- | --- |
 | [![Sidecar desktop and phone comparison](showcase/public/previews/sidecar-small.webp)](docs/previews.md#sidecar--technical-journals) | [![Estuary desktop and phone comparison](showcase/public/previews/estuary-small.webp)](docs/previews.md#estuary--research--academia) |
 | Keep a technical project journal with a feed.<br>[Guide](https://templates.yoruxyv.dev/portfolios/sidecar/) · [Demo](https://templates.yoruxyv.dev/templates/sidecar/) · [ZIP](https://templates.yoruxyv.dev/downloads/sidecar.zip) | Share research papers with abstracts and copyable citations.<br>[Guide](https://templates.yoruxyv.dev/portfolios/estuary/) · [Demo](https://templates.yoruxyv.dev/templates/estuary/) · [ZIP](https://templates.yoruxyv.dev/downloads/estuary.zip) |
+
+| 48 · [Thread Count](templates/thread-count/) | 50 · [Field Glass](templates/field-glass/) |
+| --- | --- |
+| [![Thread Count desktop and phone comparison](showcase/public/previews/thread-count-small.webp)](docs/previews.md#thread-count--data-engineering) | [![Field Glass desktop and phone comparison](showcase/public/previews/field-glass-small.webp)](docs/previews.md#field-glass--digital-collections) |
+| Reorder woven strips to explain late data.<br>[Guide](https://templates.yoruxyv.dev/portfolios/thread-count/) · [Demo](https://templates.yoruxyv.dev/templates/thread-count/) · [ZIP](https://templates.yoruxyv.dev/downloads/thread-count.zip) | Inspect annotated details through a movable lens.<br>[Guide](https://templates.yoruxyv.dev/portfolios/field-glass/) · [Demo](https://templates.yoruxyv.dev/templates/field-glass/) · [ZIP](https://templates.yoruxyv.dev/downloads/field-glass.zip) |
 
 ### Personal sites
 

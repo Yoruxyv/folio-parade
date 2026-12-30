@@ -1,0 +1,20 @@
+---
+const { design = 0 } = Astro.props;
+---
+
+<svg
+  class="rose"
+  viewBox="-200 -200 400 400"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="4.3"
+  aria-hidden="true"
+>
+  {Array.from({ length: 24 }, (_, i) => (
+    <ellipse
+      rx={182 - (design % 3 === 1 ? i * 1.7 : 0)}
+      ry={58 + (design % 3) * 14}
+      transform={"rotate(" + i * 7.5 + ")"}
+    />
+  ))}
+</svg>

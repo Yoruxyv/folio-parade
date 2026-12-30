@@ -1,0 +1,155 @@
+---
+import { portfolio as p } from "../data/portfolio";
+import { weave, positions } from "../weave";
+import "../style.css";
+const slots = positions(p.order ?? [0, 4, 9, 2, 7, 1, 10, 3, 8, 6, 5, 11]);
+const yarn = ["#f54c26", "#501331", "#ff9cbb", "#bd1452", "#ffe3a1"];
+const tag = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{p.name} / {p.role}</title>
+    <meta name="description" content={p.intro} />
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body>
+    <a class="skip" href="#work">
+      Skip to projects
+    </a>
+    <header>
+      <a class="brand" href="#top">
+        <i aria-hidden="true"></i>
+        {p.name}
+      </a>
+      <nav>
+        <a href="#work">Projects</a>
+        <a href="#about">Profile</a>
+        <a href="#contact">Contact ↗</a>
+      </nav>
+    </header>
+    <main id="top">
+      <section class="loom">
+        <div class="spool">
+          <p class="stamp">{p.role}</p>
+          <h1 class:list={{ long: p.name.length > 15 }}>{p.name}</h1>
+          <p class="intro">{p.intro}</p>
+        </div>
+        <div class="cloth" aria-hidden="true">
+          <div class="warp">
+            {slots.map((offset, i) => (
+              <div class="strip" style={"--n:" + i + ";--jump:" + (offset - i)}>
+                <svg viewBox="0 0 96 8" preserveAspectRatio="none">
+                  {weave(i).map((d, c) => (
+                    <path d={d} fill={yarn[c]} />
+                  ))}
+                </svg>
+                <span>{tag(i)}</span>
+              </div>
+            ))}
+          </div>
+          <div class="fringe"></div>
+        </div>
+        <div class="handle">
+          <button id="weave" type="button" hidden>
+            <span>Use arrival order</span>
+            <b aria-hidden="true">↝</b>
+          </button>
+          <output id="report">Rows 01 to 12 in sequence.</output>
+        </div>
+      </section>
+      <section id="work">
+        <h2>Project log</h2>
+        {p.work.map((e, i) => (
+          <details id={e.id}>
+            <summary>
+              <span class="stamp">{tag(i)}</span>
+              <strong>{e.title}</strong>
+              <span>{e.summary}</span>
+              <b aria-hidden="true">+</b>
+            </summary>
+            <div class="story">
+              <p class="stamp">
+                {e.year} / {e.stack}
+              </p>
+              <div>
+                <h3>Implementation</h3>
+                <p>{e.built}</p>
+                <h3>Compromise</h3>
+                <p>{e.cost}</p>
+              </div>
+              <div>
+                <h3>Test piece</h3>
+                <p>{e.check}</p>
+                {e.url && <a href={e.url}>Source ↗</a>}
+              </div>
+            </div>
+          </details>
+        ))}
+      </section>
+      <section id="about">
+        <div>
+          <h2>Profile</h2>
+          <p>{p.bio}</p>
+        </div>
+        {p.history?.length && (
+          <ol>
+            {p.history.map((j) => (
+              <li>
+                <span class="stamp">{j.period}</span>
+                <h3>{j.title}</h3>
+                {j.note}
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+    </main>
+    <footer id="contact">
+      <p class="stamp">Get in touch</p>
+      <a class="mail" href={"mailto:" + p.email}>
+        {p.email} ↗
+      </a>
+      <div>
+        {p.github && <a href={p.github}>GitHub</a>}
+        {p.resume && <a href={p.resume}>Résumé</a>}
+        <a href="#top">Top ↑</a>
+        {p.sample && <small>Fictional portfolio</small>}
+      </div>
+    </footer>
+    <script>
+      const control = document.querySelector<HTMLButtonElement>("#weave")!;
+      control.hidden = false;
+      control.onclick = () => {
+        const mixed = document
+          .querySelector(".warp")!
+          .classList.toggle("arrival");
+        control.querySelector("span")!.textContent = mixed
+          ? "Restore row order"
+          : "Use arrival order";
+        const pieces = Array.from(
+          document.querySelectorAll<HTMLElement>(".strip"),
+        );
+        const rows = pieces
+          .map((el, i) => ({
+            row: i + 1,
+            slot: i + (mixed ? Number(el.style.getPropertyValue("--jump")) : 0),
+          }))
+          .sort((a, b) => a.slot - b.slot);
+        document.getElementById("report")!.textContent =
+          (mixed ? "Received" : "Sorted") +
+          " / " +
+          rows.map((r) => r.row).join(" · ");
+      };
+      function read() {
+        const target = document.getElementById(location.hash.slice(1));
+        if (target instanceof HTMLDetailsElement) target.open = true;
+      }
+      window.addEventListener("hashchange", read);
+      read();
+    </script>
+  </body>
+</html>

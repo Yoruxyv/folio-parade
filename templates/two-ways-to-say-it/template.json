@@ -1,0 +1,17 @@
+{
+  "name": "Two Ways to Say It",
+  "number": 43,
+  "category": "Interface engineering",
+  "description": "Turn a sign to show how one word changes meaning across two controls. Pair each label with a message key and the behavior it triggers.",
+  "focus": "Interface words",
+  "title": "Interface engineering portfolio",
+  "audience": "Design systems, localization and accessibility engineers",
+  "needs": "One component, its context and an implementation choice.",
+  "file": "portfolio.ts",
+  "example": "Compare saving a draft with saving money. Explain why the controls need separate keys and how each handles an error.",
+  "mobile": "The painted sign fits above the case notes. Tap to turn it and compare the two controls.",
+  "related": [
+    "counterform",
+    "key-travel"
+  ]
+}

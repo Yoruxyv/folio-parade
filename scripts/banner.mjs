@@ -1,13 +1,9 @@
 // Render the README and social cover from the same files used by the gallery.
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const asset = (file, type) =>
   "data:" + type + ";base64," + readFileSync("showcase/public/" + file).toString("base64");
-const count = readdirSync("templates", { withFileTypes: true })
-  .filter((dir) => dir.isDirectory() && !dir.name.startsWith(".")).length;
-const quantity = count === 40 ? "Forty" : String(count);
-
 // Position each screenshot by its top left corner, from back to front.
 const prints = [
   ["last-train-home", 684, -225, 615, 6],
@@ -34,7 +30,7 @@ try {
                  box-shadow: 0 0 0 1px #21150726, 0 10px 25px #21150746, 0 2px 7px #2115070f }
     </style>
     <header><img width="145" src="${asset("fan.svg", "image/svg+xml")}">Folio Parade</header>
-    <aside>${quantity} free Astro<em>website templates.</em></aside>
+    <aside>Free Astro<em>website templates.</em></aside>
     <main>${prints.map(([slug, x, y, width, angle]) =>
       `<img width="${width}" src="${asset("previews/" + slug + ".jpg", "image/jpeg")}"
             style="left:${x}px;top:${y}px;transform:rotate(${angle}deg)">`

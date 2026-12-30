@@ -1,0 +1,252 @@
+---
+import { portfolio as p } from "../data/portfolio";
+import "../style.css";
+const image = p.specimen?.image ?? "specimen.webp";
+const marks = p.specimen?.points ?? [];
+const n = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{p.name} · {p.role}</title>
+    <meta name="description" content={p.intro} />
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body>
+    <a class="skip" href="#work">
+      Skip to collection
+    </a>
+    <header id="top">
+      <a class="seal" href="#top" aria-label="Back to top">
+        <svg width="52" height="42" viewBox="-30 -24 60 48" aria-hidden="true">
+          <g fill="none" stroke="currentColor">
+            {Array.from({ length: 15 }, (_, i) => (
+              <ellipse rx="27" ry="7" transform={"rotate(" + i * 12 + ")"} />
+            ))}
+          </g>
+        </svg>
+      </a>
+      <span>{p.role}</span>
+      <nav>
+        <a href="#work">Catalogue</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+    <main>
+      <section class="plate">
+        <div class="info">
+          <h1 class:list={{ long: p.name.length > 14 }}>{p.name}</h1>
+          <p>{p.intro}</p>
+        </div>
+        <div class="mount">
+          <div class="ruler" aria-hidden="true"></div>
+          <div class="stage">
+            <img
+              class="original"
+              src={"/" + image}
+              fetchpriority="high"
+              alt={p.specimen?.alt ?? "An illustrated blue butterfly"}
+            />
+            <div class="lens" hidden aria-hidden="true">
+              <div class="pane">
+                <img src={"/" + image} alt="" />
+              </div>
+            </div>
+          </div>
+          <div class="caption">
+            <span>Fig. 01</span>
+            <span>Study plate</span>
+            <span id="scale">1 ×</span>
+          </div>
+        </div>
+        <div class="labels">
+          {marks.length > 0 && (
+            <>
+              <div id="points">
+                {marks.map((m, i) => (
+                  <button
+                    type="button"
+                    data-x={m.x}
+                    data-y={m.y}
+                    aria-pressed={i === 0 ? "true" : "false"}
+                    hidden
+                  >
+                    <span>{n(i)}</span> {m.title}
+                  </button>
+                ))}
+              </div>
+              <div id="notes" aria-live="polite">
+                {marks.map((m, i) => (
+                  <p>
+                    <b>
+                      {n(i)} / {m.title}.{" "}
+                    </b>
+                    {m.note}
+                  </p>
+                ))}
+              </div>
+            </>
+          )}
+          <a href="#work">View the catalogue ↓</a>
+        </div>
+      </section>
+      <section id="work">
+        <div class="folio">
+          <h2>Catalogue</h2>
+          <span>Engineering records</span>
+        </div>
+        {p.work.map((x, i) => (
+          <article id={x.id} tabindex="-1">
+            <div class="index">
+              <span>Fig. {n(i + 1)}</span>
+              <svg
+                aria-hidden="true"
+                width="102"
+                height="100"
+                viewBox="-54 -54 108 108"
+              >
+                <g fill="none" stroke="currentColor" stroke-width=".65">
+                  {Array.from({ length: 23 }, (_, j) => (
+                    <ellipse
+                      rx="47"
+                      ry={10 + (i % 5) * 3}
+                      cx={(i % 3) * 3}
+                      transform={"rotate(" + j * (4 + i * 2) + ")"}
+                    />
+                  ))}
+                </g>
+              </svg>
+            </div>
+            <div class="entry">
+              <h3>{x.title}</h3>
+              <p>{x.summary}</p>
+              <small>
+                {x.year} / {x.stack}
+              </small>
+            </div>
+            <div class="record">
+              <p>{x.built}</p>
+              <details>
+                <summary>Limitations and checks</summary>
+                <p>{x.cost}</p>
+                <p>{x.check}</p>
+              </details>
+              {x.url && <a href={x.url}>Source material ↗</a>}
+            </div>
+          </article>
+        ))}
+      </section>
+      <section id="about">
+        <div>
+          <h2>About</h2>
+          <p>{p.bio}</p>
+        </div>
+        <div>
+          {p.history?.map((x) => (
+            <section>
+              <small>{x.period}</small>
+              <h3>{x.title}</h3>
+              <p>{x.note}</p>
+            </section>
+          ))}
+        </div>
+      </section>
+    </main>
+    <footer id="contact">
+      <div>
+        <h2>Correspondence</h2>
+        <a class="mail" href={"mailto:" + p.email}>
+          {p.email} ↗
+        </a>
+        <nav aria-label="Further links">
+          {p.github && <a href={p.github}>GitHub</a>}
+          {p.resume && <a href={p.resume}>Résumé</a>}
+          <a href="#top">Top ↑</a>
+        </nav>
+        {p.sample && <small>Fictional portfolio · Illustrative plate</small>}
+      </div>
+      <img src={"/" + image} loading="lazy" alt="" />
+    </footer>
+    <script>
+      import { aim } from "../aim";
+      const stage = document.querySelector<HTMLElement>(".stage")!;
+      const lens = document.querySelector<HTMLElement>(".lens")!;
+      const copy = lens.querySelector("img")!;
+      const marks = Array.from(
+        document.querySelectorAll<HTMLButtonElement>("#points button"),
+      );
+      const notes = Array.from(
+        document.querySelectorAll<HTMLElement>("#notes p"),
+      );
+      let point = { x: 50, y: 50 };
+      let drag: number | undefined;
+      function position() {
+        const w = stage.clientWidth,
+          h = stage.clientHeight;
+        if (!w || !h) return;
+        const r = Math.min(w * 0.18, h * 0.29);
+        const x = aim((point.x * w) / 100, w, r),
+          y = aim((point.y * h) / 100, h, r);
+        lens.style.width = r * 2 + "px";
+        lens.style.transform =
+          "translate(" + (x.center - r) + "px," + (y.center - r) + "px)";
+        copy.style.width = 2.45 * w + "px";
+        copy.style.transform =
+          "translate(" + x.offset + "px," + y.offset + "px)";
+      }
+      function choose(i: number) {
+        const { x, y } = marks[i].dataset;
+        point = { x: Number(x), y: Number(y) };
+        lens.hidden = false;
+        lens.classList.remove("held");
+        for (const [j, b] of marks.entries()) {
+          b.setAttribute("aria-pressed", String(i === j));
+          notes[j].hidden = i !== j;
+        }
+        position();
+      }
+      function locate(e: PointerEvent) {
+        const box = stage.getBoundingClientRect();
+        point = {
+          x: ((e.clientX - box.left) / box.width) * 100,
+          y: ((e.clientY - box.top) / box.height) * 100,
+        };
+        position();
+      }
+      marks.forEach((b, i) => {
+        b.hidden = false;
+        b.onclick = () => choose(i);
+      });
+      if (marks.length) {
+        choose(0);
+        document.getElementById("scale")!.textContent = "Drag lens · 2.45 ×";
+        lens.onpointerdown = (e) => {
+          if (!e.isPrimary || e.button !== 0) return;
+          drag = e.pointerId;
+          lens.setPointerCapture(drag);
+          lens.classList.add("held");
+          marks.forEach((b) => b.setAttribute("aria-pressed", "false"));
+          notes.forEach((p) => (p.hidden = true));
+          document.getElementById("notes")!.classList.add("free");
+          locate(e);
+        };
+        marks.forEach((b) =>
+          b.addEventListener("click", () =>
+            document.getElementById("notes")!.classList.remove("free"),
+          ),
+        );
+        lens.onpointermove = (e) => {
+          if (drag === e.pointerId) locate(e);
+        };
+        lens.onlostpointercapture = () => {
+          drag = undefined;
+        };
+        new ResizeObserver(position).observe(stage);
+      }
+    </script>
+  </body>
+</html>

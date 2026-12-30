@@ -1,0 +1,100 @@
+---
+import Rose from "./Rose.astro";
+import type { Project } from "./data/portfolio";
+interface Props {
+  item: Project;
+  index: number;
+}
+const { item, index } = Astro.props;
+const kind = item.study;
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+const ribbon = range(96).map((i) => {
+  const t = i / 95,
+    a = 6.28 * t,
+    x = 45 + 500 * t + 80 * Math.sin(a * 3),
+    y = 183 - 136 * Math.sin(a * 3.5 - 0.5);
+  return { x, y, r: 6 + 23 * Math.sin(t * Math.PI) ** 2 };
+});
+---
+
+{item.image ? (
+  <img
+    class="rose"
+    src={import.meta.env.BASE_URL + item.image.path}
+    alt={item.image.alt}
+  />
+) : kind === "none" ? null : !kind ? (
+  <Rose design={index} />
+) : (
+  <svg
+    class="rose plate"
+    data-study={kind}
+    viewBox="0 0 600 380"
+    fill="none"
+    stroke="currentColor"
+    aria-hidden="true"
+  >
+    {kind === "curve" && (
+      <>
+        {range(9).map((i) => (
+          <path
+            d={"M60 " + (30 + i * 40) + "h480M" + (60 + i * 60) + " 30v320"}
+            stroke-dasharray="2 6"
+            stroke-width="2"
+          />
+        ))}
+        {range(12).map((i) => (
+          <path
+            class="trace"
+            d={"M60 350C160 " + (344 - i * 28) + " 440 350 540 30"}
+            stroke-width={i === 11 ? 12 : 2}
+          />
+        ))}
+        <path class="arm" d="M60 350L160 36 M540 30L440 350" stroke-width="3" />
+        <circle
+          class="handle"
+          cx="160"
+          cy="36"
+          r="16"
+          stroke-width="6"
+          fill="var(--acid)"
+        />
+        <circle cx="440" cy="350" r="16" stroke-width="6" fill="var(--acid)" />
+        <circle cx="60" cy="350" r="11" fill="currentColor" />
+        <circle cx="540" cy="30" r="11" fill="currentColor" />
+      </>
+    )}
+    {kind === "ink" &&
+      ribbon.map(({ x, y, r }, i) => (
+        <ellipse
+          class="stroke"
+          cx={x}
+          cy={y}
+          rx={r * 1.63}
+          ry={r}
+          transform={"rotate(" + i * 5 + " " + x + " " + y + ")"}
+          stroke-width="5"
+          fill={i % 8 === 0 ? "var(--acid)" : "none"}
+        />
+      ))}
+    {kind === "cards" &&
+      range(8).map((i) => (
+        <g
+          class="card"
+          transform={
+            "translate(" + (34 + 37 * i) + " " + (131 - 12 * i) + ") skewY(-9)"
+          }
+        >
+          <rect
+            width="263"
+            height="212"
+            fill={i === 7 ? "var(--acid)" : "var(--lilac)"}
+            stroke-width="5"
+          />
+          <path d="M0 30H263M30 30V212M0 182H263M233 30V212" stroke-width="2" />
+          <path d="M62 151L193 61 M122 61H193V126" stroke-width="18" />
+          <circle cx="15" cy="15" r="6" fill="currentColor" />
+        </g>
+      ))}
+  </svg>
+)}

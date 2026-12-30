@@ -1,0 +1,17 @@
+{
+  "name": "Murmur",
+  "number": 41,
+  "category": "Creative development",
+  "description": "Give visitors a short route from a living sunset to your project notes. Hundreds of birds gather into one silhouette above the water.",
+  "focus": "Project flights",
+  "title": "Creative development portfolio",
+  "audience": "Creative developers and independent engineers",
+  "needs": "A project, the constraint you faced and a technical decision.",
+  "file": "portfolio.ts",
+  "example": "For a field recorder, explain how you keep a recording intact when the battery dies. Name the file format and its recovery cost.",
+  "mobile": "The flock gathers over the phone-sized lake. Work links jump directly to the notes.",
+  "related": [
+    "noctilume",
+    "breathing-room"
+  ]
+}

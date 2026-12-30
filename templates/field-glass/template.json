@@ -1,0 +1,17 @@
+{
+  "name": "Field Glass",
+  "number": 50,
+  "category": "Digital collections",
+  "description": "Give readers a movable lens and named points on one image. Pair the close views with the engineering behind a collection viewer.",
+  "focus": "Image annotations",
+  "title": "Digital collections portfolio",
+  "audience": "Digital collections engineers and research developers",
+  "needs": "One project. A high-resolution image and annotated points are optional.",
+  "file": "portfolio.ts",
+  "example": "Mark a faint detail near an image edge. Explain how you keep it under the lens after a resize and give it a keyboard target.",
+  "mobile": "Tap an annotation or drag the lens over the plate. Read the note below the image.",
+  "related": [
+    "northfall",
+    "hand-to-hand"
+  ]
+}

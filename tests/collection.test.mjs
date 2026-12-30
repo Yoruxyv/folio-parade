@@ -118,7 +118,7 @@ async function checkPage(page) {
 test("gallery discovers every portfolio and switches thumbnail sizes", async (t) => {
   const page = await visit(t, "/", 390);
   await checkPage(page);
-  assert.equal(slugs.length, 40);
+  assert.ok(slugs.length > 0, "Expected a nonempty starter inventory");
   assert.deepEqual(catalog.map(item => item.number), slugs.map((_, i) => i + 1));
   assert.equal(new Set(catalog.map(item => item.name)).size, slugs.length);
   assert.deepEqual(Object.keys(styles).sort(), [...slugs].sort());
@@ -311,7 +311,7 @@ test("Browse all can clear a search and category without losing the selected tem
   await page.getByRole("link", { name: "Browse all", exact: true }).click();
   const cards = page.locator("#guides li:visible");
   assert.equal(await cards.count(), 1);
-  const reset = page.getByRole("link", { name: "Clear filters and show all 40 templates" });
+  const reset = page.getByRole("link", { name: `Clear filters and show all ${slugs.length} templates` });
   assert.match(await page.locator("#choose > p").innerText(), /1 template matches\.\s+Clear filters/);
   await reset.click();
   const url = new URL(page.url());
@@ -1408,6 +1408,16 @@ test("Every static portfolio has real work and destinations with scripting disab
   t.after(() => p.close());
   p.setDefaultTimeout(3000);
   const checks = {
+    murmur: { article: 3, "a.worklink": 3 },
+    "hand-to-hand": { article: 3, summary: 1 },
+    "two-ways-to-say-it": { "#work": 1, "#staticGo": 1 },
+    "photo-finish": { article: 3, summary: 3 },
+    "breathing-room": { article: 3, ".verb:disabled": 3 },
+    "fold-distance": { article: 6 },
+    penumbra: { article: 3 },
+    "thread-count": { summary: 2 },
+    "key-travel": { article: 3, "#tabs a": 3 },
+    "field-glass": { summary: 4 },
     "cold-open": { "a.pick": 4, "a.read": 1 },
     "pocket-borough": { "a.address": 4, "a.notes-button": 1, "#projects h3 a[href*='/work/']": 4 },
     "last-train-home": { "a.project": 3, summary: 1 },
@@ -1454,7 +1464,7 @@ test("Every static portfolio has real work and destinations with scripting disab
     await p.goto(server.origin + "/demos/" + s + "/");
     // Native popovers and checkboxes remain useful without script.
     // The paper bird retains its original drawing and disabled button without scripts.
-    const native = { "screen-test": 2, "bench-check": 10, "one-person-club": 1 }[s] ?? 0;
+    const native = { "breathing-room": 3, "screen-test": 2, "bench-check": 10, "one-person-club": 1 }[s] ?? 0;
     assert.equal(await p.locator("button:visible,input:visible").count(), native, s);
     if (s === "visiting-hours") await p.locator("summary").press("Enter");
     for (const [key, n] of Object.entries(selectors))

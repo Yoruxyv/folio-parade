@@ -11,6 +11,12 @@ const shelves = {
     "cold-open": "Pair a playable app demo with your development credits.",
     bitfield: "Explain an engineering constraint, your decision and the result.",
     upstream: "Show your open source work across code, reviews and translations.",
+    "murmur": "Lead from a living sunset into engineering field notes.",
+    "hand-to-hand": "Pass a patch between author and reviewer.",
+    "breathing-room": "Compress a type poster to find projects that share skills.",
+    "fold-distance": "Fold an engineering timeline to compare decisions.",
+    "penumbra": "Move a light to uncover an incident mechanism.",
+    "key-travel": "Use a working keyboard to visit accessibility cases.",
   },
   "Creative portfolios": {
     "jam-parade": "Take illustration enquiries for a particular print or commission.",
@@ -29,6 +35,8 @@ const shelves = {
     cutaway: "Trace your tool’s output back to the source text.",
     "copy-night": "Turn a software release into a printable flyer.",
     "low-water": "Show what replaced a retired tool and how to migrate.",
+    "two-ways-to-say-it": "Turn a shop sign to explain two meanings of one word.",
+    "photo-finish": "Race two implementations on one clock.",
   },
   "Games and creative coding": {
     "press-start-here": "Launch an indie game with screenshots and a press kit.",
@@ -47,6 +55,8 @@ const shelves = {
     gutter: "Publish comic pages in sequence with transcripts.",
     sidecar: "Keep a technical project journal with a feed.",
     estuary: "Share research papers with abstracts and copyable citations.",
+    "thread-count": "Reorder woven strips to explain late data.",
+    "field-glass": "Inspect annotated details through a movable lens.",
   },
   "Personal sites": {
     "last-train-home": "Connect a development project with a personal interest.",

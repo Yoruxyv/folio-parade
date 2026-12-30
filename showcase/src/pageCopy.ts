@@ -160,4 +160,44 @@ export const pageCopy: Record<string, { title: string; description: string }> = 
     title: "One-Person Club | Illustrated Astro personal portfolio",
     description: "Show the craft and the personal story behind one piece of work. Readers switch between notes as the room changes around the same print.",
   },
+  "murmur": {
+    "title": "Murmur | Astro creative development portfolio",
+    "description": "Give visitors a short route from a living sunset to your project notes. Hundreds of birds gather into one silhouette above the water."
+  },
+  "hand-to-hand": {
+    "title": "Hand to Hand | Astro open source portfolio",
+    "description": "Pass a change to a reviewer and see it come back with a failing test. Each handoff leads to a named contribution in the record."
+  },
+  "two-ways-to-say-it": {
+    "title": "Two Ways to Say It | Astro interface engineering portfolio",
+    "description": "Turn a sign to show how one word changes meaning across two controls. Pair each label with a message key and the behavior it triggers."
+  },
+  "photo-finish": {
+    "title": "Photo Finish | Astro performance engineering portfolio",
+    "description": "Race two implementations on the same clock, stop at the first observed difference and inspect the measurements behind the finish."
+  },
+  "breathing-room": {
+    "title": "Breathing Room | Astro creative coding portfolio",
+    "description": "Select two skills to see which projects actually use both. The type narrows to make space for the matching work and your part in it."
+  },
+  "fold-distance": {
+    "title": "Fold Distance | Astro software architecture portfolio",
+    "description": "Fold two dated decisions together, then reopen the years between them. Keep the counterexample that explains why an older approach still works."
+  },
+  "penumbra": {
+    "title": "Penumbra | Astro backend systems portfolio",
+    "description": "Move a light from a symptom to its cause. Follow the shadow into an incident report that separates the evidence, the fix and the remaining doubt."
+  },
+  "thread-count": {
+    "title": "Thread Count | Astro data engineering portfolio",
+    "description": "Switch a textile between arrival order and sequence order. A broken diamond shows what happens when a pipeline treats delivery time as row order."
+  },
+  "key-travel": {
+    "title": "Key Travel | Astro accessibility engineering portfolio",
+    "description": "Navigate projects on a miniature keyboard. Use the keys themselves to try the focus behavior described in the case studies."
+  },
+  "field-glass": {
+    "title": "Field Glass | Astro digital collections portfolio",
+    "description": "Give readers a movable lens and named points on one image. Pair the close views with the engineering behind a collection viewer."
+  },
 };

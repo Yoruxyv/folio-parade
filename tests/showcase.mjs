@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { slugs } from "./catalog.mjs";
 import { examples } from "../showcase/src/guide.ts";
 
 export function registerShowcaseTests(newPage) {
@@ -16,7 +17,7 @@ export function registerShowcaseTests(newPage) {
     assert.equal(await p.locator("#usage a").first().getAttribute("href"), "/license.txt");
     await p.getByRole("link", { name: "Browse all", exact: true }).press("Enter");
     await p.waitForURL("**/#choose");
-    assert.equal(await p.locator("#guides li:visible").count(), 40);
+    assert.equal(await p.locator("#guides li:visible").count(), slugs.length);
   });
 
   test("category keyboard browsing keeps unconfirmed choices out of the results", async t => {
