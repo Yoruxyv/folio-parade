@@ -81,7 +81,7 @@ After editing, run `npm run check`, `npm run build` and `npm run preview`. Try t
 | [Penumbra](../templates/penumbra/README.md) · [`src/data/portfolio.ts`](../templates/penumbra/src/data/portfolio.ts) | One incident with observations you can share safely. | Move the light to the second stop. Open the case and retry the same operation. |
 | [Thread Count](../templates/thread-count/README.md) · [`src/data/portfolio.ts`](../templates/thread-count/src/data/portfolio.ts) | One data project, its ordering rule and a check for late events. | Use arrival order, inspect the broken pattern and restore row order. |
 | [Key Travel](../templates/key-travel/README.md) · [`src/data/portfolio.ts`](../templates/key-travel/src/data/portfolio.ts) | One project, the behavior under test and a reproducible keyboard check. | Focus a project key and press an arrow or End. Press Enter to read the selected case. |
-| [Field Glass](../templates/field-glass/README.md) · [`src/data/portfolio.ts`](../templates/field-glass/src/data/portfolio.ts) | One project. A high-resolution image and annotated points are optional. | Try Copper ring, then drag the lens to a wingtip. |
+| [Field Glass](../templates/field-glass/README.md) · [`src/data/portfolio.ts`](../templates/field-glass/src/data/portfolio.ts) | A short introduction and public contact. Add field notes, a high-resolution image and points of interest when available. | Select Ivory flecks, read the viewer note and follow its link back to the same spot. |
 
 ## Check the published files
 

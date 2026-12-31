@@ -198,6 +198,6 @@ export const pageCopy: Record<string, { title: string; description: string }> = 
   },
   "field-glass": {
     "title": "Field Glass | Astro digital collections portfolio",
-    "description": "Give readers a movable lens and named points on one image. Pair the close views with the engineering behind a collection viewer."
+    "description": "Examine one image through a movable lens. Follow a marked detail into the notes and back to its exact position."
   },
 };

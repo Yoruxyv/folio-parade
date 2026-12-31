@@ -610,7 +610,7 @@ const interactions = {
   "fold-distance": ["#fold:not([hidden])", '#fold[aria-expanded="true"]'],
   penumbra: ["#ninety", '#ninety[aria-pressed="true"]'],
   "thread-count": ["#weave:not([hidden])", ".warp.arrival"],
-  "field-glass": ["#points button:nth-child(2)", '#points button:nth-child(2)[aria-pressed="true"]'],
+  "field-glass": ["#note-02 button", '#note-02 button[aria-pressed="true"]'],
   northfall: [".thumbs button:nth-child(2)", '.thumbs button:nth-child(2)[aria-pressed="true"]'],
   bitfield: ["summary", "details[open]"],
   sill: [".entries button:nth-child(2)", "figure:nth-child(2):visible"],
@@ -646,6 +646,41 @@ for (const [slug, [trigger, expected]] of Object.entries(interactions)) {
     }
   });
 }
+
+test("Field Glass returns from a field note to the marked detail after resizing", async t => {
+  const page = await visit(t, "/demos/field-glass/", 390);
+  const plate = page.locator("#plate");
+  const lens = page.locator(".lens");
+  const mark = page.locator("#note-03 button");
+  await mark.press("Enter");
+  assert.equal(await mark.getAttribute("aria-pressed"), "true");
+  await plate.press("ArrowLeft");
+  assert.equal(await mark.getAttribute("aria-pressed"), "false");
+  await plate.press("Escape");
+  assert.ok(await lens.isHidden());
+  await page.locator(".margin .read").press("Enter");
+  await page.waitForURL("**/#record-loupe");
+  await page.locator('[data-aim="2"]').press("Enter");
+  await page.waitForURL("**/#plate");
+  assert.ok(await page.locator("#plate:focus").count());
+  assert.equal(await mark.getAttribute("aria-pressed"), "true");
+  for (const width of [390, 1280, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await checkResizedPage(page);
+    const distance = await mark.evaluate(button => {
+      const lens = document.querySelector(".lens").getBoundingClientRect();
+      const copy = document.querySelector(".copy").getBoundingClientRect();
+      return Math.hypot(
+        copy.left + copy.width * Number(button.dataset.x) / 100 - lens.left - lens.width / 2,
+        copy.top + copy.height * Number(button.dataset.y) / 100 - lens.top - lens.height / 2,
+      );
+    });
+    assert.ok(await lens.isVisible());
+    assert.ok(distance < 0.1, "Marked point missed the sight at " + width + "px by " + distance);
+  }
+  assert.equal(await page.locator("footer img").getAttribute("src"),
+    await page.locator(".original").getAttribute("src"));
+});
 
 test("gallery keeps the visible preview and free download in sync", async (t) => {
   const page = await visit(t, "/");
@@ -1387,7 +1422,7 @@ test("Every static portfolio has real work and destinations with scripting disab
     penumbra: { article: 3 },
     "thread-count": { summary: 2 },
     "key-travel": { article: 3, "#tabs a": 3 },
-    "field-glass": { summary: 4 },
+    "field-glass": { "#work article": 4, "#work .standfirst": 4, "#points li": 3, ".returns a": 3 },
     "cold-open": { "a.pick": 4, "a.read": 1 },
     "pocket-borough": { "a.address": 4, "a.notes-button": 1, "#projects h3 a[href*='/work/']": 4 },
     "last-train-home": { "a.project": 3, summary: 1 },

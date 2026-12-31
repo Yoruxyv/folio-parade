@@ -49,7 +49,7 @@ export const demoNotes: Record<string, string> = {
   "penumbra": "The brass study uses designed silhouette geometry. The checkout demonstration runs locally on fictional data.",
   "thread-count": "This is a fixed sequence of twelve sample rows. It illustrates reordering without a live data stream.",
   "key-travel": "The keycaps are navigation controls. The fictional case studies include checks you can repeat with a keyboard.",
-  "field-glass": "The illustrated butterfly is a study image. Its labels explain the viewer mechanics without making biological claims.",
+  "field-glass": "The butterfly is an illustration. The observations mark details you can revisit from the first field note.",
 };
 
 // Desktop captures of edited starter data. Only Screen Test and Press Start
@@ -247,7 +247,7 @@ export const comparisons: Record<string, Record<string, string>> = {
   },
   "key-travel": {
     "screen-test": "Choose Screen Test to walk through the screens of a mobile app.",
-    "field-glass": "Inspect annotated details through a movable lens."
+    "field-glass": "Trace a detail from an illustration into a field note."
   },
   "field-glass": {
     "northfall": "Choose Northfall to present a series of photographs with a zoom viewer.",

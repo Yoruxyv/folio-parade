@@ -56,7 +56,7 @@ const shelves = {
     sidecar: "Keep a technical project journal with a feed.",
     estuary: "Share research papers with abstracts and copyable citations.",
     "thread-count": "Reorder woven strips to explain late data.",
-    "field-glass": "Inspect annotated details through a movable lens.",
+    "field-glass": "Trace a detail from an illustration into a field note.",
   },
   "Personal sites": {
     "last-train-home": "Connect a development project with a personal interest.",

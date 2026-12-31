@@ -1,0 +1,30 @@
+---
+const {name} = Astro.props;
+const initials = String(name).trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]).join("").toUpperCase();
+---
+<svg class="original" width="1200" height="800" viewBox="-600 -400 1200 800" role="img" aria-label={"Engraved bookplate with the initials " + initials}>
+  <g id="bookplate" fill="none" stroke="currentColor">
+    <defs>
+      <g id="rosette">
+        {Array.from({length:36},(_,i) => <ellipse rx="144" ry="44" transform={`rotate(${i*5})`} />)}
+      </g>
+      <g id="corner">
+        <use href="#rosette" transform="translate(228 0) scale(.85)" />
+        <use href="#rosette" transform="translate(385 0) scale(.42)" />
+        <path d="M0 0H550M285 -10Q483 -10 539 0Q483 10 285 10" />
+      </g>
+    </defs>
+    <g stroke-width="1.25">
+      <use href="#corner" />
+      <use href="#corner" transform="rotate(180)" />
+    </g>
+    <g id="seal" fill="none" stroke="currentColor">
+      {Array.from({length:90},(_,i) => <ellipse rx="338" ry="109" transform={`rotate(${i*2})`} />)}
+      <use href="#rosette" transform="scale(1.95)" />
+      <circle r="192" fill="var(--paper)" stroke-width="4"/>
+      <circle r="178" />
+      <circle r="165" stroke-dasharray="1 6" stroke-width="7"/>
+      <text text-anchor="middle" y="51" stroke="none" fill="currentColor" font-family="Plate, Georgia, serif" font-size="157" letter-spacing="-10">{initials}</text>
+    </g>
+  </g>
+</svg>
