@@ -3,6 +3,14 @@ import { test } from "node:test";
 import { slugs } from "./catalog.mjs";
 import { examples } from "../showcase/src/guide.ts";
 
+function hasOutline(control) {
+  return control.evaluate(el => {
+    const style = getComputedStyle(el);
+    return style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0 &&
+      style.outlineColor !== "rgba(0, 0, 0, 0)";
+  });
+}
+
 export function registerShowcaseTests(newPage) {
   test("related guides pair each screenshot with its own text at phone and laptop widths", async t => {
     const p = await newPage({ javaScriptEnabled: false });
@@ -63,6 +71,57 @@ export function registerShowcaseTests(newPage) {
     });
   }
 
+  test("preview focus follows the committing input and Gallery highlights only on hover", async t => {
+    const p = await newPage({ reducedMotion: "reduce", colorScheme: "light" });
+    t.after(() => p.close());
+    await p.goto("/templates/looseleaf/");
+    const picker = p.locator("#picker");
+    const gallery = p.getByRole("link", { name: "Back to gallery" });
+    const linkStyle = () => gallery.evaluate(el => {
+      const style = getComputedStyle(el);
+      return [style.color, style.textDecorationLine];
+    });
+    const resting = await linkStyle();
+    assert.equal(resting[1], "none");
+    await picker.click();
+    await p.keyboard.press("ArrowDown");
+    await p.keyboard.press("Enter");
+    await p.waitForURL(url => url.pathname === "/templates/daymark/");
+    await gallery.hover();
+    const hover = await linkStyle();
+    assert.notEqual(hover[0], resting[0]);
+    assert.equal(hover[1], "underline");
+    await p.mouse.move(600, 200);
+    assert.deepEqual(await linkStyle(), resting);
+    assert.ok(await hasOutline(picker));
+    await p.keyboard.press("End");
+    await p.keyboard.press("Escape");
+    assert.equal(await picker.innerText(), "Daymark");
+    assert.ok(await hasOutline(picker));
+
+    // A click must also clear the previous keyboard selection's focus fragment.
+    await p.keyboard.press("Space");
+    await p.getByRole("option", { name: "Bitfield" }).click();
+    await p.waitForURL(url => url.pathname === "/templates/bitfield/");
+    assert.equal(await hasOutline(picker), false);
+    assert.equal(new URL(p.url()).hash, "");
+    assert.deepEqual(await linkStyle(), resting);
+    assert.equal(await gallery.getAttribute("aria-current"), null);
+    assert.equal(await picker.innerText(), "Bitfield");
+    assert.equal(await p.locator("iframe").getAttribute("src"), "/demos/bitfield/");
+    assert.equal(await p.locator(".download").getAttribute("href"), "/downloads/bitfield.zip");
+    await p.goBack();
+    assert.equal(await picker.innerText(), "Daymark");
+    await p.goForward();
+    assert.equal(await picker.innerText(), "Bitfield");
+    assert.equal(await hasOutline(picker), false);
+    assert.deepEqual(await linkStyle(), resting);
+    await p.keyboard.press("Tab");
+    assert.ok(await hasOutline(gallery));
+    await p.keyboard.press("Tab");
+    assert.ok(await hasOutline(picker));
+  });
+
   test("a touch selection keeps the filtered gallery, theme and preview size", async t => {
     const p = await newPage({ hasTouch: true, viewport: { width: 390, height: 844 }, colorScheme: "light" });
     t.after(() => p.close());
@@ -76,6 +135,9 @@ export function registerShowcaseTests(newPage) {
     await p.waitForURL(url => url.pathname === "/templates/daymark/");
     assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
     assert.equal(new URL(p.url()).searchParams.get("width"), "768");
+    assert.equal(await hasOutline(p.locator("#picker")), false);
+    await p.keyboard.press("Tab");
+    assert.ok(await hasOutline(p.getByRole("link", { name: "Back to gallery" })));
     await p.getByRole("link", { name: "Back to gallery" }).tap();
     await p.waitForURL(url => url.pathname === "/");
     assert.equal(await p.locator("#query").inputValue(), "First Run");
