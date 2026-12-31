@@ -53,6 +53,7 @@ const identity = owner.name.trim().split(/\s+/);
 const initials =
   (identity[0]?.charAt(0) ?? "") +
   (identity.length > 1 ? (identity.at(-1)?.charAt(0) ?? "") : "");
+const signature = initials + " / " + (lead?.year ?? "Portfolio");
 const lines =
   identity.length > 1
     ? [identity.slice(0, -1).join(" "), identity.at(-1)!]
@@ -110,9 +111,9 @@ const raceData = JSON.stringify(
     <main>
       <div class="venue" id="start">
         <header class="mast">
-          <a class="signature" href="#start" aria-label={"Home, " + owner.name}>
+          <a class="signature" href="#start" aria-label={signature + ", Home, " + owner.name}>
             <i aria-hidden="true"></i>
-            {initials} / {lead?.year ?? "Portfolio"}
+            {signature}
           </a>
           <span class="meta specialty">{owner.role}</span>
           <nav aria-label="Main">

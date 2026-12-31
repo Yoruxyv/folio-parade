@@ -78,7 +78,7 @@ const longName = Array.from(p.name).length > 16;
           ))}
         </div>
         <header class="mast">
-          <a href="#home" aria-label="Home" class="signature">
+          <a href="#home" aria-label={p.name + ", Home"} class="signature">
             <svg aria-hidden="true">
               <use href="#crest" />
             </svg>
@@ -398,7 +398,7 @@ const longName = Array.from(p.name).length > 16;
           ) : null}
         </div>
         <div class="colophon">
-          <a href="#home" class="signature" aria-label="Home">
+          <a href="#home" class="signature" aria-label={p.name + ", Home"}>
             <svg aria-hidden="true">
               <use href="#crest" />
             </svg>

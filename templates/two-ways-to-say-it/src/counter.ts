@@ -64,6 +64,7 @@ function shop(examples: Specimen[]) {
     name = find("h1"),
     headline = find(".actTitle");
   const open = find<HTMLAnchorElement>("#open-case"),
+    caseLabel = find("#open-case span"),
     map = find("#message-map"),
     live = find("#live");
   const first = find(".first"),
@@ -86,6 +87,7 @@ function shop(examples: Specimen[]) {
         .join(". ") + "."
     );
   };
+  const numbered = (p: Specimen) => p.number + "  /  " + p.title + " ";
   function setup(p: Specimen) {
     example = p;
     find(".first strong").textContent = p.word;
@@ -111,8 +113,7 @@ function shop(examples: Specimen[]) {
       ? p.change
       : "These labels need two distinct message keys and complete wording.";
     open.href = "#" + p.id;
-    open.setAttribute("aria-label", "Read " + p.title);
-    open.textContent = p.number + "  /  " + p.title + " ↗";
+    caseLabel.textContent = numbered(p);
   }
   function view() {
     stage.dataset.scene = String(scene);
@@ -132,11 +133,7 @@ function shop(examples: Specimen[]) {
       "Show both keys",
       "Wind it back",
     ][scene];
-    open.textContent =
-      scene === 2
-        ? "Read " + example.title + " ↗"
-        : example.number + "  /  " + example.title + " ↗";
-    open.setAttribute("aria-label", "Read " + example.title);
+    caseLabel.textContent = scene === 2 ? "Read " + example.title + " " : numbered(example);
     live.textContent = announce();
   }
   function settle() {
