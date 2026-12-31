@@ -462,6 +462,29 @@ test("Bitfield can lead with the first build and omit the model entirely", async
   assert.equal(await page.locator("details[open]").count(), 0);
 });
 
+// Rebuild the actual ZIPs. The first name starts with a non-BMP character and
+// the second with a decomposed accent. Neither initial fits in one UTF-16 unit.
+for (const [slug, selector, setup] of [
+  ["bitfield", "header .brand"],
+  ["jam-parade", "header .mark"],
+  ["estuary", "header b"],
+  ["screen-test", "header .mark", "delete profile.logo"],
+  ["photo-finish", "a.signature"],
+  ["field-glass", "#bookplate text", "delete portfolio.specimen"],
+]) {
+  test(slug + " preserves whole characters in the owner's initials", async (t) => {
+    const dist = await build(t, slug, false, (dir) => {
+      const key = ["field-glass", "photo-finish"].includes(slug) ? "portfolio" : "profile";
+      const path = join(dir, "src", "data", key + ".ts");
+      const owner = (slug === "estuary" ? "Dr. " : "") + "𠮷野 E\u0301loise";
+      writeFileSync(path, "\n" + key + ".name = " + JSON.stringify(owner) + ";\n" + (setup ?? "") + "\n", { flag: "a" });
+    });
+    const page = await visit(t, dist);
+    const mark = await page.locator(selector).first().textContent();
+    assert.equal(mark.trim().split(" / ")[0].normalize("NFC"), "𠮷É");
+  });
+}
+
 test("Fold Distance sorts edited dates and omits selectors for a fixed pair", async t => {
   const dist = await build(t, "fold-distance", false, dir => {
     const file = join(dir, "src/data/portfolio.ts");

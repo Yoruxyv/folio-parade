@@ -50,9 +50,10 @@ const first = valid[0];
 const multi = new Set(valid.map((s) => s.id)).size > 1;
 const lead = work.find((p) => p.id === first?.id) ?? work[0];
 const identity = owner.name.trim().split(/\s+/);
-const initials =
-  (identity[0]?.charAt(0) ?? "") +
-  (identity.length > 1 ? (identity.at(-1)?.charAt(0) ?? "") : "");
+const letters = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+const initials = (identity.length > 1 ? [identity[0], identity.at(-1)!] : identity)
+  .map((part) => letters.segment(part).containing(0)?.segment)
+  .join("");
 const signature = initials + " / " + (lead?.year ?? "Portfolio");
 const lines =
   identity.length > 1

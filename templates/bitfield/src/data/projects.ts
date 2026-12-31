@@ -9,8 +9,8 @@ export const projects = [
       "The gauges buffered unsent readings in memory. One reboot could wipe out a morning of measurements.",
     outcome:
       "I wrote an append-only spool and tracked the last confirmed row. The fixed six-reading illustration shows where playback resumes after an interruption.",
-    source: "",
-    demo: "",
+    source: "", // Public code repository. Leave blank to hide the link.
+    demo: "", // Working site or app. Leave blank for a private build.
   },
   {
     title: "Index garden",

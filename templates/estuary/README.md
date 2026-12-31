@@ -17,7 +17,7 @@ npm run dev
 
 ## Make it yours
 
-1. Edit [profile.ts](src/data/profile.ts). Set `lang` for the page language and replace the name, role, email, bio and remaining personal details. This also updates the page metadata.
+1. Edit [profile.ts](src/data/profile.ts). Set `lang` for the page language and replace the name, role, email, bio and remaining personal details. This also updates the page metadata. The header takes the first letter of each word in your name, skipping a leading `Dr.` title.
 2. Edit [papers.ts](src/data/papers.ts). Keep at least one record. Provide the authors, title, year and venue exactly as you want them to appear. Delete any unused sample fields.
 3. Place your own files in [public/assets](public/assets) and use the exact filenames. Remove unused example records. Keep at least one record. Copy a citation on localhost or HTTPS and check the URL in the pasted text. If clipboard access is blocked the text is selected for manual copying.
 

@@ -8,7 +8,7 @@ Use Node 24 and npm. Run `npm ci` and `npm run dev`. Run `npm test` for the loca
 
 ## Make it yours
 
-Edit [src/data/portfolio.ts](src/data/portfolio.ts). Start with your name, role, introduction, biography and email. Use plain text and unique lowercase URL-safe ids. Keep existing ids for shared links. Remove optional employment, résumé and source links you do not use. Remove the sample flag after replacing the fictional material.
+Edit [src/data/portfolio.ts](src/data/portfolio.ts). Start with your name, role, introduction, biography and email. Use plain text and unique lowercase URL-safe ids. Keep existing ids for shared links. Remove optional employment, résumé and source links you do not use. The signature uses the first and last words of your name, or a single initial for a one-word name. Remove `sample: true` after replacing the fictional material.
 
 One implementation choice. Pairs of elapsed times and completed units are optional. Add comparisons only when you can describe the test conditions. Preserve gaps and use the same units. Delete the sample traces before sharing your own results.
 

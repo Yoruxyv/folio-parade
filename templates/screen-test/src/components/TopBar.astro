@@ -2,7 +2,10 @@
 import Icon from "./Icon.astro";
 import { collection } from "../data/portfolio";
 import { profile } from "../data/profile";
-const initials = profile.name.trim().split(/\s+/).slice(0, 2).map(word => [...word][0]).join("").toUpperCase();
+const letters = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+const initials = profile.name.trim().split(/\s+/).slice(0, 2)
+  .map((part) => letters.segment(part).containing(0)?.segment)
+  .join("").toUpperCase();
 ---
 <header>
   <div class="identity">
