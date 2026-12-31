@@ -100,5 +100,5 @@ export const styles: Record<string, string> = {
   "penumbra": "A bronze instrument casting a long amber shadow",
   "thread-count": "A woven maroon and orange diamond on pink paper",
   "key-travel": "Cream mechanical keycaps on a periwinkle keyboard",
-  "field-glass": "A magnifying lens over a blue butterfly beside three illustrated observations",
+  "field-glass": "Ada Mercer’s introduction beside a blue butterfly with a magnified wing detail",
 };

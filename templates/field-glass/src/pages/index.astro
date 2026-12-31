@@ -19,13 +19,12 @@ const points = plate?.points ?? [];
 if (!points.every(validPoint)) throw new Error("Each specimen point needs x and y between 0 and 100.");
 const lead = p.work[0];
 const num = (i: number) => String(i+1).padStart(2,"0");
-const title = plate?.title || lead?.title || p.name;
 
 // A square thumbnail crops the same source. Set both offsets directly
 // so the DOM does not round the transformed height of a fractional image.
 const crop = Math.min(Math.max(6, 6 * width / height), raster ? width / 80 : Infinity);
 const cropHeight = crop * height / width;
-const about = Boolean(p.bio || p.history?.length || points.length);
+const about = Boolean(p.bio || p.history?.length);
 const compact = points.length <= 3 && points.every(m => m.title.length <= 22);
 ---
 <!doctype html>
@@ -39,31 +38,32 @@ const compact = points.length <= 3 && points.every(m => m.title.length <= 22);
     <link rel="icon" href="/mark.svg" />
   </head>
   <body>
-    <a class="skip" href={lead ? "#work" : about ? "#about" : "#contact"}>Skip to {lead ? "field notes" : about ? "about" : "contact"}</a>
+    <a class="skip" href={lead ? "#work" : about ? "#about" : "#contact"}>Skip to {lead ? "catalogue" : about ? "about" : "contact"}</a>
     <header id="top">
-      <a class="byline" href="#top">
-        <svg width="48" height="44" viewBox="-30 -30 60 60" aria-hidden="true">
-          <g fill="none" stroke="currentColor" stroke-width="1.35">
-            {Array.from({ length: 19 }, (_, i) => <ellipse rx="28" ry="8" transform={"rotate(" + i * 180 / 19 + ")"} />)}
+      <a class="seal" href="#top" aria-label="Back to top">
+        <svg width="52" height="42" viewBox="-30 -24 60 48" aria-hidden="true">
+          <g fill="none" stroke="currentColor">
+            {Array.from({ length: 15 }, (_, i) => (
+              <ellipse rx="27" ry="7" transform={"rotate(" + i * 12 + ")"} />
+            ))}
           </g>
-        </svg>{p.name}
+        </svg>
       </a>
-      <span class="role">{p.role}</span>
+      <span>{p.role}</span>
       <nav aria-label="Primary">
-        {lead && <a href="#work">Field notes</a>}
+        {lead && <a href="#work">Catalogue</a>}
         {about && <a href="#about">About</a>}
         <a href="#contact">Contact</a>
       </nav>
     </header>
     <main>
-      <section class="spread" aria-labelledby="title">
-        <div class="title">
-          <p class="folio">{plate ? "Plate 01" : "Author’s bookplate"}{plate?.caption && <span>{plate.caption}</span>}</p>
-          <h1 id="title" class:list={{long:title.length>16}}>{title}</h1>
+      <section class="plate" aria-labelledby="title">
+        <div class="info">
+          <h1 id="title" class:list={{long:p.name.length>14}}>{p.name}</h1>
+          <p>{p.intro}</p>
         </div>
 
         <figure class:list={{compact}} style={`--aspect:${width/height};--limit:${raster ? limit+"px" : "100%"}`}>
-          <div class="scale" aria-hidden="true"><span id="tick" hidden></span></div>
           <div class="stage" id="plate" data-source-width={raster}>
             {image && plate ?
               <img class="original" src={image} width={width} height={height} fetchpriority="high" alt={plate.alt} /> :
@@ -79,8 +79,9 @@ const compact = points.length <= 3 && points.every(m => m.title.length <= 22);
             <span id="hint" hidden>Tap image or drag lens</span>
             <span id="power" hidden></span>
             <button id="overview" type="button" hidden>Full view</button>
-            <span id="credit">{image ? width + " × " + height + (raster ? " px" : " · SVG") : "A typographic bookplate for " + p.name}</span>
+            <span id="credit">{plate?.title || (plate ? "Study plate" : "Bookplate")}</span>
           </figcaption>
+          {plate?.caption && <p class="caption">{plate.caption}</p>}
           {plate?.credit && <small class="credit"><a href={plate.credit.url}>{plate.credit.text} ↗</a>{plate.credit.license && <a href={plate.credit.license.url}>{plate.credit.license.name} ↗</a>}</small>}
           {compact && points.length > 0 && (!raster || raster >= 480) && (
             <script is:inline>
@@ -108,7 +109,6 @@ const compact = points.length <= 3 && points.every(m => m.title.length <= 22);
                   </div>
                   <div class="observation">
                     <h2 id={"note-"+num(i)}>
-                      <span class="number">{num(i)}</span>
                       <span>{m.title}</span>
                       <button type="button" hidden data-x={m.x} data-y={m.y} aria-describedby={"text-"+num(i)}>{m.title}</button>
                     </h2>
@@ -119,28 +119,31 @@ const compact = points.length <= 3 && points.every(m => m.title.length <= 22);
             </ol>
           )}
           {points.length > 0 && <p id="selection" aria-live="polite" aria-atomic="true">{points[0].note}</p>}
-          {!points.length && <p class="deck">{p.intro}</p>}
-          {lead && <a class="read" href={"#record-"+lead.id}>{plate?.linkText || "Read the field notes"} ↓</a>}
+          {lead && <a class="read" href={"#record-"+lead.id}>{plate?.linkText || "View the project"} ↓</a>}
         </div>
       </section>
 
-      {lead && <section id="work" tabindex="-1" aria-labelledby="notes-title">
-        <div class="index">
-          <h2 id="notes-title">Field notes</h2>
-          {p.work.length > 1 && <nav aria-label="Field notes">
-            {p.work.map((item,i)=>
-              <a href={"#record-"+item.id}><Engraving motif={item.motif} index={i} /><span>{num(i)}</span>{item.title}</a>)}
-          </nav>}
-        </div>
-        <div class="papers">
-          {p.work.map((item,i)=>(
-            <article id={"record-"+item.id} tabindex="-1">
-              <div class="folio">Note {num(i)}{item.year && <span>{item.year}</span>}{item.stack && <span>{item.stack}</span>}</div>
+      {lead && <section id="work" tabindex="-1" aria-labelledby="catalogue-title">
+        <h2 id="catalogue-title">Catalogue</h2>
+        {p.work.map((item,i) => (
+          <article id={"record-"+item.id} tabindex="-1">
+            <div class="mark">
+              <Engraving motif={item.motif} index={i} />
+            </div>
+            <div class="entry">
               <h3>{item.title}</h3>
               <p class="standfirst">{item.summary}</p>
+              {(item.year || item.stack) && <small>{[item.year, item.stack].filter(Boolean).join(" / ")}</small>}
+            </div>
+            <div class="record">
               {item.built && <p>{item.built}</p>}
-              {item.check && <p>{item.check}</p>}
-              {item.cost && <p class="aside">{item.cost}</p>}
+              {(item.cost || item.check) && (
+                <details>
+                  <summary>{item.cost && item.check ? "Limitations and checks" : item.cost ? "Limitations" : "Checks"}</summary>
+                  {item.cost && <p>{item.cost}</p>}
+                  {item.check && <p>{item.check}</p>}
+                </details>
+              )}
               {item.url && <a class="read" href={item.url}>Source for {item.title} ↗</a>}
               {i===0 && (points.length ?
                 <nav class="returns" aria-label="Locate on the plate">
@@ -148,20 +151,27 @@ const compact = points.length <= 3 && points.every(m => m.title.length <= 22);
                 </nav> :
                 <a class="read" href="#plate">Return to the {plate ? "plate" : "bookplate"} ↑</a>
               )}
-            </article>
-          ))}
-        </div>
+            </div>
+          </article>
+        ))}
       </section>}
 
       {about && <section id="about" aria-labelledby="author">
         <div>
-          <h2 id="author">About {p.name}</h2>
-          {points.length > 0 && <p class="intro">{p.intro}</p>}
-        </div>
-        <div>
+          <h2 id="author">About</h2>
           {p.bio && <p>{p.bio}</p>}
-          {p.history?.map(x=><p class="history"><span>{x.period}</span> {x.title}{x.note && <small>{x.note}</small>}</p>)}
         </div>
+        {p.history?.length ? (
+          <div>
+            {p.history.map(x => (
+              <section>
+                <small>{x.period}</small>
+                <h3>{x.title}</h3>
+                {x.note && <p>{x.note}</p>}
+              </section>
+            ))}
+          </div>
+        ) : null}
       </section>}
     </main>
 

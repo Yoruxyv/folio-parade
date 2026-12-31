@@ -1,6 +1,6 @@
 # Field Glass
 
-An illustrated portfolio for someone who can explain a decision by pointing to a detail. The first field note accompanies a magnifiable plate. The other projects need only text. The sample profile is fictional. Its generated butterfly is an illustration.
+An illustrated portfolio for someone who can explain a decision by pointing to a detail. Your name and introduction lead into an interactive illustration and a full-width project catalogue. The first project accompanies the image. The other projects need only text. The sample profile is fictional. Its generated butterfly is an illustration.
 
 ## Run independently
 
@@ -15,13 +15,13 @@ Keep `sample: true` while the example content remains. It displays a fictional p
 
 ## Edit the portfolio
 
-Start in [src/data/portfolio.ts](src/data/portfolio.ts). Set the name, role, email and short introduction. Keep the visible sample notice until the fictional material is gone. Supply biography, history, GitHub and résumé links only where relevant.
+Start in [src/data/portfolio.ts](src/data/portfolio.ts). Set the name, role, email and short introduction. The name is the page heading. The role appears in the header. Keep the visible sample notice until the fictional material is gone. Supply biography, history, GitHub and résumé links only where relevant.
 
-Each entry in `work` needs a unique lowercase URL-safe `id`, a title and a summary. Preserve published IDs when renaming projects to keep shared `#record-…` links intact. Add a date, tools, paragraphs and a source URL as needed. The optional `motif` selects a small index drawing. The available drawings are `viewer`, `label`, `proof` and `transcript`. Omit the property for an automatically generated blue ornament. The contents list appears when there is more than one entry.
+Each entry in `work` needs a unique lowercase URL-safe `id`, a title and a summary. Preserve published IDs when renaming projects to keep shared `#record-…` links intact. Add a date, tools, paragraphs and a source URL as needed. The optional `motif` selects a small illustration beside the project title. The available drawings are `viewer`, `label`, `proof` and `transcript`. Omit the property for an automatically generated blue ornament. Each project gets its own row. Use `built` for the visible explanation. Add `cost` or `check` for expandable limitations or verification details. Leave both out to omit the disclosure.
 
 The optional `specimen` belongs to the first entry. If you reorder the work, review that pairing and its `linkText`. Put a licensed image in `public/` and use its relative filename without a leading slash. Give the image an alternative description and, where helpful, a short title, caption and visible credit. SVG files need explicit width, height and a matching viewBox. Use self-contained, correctly oriented files.
 
-The sample uses the first note to discuss the viewer. Replace the note with your own work even if you keep the viewer. Inspect the full source for private information before adding images.
+The sample uses the first project to discuss the viewer. Replace the project with your own work even if you keep the viewer. Inspect the full source for private information before adding images.
 
 ### Position observations
 
@@ -48,17 +48,17 @@ Replace the entire sample `specimen` to reset the butterfly’s special crop. Th
 closing: { x: 32, y: 38 }
 ```
 
-For a transparent cutout, try `closing: { x: 23, y: 45, bleed: true }`. This lets the edge of the drawing cross the page boundary. The phone version places the fragment below the address. Check both views. For a photograph, drawing on paper or screenshot, omit `bleed`. The opening, thumbnails, lens and ending all use the same file.
+For a transparent cutout, try `closing: { x: 23, y: 45, bleed: true }`. This lets the edge of the drawing cross the page boundary. On phones a smaller crop sits in the upper right above the address. Check both views. For a photograph, drawing on paper or screenshot, omit `bleed`. The opening, thumbnails, lens and ending all use the same file.
 
 Omit `specimen` entirely for an engraved bookplate generated from your initials and a matching gold seal at the end. Remove unused artwork from `public/`, including the sample butterfly, and update [ASSETS.md](ASSETS.md). Keep the [licence](LICENSE) and font notices.
 
 ## Try the viewer
 
-Choose a marked detail, tap the plate or drag the glass. Tapping inside the glass centres the detail you touched. A swipe on the paper scrolls normally. Full view removes the glass. With keyboard focus on the picture, use arrows to move, Shift for fine steps, Enter or Space to toggle and Escape to dismiss. Tab to the observation buttons and use Enter or Space to choose one. Follow the first note and return through a named detail. Without scripts, the full image, observations, notes and contact remain readable.
+Choose a marked detail, tap the plate or drag the glass. Tapping inside the glass centres the detail you touched. A swipe on the paper scrolls normally. Full view removes the glass. With keyboard focus on the picture, use arrows to move, Shift for fine steps, Enter or Space to toggle and Escape to dismiss. Tab to the observation buttons and use Enter or Space to choose one. Open the first project and return through a named detail. Without scripts, the full image, observations, catalogue and contact remain readable.
 
 ## Check your edits
 
-Run `npm test` for the coordinate and zoom calculations. Resize the preview and check marks near the edges, the address and the closing crop. Open a copied `#record-…` link and make sure its heading stays visible. With JavaScript disabled, check that every note and observation can still be read.
+Run `npm test` for the coordinate and zoom calculations. Resize the preview and check marks near the edges, the address and the closing crop. Open a copied `#record-…` link and make sure its heading stays visible. With JavaScript disabled, check that every project and observation can still be read.
 
 The following example uses just a name, introduction, contact and one project. Replace the object after `export const portfolio: Portfolio =` in the data file.
 

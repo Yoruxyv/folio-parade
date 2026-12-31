@@ -647,7 +647,43 @@ for (const [slug, [trigger, expected]] of Object.entries(interactions)) {
   });
 }
 
-test("Field Glass returns from a field note to the marked detail after resizing", async t => {
+test("Field Glass puts the owner first and keeps the catalogue and contact responsive", async t => {
+  const page = await visit(t, "/demos/field-glass/", 1440);
+  assert.deepEqual(await page.locator("h1").allTextContents(), ["Ada Mercer"]);
+  assert.equal(await page.locator("header nav a").first().textContent(), "Catalogue");
+  assert.equal(await page.locator("#catalogue-title").textContent(), "Catalogue");
+  assert.equal(await page.locator("#work > article").count(), 4);
+  assert.equal(await page.locator("#work details").count(), 4);
+  assert.equal(await page.locator(".scale, #tick, .byline, #work .index, #work > nav").count(), 0);
+  assert.equal(await page.locator("#about h2").textContent(), "About");
+  assert.equal(await page.locator("#about h3").count(), 2);
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await checkResizedPage(page);
+    const owner = await page.locator(".info h1").boundingBox();
+    const plate = await page.locator("#plate").boundingBox();
+    const row = await page.locator("#work > article").first().boundingBox();
+    const footer = await page.locator("footer").boundingBox();
+    const picture = await page.locator(".endpaper").boundingBox();
+    const address = await page.locator(".mail").boundingBox();
+    assert.ok(row.width >= width * 0.85, "Catalogue row spans the available width");
+    if (width === 1440) {
+      assert.ok(owner.x + owner.width <= plate.x);
+      assert.ok(footer.height > 500 && picture.height > 500);
+    } else {
+      assert.ok(owner.y + owner.height < plate.y);
+      assert.ok(footer.height < 360 && picture.height >= 100);
+      assert.ok(picture.y + picture.height <= address.y);
+    }
+  }
+  const summary = page.locator("#work summary").first();
+  await summary.press("Enter");
+  assert.ok(await page.locator("#work details[open] p").first().isVisible());
+  await summary.press("Enter");
+  assert.equal(await page.locator("#work details[open]").count(), 0);
+});
+
+test("Field Glass returns from a catalogue project to the marked detail after resizing", async t => {
   const page = await visit(t, "/demos/field-glass/", 390);
   const plate = page.locator("#plate");
   const lens = page.locator(".lens");
@@ -1422,7 +1458,7 @@ test("Every static portfolio has real work and destinations with scripting disab
     penumbra: { article: 3 },
     "thread-count": { summary: 2 },
     "key-travel": { article: 3, "#tabs a": 3 },
-    "field-glass": { "#work article": 4, "#work .standfirst": 4, "#points li": 3, ".returns a": 3 },
+    "field-glass": { "#work article": 4, "#work .standfirst": 4, "#work summary": 4, "#points li": 3, ".returns a": 3 },
     "cold-open": { "a.pick": 4, "a.read": 1 },
     "pocket-borough": { "a.address": 4, "a.notes-button": 1, "#projects h3 a[href*='/work/']": 4 },
     "last-train-home": { "a.project": 3, summary: 1 },

@@ -3,7 +3,6 @@ import { clamp, geometry, type Point } from "./aim";
 const stage = document.querySelector<HTMLElement>(".stage")!;
 const lens = stage.querySelector<HTMLElement>(".lens")!;
 const copy = lens.querySelector<HTMLElement>(".copy")!;
-const tick = document.getElementById("tick")!;
 const hint = document.getElementById("hint")!;
 const power = document.getElementById("power")!;
 const credit = document.getElementById("credit")!;
@@ -36,7 +35,6 @@ function paint() {
   const { radius, zoom, x, y } = geometry(point, width, height, sourceWidth);
   lens.style.transform = `translate(${x.center - radius}px,${y.center - radius}px)`;
   copy.style.transform = `translate(${x.offset}px,${y.offset}px)`;
-  tick.style.left = point.x + "%";
   if (zoom !== powerFactor) {
     powerFactor = zoom;
     power.textContent = zoom + "×";
@@ -61,7 +59,7 @@ function showSelection(index: number) {
 
 function visible(show: boolean) {
   enabled = show;
-  lens.hidden = tick.hidden = power.hidden = !enabled || button.hidden;
+  lens.hidden = power.hidden = !enabled || button.hidden;
   stage.classList.toggle("examining", !lens.hidden);
   if (lens.hidden) finishGlide();
   const label = show ? "Full view" : "Show lens";

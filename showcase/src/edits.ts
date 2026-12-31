@@ -402,7 +402,7 @@ export const edits: Record<string, Edit> = {
     "alternative": "Choose Screen Test to walk through the screens of a mobile app."
   },
   "field-glass": {
-    "needs": "A short introduction and public contact. Add field notes, a high-resolution image and points of interest when available.",
+    "needs": "A short introduction and public contact. Add projects, a high-resolution image and points of interest when available.",
     "media": "Use an image in public/ with permission for enlarged views. The same image supplies the closing crop. Remove the unused butterfly file.",
     "example": "Mark a faint detail near an image edge. Explain how you keep it under the lens after a resize and give it a keyboard target.",
     "extend": "Put the illustrated project first in work. Replace specimen, including its labels and points. Measure from the top left in percentages. Omit specimen for an initials plate.",
