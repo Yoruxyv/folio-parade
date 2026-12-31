@@ -8,7 +8,7 @@ export const projects = [
     problem:
       "The gauges buffered unsent readings in memory. One reboot could wipe out a morning of measurements.",
     outcome:
-      "I wrote an append-only spool with a receipt counter. I cut power mid-batch on the bench. On restart, the spool replayed only the unconfirmed readings, in order.",
+      "I wrote an append-only spool and tracked the last confirmed row. The fixed six-reading illustration shows where playback resumes after an interruption.",
     source: "",
     demo: "",
   },
@@ -30,7 +30,7 @@ export const projects = [
     summary: "An incident timeline for small teams.",
     problem: "Events from separate workers landed out of order and made the first failure hard to find.",
     outcome:
-      "I grouped events by causal links and marked gaps explicitly. Our on-call team used the timeline to trace retries back to the original job.",
+      "I grouped events by parent span, then hid a parent in my test file. Its children stay visible under an unknown origin. I cannot recover a missing timestamp.",
     source: "",
     demo: "",
   },

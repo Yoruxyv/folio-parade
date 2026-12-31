@@ -28,7 +28,7 @@ export const portfolio: Portfolio = {
   role: "Data pipeline engineer",
   email: "ruth@example.org",
   intro:
-    "I put events back in order. Try weaving the same twelve strips as they arrive and as they were numbered.",
+    "I put sensor readings back in order. The loom shows what happens when twelve rows arrive out of sequence.",
   bio: "My first data set came from a loom. Each pass of the shuttle produced a row of dots. One misplaced row was easy to see. I still use cloth to explain the problems I find in streams of sensor readings.",
   sample: true,
   history: [

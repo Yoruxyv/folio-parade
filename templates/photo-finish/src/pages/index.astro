@@ -162,7 +162,7 @@ const raceData = JSON.stringify(
               <div class="stamp">
                 <span>{first ? "Fixture" : "Record"}</span>
                 <strong>{badge}</strong>
-                <span>{first ? first.pair.a.unit : "Works"}</span>
+                <span>{first ? first.pair.a.unit : work.length === 1 ? "Project" : "Projects"}</span>
               </div>
             </div>
           </section>
@@ -182,7 +182,7 @@ const raceData = JSON.stringify(
                   {first && (
                     <span>
                       {first.pair.synthetic
-                        ? "Synthetic data"
+                        ? "Simulated times"
                         : "Recorded data"}
                       <em> · Shared clock</em>
                     </span>

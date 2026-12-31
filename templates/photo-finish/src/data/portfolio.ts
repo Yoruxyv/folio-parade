@@ -44,11 +44,6 @@ export const portfolio: Owner = {
       role: "Independent Android engineer",
       note: "Building a meet recorder and import tools for workouts shared between coaches.",
     },
-    {
-      dates: "2023 to 2025",
-      role: "Mobile developer",
-      note: "Maintained a lap timer, wrote storage migrations and tested recovery on older phones.",
-    },
   ],
   work: [
     {
@@ -92,14 +87,11 @@ export const portfolio: Owner = {
       tools: "Compose / Wear OS",
       year: "2024",
       summary: "Writing down a split with one hand.",
-      role: "I designed the watch flow and wrote the queue between watch and phone.",
-      issue:
-        "Gloves and rain made typing notes on a watch impractical. Taking the watch out of Bluetooth range also lost a newly entered split.",
-      decision:
-        "The lower button saves a lap locally. A second tap assigns a short effort label. The phone acknowledges each entry by its watch ID.",
-      cost: "The label set is small enough for a moving wrist, so a coach still needs the phone to add detail after a session.",
-      check:
-        "I replay a queue with duplicate messages after reconnecting. Reinstalling the watch app during an unsent session is still a risk.",
+      role: "I mapped the watch buttons and wrote the lap marker.",
+      issue: "With wet gloves I could feel the side buttons, but I kept missing the small target on the display.",
+      decision: "A short press marks the split. Holding the button opens the note selector. I use the initial press time even though the choice is resolved on release.",
+      cost: "A long press no longer records a lap. The watch vibrates differently when the selector opens.",
+      check: "I inject presses just below, at and above the hold threshold and check that only the short press adds a lap. Button travel still varies by watch.",
     },
   ],
 };

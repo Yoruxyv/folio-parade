@@ -1,6 +1,6 @@
 import type { Owner } from './schema';
 import { readScan } from './examples/clock';
-import { receive } from './examples/buffer';
+import { planBays } from './examples/buffer';
 import { sharedLines } from './examples/route';
 import clockSource from './examples/clock.ts?raw';
 import bufferSource from './examples/buffer.ts?raw';
@@ -39,17 +39,17 @@ export const profile: Owner = {
     },
     {
       id: 'buffer',
-      title: 'Cargo Buffer',
+      title: 'Bay Planner',
       year: '2024',
       stack: 'TypeScript',
       plate: '#7bdbea',
-      intro: 'A damaged aerial turned one delivery into three. The depot needed to accept retries without adding more parcels.',
-      component: 'Retry guard',
-      rule: 'I compare each sequence number with the last saved receipt before allowing a new write.',
-      input: { from: 'Scanner queue', sample: 'packet 42 · ack 42' },
-      output: { to: 'Stock ledger', sample: receive(42, 42) },
-      constraint: 'A packet can arrive again after a lost acknowledgment. Skipping an earlier packet would also lose a delivery. My check deals with each case before the ledger is touched.',
-      evidence: [42, 43, 44].map(seq => 'packet ' + seq + ' · ack 42 → ' + receive(seq,42)).join('\n'),
+      intro: 'A handheld fits 200 labels. Which bays can a loader visit before picking up another device?',
+      component: 'Batch planner',
+      rule: 'I keep bays in walking order and start a fresh device before the next bay would exceed capacity.',
+      input: { from: 'Bay counts', sample: '90 + 80 + 60' },
+      output: { to: 'Device loads', sample: planBays([90, 80, 60], 200) },
+      constraint: 'Packing by size saves space but sends people back across the yard. I chose one walk. A bay over the limit needs a smaller pick list first.',
+      evidence: [[90,80,60],[120,80],[201]].map(bays => bays.join(' + ') + ' labels → ' + planBays(bays,200)).join('\n'),
       source: bufferSource
     },
     {
