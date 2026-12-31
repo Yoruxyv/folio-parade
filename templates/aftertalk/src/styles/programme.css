@@ -147,3 +147,26 @@ input{width:100%;margin:.5rem 0;font:inherit}
   .nav{display:flex;align-items:flex-start;flex-direction:column;gap:.7rem}
   .nav p{display:block;max-width:none}
 }
+
+/* The clock menu follows the programme's blue and yellow date poster. */
+.switch select{min-height:44px}
+.switch select:hover{text-decoration:underline;text-underline-offset:.25em}
+@media (hover:hover) and (pointer:fine) and (forced-colors:none){
+  @supports (appearance:base-select) and selector(select::picker(select)){
+    .switch select,.switch select::picker(select){appearance:base-select}
+    .switch select{display:flex;align-items:center}
+    .switch select::picker-icon{display:none}
+    .switch select::picker(select){
+      min-width:min(12rem,100vw - 2rem);max-height:45dvh;margin-block:4px;
+      max-height:clamp(96px,50dvh - anchor-size(height,60px) / 2 - 10px,24rem);
+      border:2px solid var(--blue);border-radius:0;background:var(--paper);color:var(--blue)
+    }
+    .switch option{
+      display:flex;align-items:center;gap:.75em;padding:.6em .85em;
+      min-height:44px;font:inherit
+    }
+    .switch option:hover{background:var(--yellow)}
+    .switch option:checked{background:var(--blue);color:var(--yellow)}
+    .switch option:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+  }
+}

@@ -946,3 +946,83 @@ footer {
     padding-inline: 12px 32px;
   }
 }
+
+.fixed-pair .picks label:has(.picker),
+.fixed-pair .rule {
+  display: none;
+}
+
+/* Use the browser's top layer and keyboard handling. Keep the system picker
+   for touch, forced colors and engines without customizable selects. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  @supports (appearance: base-select) and selector(select::picker(select)) {
+    .picks select,
+    .picks select::picker(select) {
+      appearance: base-select;
+    }
+    .picks select {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .picks select::picker-icon {
+      display: none;
+    }
+    .picks select:open {
+      border-color: var(--copper);
+      background-color: #fffaf0;
+    }
+    .picks select::picker(select) {
+      min-inline-size: min(19rem, 100vw - 2rem);
+      max-inline-size: min(30rem, 100vw - 2rem);
+      max-block-size: min(24rem, 46dvh);
+      /* Leave room for the trigger even when its text spans several lines. */
+      max-block-size: clamp(96px, 50dvh - anchor-size(height, 60px) / 2 - 10px, 24rem);
+      margin-block: 4px;
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      background: #fffaf0;
+      color: var(--ink);
+      overscroll-behavior: contain;
+      scrollbar-color: var(--ink) transparent;
+    }
+    .picks option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1em;
+      min-height: 46px;
+      padding: 0.65em 1em;
+      font: 1rem/1.35 Text, sans-serif;
+      font-variant-numeric: tabular-nums;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .picks option + option {
+      border-top: 1px solid #10364433;
+    }
+    .picks option:enabled:hover {
+      background: var(--paper);
+    }
+    .picks option:checked {
+      background: var(--ink);
+      color: var(--cream);
+    }
+    .picks option::checkmark {
+      order: 1;
+    }
+    .picks option:disabled {
+      background: #f0ede4;
+      color: #635f55;
+      cursor: not-allowed;
+    }
+    .picks option:focus-visible {
+      outline: 2px solid var(--copper);
+      outline-offset: -4px;
+    }
+    .picks option:checked:focus-visible {
+      outline-color: var(--cream);
+    }
+  }
+}

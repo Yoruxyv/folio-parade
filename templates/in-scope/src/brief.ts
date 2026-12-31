@@ -9,11 +9,16 @@ const feedback = document.getElementById('feedback')!
 const manual = document.querySelector<HTMLElement>('.manual')!
 const fallback = document.querySelector<HTMLTextAreaElement>('#text')!
 const controls = Array.from(builder.querySelectorAll<HTMLInputElement>('input'))
+const reset = builder.querySelector<HTMLButtonElement>('.clear')!
+const drafts = Array.from(builder.querySelectorAll('textarea'))
 let current = papers[0]
 let generation=0
 
 // All approved language lives in the rendered sheet. Only the note accepts user text.
 function update() {
+  // Switching services keeps drafts, so include the other services too.
+  reset.disabled = controls.every(input=>input.checked===input.defaultChecked) &&
+    drafts.every(note=>note.value===note.defaultValue)
   generation++
   feedback.textContent=''
   manual.hidden=true
@@ -57,9 +62,9 @@ function update() {
 }
 
 builder.addEventListener('input',update)
-builder.querySelector('.clear')!.addEventListener('click',()=>{
+reset.addEventListener('click',()=>{
   for(const input of controls) input.checked=input.defaultChecked
-  for(const note of builder.querySelectorAll('textarea')) note.value=''
+  for(const note of drafts) note.value=note.defaultValue
   update()
 })
 tools.querySelector('.print')!.addEventListener('click',()=>window.print())

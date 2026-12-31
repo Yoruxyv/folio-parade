@@ -27,3 +27,5 @@ See [ASSETS.md](ASSETS.md) for artwork and font notices and [LICENSE](LICENSE) f
 ### Pair two decisions
 
 Give at least two entries a numeric year and the same nonblank topic, for example `year: 2023, topic: "Page rendering"` and `year: 2026, topic: "Page rendering"`. Use exactly the same spelling, spaces and capitalization. Any descriptive topic string works. The largest eligible group opens first. Choose a different topic if more than one qualifies. Notes without a match remain in the archive. If no group qualifies, the page stays in reading mode. Leave unrelated notes unpaired.
+
+A topic with just two dated entries shows the pair directly. With three or more, use From and To to choose a range. The selected titles also appear in full below the controls.

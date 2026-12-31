@@ -19,6 +19,56 @@ export function registerEditorial(visit, checkPage) {
     await checkPage(p);
   });
 
+  test("Fold Distance keeps the two date menus ordered, cancellable and separate from the ridge", async t => {
+    const p = await visit(t, "/demos/fold-distance/", 1280);
+    const first = p.getByRole("combobox", { name: "From" });
+    const last = p.getByRole("combobox", { name: "To" });
+    await first.evaluate(el => el.scrollIntoView({ block: "center" }));
+    const before = await p.evaluate(() => scrollY);
+    assert.equal(await first.inputValue(), "0");
+    assert.equal(await last.inputValue(), "5");
+    assert.ok(await first.locator("option").last().evaluate(el => el.matches(":disabled")));
+    assert.ok(await last.locator("option").first().evaluate(el => el.matches(":disabled")));
+    if (await p.evaluate(() => CSS.supports("appearance: base-select") && CSS.supports("selector(select::picker(select))"))) {
+      for (const [control, key] of [[first, "ArrowDown"], [last, "ArrowUp"]]) {
+        assert.equal(await control.evaluate(el => getComputedStyle(el, "::picker(select)").appearance), "base-select");
+        const original = await control.inputValue();
+        await control.press("Space");
+        await p.keyboard.press(key);
+        assert.ok(await control.evaluate(el => el.matches(":open") && !!el.querySelector("option:focus:not(:checked)")));
+        const row = await control.locator("option:focus").boundingBox();
+        assert.ok(row.y >= 0 && row.y + row.height <= p.viewportSize().height);
+        await p.keyboard.press("Escape");
+        assert.equal(await control.inputValue(), original);
+        assert.equal(await p.locator("#fold").getAttribute("aria-expanded"), "false");
+      }
+      assert.equal(await p.evaluate(() => scrollY), before);
+    }
+    if (await first.evaluate(el => getComputedStyle(el).appearance === "base-select")) {
+      const size = p.viewportSize();
+      await p.setViewportSize({ width: 844, height: 390 });
+      const large = await p.addStyleTag({ content: "html { font-size: 200% }" });
+      await first.evaluate(el => el.scrollIntoView({ block: "center" }));
+      await first.press("Space");
+      await p.keyboard.press("End");
+      const row = await first.locator("option:focus").boundingBox();
+      assert.ok(row.y >= 0 && row.y + row.height <= 390);
+      await p.keyboard.press("Escape");
+      await large.evaluate(el => el.remove());
+      await p.setViewportSize(size);
+    }
+    await first.selectOption("2");
+    assert.equal(await last.locator("option:disabled").count(), 3);
+    await last.selectOption("4");
+    assert.equal(await first.locator("option:disabled").count(), 2);
+    await p.locator("#fold").press("Enter");
+    assert.match(await p.locator("#pair").innerText(), /Weather Desk[\s\S]*Ledge/i);
+    await last.selectOption("3");
+    assert.ok(await p.locator("#compare").isHidden());
+    assert.match(await p.locator("#selection").textContent(), /Weather Desk.*Beacon Kit/);
+    await checkPage(p);
+  });
+
   async function changeFamily(page, slug) {
     await page.locator("summary").press("Enter");
     await page.locator('.picker a[href*="/family/' + slug + '/"]').press("Enter");

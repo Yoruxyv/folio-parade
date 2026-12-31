@@ -184,6 +184,8 @@ if (controls && CSS.supports("transform-style", "preserve-3d")) {
   }
   function load() {
     list = groups[Number(pick("group")?.value ?? 0)].map(indexed);
+    // With only one possible pair, the full selection below is sufficient.
+    controls.classList.toggle("fixed-pair", list.length === 2);
     for (const select of [first, last]) {
       select.replaceChildren();
       list.forEach((e, i) =>
