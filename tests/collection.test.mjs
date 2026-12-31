@@ -1305,6 +1305,7 @@ test("Estuary shows a still plate and keeps each exact citation accessible", asy
   await p.locator("summary").first().press("Enter");
   assert.ok(await cite.isVisible());
   assert.equal(await cite.textContent(), text);
+  assert.match(text, /^Fictional citation/);
 });
 
 test("Estuary selects the citation for manual copying if clipboard access fails", async (t) => {

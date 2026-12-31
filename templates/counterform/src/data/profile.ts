@@ -20,29 +20,29 @@ export interface Business {
 }
 
 const business: Business = {
-  locale: "it-IT",
+  locale: "en-IE",
   currency: "EUR",
   sign: {
     left: "Bar",
-    right: "Vino",
-    tagline: "Piatti piccoli",
+    right: "Wine",
+    tagline: "Small plates",
     place: "Milano",
   },
-  menu: { heading: "La carta", edition: "01", subtitle: "Cucina di quartiere" },
+  menu: { heading: "Menu", edition: "01", subtitle: "Neighbourhood kitchen" },
   items: [
-    { name: "Olive verdi", price: 4, receipt: "Olive" },
+    { name: "Green olives", price: 4, receipt: "Olives" },
     { name: "Focaccia", price: 5 },
-    { name: "Insalata", price: 8 },
+    { name: "Salad", price: 8 },
     { name: "Rigatoni", price: 14, receipt: "Rigatoni" },
     { name: "Affogato", price: 6 },
-    { name: "Caffè", price: 2, receipt: "Caffè", hideOnMenu: true },
+    { name: "Coffee", price: 2, receipt: "Coffee", hideOnMenu: true },
   ],
   receipt: {
     address: ["Via Roma 25", "Milano"],
-    reference: "Tavolo 04",
+    reference: "Table 04",
     time: "13:26",
-    total: "Totale",
-    thanks: "Grazie!",
+    total: "Total",
+    thanks: "Thank you!",
   },
 };
 

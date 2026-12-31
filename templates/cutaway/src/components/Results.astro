@@ -24,7 +24,7 @@ const tags = { supported: "Confirmed", corrected: "Corrected", ambiguous: "Needs
             {replacement && <small>{tags.corrected}</small>}
           </span>
           <span class="reveal"><Arrow/></span>
-          <span class="visually-hidden">{!replacement && tags[result.status] + ". "}View source</span>
+          <span class="visually-hidden">{!replacement && tags[result.status] + ". "}Show original text</span>
         </a>
         <section id={key} class="proof" tabindex="-1" aria-label={result.label + " evidence"} data-status={result.status}>
           <div class="label"><b>{number} / {result.label}</b> {!replacement && <span>{tags[result.status]}</span>}</div>
