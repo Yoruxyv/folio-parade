@@ -21,7 +21,7 @@ const download = sample ? name + ".txt" : target.kind === "file" && destination.
 <div class="target">
   <div class="file">
     <strong dir="ltr">{name}</strong>
-    {size && <span>{size}</span>}
+    {sample ? <span>Text only</span> : size && <span>{size}</span>}
   </div>
   <div class="needs">{requires}</div>
   {target.kind === "file" && target.sha256 && <div class="digest">SHA-256 <code dir="ltr">{target.sha256}</code></div>}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-export function registerReadingAccessTests(visit, checkPage, makePage) {
+export function registerReadingAccessTests(visit, checkPage, makePage, checkResizedPage) {
   async function withMissingImage(t, slug, pattern) {
     const page = await makePage();
     page.setDefaultTimeout(6000);
@@ -92,9 +92,13 @@ export function registerReadingAccessTests(visit, checkPage, makePage) {
       const p = await visit(t, "/demos/" + slug + "/", 320);
       await p.setViewportSize({ width: 320, height: 700 });
       await p.addStyleTag({ content: ":root { font-size: 200% }" });
-      await checkPage(p);
+      // Let responsive screenshots settle after reflow before decoding every image.
+      await checkResizedPage(p);
       if (slug === "press-start-here") {
-        await p.locator(".actions [data-wish]").press("Enter");
+        const wish = p.locator(".actions [data-wish]");
+        assert.match(await wish.innerText(), /Save locally/i);
+        await wish.press("Enter");
+        assert.match(await wish.innerText(), /Remove local save/i);
         await checkPage(p);
       }
     });

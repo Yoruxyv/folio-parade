@@ -104,7 +104,7 @@ if (wishlist.length) {
   function display() {
     for (const button of wishlist) {
       button.setAttribute('aria-pressed',String(saved))
-      button.querySelector('span')!.textContent = saved ? 'Remove from wishlist' : 'Add to wishlist'
+      button.querySelector('span')!.textContent = saved ? 'Remove local save' : 'Save locally'
     }
     const note = document.querySelector('[data-sample]')
     if (note) note.textContent = 'Fictional game · '+(saved ? 'Saved ' : 'Wishlist ')+(persistent ? 'on this device' : 'for this visit only')

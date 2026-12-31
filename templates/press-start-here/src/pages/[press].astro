@@ -42,6 +42,7 @@ const count = (i: number) => String(i + 1).padStart(2, '0')
     <main class="wrap spread" id="main" tabindex="-1">
       <div class="intro">
         <div class="genre">{game.genre}</div>
+        {game.sample && <p class="sample">Fictional game · Sample contact and terms</p>}
         <h1 class:list={{ long: game.title.length > 21 }}>
           {logo ? <img src={logo.url} width={logo.width} height={logo.height} alt={game.title} data-wordmark/> : game.title}
         </h1>
@@ -143,7 +144,6 @@ const count = (i: number) => String(i + 1).padStart(2, '0')
           {game.stores?.map(store => <a href={store.url}>{store.name} <Icon name="link"/></a>)}
           {game.request && <a href={mail(game.request)}>{game.request} <Icon name="mail"/></a>}
         </div>
-        {game.sample && <p class="sample">Fictional game · Sample contact and terms</p>}
       </section>
     </main>
 

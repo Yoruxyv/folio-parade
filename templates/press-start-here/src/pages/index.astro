@@ -10,7 +10,7 @@ const views = [...(poster ? [{title:'Launch poster',url:fileUrl(poster.backgroun
 const store = g.stores?.find(s=>!s.preview)
 const localList = !!g.sample && !store && g.status === 'Wishlist available'
 const verbs = {'Coming soon':'Follow','Wishlist available':'Wishlist','Demo available':'Get demo','Free download':'Download','Early access':'Get early access','Released':'Buy'}
-const primary = store ? verbs[g.status]+' on '+store.name : localList ? 'Add to wishlist' : !g.sample ? 'Release details' : g.status==='Free download' ? 'Download preview' : 'Store preview'
+const primary = store ? verbs[g.status]+' on '+store.name : localList ? 'Save locally' : !g.sample ? 'Release details' : g.status==='Free download' ? 'Download preview' : 'Store preview'
 const pad = (i:number)=>String(i+1).padStart(2,'0')
 ---
 <!doctype html>
@@ -79,7 +79,7 @@ const pad = (i:number)=>String(i+1).padStart(2,'0')
           <div class="actions">
             {localList && <button class="cta" hidden data-js data-wish aria-pressed="false"><Icon name="star"/><span>{primary}</span></button>}
             <a class="cta" href={store?.url ?? '#release'} data-default={localList || undefined}>
-              {localList ? 'Wishlist details' : primary} <Icon name={store?'link':'right'}/>
+              {localList ? 'Local save details' : primary} <Icon name={store?'link':'right'}/>
             </a>
             {g.trailer && <a class="trailer" href={g.trailer}><Icon name="play"/>Trailer</a>}
           </div>
