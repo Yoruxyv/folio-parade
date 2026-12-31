@@ -34,12 +34,54 @@ export function registerShowcaseTests(newPage) {
     await p.evaluate(() => document.fonts.ready);
     const start = await frame.boundingBox();
     assert.ok(await p.locator("#picker").isHidden());
+    assert.ok(await p.locator("summary").isVisible());
+    assert.equal(await p.locator("#open").count(), 0);
     pending.resolve();
     await p.locator("#picker").waitFor();
     const end = await frame.boundingBox();
     assert.equal(end.y, start.y);
     assert.equal(start.width, 390);
     assert.equal(end.x, start.x);
+  });
+
+  for (const mode of ["disabled", "blocked"]) {
+    test("preview switches by native form with scripts " + mode, async t => {
+      const p = await newPage({ javaScriptEnabled: mode !== "disabled", viewport: { width: 320, height: 640 } });
+      t.after(() => p.close());
+      if (mode === "blocked") await p.route("**/_astro/*.js", route => route.abort());
+      await p.goto("/templates/looseleaf/");
+      assert.ok(await p.locator("#picker").isHidden());
+      await p.locator("summary").press("Enter");
+      const choices = p.locator(".choices button");
+      assert.equal(await choices.count(), slugs.length);
+      assert.ok(await choices.first().isDisabled());
+      await choices.last().press("Enter");
+      const slug = slugs.at(-1);
+      await p.waitForURL(url => url.pathname === "/templates/" + slug + "/");
+      assert.equal(await p.locator("iframe").getAttribute("src"), "/demos/" + slug + "/");
+      assert.equal(await p.locator(".download").getAttribute("href"), "/downloads/" + slug + ".zip");
+    });
+  }
+
+  test("a touch selection keeps the filtered gallery, theme and preview size", async t => {
+    const p = await newPage({ hasTouch: true, viewport: { width: 390, height: 844 }, colorScheme: "light" });
+    t.after(() => p.close());
+    await p.goto("/?category=software&q=First+Run&view=mobile");
+    await p.locator(".launch").tap();
+    await p.waitForURL(url => url.pathname === "/templates/first-run/");
+    await p.locator("#appearance").tap();
+    await p.locator('[data-width="768"]').tap();
+    await p.locator("#picker").tap();
+    await p.getByRole("option", { name: "Daymark" }).tap();
+    await p.waitForURL(url => url.pathname === "/templates/daymark/");
+    assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
+    assert.equal(new URL(p.url()).searchParams.get("width"), "768");
+    await p.getByRole("link", { name: "Back to gallery" }).tap();
+    await p.waitForURL(url => url.pathname === "/");
+    assert.equal(await p.locator("#query").inputValue(), "First Run");
+    assert.equal(await p.locator("#category").inputValue(), "software");
+    assert.equal(await p.locator("[data-view][aria-pressed=true]").getAttribute("data-view"), "mobile");
+    assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/first-run.zip");
   });
 
   test("filtered links wait for the real results without showing the first template", async t => {
@@ -67,7 +109,7 @@ export function registerShowcaseTests(newPage) {
     assert.equal(await p.locator(".zip").getAttribute("href"), "/downloads/gutter.zip");
   });
 
-  test("preview names the current ZIP while a different template awaits Open", async t => {
+  test("preview names the current ZIP during exploration without moving its target", async t => {
     const p = await newPage({ viewport: { width: 320, height: 640 } });
     t.after(() => p.close());
     await p.goto("/templates/two-ways-to-say-it/");
@@ -76,14 +118,17 @@ export function registerShowcaseTests(newPage) {
     const download = p.locator(".download");
     assert.equal(await download.innerText(), "Download ZIP");
     const start = await download.boundingBox();
-    await picker.selectOption("/templates/bitfield/");
+    await picker.press("Home");
+    await p.keyboard.type("bit");
+    assert.equal(await p.locator("[data-active]").innerText(), "Bitfield");
     // Wait for the filename font before comparing the final layout.
     await p.evaluate(() => document.fonts.ready);
     assert.match(await download.innerText(), /Two Ways to Say It/);
     assert.equal((await download.innerText()).replace(/\s+/g, " "), await download.getAttribute("aria-label"));
     assert.equal(await download.getAttribute("href"), "/downloads/two-ways-to-say-it.zip");
     assert.deepEqual(await download.boundingBox(), start);
-    await picker.selectOption("/templates/two-ways-to-say-it/");
+    await p.keyboard.press("Escape");
+    assert.equal(await picker.innerText(), "Two Ways to Say It");
     assert.doesNotMatch(await download.innerText(), /Two Ways to Say It/);
   });
 

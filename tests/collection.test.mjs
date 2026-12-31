@@ -273,7 +273,7 @@ test("returning from a guide keeps the selected starter, screenshot and real ZIP
     assert.equal(await page.locator(".launch").getAttribute("aria-label"), "Live preview of First Run");
     assert.equal(await page.locator(".zip").getAttribute("aria-label"), "Download ZIP for First Run");
     for (const selector of [".launch", "article:visible .cover"]) {
-      assert.equal(await page.locator(selector).getAttribute("href"), "/templates/first-run/");
+      assert.equal(await page.locator(selector).getAttribute("href"), "/templates/first-run/?category=software&view=mobile");
     }
     assert.equal(await page.locator(".zip").getAttribute("href"), "/downloads/first-run.zip");
   }
@@ -469,7 +469,7 @@ test("every guide links to native 2x desktop and 3x phone captures", async (t) =
 test("preview resizes the live site and switches templates", async (t) => {
   const page = await visit(t, "/templates/bitfield/", 375);
   assert.deepEqual(
-    await page.locator("select option").evaluateAll(options => options.map(o => [o.text.trim(), o.value])),
+    await page.locator("#previews button").evaluateAll(options => options.map(o => [o.textContent.trim(), o.getAttribute("formaction")])),
     catalog.map(({ name, slug }) => [name, "/templates/" + slug + "/"]),
   );
   for (const width of [1440, 768, 390]) {
@@ -482,16 +482,18 @@ test("preview resizes the live site and switches templates", async (t) => {
   }
   await page.frameLocator("iframe").locator(".tilt button").first().click();
   assert.match(await page.frameLocator("iframe").locator("#mode").innerText(), /KNOT/);
-  await page.locator("select").selectOption("/templates/looseleaf/");
+  await page.locator("#picker").press("Home");
+  assert.equal(await page.locator("[data-active]").innerText(), "Looseleaf");
   assert.equal(await page.locator(".download").getAttribute("href"), "/downloads/bitfield.zip");
-  await page.getByRole("button", { name: "Open", exact: true }).click();
+  assert.equal(await page.getByRole("button", { name: "Open", exact: true }).count(), 0);
+  await page.getByRole("option", { name: "Looseleaf" }).click();
   await page.waitForURL(url => url.pathname === "/templates/looseleaf/");
   await page.frameLocator("iframe").locator("#print").waitFor();
   assert.equal(await page.evaluate(() => document.querySelector("iframe").contentWindow.innerWidth), 390);
   assert.equal(await page.locator(".download").getAttribute("href"), "/downloads/looseleaf.zip");
 });
 
-test("preview lets a keyboard user browse the closed picker without changing the live demo", async t => {
+test("preview lets a keyboard user browse from the closed picker without changing the live demo", async t => {
   const page = await visit(t, "/templates/looseleaf/", 1440);
   await page.getByRole("button", { name: "Mobile" }).press("Enter");
   const start = page.url();
@@ -499,14 +501,17 @@ test("preview lets a keyboard user browse the closed picker without changing the
   await page.getByRole("link", { name: "Back to gallery" }).press("Tab");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
-  assert.equal(await picker.inputValue(), "/templates/bitfield/");
+  assert.equal(await page.locator("[data-active]").getAttribute("formaction"), "/templates/bitfield/");
+  assert.equal(await picker.innerText(), "Looseleaf");
+  assert.equal(await page.getByRole("option", { selected: true }).innerText(), "Looseleaf");
   assert.ok(await picker.evaluate(el => el === document.activeElement));
   await page.keyboard.press("Tab");
   assert.equal(page.url(), start);
   assert.equal(await page.locator("iframe").getAttribute("src"), "/demos/looseleaf/");
   const activeZip = page.getByRole("link", { name: "Download ZIP for Looseleaf" });
   assert.equal(await activeZip.getAttribute("href"), "/downloads/looseleaf.zip");
-  assert.ok(await page.getByRole("button", { name: "Open" }).evaluate(el => el.matches(":focus-visible")));
+  assert.equal(await picker.getAttribute("aria-expanded"), "false");
+  assert.ok(await page.getByRole("button", { name: "Fit" }).evaluate(el => el.matches(":focus-visible")));
 });
 
 for (const { slug } of catalog) {

@@ -60,14 +60,18 @@ test(engine + " opens a chosen preview once and restores the picker and width th
   const page = await open(t, "/templates/looseleaf/", 1440);
   const picker = page.getByRole("combobox", { name: "Choose a template" });
   await page.getByRole("button", { name: "Mobile" }).press("Enter");
-  await picker.selectOption("/templates/daymark/");
+  await picker.press("ArrowDown");
+  assert.equal(await page.locator("[data-active]").innerText(), "Daymark");
   assert.equal(await page.locator("iframe").getAttribute("src"), "/demos/looseleaf/");
-  await page.getByRole("button", { name: "Open", exact: true }).press("Enter");
+  await picker.press("Enter");
   await page.waitForURL(url => url.pathname === "/templates/daymark/");
   assert.ok(await picker.evaluate(el => el === document.activeElement &&
     getComputedStyle(el).outlineStyle !== "none" && parseFloat(getComputedStyle(el).outlineWidth) > 0));
   async function checkPreview(slug) {
-    assert.equal(await picker.inputValue(), "/templates/" + slug + "/");
+    const selected = page.locator('#previews [aria-selected="true"]');
+    assert.equal(await selected.getAttribute("formaction"), "/templates/" + slug + "/");
+    assert.equal(await picker.innerText(), await selected.textContent());
+    assert.equal(await picker.getAttribute("aria-expanded"), "false");
     assert.equal(await page.locator("iframe").getAttribute("src"), "/demos/" + slug + "/");
     assert.equal(await page.locator(".download").getAttribute("href"), "/downloads/" + slug + ".zip");
     assert.ok(await page.getByRole("button", { name: "Mobile", pressed: true }).isVisible());

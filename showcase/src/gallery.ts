@@ -1,4 +1,5 @@
 import "./picker";
+import { withGalleryContext } from "./previewContext";
 import { createSearch } from "./search";
 import { mountPreviews } from "./screenshots";
 
@@ -113,7 +114,6 @@ function render(url: URL, change?: "category" | "template" | "view" | "repeat" |
     const name = current.querySelector("strong")!.textContent;
     guide.textContent = name + " guide ↗";
     guide.href = "/portfolios/" + slug + "/";
-    launch.href = "/templates/" + slug + "/";
     launch.setAttribute("aria-label", "Live preview of " + name);
     zip.href = "/downloads/" + slug + ".zip";
     zip.setAttribute("aria-label", "Download ZIP for " + name);
@@ -126,6 +126,12 @@ function render(url: URL, change?: "category" | "template" | "view" | "repeat" |
   else params.delete("q");
   if (category.value === "all") params.delete("category");
   else params.set("category", category.value);
+  if (current) {
+    const slug = current.dataset.template!;
+    const preview = withGalleryContext("/templates/" + slug + "/", params);
+    launch.href = preview;
+    document.getElementById(slug)!.querySelector<HTMLAnchorElement>(".cover")!.href = preview;
+  }
   if (!showAll.hidden) {
     const target = withoutFilters(url);
     target.hash = "choose";
