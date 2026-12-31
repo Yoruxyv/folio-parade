@@ -121,7 +121,7 @@ const index = (i: number) => String(i + 1).padStart(2, "0");
           <div class="notebook">
             {
               clubs.length > 1 && (
-                <nav class="choices" aria-label="Choose a reading" hidden>
+                <nav class="choices" aria-label="Room notes" hidden>
                   {clubs.map((club, i) => (
                     <a
                       data-reading={i}
@@ -157,6 +157,7 @@ const index = (i: number) => String(i + 1).padStart(2, "0");
                     </div>
                     <h2>{project.title}</h2>
                     <p class="detail">{project.detail}</p>
+                    {project.notes.length > 1 && <strong class="room-label">Room notes</strong>}
                     <div class="readings">
                       {project.notes.map((note, j) => (
                         <div data-note={j} hidden={j !== 0}>
@@ -186,10 +187,7 @@ const index = (i: number) => String(i + 1).padStart(2, "0");
       <div class="journal">
         {
           works.length > 1 && (
-            <nav class="exhibits" aria-label="Change exhibit" hidden>
-              <a class="arrow" href="#work" aria-label="Previous exhibit" data-prev>
-                <Icon name="previous" />
-              </a>
+            <nav class="exhibits" aria-label="Featured projects" hidden>
               <ol>
                 {works.map((project, i) => (
                   <li>
@@ -199,12 +197,6 @@ const index = (i: number) => String(i + 1).padStart(2, "0");
                   </li>
                 ))}
               </ol>
-              <span class="compact" data-status aria-live="polite">
-                1 / {works.length}
-              </span>
-              <a class="arrow" href="#work" aria-label="Next exhibit" data-next>
-                <Icon name="next" />
-              </a>
             </nav>
           )
         }

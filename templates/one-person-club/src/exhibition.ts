@@ -5,10 +5,7 @@ const tabs = [...document.querySelectorAll<HTMLAnchorElement>("[data-reading]")]
 const works = [...document.querySelectorAll<HTMLAnchorElement>("[data-open]")];
 const returns = document.querySelectorAll<HTMLAnchorElement>("[data-home]");
 const bird = document.querySelector<HTMLButtonElement>("[data-bird]")!;
-const prev = document.querySelector<HTMLAnchorElement>("[data-prev]");
-const next = document.querySelector<HTMLAnchorElement>("[data-next]");
 const pick = document.querySelector<HTMLElement>(".choices");
-const counter = document.querySelector<HTMLElement>("[data-status]");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
 let index = 0;
@@ -46,12 +43,6 @@ function show(i: number, j: number) {
     tab.href = address(i, n);
     tab.setAttribute("aria-current", String(n === j));
   });
-  if (prev && next && counter) {
-    const total = entries.length;
-    prev.href = address((i - 1 + total) % total);
-    next.href = address((i + 1) % total);
-    counter.textContent = i + 1 + " / " + total;
-  }
   const inspect = document.querySelector<HTMLButtonElement>("[data-inspect]")!;
   inspect.setAttribute("aria-label", "Look closer at " + entries[i].querySelector("h2")?.textContent);
   if (changed) {

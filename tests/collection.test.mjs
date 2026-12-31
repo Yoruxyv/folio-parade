@@ -480,8 +480,8 @@ test("preview resizes the live site and switches templates", async (t) => {
     );
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375);
   }
-  await page.frameLocator("iframe").locator("#change").click();
-  assert.match(await page.frameLocator("iframe").locator("#mode").innerText(), /WAVE/);
+  await page.frameLocator("iframe").locator(".tilt button").first().click();
+  assert.match(await page.frameLocator("iframe").locator("#mode").innerText(), /KNOT/);
   await page.locator("select").selectOption("/templates/looseleaf/");
   assert.equal(await page.locator(".download").getAttribute("href"), "/downloads/bitfield.zip");
   await page.getByRole("button", { name: "Open", exact: true }).click();
@@ -709,7 +709,7 @@ for (const [slug, toggle] of [
     ));
     await verifyPlayback(false);
     const still = await read();
-    if (slug === "bitfield") await page.locator("#change").click();
+    if (slug === "bitfield") await page.locator(".tilt button").first().click();
     else await scope.locator("#fold").press("ArrowRight");
     assert.ok(still !== (await read()), "interactive control works while paused");
   });
@@ -1004,8 +1004,8 @@ test("Bitfield layers use owner text and the queue illustration is opt-in", asyn
   const p = await visit(t, "/demos/bitfield/", 1300);
   const pixels = () => p.locator("canvas").evaluate((c) => c.toDataURL());
   const knot = await pixels();
-  await p.locator("#change").press("Enter");
-  assert.match(await p.locator("#mode").innerText(), /WAVE/);
+  await p.locator(".tilt button").first().press("Enter");
+  assert.match(await p.locator("#mode").innerText(), /KNOT/);
   assert.ok((await pixels()) !== knot);
   await p.locator("#explore").press("Enter");
   assert.equal(await p.locator("details[open]").count(), 1);

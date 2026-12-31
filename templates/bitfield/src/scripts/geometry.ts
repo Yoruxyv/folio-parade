@@ -3,7 +3,6 @@
 export interface ModelView {
   phase: number;
   tilt: number;
-  shape: number;
   explode: number;
   clock: number;
   travel: number;
@@ -172,7 +171,7 @@ export function createModel(ctx: CanvasRenderingContext2D, compact: boolean) {
     rgba.fill(0);
     ids.fill(0);
     depth.fill(-100);
-    const { phase, clock, shape, lenses, travel } = view;
+    const { phase, clock, lenses, travel } = view;
     const e = ease(view.explode),
       arc = sin(PI * e);
     const zoom = mix(min(W * 0.133, H * 0.132), min(W * 0.117, H * 0.134), e) * (1 - 0.065 * arc);
@@ -229,16 +228,14 @@ export function createModel(ctx: CanvasRenderingContext2D, compact: boolean) {
         const q = (tau * (u + k)) / 3;
         const loop = tau * u + phase + view.heading + 0.7 * arc - PI * 0.5;
         const one = mix(q * 2 - PI * 0.5 + roll, loop + (4 * PI * k) / 3, progress);
-        const two = mix(q - PI * 0.5 + roll, loop + (2 * PI * k) / 3, progress);
         const ring =
           radius +
           reach * cos(scallops * tau * u) +
           0.07 * (aperture / 1.36) * cos(jaw * 2.1 + clock * 0.0023);
         const r = mix(2.025 + 0.81 * cos(q * 3), ring, progress);
-        const w = mix(2.34 + 0.15 * cos(q * 4), ring, progress);
-        const x = mix(r * cos(one), w * cos(two), shape);
-        const y = mix(r * sin(one), w * sin(two), shape);
-        const z = mix(1.08 * sin(3 * q), 1.14 * sin(4 * q), shape) * (1 - progress);
+        const x = r * cos(one);
+        const y = r * sin(one);
+        const z = 1.08 * sin(3 * q) * (1 - progress);
         const p = centers[i + 1];
         p.x = x;
         p.y = y * pc - z * ps + shift * progress * ct;

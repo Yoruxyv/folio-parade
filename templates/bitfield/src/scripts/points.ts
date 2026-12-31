@@ -20,8 +20,7 @@ function start(ctx: CanvasRenderingContext2D) {
   let model = createModel(ctx, compact);
   const instrument = find("#instrument");
   const spin = find("#spin"),
-    explore = find("#explore"),
-    change = find("#change");
+    explore = find("#explore");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const records = [...document.querySelectorAll<HTMLDetailsElement>("#builds details")];
   const buttons = [...document.querySelectorAll<HTMLButtonElement>("#layers button")];
@@ -46,7 +45,7 @@ function start(ctx: CanvasRenderingContext2D) {
     mode = find("#mode"),
     mark = find(".mark span:last-child");
   // Keep the native project log usable if the interactive markup is incomplete.
-  if (!records.length || buttons.length !== 3 || !instrument || !spin || !explore || !change) return;
+  if (!records.length || buttons.length !== 3 || !instrument || !spin || !explore) return;
   if (!sample || !interrupt || !trace || !brand || !source || !actions || !stage) return;
   if (!identity || !story || !title || !reading || !field || !layers || !mode || !mark) return;
   if (!number || !year || !stack || !references) return;
@@ -54,7 +53,6 @@ function start(ctx: CanvasRenderingContext2D) {
   const view: ModelView = {
     phase: 0,
     tilt: 0.345,
-    shape: 0,
     explode: 0,
     clock: 0,
     travel: 0,
@@ -66,15 +64,13 @@ function start(ctx: CanvasRenderingContext2D) {
   };
   let exchange = false;
   let index = -1,
-    wave = false,
     paused = motion.matches,
     visible = false;
   let spinSpeed = 0;
   let previous = 0,
     frame = 0,
     drag: Drag | null = null;
-  let startShape = 0,
-    startExplode = 0,
+  let startExplode = 0,
     elapsed = 0;
   buttons.forEach((btn, i) => (btn.style.top = 50 + (i - 1) * 25.4 + "%"));
   function draw() {
@@ -93,7 +89,6 @@ function start(ctx: CanvasRenderingContext2D) {
 
   function settle() {
     view.explode = Number(index >= 0);
-    view.shape = Number(wave);
     view.lenses.forEach((_, k) => (view.lenses[k] = Number(k === view.active)));
     spinSpeed = 0;
     view.travel = 0;
@@ -123,8 +118,6 @@ function start(ctx: CanvasRenderingContext2D) {
       spinSpeed *= Math.exp(-dt / 340);
       view.phase += dt * (spinSpeed + 0.000124 - 0.000061 * view.explode);
     }
-    const s = 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, elapsed / 1100));
-    view.shape = startShape + (Number(wave) - startShape) * s;
     view.explode = startExplode + (Number(index >= 0) - startExplode) * Math.min(1, elapsed / 1310);
     if (view.queue && !view.queue.stalled && view.queue.progress < 1) {
       view.queue.progress = Math.min(1, view.queue.progress + dt / 1560);
@@ -134,7 +127,6 @@ function start(ctx: CanvasRenderingContext2D) {
     schedule();
   };
   function transition() {
-    startShape = view.shape;
     startExplode = view.explode;
     elapsed = 0;
     if (paused) settle();
@@ -153,7 +145,6 @@ function start(ctx: CanvasRenderingContext2D) {
       settle();
     } else {
       startExplode = view.explode;
-      startShape = view.shape;
       elapsed = 1310;
       schedule();
     }
@@ -253,7 +244,6 @@ function start(ctx: CanvasRenderingContext2D) {
     identity.hidden = open;
     story.hidden = layers.hidden = !open;
     explore.setAttribute("aria-expanded", String(open));
-    change.hidden = open;
     if (open) {
       const projectTitle = record.querySelector("h3")?.textContent.trim() ?? "";
       title.textContent = projectTitle;
@@ -335,7 +325,7 @@ function start(ctx: CanvasRenderingContext2D) {
     } else {
       canvas.setAttribute(
         "aria-label",
-        wave ? "Three ribbed arcs forming a wave" : "Three ribbed arcs forming a knot",
+        "Three ribbed arcs forming a knot",
       );
     }
     enter(
@@ -385,15 +375,6 @@ function start(ctx: CanvasRenderingContext2D) {
         ? "Receipts 04, 05, 06 delivered in order"
         : "Replaying 04 → 05 → 06";
     layer(stalled ? 1 : 2);
-  };
-  change.onclick = () => {
-    wave = !wave;
-    mode.textContent = wave ? "Wave" : "Knot";
-    canvas.setAttribute(
-      "aria-label",
-      wave ? "Three ribbed arcs forming a wave" : "Three ribbed arcs forming a knot",
-    );
-    transition();
   };
   document.querySelectorAll<HTMLButtonElement>(".tilt button").forEach((b, i) => {
     b.onclick = () => {

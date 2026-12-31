@@ -19,7 +19,7 @@ npm run dev
 
 1. Edit [profile.ts](src/data/profile.ts). Set `lang` for the page language and replace the name, role, email, bio and remaining personal details. This also updates the page metadata.
 2. Edit [projects.ts](src/data/projects.ts). Keep one build. Use one sentence for `summary`, an actual constraint for `problem` and how you checked the result for `outcome`. Delete the optional `example: "receipt-queue"` line when replacing Relaybox. That one example adds a local link failure and replay. The model still works without the simulation. Empty `source` and `demo` strings hide those links. Clear `experience` with `[]` to hide the history and its menu item.
-3. Remove unused example records. Keep at least one record. Expand the first build by keyboard. With a single project on a phone, the project precedes the model. Change shape while paused to check the still view.
+3. Remove unused example records. Keep at least one record. Expand the first build by keyboard. With a single project on a phone, the project precedes the model. Rotate while paused to check the still view.
 
 You can do all three steps without touching an Astro component. Colors and typography are in `src/styles/main.css`. Keep fonts with their OFL notices. Replace sample work and any demo artwork with your own before using the portfolio professionally.
 
@@ -48,7 +48,7 @@ Relaybox’s power-cut result is fictional. **Cut link** and replay animate a fi
 
 ## Try the model
 
-Expand any project in **Selected builds** to read its brief, constraint, outcome and links in place. The model is optional. The **Inspect** button names your first project and shows its summary. Put the work you want to lead with first in `projects.ts`. Choose **Inspect layers** in any expanded record to inspect that project instead. Select a ring or its label to separate the layers and read the brief, constraint and outcome. Drag horizontally or use the two rotation buttons. **Pause** stops automatic motion. Reassemble to change the shape. The geometry is a reading aid and represents no measurements.
+Expand any project in **Selected builds** to read its brief, constraint, outcome and links in place. The model is optional. The **Inspect** button names your first project and shows its summary. Put the work you want to lead with first in `projects.ts`. Choose **Inspect layers** in any expanded record to inspect that project instead. Select a ring or its label to separate the layers and read the brief, constraint and outcome. Drag horizontally or use the two rotation buttons. **Pause** stops automatic motion. The geometry is a reading aid and represents no measurements.
 
 Full HTTP or HTTPS `source` and `demo` links appear both in the log and in the selected build. With scripts disabled the native disclosures still work. Only the starter project titled Relaybox with `example: "receipt-queue"` has the local receipt simulation. Remove this line when replacing it. No other project requires simulation code.
 
