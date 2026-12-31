@@ -19,8 +19,11 @@ export function alternatives(slug: string, related: string[]) {
 
 // Common search terms missing from the catalogue titles and guide text.
 export const searchAliases: Partial<Record<string, string>> = {
-  looseleaf: "CV curriculum vitae",
-  bitfield: "backend software engineer",
+  // Add a constraint only after a starter works with that content.
+  // Quiet motion allows small transitions. No alias promises a static page.
+  looseleaf: "CV curriculum vitae student pairfit singlefit textready simpleedit",
+  daymark: "singlefit pairfit textready case studies",
+  bitfield: "backend software engineer student singlefit pairfit textready",
   "jam-parade": "freelance artist",
   "second-edition": "blog",
   overprint: "freelance graphic designer",
@@ -28,18 +31,22 @@ export const searchAliases: Partial<Record<string, string>> = {
   "half-past": "local business",
   trestle: "local business",
   "load-in": "musician band",
-  upstream: "GitHub repository pull request",
+  upstream: "GitHub repository pull request open source tools textready quietmotion backend",
   "right-build": "software download installer release product",
   "first-run": "command line terminal",
-  sidecar: "blog RSS feed releases",
+  sidecar: "blog RSS feed releases technical writing open source tools textready quietmotion",
   "in-scope": "freelancer agency proposal",
   "screen-test": "mobile app developer",
   aftertalk: "event conference schedule",
   "cold-open": "frontend engineer GitHub",
   "pocket-borough": "frontend engineer GitHub",
-  "last-train-home": "frontend developer",
+  "last-train-home": "frontend developer textready pairfit",
   "press-start-here": "indie game landing page",
-  "visiting-hours": "link in bio",
+  "visiting-hours": "link in bio textready quietmotion simpleedit",
+  "key-travel": "accessibility testing student singlefit pairfit textready",
+  "parting-line": "backend software engineer singlefit textready",
+  "one-person-club": "student pairfit",
+  "fold-distance": "technical writing textready",
 };
 
 // These describe the treatment of a page, separately from who it is for.

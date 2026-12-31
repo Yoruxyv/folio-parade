@@ -70,3 +70,21 @@ test("a filter narrows matching words and categories without broadening an acron
   assert.deepEqual(find("software & developer tools"), [tool, both]);
   assert.deepEqual(find("client", "creative"), [client]);
 });
+
+test("owner constraints intersect with the subject and keep motion claims precise", () => {
+  for (const [query, slug] of [
+    ["I am a student with two projects", "looseleaf"],
+    ["I have no screenshots", "daymark"],
+    ["I maintain open-source tools", "upstream"],
+    ["I want a backend portfolio", "bitfield"],
+    ["I prefer minimal animation", "sidecar"],
+    ["I want something easy to customize", "visiting-hours"],
+    ["I have technical writing", "sidecar"],
+    ["I have one substantial project", "key-travel"],
+  ]) assert.ok(results(query).includes(slug), query);
+  assert.deepEqual(results("deploy"), results(""));
+  assert.deepEqual(results("no animation"), []);
+  assert.deepEqual(results("backend no motion"), []);
+  assert.ok(!results("no screenshots").includes("northfall"));
+  assert.deepEqual(results("easy to maintain"), results("easy to customize"));
+});
