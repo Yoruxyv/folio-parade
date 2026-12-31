@@ -18,7 +18,7 @@ The key faces use your text. The keyboard needs no external images. Start with t
 
 ## Review the result
 
-Focus a project key and press an arrow or End. Press Enter to read the selected case. Tap a project key and then the wide return key. Direct links remain below the keyboard.
+One project has a single key that opens its notes directly. With several, focus a project key and press an arrow or End. Press Enter to read the selected case. Tap a project key and then the wide return key. Direct links remain below the keyboard.
 
 The keycaps are navigation controls. The fictional case studies include checks you can repeat with a keyboard. The initial HTML includes the reading route. Check it with scripts disabled and with reduced motion. Use the keyboard to test the work links, then open a copied project fragment and check Back. Check the longest title at phone width, remove unused public files and verify outbound links before publishing.
 

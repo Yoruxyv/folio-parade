@@ -501,3 +501,6 @@ footer small {
     outline: 4px solid Highlight;
   }
 }
+
+.cap.direct { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.case blockquote:first-child { margin-top: 0; }

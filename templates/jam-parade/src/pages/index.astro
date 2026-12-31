@@ -136,7 +136,7 @@ const email = (title: string, medium: string) =>
         </div>
         <p class="intro">{profile.intro}</p>
 
-        {categories.length > 1 && (
+        {artworks.length > 4 && categories.length > 1 && (
           <div class="filters" hidden role="group" aria-label="Filter work">
             <button aria-pressed="true">Everything</button>
             {categories.map((category) => (

@@ -61,7 +61,7 @@ export const edits: Record<string, Edit> = {
     needs: "Prepare a booking message, contact email and one artwork with a title, medium, category and brief. A brief can stand alone while you clear the artwork.",
     media: "Put a scan or photo in public/assets/ and describe it in alt. The sample WebPs are square, but the gallery fits other proportions too.",
     example: "For a market-stall sign, set medium to hand lettering and explain the viewing distance in brief. Check that the commission draft names that sign.",
-    extend: "Copy a record and give it a different category to introduce filters. Supply a mascot filename for a still logo or set showMascot to false. The awning has its own showAwning switch.",
+    extend: "Filters appear with five or more works across at least two categories. Supply a mascot filename for a still logo or set showMascot to false. The awning has its own showAwning switch.",
     style: "Tune --paper and --cherry in src/styles/main.css. The category buttons and commission link are built in src/pages/index.astro.",
     alternative: "Use Gutter for panels that must be read in sequence.",
   },
@@ -365,7 +365,7 @@ export const edits: Record<string, Edit> = {
     "needs": "A list of skills and a project tagged with the skills you used.",
     "media": "Use a supplied study, choose none or add your own image with alternative text.",
     "example": "Tag a shader tutorial with both drawing and teaching. Leave teaching off a private rendering experiment.",
-    "extend": "Give each skill a consistent name. Use the same spelling on projects. Keep the verb short and supply a contribution for each project.",
+    "extend": "With five projects you can combine skills. Give each skill a consistent name. Use the same spelling on projects. Keep the verb short and supply a contribution for each project.",
     "style": "Start with the colors and type sizes in src/style.css. Check the narrow layout before changing the spacing.",
     "alternative": "Choose Daymark to walk through a single product design decision."
   },

@@ -54,7 +54,7 @@ async function plateSize(image?: string) {
   <main id="main">
     <div id="work">
       <b>Selected projects ({projects.length})</b>
-      {hasPosters && (
+      {hasPosters && projects.length > 4 && (
         <div hidden>
           <button aria-pressed="true" id="posters">
             Posters
@@ -67,7 +67,7 @@ async function plateSize(image?: string) {
     </div>
     <div id="editions" class:list={{ compact: !hasPosters }}>
       {projects.map(async (project, i) => (
-        <article class:list={{ textOnly: !asset(project.image) }}>
+        <article id={"plate-" + (i + 1)} class:list={{ textOnly: !asset(project.image) }}>
           {asset(project.image) && (
             <div class="print">
               {project.experimentalInk && !asset(project.inset?.image) && (

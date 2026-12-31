@@ -85,13 +85,6 @@ export const portfolio: Portfolio = {
   ],
   experience: [
     {
-      role: "Creative engineer",
-      place: "Linebreak",
-      period: "2024 to present",
-      description:
-        "I build drawing tools and write examples for the people who teach with them.",
-    },
-    {
       role: "Teaching fellow",
       place: "Open Studio",
       period: "2023 to 2024",

@@ -9,7 +9,7 @@
   "needs": "One project, the behavior under test and a reproducible keyboard check.",
   "file": "portfolio.ts",
   "example": "Record where focus lands after closing a dialog. Include the test sequence and what happens if the opener disappears.",
-  "mobile": "Tap a project key and then the wide return key. Direct links remain below the keyboard.",
+  "mobile": "One project opens directly. With several projects, tap a key and then the wide return key. Direct links remain below the keyboard.",
   "related": [
     "screen-test",
     "field-glass"

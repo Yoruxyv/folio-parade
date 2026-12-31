@@ -45,7 +45,7 @@ async function build(t, slug, paired, customize) {
     writeFileSync(dest, contents, { flag: "wx" });
   }
   symlinkSync(resolve("templates", slug, "node_modules"), join(dir, "node_modules"), "junction");
-  if (cases[slug]) await replaceContent(dir, slug, paired);
+  if (cases[slug] && paired !== "expanded") await replaceContent(dir, slug, paired);
   else assert.ok(customize, "Provide the owner fixture for " + slug);
   await customize?.(dir);
   // Exercise the downloaded profile even when the parent is testing a hosted build.
@@ -66,10 +66,11 @@ async function build(t, slug, paired, customize) {
   return dist;
 }
 
-async function visit(t, dist) {
+async function visit(t, dist, options = {}) {
   const page = await browser.newPage({
     reducedMotion: "reduce",
     permissions: ["clipboard-read", "clipboard-write"],
+    ...options,
   });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -484,6 +485,10 @@ test("Pocket Borough links similar shop names to distinct directory numbers", as
     const number = shop.locator(".number");
     assert.ok(await number.isVisible());
     assert.equal(await number.innerText(), (i + 1) + ".");
+    const visits = page.locator("#projects [data-visit]");
+    assert.equal(await visits.count(), titles.length);
+    assert.ok(await visits.nth(i).isHidden());
+    assert.ok(await visits.nth(1 - i).isVisible());
     assert.equal(await page.locator("#projects h3").nth(i).innerText(), (i + 1) + ". " + title);
     assert.equal(await page.locator(".preview:not([hidden]) h2").innerText(), title);
   }
@@ -647,13 +652,14 @@ test("A drawing and contribution work without enabling the Sill demo pavilion", 
 test("A custom mascot stays static when the awning is off", async (t) => {
   const page = await visit(
     t,
-    await build(t, "jam-parade", true, (dir) =>
+    await build(t, "jam-parade", true, (dir) => {
+      updateRows(dir, "artworks", rows => rows.concat(rows, rows));
       updateRows(dir, "profile", (p) => ({
         ...p,
         showMascot: true,
         showAwning: false,
         mascot: "bitfield-mobile.webp",
-      })),
+      })); },
     ),
   );
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -797,5 +803,102 @@ test("Load-in carries a spoken roster, role and enquiry through to the advance",
     assert.ok((await p.locator("main").textContent()).includes(count + " · " + roster));
     assert.match(await p.locator("main").textContent(), /One wired microphone/);
     await layout(p);
+  }
+});
+
+// Exercise the optional controls with enough real plates to enable them.
+async function expanded(t, slug, data) {
+  return build(t, slug, "expanded", dir => {
+    const file = join(dir, "src/data/" + data + ".ts");
+    writeFileSync(file, readFileSync(file, "utf8") + "\n" + data + ".push(..." + data + ");\n");
+  });
+}
+async function largeWall(t, width, hasTouch = false) {
+  return visit(t, await expanded(t, "jam-parade", "artworks"), {
+    viewport: { width, height: 844 }, hasTouch, reducedMotion: "no-preference",
+  });
+}
+test("Overprint retains both links in list mode on a larger archive", async t => {
+  const p = await visit(t, await expanded(t, "overprint", "projects"));
+  await p.locator("#list").press("Enter");
+  for (const row of await p.locator("article").all()) {
+    const source = await row.locator(".originals a").first().getAttribute("href");
+    assert.ok(await row.locator(".originals a").first().isVisible());
+    assert.equal(source, await row.locator(".bed img").evaluate((n) => new URL(n.src).pathname));
+  }
+});
+test("Jam Parade can change categories rapidly and reopen a matching print", async (t) => {
+  const p = await largeWall(t, 390);
+  const controls = p.locator(".filters button");
+  for (const i of [1, 0, 2]) await controls.nth(i).press("Enter");
+  const tile = p.locator(".tiles article:visible").first();
+  assert.equal(await tile.getAttribute("data-kind"), await controls.nth(2).textContent());
+  await tile.locator("button").press("Enter");
+  await p.locator("dialog[open] .commission").waitFor();
+  await p.keyboard.press("Escape");
+  await layout(p);
+});
+
+test("Jam Parade skates across the sign on each filter change and respects reduced motion", async (t) => {
+  const page = await largeWall(t, 1440);
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    const run = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const [, posters, editorial] = document.querySelectorAll(".filters button");
+      const dog = () => document.querySelector(".pip");
+      const x = () => dog().getBoundingClientRect().left;
+      const home = document.querySelector(".rink").getBoundingClientRect().left;
+      posters.click();
+      const skate = dog().getAnimations()[0];
+      skate.pause();
+      const track = [];
+      for (let ms = 0; ms <= 1500; ms += 25) {
+        skate.currentTime = ms;
+        track.push(x());
+      }
+      // Switching again partway through a pass must still use the resting position.
+      skate.currentTime = 660;
+      editorial.click();
+      const replay = dog().getAnimations();
+      const spinning = dog().querySelector(".wheel").getAnimations().length > 0;
+      replay[0].finish();
+      return { home, track, count: replay.length, spinning, end: x() };
+    });
+    assert.ok(Math.max(...run.track) > width - 2, "The dog exits on the right");
+    assert.ok(Math.min(...run.track) < 0, "The dog enters from the left");
+    assert.equal(run.count, 1);
+    assert.ok(run.spinning);
+    assert.ok(Math.abs(run.end - run.home) < 1);
+    await layout(page);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator(".filters button").first().press("Enter");
+  assert.equal(
+    await page.locator(".pip").evaluate((el) => el.getAnimations({ subtree: true }).length),
+    0,
+  );
+  assert.equal(await page.locator(".tiles article[hidden]").count(), 0);
+});
+
+test("Each Jam Parade category replays the approved full skate from rest on touch", async (t) => {
+  const p = await largeWall(t, 390, true);
+  for (const index of [0, 0, 2, 2, 1, 1, 0]) {
+    await p.locator(".filters button").nth(index).tap();
+    assert.ok(
+      await p.evaluate((i) => {
+        const pip = document.querySelector(".pip"),
+          moves = pip.getAnimations();
+        const active = document.querySelectorAll(".filters button")[i].getAttribute("aria-pressed");
+        return (
+          active === "true" &&
+          moves.length === 1 &&
+          moves[0].effect.getTiming().duration === 1500 &&
+          [".wheel", ".push", ".scarf", ".tail", ".ear"].every(
+            (s) => pip.querySelector(s).getAnimations().length > 0,
+          )
+        );
+      }, index),
+    );
   }
 });

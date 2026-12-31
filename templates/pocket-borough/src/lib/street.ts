@@ -17,8 +17,8 @@ export function openStreet() {
     shop.href = hash(index);
     document.getElementById(hash(index).slice(1))?.removeAttribute("id");
   });
-  document.querySelectorAll<HTMLAnchorElement>("[data-visit]").forEach(link => {
-    link.hidden = false;
+  const visits = document.querySelectorAll<HTMLAnchorElement>("[data-visit]");
+  visits.forEach(link => {
     link.addEventListener("click", () => {
       root.focus({ preventScroll: true });
       window.scrollTo(0, 0);
@@ -56,6 +56,7 @@ export function openStreet() {
       shop.setAttribute("aria-label", (index === selected ? "Read notes on " : "Select ") + shop.title);
       previews[index].hidden = index !== selected;
     });
+    visits.forEach(link => { link.hidden = link.dataset.visit === shops[selected].dataset.shop; });
     position();
   }
   function step(direction: number) {
