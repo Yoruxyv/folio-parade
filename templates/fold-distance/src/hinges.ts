@@ -157,6 +157,7 @@ if (controls && CSS.supports("transform-style", "preserve-3d")) {
     compare.hidden = true;
     a = +first.value;
     b = +last.value;
+    byId("selection").textContent = first.selectedOptions[0].text + " → " + last.selectedOptions[0].text;
     for (const el of first.options) el.disabled = +el.value >= b;
     for (const el of last.options) el.disabled = +el.value <= a;
     order = panels(list.length, a, b);

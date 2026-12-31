@@ -4,7 +4,7 @@ export function comparable(entries: Entry[]) {
     .filter((e) => Number.isFinite(e.year))
     .sort((a, b) => a.year! - b.year!);
   const groups = [...new Set(dates.map((e) => e.topic))]
-    .filter(Boolean)
+    .filter((topic) => topic?.trim())
     .map((k) => dates.filter((e) => e.topic === k));
   return groups
     .sort((a, b) => b.length - a.length)
