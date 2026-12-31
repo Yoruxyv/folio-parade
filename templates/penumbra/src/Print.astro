@@ -1,0 +1,29 @@
+---
+import type { Motif } from "./data/portfolio";
+interface Props { name?: Motif; slug: string; }
+const {name,slug}=Astro.props;
+// Keep an engraving tied to a saved link, even after a rename or reorder.
+const seed=Array.from(slug).reduce((n,c)=>(n*33+c.charCodeAt(0))>>>0,0);
+const motif=name || (["echo","iris","transit"] as const)[seed%3];
+const series=(n:number)=>Array.from({length:n},(_,i)=>i);
+---
+<svg class="print" viewBox="-56 -56 112 112" aria-hidden="true" fill="none" stroke="currentColor" data-print={motif}>
+ <circle r="53" stroke-width=".65"/>
+ <g transform={name ? undefined : 'rotate('+((seed>>4)%180)+')'}>
+ {motif==="echo" && <>
+    <!-- The same line registered twice with an offset across the tear. -->
+    {series(13).map(i=><path d={`M-2 ${49-i*6}a${49-i*3.6} ${49-i*3.6} 0 0 1 0 ${-98+i*7.2} M2 ${i*6-49}a${49-i*3.6} ${49-i*3.6} 0 0 1 0 ${98-i*7.2}`} stroke-width={1.1+i*.085}/>)}
+ </>}
+ {motif==="iris" && <>
+    <!-- Curved shutter blades fold over a fixed opening. -->
+    {series(24).map(i=><path transform={`rotate(${i*15})`} d="M0-49Q37-37 13 9 Q30-31 0-49Z" fill="currentColor" stroke-width=".7"/>)}
+    <circle r="11.5"/><circle r="7.5" stroke-dasharray="1 2"/>
+ </>}
+ {motif==="transit" && <g transform="rotate(32)">
+    <!-- Two passing discs share a single central exposure. -->
+    {series(11).map(i=><ellipse cx={0} cy={i*1.95} rx={49-i*2.25} ry={49-i*2.2} stroke-width="1.4"/>)}
+    <circle r="19" cy="-17" fill="var(--ink)" stroke-width="2"/>
+    <path d="M-18-10Q0 13 18-10Q0-2-18-10" fill="currentColor"/>
+ </g>}
+ </g>
+</svg>

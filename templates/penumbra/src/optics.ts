@@ -1,122 +1,142 @@
-// Each elevation contains one or more rectangular sections in the X,Y plane.
-// The material is the intersection of two extruded cutouts. Orthographic light
-// projects each section onto one line. Never dissolve between endpoint images.
+// Horizontal sections through three cuts. x and y are the two face-on views.
+// The third cut is measured on x + y, the diagonal through the stock.
 type Span = [number, number];
-function withoutHole(spans: Span[], left: number, right: number) {
-  const out: Span[] = [];
+export type Point = [number, number];
+function remove(spans: Span[], l: number, r: number) {
+  const pieces: Span[] = [];
   for (const [a, b] of spans) {
-    if (b <= left || a >= right) out.push([a, b]);
-    else {
-      if (a < left) out.push([a, left]);
-      if (b > right) out.push([right, b]);
-    }
+    if (a < l) pieces.push([a, Math.min(b, l)]);
+    if (b > r) pieces.push([Math.max(a, r), b]);
   }
-  return out;
+  return pieces;
 }
 export function slips(z: number): Span[] {
-  const edge = -25;
-  const a = edge + z * 0.16;
-  const b = a + 101;
-  let pieces: Span[] = [];
-  if (z >= -60 && z <= 58)
-    pieces.push([a, b - (z < -32 ? (-32 - z) * 0.78 : 0)]);
-  // An exposed corner of the second receipt, with a narrow band of light between.
-  if (z >= -55 && z <= 53) {
-    const left = -83 - z * 0.18 + Math.max(0, -39 - z);
-    pieces.push([left, a - 5]);
-    for (const row of [-25, -9, 7])
-      if (Math.abs(z - row) < 2.65)
-        pieces = withoutHole(pieces, left + 11, a - 12);
+  const a = -72 - z * 0.015,
+    b = -8 - z * 0.055;
+  const c = 6 + z * 0.025,
+    d = 75 + z * 0.025;
+  let p: Span[] = [
+    [a, b],
+    [c, d],
+  ];
+  for (const [row, l, r] of [
+    [-40, 12, 50],
+    [-22, 12, 49],
+    [-4, 12, 41],
+    [26, 31, 53],
+  ]) {
+    if (Math.abs(z - row) < 3.15) p = remove(p, a + l, a + r);
+    if (Math.abs(z - row - 11) < 3.15) p = remove(p, c + l, c + r);
   }
-  if (z >= 58) pieces.push([a, b]);
-  if (z >= -60 && z < 55) {
-    for (const [row, w] of [
-      [-21, 65],
-      [-4, 65],
-      [13, 46],
-      [31, 23],
-    ])
-      if (Math.abs(z - row) < 3)
-        pieces = withoutHole(pieces, a + 15, a + 15 + w);
+  // Small teeth on the torn ends are also cuts through the stock.
+  if (z > 54) {
+    const h = (z - 54) * 0.79;
+    for (const edge of [a, c]) {
+      for (let k = 0; k < 6; k++) {
+        const mid = edge + 6 + k * 11;
+        p = remove(p, mid - h, mid + h);
+      }
+    }
   }
-  return pieces;
+  return p;
 }
 export function key(z: number): Span[] {
-  const r = Math.sqrt(Math.max(0, 60 * 60 - z * z));
-  const x = -52;
-  const right = z >= -14 && z <= 13 ? 108 : x + r;
-  let pieces: Span[] = [[x - r, right]];
-  if (z > 13 && z < 39) pieces.push([83, 105]);
-  if (z > 13 && z < 33) pieces.push([47, 66]);
-  if (Math.abs(z) < 30) {
-    const hole = Math.sqrt(30 * 30 - z * z);
-    pieces = withoutHole(pieces, x - hole, x + hole);
+  const r = Math.sqrt(Math.max(0, 60 * 60 - z * z)),
+    x = -52;
+  const neck = Math.abs(z) < 14;
+  let p: Span[] = [[x - r, neck ? 106 : x + r]];
+  if (z >= 14 && z < 41) p.push([86, 106]);
+  if (z >= 14 && z < 34) p.push([54, 72]);
+  if (Math.abs(z) < 26) {
+    const hole = Math.sqrt(26 * 26 - z * z);
+    p = remove(p, x - hole, x + hole);
   }
-  return pieces;
+  return p;
 }
-export const sections = Array.from({ length: 180 }, (_, i) => {
-  const z = (i + 0.5) / 1.5 - 60;
-  return slips(z).flatMap(([a, b]) =>
-    key(z)
-      .filter(([c, d]) => d > c)
-      .map(([c, d]) => [a, b, c, d]),
-  );
-});
-export function project(angle: number) {
-  const cs = Math.cos((Math.PI / 2) * angle),
-    sn = Math.sin((Math.PI / 2) * angle);
-  let d = "";
-  for (let i = 0; i < sections.length; i++) {
-    for (const [a, b, c, e] of sections[i]) {
-      const l = Math.round((a * cs + c * sn) * 1.5),
-        r = Math.round((b * cs + e * sn) * 1.5);
-      // Reveal the lamination of the cartridge when both sets of cutouts overlap.
-      const cut = i % 10 === 0 ? Math.sin(angle * Math.PI) ** 2 : 0;
-      d +=
-        "M" +
-        l +
-        " " +
-        (i - 90) +
-        "H" +
-        r +
-        "v" +
-        (1.38 - cut * 1.1).toFixed(2) +
-        "H" +
-        l +
-        "Z";
+function escutcheon(z: number): Span[] {
+  const x = -43,
+    corner = Math.max(0, Math.abs(z) - 51);
+  const w = 69 + Math.sqrt(9 ** 2 - corner ** 2);
+  const p: Span[] = [[x - w, x + w]];
+  const r = Math.abs(z + 13);
+  let hole = r < 19 ? Math.sqrt(19 ** 2 - r * r) * Math.SQRT2 : 0;
+  if (z >= -5 && z < 33) hole = Math.max(hole, 12 + z * 0.22);
+  return hole ? remove(p, x - hole, x + hole) : p;
+}
+// Clip a convex polygon by one side of a diagonal plane.
+function clip(p: Point[], k: number, side: number) {
+  const result: Point[] = [];
+  p.forEach(([x, y], i) => {
+    const [u, v] = p[(i + 1) % p.length],
+      a = (x + y - k) * side,
+      b = (u + v - k) * side;
+    if (a >= 0) result.push([x, y]);
+    if (a < 0 !== b < 0) {
+      const t = a / (a - b);
+      result.push([x + t * (u - x), y + t * (v - y)]);
     }
-  }
-  return d;
+  });
+  return result;
 }
+export function cut(z: number) {
+  const plates: Point[][] = [];
+  for (const [a, b] of slips(z))
+    for (const [c, d] of key(z))
+      for (const [l, r] of escutcheon(z)) {
+        const p = clip(
+          clip(
+            [
+              [a, c],
+              [b, c],
+              [b, d],
+              [a, d],
+            ],
+            l,
+            1,
+          ),
+          r,
+          -1,
+        );
+        if (p.length > 2) plates.push(p);
+      }
+  return plates;
+}
+export const sections = Array.from({ length: 240 }, (_, i) =>
+  cut((i + 0.5) / 2 - 60),
+);
+export function forEachSpan(
+  t: number,
+  span: (l: number, r: number, z: number) => void,
+) {
+  const x = Math.cos((t * Math.PI) / 2),
+    y = Math.sin((t * Math.PI) / 2);
 
-// Abstract rings for portfolios with no featured incident.
-export function orbit(t: number) {
-  let d = "";
-  for (let i = 0; i < 11; i++) {
-    const rx = 14 + 83 * Math.abs(Math.sin(t * 1.4 + i * 0.135));
-    const x = (i - 5) * (18 - 9 * t);
-    for (const inset of [0, 4]) {
-      const r = rx - inset,
-        h = 112 - inset;
-      d +=
-        "M" +
-        x +
-        " " +
-        -h +
-        "a" +
-        r +
-        " " +
-        h +
-        " 0 1 1 0 " +
-        2 * h +
-        "a" +
-        r +
-        " " +
-        h +
-        " 0 1 1 0 " +
-        -2 * h +
-        "Z";
+  sections.forEach((row, i) => {
+    for (const polygon of row) {
+      let l = Infinity,
+        r = -Infinity;
+      for (const [u, v] of polygon) {
+        const p = u * x + v * y;
+        l = Math.min(l, p);
+        r = Math.max(r, p);
+      }
+      span(l, r, i / 2 - 60);
     }
-  }
+  });
+}
+export function project(t: number) {
+  let d = "";
+  forEachSpan(t, (l, r, z) => {
+    d +=
+      "M" +
+      l.toFixed(1) +
+      " " +
+      z +
+      "H" +
+      r.toFixed(1) +
+      "v.64H" +
+      l.toFixed(1) +
+      "Z";
+  });
   return d;
 }

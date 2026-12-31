@@ -378,10 +378,10 @@ export const edits: Record<string, Edit> = {
     "alternative": "Choose Low Water to explain a retirement and migration path."
   },
   "penumbra": {
-    "needs": "One incident with observations you can share safely.",
-    "media": "The bronze instrument is reusable. A diagram is optional for every case.",
+    "needs": "A short introduction and public contact. Add an incident you can share or use ordinary project notes.",
+    "media": "The brass study and engraved marks are built in. Remove the three WebP files for the outline version.",
     "example": "Describe the duplicate order, inspect the two request records and explain which operation should share a key. Include a remaining failure mode.",
-    "extend": "Add to incidents. Keep the display linked to a relevant case. Omit the checkout exercise if another incident needs a different explanation.",
+    "extend": "Add to incidents or use notes for ordinary projects. Keep each id stable. Omit display to show your introduction beside the instrument without the checkout story.",
     "style": "Start with the colors and type sizes in src/style.css. Check the narrow layout before changing the spacing.",
     "alternative": "Choose Bitfield to describe a design choice through a model."
   },

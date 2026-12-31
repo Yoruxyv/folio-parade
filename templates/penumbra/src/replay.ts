@@ -1,11 +1,23 @@
-// A sequential exercise. The store lives only for the duration of this call.
-export function replay(key: string, first: string) {
-  const stored = new Map<string, string>();
-  function submit(id: string, next: string) {
-    if (!stored.has(id)) stored.set(id, next);
-    return stored.get(id)!;
+// One call, two attempts.
+// The store is local.
+export function replay(
+  key: string,
+  first: string,
+) {
+  const stored =
+    new Map<string, string>();
+
+  function submit(next: string) {
+    if (!stored.has(key)) {
+      stored.set(key, next);
+    }
+    return stored.get(key)!;
   }
-  const created = submit(key, first);
-  const retried = submit(key, "unused");
-  return { created, retried, count: stored.size };
+
+  const created = submit(first);
+  const retried = submit("unused");
+  return {
+    created, retried,
+    count: stored.size,
+  };
 }

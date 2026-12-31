@@ -90,7 +90,7 @@ The gallery reuses DM Sans and Instrument Serif. Both licenses are in [the galle
 - [Photo Finish](../templates/photo-finish/ASSETS.md) · Generated poster sprinter and paper surface in public/images. The running sequence uses a joint model and procedural drawing.
 - [Breathing Room](../templates/breathing-room/ASSETS.md) · Programmed type composition, vector studies and a rose curve. The bundled variable font supplies the width axis.
 - [Fold Distance](../templates/fold-distance/ASSETS.md) · Generated alpine panorama in public/ice.webp, mapped across hinged panels. Pins and paper lighting are drawn in code.
-- [Penumbra](../templates/penumbra/ASSETS.md) · Generated bronze surface, procedural instrument and designed shadow profiles. The instrument uses a constructed projection with layered slices, without a physical light simulation.
+- [Penumbra](../templates/penumbra/ASSETS.md) · Original brass renders, cut profiles and engraved case illustrations. The canvas projects layered geometry. The lighting and closing sculpture are illustrations.
 - [Thread Count](../templates/thread-count/ASSETS.md) · Original vector textile, stitches and registration mark generated with local code.
 - [Key Travel](../templates/key-travel/ASSETS.md) · Original mechanical keys built with CSS, type and vector details.
 - [Field Glass](../templates/field-glass/ASSETS.md) · Generated butterfly illustration in public/specimen.webp, optimized as a study plate. It is a fictional illustration and has no taxonomic authority.

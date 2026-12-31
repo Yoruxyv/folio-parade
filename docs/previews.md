@@ -420,7 +420,7 @@ Fold two dated decisions together, then reopen the years between them. Keep the 
 
 ## Penumbra · Backend systems
 
-Move a light from a symptom to its cause. Follow the shadow into an incident report that separates the evidence, the fix and the remaining doubt.
+Turn the brass instrument from two receipts through a keyhole to a single key. Read the checkout incident or present your own writing beside the optical study.
 
 <a href="../showcase/public/previews/penumbra.jpg"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/penumbra-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="../showcase/public/previews/penumbra-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/penumbra-1792.avif"><img src="../showcase/public/previews/penumbra.jpg" loading="lazy" width="76%" alt="Penumbra on desktop. A bronze instrument casting a long amber shadow."></picture></a>
 <a href="../showcase/public/previews/penumbra-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/penumbra-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/penumbra-mobile-780.avif"><img src="../showcase/public/previews/penumbra-mobile.webp" loading="lazy" width="22%" alt="Penumbra on a phone. Use either light stop or drag the control. The case link opens the written evidence."></picture></a>

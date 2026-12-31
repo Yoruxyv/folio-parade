@@ -77,7 +77,7 @@ Select a **name** for its source and editing guide, or a **screenshot** for desk
 | 47 · [Penumbra](templates/penumbra/) | 49 · [Key Travel](templates/key-travel/) |
 | --- | --- |
 | [![Penumbra desktop and phone comparison](showcase/public/previews/penumbra-small.webp)](docs/previews.md#penumbra--backend-systems) | [![Key Travel desktop and phone comparison](showcase/public/previews/key-travel-small.webp)](docs/previews.md#key-travel--accessibility-engineering) |
-| Move a light to uncover an incident mechanism.<br>[Guide](https://templates.yoruxyv.dev/portfolios/penumbra/) · [Demo](https://templates.yoruxyv.dev/templates/penumbra/) · [ZIP](https://templates.yoruxyv.dev/downloads/penumbra.zip) | Use a working keyboard to visit accessibility cases.<br>[Guide](https://templates.yoruxyv.dev/portfolios/key-travel/) · [Demo](https://templates.yoruxyv.dev/templates/key-travel/) · [ZIP](https://templates.yoruxyv.dev/downloads/key-travel.zip) |
+| Turn two receipts into a key and inspect the retry.<br>[Guide](https://templates.yoruxyv.dev/portfolios/penumbra/) · [Demo](https://templates.yoruxyv.dev/templates/penumbra/) · [ZIP](https://templates.yoruxyv.dev/downloads/penumbra.zip) | Use a working keyboard to visit accessibility cases.<br>[Guide](https://templates.yoruxyv.dev/portfolios/key-travel/) · [Demo](https://templates.yoruxyv.dev/templates/key-travel/) · [ZIP](https://templates.yoruxyv.dev/downloads/key-travel.zip) |
 
 ### Creative portfolios
 

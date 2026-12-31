@@ -186,7 +186,7 @@ export const pageCopy: Record<string, { title: string; description: string }> = 
   },
   "penumbra": {
     "title": "Penumbra | Astro backend systems portfolio",
-    "description": "Move a light from a symptom to its cause. Follow the shadow into an incident report that separates the evidence, the fix and the remaining doubt."
+    "description": "Turn the brass instrument from two receipts through a keyhole to a single key. Read the checkout incident or present your own writing beside the optical study."
   },
   "thread-count": {
     "title": "Thread Count | Astro data engineering portfolio",
