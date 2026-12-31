@@ -38,6 +38,7 @@ export function registerForty(visit, checkPage) {
     assert.equal(await p.locator("[data-swap]:visible").getAttribute("aria-pressed"), "true");
     await p.locator('[data-project="railcut"]').press("Enter");
     assert.equal(new URL(p.url()).hash, "#work-railcut");
+    assert.match(await p.locator("[data-case]:visible").innerText(), /read\s+railcut/i);
     await p.locator("[data-case]:visible").press("Enter");
     await p.waitForURL("**/work/railcut/");
     await checkPage(p);
