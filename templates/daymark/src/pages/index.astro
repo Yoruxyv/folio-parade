@@ -25,7 +25,7 @@ const cases = projects.map((project) => {
   const notes = facts.filter((fact) => fact.text.trim() !== fact.excerpt);
   // With two short facts, use the next section (such as a rejected option) instead.
   const preview = notes.length ? notes : project.sections.slice(2, 3);
-  const action = preview.length ? "Quick view" : "Case details";
+  const action = preview.length ? "Quick view" : null;
   // Keep the decision on the desk. The problem has its own page in the deck
   // or, without a screenshot, the front of the file.
   const problem = cover && facts.length > 1 ? facts[0] : undefined;
@@ -110,7 +110,7 @@ const cases = projects.map((project) => {
                 <a class="direct" href={url(project.slug)} aria-label={"Read full case study for " + project.title}>
                   Read full case study <span aria-hidden="true">↗</span>
                 </a>
-                <a
+                {action && <a
                   hidden
                   class="read"
                   href={url(project.slug)}
@@ -119,7 +119,7 @@ const cases = projects.map((project) => {
                   aria-label={action + " " + project.title}
                 >
                   {action} ＋
-                </a>
+                </a>}
               </div>
             </div>
             <div class:list={["vision", { plain: profile.showFlower === false }]}>
@@ -171,7 +171,7 @@ const cases = projects.map((project) => {
     <span>Have a project in mind?</span>
     <a href={"mailto:" + profile.email}>Let’s talk ↗</a>
   </footer>
-  {cases.map(({ project, preview }) => (
+  {cases.filter(({ action }) => action).map(({ project, preview }) => (
     <dialog id={"case-" + project.slug} aria-label={project.title}>
       <button data-close>Close ×</button>
       <CaseStudy project={project} preview={preview} />

@@ -87,4 +87,12 @@ export function registerProjectReadingTests(visit, checkPage) {
     assert.equal(await page.getByText(await purpose.innerText(), { exact: true }).count(), 1);
     await checkPage(page);
   });
+  test("Replay needs a prior handoff and returns focus in reduced motion", async t => {
+    const p = await visit(t, "/demos/hand-to-hand/", 390, "reduce");
+    assert.ok(await p.locator("#restart").isHidden());
+    await p.locator("#exchange").press("Enter");
+    await p.locator("#restart").press("Enter");
+    assert.ok(await p.locator("#restart").isHidden());
+    assert.equal(await p.evaluate(() => document.activeElement.id), "exchange");
+  });
 }
