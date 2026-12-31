@@ -580,6 +580,64 @@ for (const slug of ["daymark", "second-edition"]) {
   });
 }
 
+test("Penumbra keeps a plain one-pixel track and a keyboard-adjustable brass handle", async t => {
+  const page = await visit(t, "/demos/penumbra/", 1440);
+  const dial = page.getByRole("slider", { name: "Turn the brass" });
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const track = await dial.evaluate(input => {
+      const style = getComputedStyle(input);
+      return [style.backgroundImage, style.backgroundSize, style.backgroundRepeat];
+    });
+    assert.match(track[0], /^linear-gradient\(/);
+    assert.doesNotMatch(track[0], /repeating-|\), linear-gradient/);
+    assert.deepEqual(track.slice(1), ["100% 1px", "no-repeat"]);
+    assert.equal(await page.locator(".dial > path").count(), 36);
+    await dial.press("Home");
+    await dial.press("ArrowRight");
+    assert.equal(await dial.inputValue(), "1");
+    assert.equal(await page.locator("#angle").textContent(), "1°");
+    await dial.press("End");
+    assert.equal(await dial.inputValue(), "90");
+  }
+});
+
+test("Penumbra connects all three projections to the incident and preserves case history", async t => {
+  const page = await visit(t, "/demos/penumbra/", 390);
+  const dial = page.locator("#light");
+  for (const [degrees, shape, headline] of [
+    [0, "Receipts", "Two orders."],
+    [45, "Keyhole", "Same intent?"],
+    [90, "Key", "One order."],
+  ]) {
+    const stop = page.getByRole("button", { name: shape, exact: true });
+    await stop.press("Enter");
+    assert.equal(await stop.getAttribute("aria-pressed"), "true");
+    assert.equal(await dial.inputValue(), String(degrees));
+    assert.equal(await dial.getAttribute("aria-valuetext"), degrees + " degrees, " + shape);
+    assert.equal(await page.locator('h1 [aria-hidden="false"] em').innerText(), headline);
+  }
+  await dial.press("Home");
+  assert.equal(await dial.inputValue(), "0");
+  await page.locator(".read").press("Enter");
+  await page.waitForURL("**/#case-counterfoil");
+  assert.deepEqual(await page.locator("#proof tbody td:last-child").allTextContents(), ["C07", "C07"]);
+  await page.locator("#proof summary").press("Space");
+  assert.ok(await page.locator("#proof pre").isVisible());
+  await page.locator("#case-counterfoil .return").press("Enter");
+  await page.waitForURL("**/#work");
+  assert.equal(await page.locator(".record[open]").count(), 0);
+  await page.locator("#case-lantern > summary").press("Space");
+  assert.equal(new URL(page.url()).hash, "#case-lantern");
+  await page.goBack();
+  await page.locator(".record[open]").waitFor({ state: "detached" });
+  assert.equal(new URL(page.url()).hash, "#work");
+  await page.goForward();
+  await page.locator("#case-lantern .entry").waitFor();
+  await page.reload();
+  assert.ok(await page.locator("#case-lantern .entry").isVisible());
+});
+
 test("project keys switch summaries before opening a stable case address", async t => {
   const page = await visit(t, "/demos/key-travel/", 375);
   const tabs = page.getByRole("tab");
@@ -608,7 +666,7 @@ const interactions = {
   "photo-finish": ["#replay:not([hidden])", "#race:not([hidden])"],
   "breathing-room": [".verb:enabled", '.verb[aria-pressed="true"]'],
   "fold-distance": ["#fold:not([hidden])", '#fold[aria-expanded="true"]'],
-  penumbra: ["#ninety", '#ninety[aria-pressed="true"]'],
+  penumbra: ['[data-angle="90"]', '[data-angle="90"][aria-pressed="true"]'],
   "thread-count": ["#weave:not([hidden])", ".warp.arrival"],
   "field-glass": ["#note-02 button", '#note-02 button[aria-pressed="true"]'],
   northfall: [".thumbs button:nth-child(2)", '.thumbs button:nth-child(2)[aria-pressed="true"]'],
@@ -1455,7 +1513,7 @@ test("Every static portfolio has real work and destinations with scripting disab
     "photo-finish": { article: 3, summary: 3 },
     "breathing-room": { article: 3, ".verb:disabled": 3 },
     "fold-distance": { article: 6 },
-    penumbra: { article: 3 },
+    penumbra: { ".record[open] > summary": 3, ".record .entry": 3, "#proof table": 1 },
     "thread-count": { summary: 2 },
     "key-travel": { article: 3, "#tabs a": 3 },
     "field-glass": { "#work article": 4, "#work .standfirst": 4, "#work summary": 4, "#points li": 3, ".returns a": 3 },

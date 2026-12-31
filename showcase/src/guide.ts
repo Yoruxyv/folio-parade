@@ -46,7 +46,7 @@ export const demoNotes: Record<string, string> = {
   "photo-finish": "The race uses synthetic observations. It makes no claim about the speed of a real application.",
   "breathing-room": "Each match comes from the skills listed on the fictional projects. Selecting more verbs narrows the results.",
   "fold-distance": "The dated notes are fictional. Reopen the folded years to see where an older decision still makes sense.",
-  "penumbra": "The brass study uses designed silhouette geometry. The checkout demonstration runs locally on fictional data.",
+  "penumbra": "Turn the brass to see receipts, a keyhole and a key. The local example reuses one order ID for two sequential calls on fictional data.",
   "thread-count": "This is a fixed sequence of twelve sample rows. It illustrates reordering without a live data stream.",
   "key-travel": "The keycaps are navigation controls. The fictional case studies include checks you can repeat with a keyboard.",
   "field-glass": "The butterfly is an illustration. The observations mark details you can revisit from the first project.",
@@ -235,7 +235,7 @@ export const comparisons: Record<string, Record<string, string>> = {
   },
   "fold-distance": {
     "low-water": "Choose Low Water to explain a retirement and migration path.",
-    "penumbra": "Move a light to uncover an incident mechanism."
+    "penumbra": "Turn two receipts into a key and inspect the retry."
   },
   "penumbra": {
     "bitfield": "Choose Bitfield to describe a design choice through a model.",

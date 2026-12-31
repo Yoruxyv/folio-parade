@@ -1,14 +1,16 @@
+export type Motif = "echo" | "iris" | "transit";
 export type Incident = {
+  motif?: Motif;
   id: string;
   name: string;
   year?: number;
   title: string;
   symptom: string;
-  assumption: string;
+  assumption?: string;
   evidence: string;
   change: string;
-  verification: string;
-  unknown: string;
+  verification?: string;
+  unknown?: string;
   role: string;
   source?: string;
 };
@@ -16,7 +18,8 @@ export type Portfolio = {
   name: string;
   role: string;
   intro: string;
-  about: string;
+  about?: string;
+  instrumentNote?: boolean;
   email: string;
   github?: string;
   resume?: string;
@@ -24,12 +27,25 @@ export type Portfolio = {
   display?: {
     id: string;
     start: [string, string];
+    middle: [string, string];
+    question: string;
     end: [string, string];
     before: string;
     after: string;
     exercise?: { key: string; order: string };
   };
   experience?: { role: string; period: string; detail: string }[];
+  // Plain writing for an owner who does not publish incident reports.
+  notes?: {
+    motif?: Motif;
+    id: string;
+    title: string;
+    year?: string;
+    summary: string;
+    text: string;
+    note?: string;
+    source?: string;
+  }[];
   incidents: Incident[];
 };
 export const portfolio: Portfolio = {
@@ -38,22 +54,28 @@ export const portfolio: Portfolio = {
   intro:
     "I build order systems and investigate what happens after a request goes quiet.",
   email: "elias@example.org",
+  // Remove this flag after replacing the fictional profile to allow indexing.
   sample: true,
+  instrumentNote: true,
   about:
     "I start with the trace and write down what it cannot tell me. I work between application code and storage, usually where two teams disagree about what “done” means.",
   display: {
     id: "counterfoil",
     start: ["One cart.", "Two orders."],
+    middle: ["One cart.", "Same intent?"],
+    question:
+      "A cart can be used twice. How could I tell a second purchase from a retry?",
     end: ["One key.", "One order."],
     before:
       "A lost response made the app retry. My checkout service accepted both requests.",
     after:
-      "I gave each checkout one durable key. Both attempts now return the same order.",
+      "I gave each checkout its own key. A retry now returns the order I saved the first time.",
     exercise: { key: "june-14", order: "C07" },
   },
   incidents: [
     {
       id: "counterfoil",
+      motif: "echo",
       name: "Counterfoil",
       year: 2026,
       title: "The missing reply",
@@ -67,12 +89,13 @@ export const portfolio: Portfolio = {
       change:
         "I assigned a key to the checkout intent, scoped it to the account and enforced uniqueness in the same transaction that records the order. A repeat reads the stored result. A conflicting payload is rejected.",
       verification:
-        "I replayed the original key after discarding its first response. The second call returned the first order ID. Try the two-call exercise in the exhibit above.",
+        "I replayed the original key after discarding its first response. The second call returned the first order ID. The two calls below show that sequence.",
       unknown:
         "The local exercise covers a sequential retry. It does not test concurrent writes, retention after expiry or an external payment processor.",
     },
     {
       id: "lantern",
+      motif: "iris",
       name: "Lantern Room",
       year: 2025,
       title: "The out-of-order reply",
@@ -91,6 +114,7 @@ export const portfolio: Portfolio = {
     },
     {
       id: "deadletter",
+      motif: "transit",
       name: "Dead Letter",
       year: 2024,
       title: "One delivery, two workers",

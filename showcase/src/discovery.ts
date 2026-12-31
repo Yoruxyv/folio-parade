@@ -97,7 +97,7 @@ export const styles: Record<string, string> = {
   "photo-finish": "A vermilion track poster with an indigo sprinter",
   "breathing-room": "Oversized black letters on a chartreuse and violet poster",
   "fold-distance": "A folded alpine panorama marked with copper pins",
-  "penumbra": "A bronze instrument casting a long amber shadow",
+  "penumbra": "A brass instrument projecting two receipts onto a glowing amber disc",
   "thread-count": "A woven maroon and orange diamond on pink paper",
   "key-travel": "Cream mechanical keycaps on a periwinkle keyboard",
   "field-glass": "Ada Mercer’s introduction beside a blue butterfly with a magnified wing detail",

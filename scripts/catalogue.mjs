@@ -15,7 +15,7 @@ const shelves = {
     "hand-to-hand": "Pass a patch between author and reviewer.",
     "breathing-room": "Compress a type poster to find projects that share skills.",
     "fold-distance": "Fold an engineering timeline to compare decisions.",
-    "penumbra": "Move a light to uncover an incident mechanism.",
+    "penumbra": "Turn two receipts into a key and inspect the retry.",
     "key-travel": "Use a working keyboard to visit accessibility cases.",
   },
   "Creative portfolios": {

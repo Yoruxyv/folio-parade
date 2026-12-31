@@ -1,11 +1,12 @@
-# Penumbra assets
+# Penumbra assets and optics
 
-Generated bronze surface, procedural instrument and designed shadow profiles. The instrument uses a constructed projection with layered slices, without a physical light simulation.
+This portfolio includes original model geometry, a procedural metal assembly, a drawn frame, paper grain and projection cuts. Original contributions are supplied under the [MIT license](LICENSE) to the extent rights exist. The owner and incidents are fictional. Retain credits and check permissions when adding material.
 
-The artwork and implementation were made for this collection. Original contributions are supplied with the project under the [MIT license](LICENSE) to the extent rights exist. Raster illustrations and texture sources were created with OpenAI image generation or local drawing code and prepared for this layout. Generated imagery may be non-exclusive. The fictional profile provides no real endorsements. Check rights and update this notice for any replacement material.
+- The fixed stand was modelled for this study. The transparent Blender Cycles render in `public/meridian.webp` includes the stepped base, knurling, engraved meridians and pins. Its fallback is the vector outline in `public/etching.svg`.
+- [src/optics.ts](src/optics.ts) intersects the two profiles and clips each polygon by diagonal half planes. Projection takes the occupied intervals of these polygons on a rotating axis. The screen uses 240 elevations, a small registration offset and an art-directed soft edge. [src/instrument.ts](src/instrument.ts) samples 30 leaves seen from a separate camera. The frame, spindle, glints, shading and lamp are staged. There is no full-scene light simulation in the browser.
+- The script-free rotor image in `public/rest.webp` is the transparent 600 × 480 canvas at 0°. To regenerate after changing the profiles, load the sample, choose Receipts and save the result of `document.querySelector('#leaves').toDataURL('image/webp',0.92)` as a binary WebP. Update the simplified diagram paths, descriptions, narrative stops and geometry tests together. For routine writing keep the supplied shapes.
+- The closing illustration in `public/ward.webp` depicts an imagined keyhole plate with a cut face, enamel scale, slotted screws, spacer pins and brass baffles. It was rendered separately in Blender Cycles. The starter uses a single still with an inline SVG fallback. Neither Blender nor a browser 3D library is required.
+- The inline engraving families in [src/Print.astro](src/Print.astro) are original SVG paths composed at build time. The three correspond to a repeated impression, a shutter moving out of sequence and the overlapping lifetimes of two workers. They are ornamental. No case, year or navigation cue relies on recognizing them.
+- The small grayscale paper texture was generated from seeded noise. The original monogram and local font faces remain bundled.
 
-The local font files retain their respective SIL Open Font License notices. Keep the notices when redistributing the fonts.
-
-- [cormorant-garamond-OFL.txt](public/fonts/cormorant-garamond-OFL.txt)
-- [dm-mono-OFL.txt](public/fonts/dm-mono-OFL.txt)
-- [dm-sans-OFL.txt](public/fonts/dm-sans-OFL.txt)
+Keep the SIL Open Font License notices for [Cormorant Garamond](public/fonts/cormorant-garamond-OFL.txt), [DM Mono](public/fonts/dm-mono-OFL.txt) and [DM Sans](public/fonts/dm-sans-OFL.txt) with the font files.

@@ -1,378 +1,205 @@
 ---
+import { existsSync } from "node:fs";
 import { portfolio as p } from "../data/portfolio";
-import { project, orbit } from "../optics";
 import { replay } from "../replay";
 import code from "../replay.ts?raw";
 import "../style.css";
-const work = p.incidents.find((e) => e.id === p.display?.id);
-const num = work ? String(p.incidents.indexOf(work) + 1).padStart(2, "0") : "";
-const show = work ? p.display : undefined;
+import Print from "../Print.astro";
+import archive from "../archive.js?raw";
+const sculpture = existsSync("public/ward.webp");
+const frame = existsSync("public/meridian.webp");
+const core = existsSync("public/rest.webp");
+const feature = p.incidents.find(i => i.id === p.display?.id);
+const show = feature && p.display;
 const demo = show?.exercise;
-const proof = demo ? replay(demo.key, demo.order) : undefined;
-const labels = [
-  "Symptom",
-  "Initial assumption",
-  "What I found",
-  "My change",
-  "Verification",
-  "Still uncertain",
+const proof = demo && replay(demo.key,demo.order);
+const stops = ["Receipts", "Keyhole", "Key"];
+const headlines = show ? [show.start, show.middle, show.end] : [];
+const captions = show ? [show.before, show.question, show.after] : [];
+const story = feature ? "Read the case" : (p.notes?.length||p.incidents.length ? "Selected work" : "Contact");
+const rows = [
+  ...p.incidents.map(i => ({
+    id:i.id, motif:i.motif, name:i.name, title:i.title, year:i.year, lead:i.symptom,
+    source:i.source, role:i.role,
+    notes:[["First theory",i.assumption],["Evidence",i.evidence],["The change",i.change],["Replay",i.verification],["Still open",i.unknown]],
+  })),
+  ...(p.notes || []).map(i => ({
+    id:i.id, motif:i.motif, name:i.title, title:i.summary, year:i.year, lead:i.text,
+    source:i.source, role:"",  notes:[["",i.note]],
+  })),
+];
+const num=(n:number)=>String(n+1).padStart(2,"0");
+const exhibits=[
+ "M-71-60H-5L-11 60l-5 -6 -5 6 -5 -6 -5 6 -5 -6 -5 6 -5 -6 -5 6 -5 -6 -5 6 -5 -6 -7 6ZM-59-43h38v6h-38ZM-59-25h37v6h-37ZM-60-7h29v6h-29ZM-42 23h22v6h-22ZM5-60H74L77 60l-6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -5 -6 -4 6ZM17-32h38v6h-38ZM17-14h37v6h-37ZM18 4h29v6h-29ZM38 34h22v6h-22Z",
+ "M-46-60h92q9 0 9 9v102q0 9-9 9h-92q-9 0-9-9v-102q0-9 9-9ZM-9 4a19 19 0 1 1 18 0l4 29h-26Z",
+ "M6-14H106V41H86V14H72V34H54V14H6A60 60 0 1 1 6-14ZM-78 0a26 26 0 1 0 52 0a26 26 0 1 0-52 0Z"
 ];
 ---
-
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    {p.sample && <meta name="robots" content="noindex" />}
     <title>{p.name} / {p.role}</title>
-    <meta name="description" content={p.intro} />
-
-    <link rel="icon" href="/mark.svg" />
+    <meta name="description" content={p.intro}/>
+    <link rel="icon" href="/mark.svg"/>
   </head>
   <body>
-    <a class="skip" href="#work">
-      Skip to incident archive
-    </a>
-    <main>
-      <section class="exhibit" id="top">
-        <header>
-          <h1>{p.name}</h1>
-          <span>{p.role}</span>
-          <nav aria-label="Portfolio">
+    <a class="skip" href="#work">Skip to work</a>
+    <main id="top">
+      <section style={frame ? "--finish:url(/meridian.webp)" : undefined} id="exhibit" class:list={{personal:!show, engraved:!frame}}>
+        <header class="bound">
+          <div class="identity">
+            <svg class="seal" viewBox="-26 -26 52 52" fill="none" stroke="currentColor" aria-hidden="true">
+              <circle r="20"/><circle r="14"/><path d="M0-26V26M-26 0H26"/>
+              <ellipse rx="7" ry="20" transform="rotate(28)"/><ellipse rx="7" ry="20" transform="rotate(-28)"/>
+            </svg>
+            {show ? <><span>{p.name}</span><small>{p.role}</small></> : <span>{p.role}</span>}
+          </div>
+          <nav aria-label="Main">
             <a href="#work">Work</a>
-            <a href="#about">About</a>
-            {!!p.experience?.length && <a href="#experience">Experience</a>}
+            {(p.about||p.experience?.length) && <a href="#about">About</a>}
             <a href="#contact">Contact</a>
           </nav>
         </header>
-        <div id="set">
-          <div id="copy">
-            <p class="serial">
-              {work
-                ? num +
-                  "  /  " +
-                  work.name +
-                  "   ·   " +
-                  (p.sample ? "Illustrative case" : "Case study")
-                : "Optical study"}
-            </p>
-            {show ? (
-              <div id="posts" aria-live="polite">
-                <div id="symptom">
-                  <h2>
-                    {show.start[0]} <em>{show.start[1]}</em>
-                  </h2>
-                  <p>{show.before}</p>
-                </div>
-                <div id="fix" hidden>
-                  <h2>
-                    {show.end[0]} <em>{show.end[1]}</em>
-                  </h2>
-                  <p>{show.after}</p>
-                </div>
-              </div>
-            ) : (
-              <h2 class="quiet">{p.intro}</h2>
-            )}
-          </div>
-          <div class="installation" aria-hidden="true">
-            <div class="scope">
-              <canvas id="armillary"></canvas>
-            </div>
-            <svg
-              class="optics"
-              viewBox="0 0 820 780"
-              xmlns="http://www.w3.org/2000/svg"
-              focusable="false"
-            >
-              <defs>
-                <radialGradient id="lamp" cx=".48" cy=".53" r=".55">
-                  <stop stop-color="#fff4b1" />
-                  <stop offset=".34" stop-color="#ffce64" />
-                  <stop offset=".81" stop-color="#fa932e" />
-                  <stop offset=".98" stop-color="#cb5c16" />
-                  <stop offset="1" stop-color="#a84711" />
-                </radialGradient>
-                <radialGradient id="base">
-                  <stop stop-color="#0b0703" stop-opacity=".95" />
-                  <stop offset="1" stop-color="#080605" stop-opacity="0" />
-                </radialGradient>
-                <linearGradient id="fall">
-                  <stop stop-color="#080604" />
-                  <stop offset="1" stop-color="#100d09" stop-opacity=".35" />
-                </linearGradient>
-                <linearGradient
-                  id="gleam"
-                  x1="0"
-                  x2="1"
-                  gradientUnits="objectBoundingBox"
-                >
-                  <stop stop-color="#ffbf3b" stop-opacity="0" />
-                  <stop offset=".41" stop-color="#ffb83d" stop-opacity=".12" />
-                  <stop offset=".515" stop-color="#fff7c1" stop-opacity=".87" />
-                  <stop offset=".58" stop-color="#ffb633" stop-opacity=".18" />
-                  <stop offset="1" stop-color="#ffa540" stop-opacity="0" />
-                </linearGradient>
-                <image
-                  id="metal"
-                  width="396"
-                  height="594"
-                  href="/bronze.webp"
-                />
-                <mask id="silhouette" style="mask-type:alpha">
-                  <use href="#metal" />
-                </mask>
-                <clipPath id="pool">
-                  <circle cx="550" cy="317" r="249" />
-                </clipPath>
-                <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
-                  <feGaussianBlur stdDeviation="1.15" />
-                </filter>
-              </defs>
-              <circle cx="550" cy="317" r="250" fill="url(#lamp)" />
-              <g stroke="#ffd48b" opacity=".83" fill="none" stroke-width=".9">
-                <circle cx="550" cy="317" r="258" stroke-dasharray="1.2 4" />
-                {Array.from({ length: 96 }, (_, i) => (
-                  <path
-                    d={"M550 55v-" + (i % 8 === 0 ? 14 : 4)}
-                    transform={"rotate(" + i * 3.75 + " 550 317)"}
-                  />
-                ))}
-              </g>
-              <g id="needle" transform="rotate(-45 550 317)">
-                <path
-                  d="M550 8v27 M541 23l9 10 9-10"
-                  stroke="#ffd589"
-                  stroke-width="2"
-                  fill="none"
-                />
-                <circle cx="550" cy="47" r="11" stroke="#ffce79" fill="none" />
-                <circle cx="550" cy="47" r="6" fill="#ffbd51" />
-              </g>
-              <g clip-path="url(#pool)">
-                <g
-                  id="shadow"
-                  transform="translate(550 317) rotate(11) scale(1.19)"
-                  fill="#27160a"
-                  filter="url(#soft)"
-                >
-                  <path
-                    id="slice"
-                    d={show ? project(0) : orbit(0)}
-                    fill-rule={show ? "nonzero" : "evenodd"}
-                  />
-                </g>
-              </g>
-              <ellipse fill="url(#base)" cx="201" cy="685" rx="210" ry="40" />
-              <g
-                id="cast"
-                opacity=".68"
-                style="filter:blur(2px)"
-                transform="translate(191 683) matrix(1 0 -.98 .18 0 0)"
-              >
-                <g
-                  transform="scale(1 -1) translate(-198 -586)"
-                  mask="url(#silhouette)"
-                >
-                  <rect width="396" height="594" fill="#080605" opacity=".88" />
-                </g>
-              </g>
-              <g class="original" transform="translate(0 99)">
-                <use href="#metal" />
-                <g mask="url(#silhouette)" style="mix-blend-mode:screen">
-                  <rect width="396" height="594" fill="url(#gleam)" />
-                </g>
-              </g>
-            </svg>
-          </div>
-          <div class="actions">
-            <button type="button" id="shift" hidden>
-              Move the light
-            </button>
-            {work ? (
-              <a href={"#case-" + work.id} id="story">
-                Case &amp; evidence
-              </a>
-            ) : (
-              <a href="#work">View archive</a>
-            )}
-          </div>
-          <div id="console" hidden>
-            <label for="light" class="lamp-label">
-              Drag to move the light
-            </label>
-            <div class="readout">
-              <button type="button" id="zero">
-                {work ? "Symptom" : "Edge"}
-              </button>
-              <output aria-live="off" for="light" id="angle">
-                0°
-              </output>
-              <button type="button" id="ninety">
-                {work ? "Correction" : "Face"}
-              </button>
-            </div>
-            <input
-              id="light"
-              type="range"
-              min="0"
-              max="90"
-              step="1"
-              value="0"
-              aria-describedby="angle"
-            />
-          </div>
-        </div>
-      </section>
-      <section id="work">
-        <div class="label">
-          <h2>
-            Case <em>notes</em>
-          </h2>
-          <span>
-            {p.incidents.length} {p.incidents.length === 1 ? "case" : "cases"} /
-            Incident archive
-          </span>
-        </div>
-        {!p.incidents.length && (
-          <p>
-            New case notes are in progress. <a href="#contact">Contact me</a>{" "}
-            for a walkthrough.
-          </p>
-        )}
-        {p.incidents.map((issue, i) => (
-          <article>
-            <a class="incident-link" href={"#case-" + issue.id}>
-              <small>{String(i + 1).padStart(2, "0")}</small>
-              <h3>{issue.name}</h3>
-              <p>{issue.title}</p>
-              <span>{issue.year ?? ""}</span>
-              <svg
-                viewBox="0 0 36 36"
-                width="34"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                aria-hidden="true"
-              >
-                <path d="M4 32L32 4H5M32 4V31" />
-              </svg>
-            </a>
-            <div class="case" id={"case-" + issue.id} tabindex="-1">
-              <div>
-                <span>{issue.role}</span>
-                <h3>{issue.title}</h3>
-                <div class="links">
-                  {issue.source && <a href={issue.source}>Source</a>}
+        <div class="bound layout">
+          <div class="copy">
+            {show && feature ? <>
+              <div class="eyebrow"><span/>{feature.name} &nbsp; / &nbsp; Incident report</div>
+              <h1 class="layers">{headlines.map(([a,b],i)=><span data-step={i} aria-hidden={i!==0 ? 'true':'false'}>{a}<em>{b}</em></span>)}</h1>
+              <p class="layers" aria-live="polite" aria-atomic="true">{captions.map((c,i)=><span data-step={i} aria-hidden={i!==0 ? 'true':'false'}>{c}</span>)}</p>
+            </>:<>
 
-                  <a href="#work">Close case</a>
-                </div>
-              </div>
-              <div class="notes">
-                {[
-                  issue.symptom,
-                  issue.assumption,
-                  issue.evidence,
-                  issue.change,
-                  issue.verification,
-                  issue.unknown,
-                ].map((note, j) => (
-                  <div>
-                    <h4>{labels[j]}</h4>
-                    <p>{note}</p>
-                  </div>
+              <h1>{p.name}</h1>
+              <p>{p.intro}</p>
+            </>}
+            <a class="read" href={feature?'#case-'+feature.id:rows.length?'#work':'#contact'}>{story}<span aria-hidden="true">↓</span></a>
+          </div>
+          <div id="bench" role="img" aria-label="Brass armillary with a moving stack of cut leaves. Its shadow turns from two receipts to a keyhole to a key.">
+            <div class="screen" aria-hidden="true">
+              <svg viewBox="-185 -185 370 370" class="dial" fill="none" stroke="currentColor">
+                <circle r="147"/><circle r="151" stroke-width=".45"/>
+                {Array.from({ length: 36 }, (_, i) => (
+                  <path d={i % 3 === 0 ? "M0-154V-166" : "M0-154V-161"}
+                    stroke-width={i % 3 === 0 ? 1 : .5} transform={"rotate(" + 10 * i + ")"} />
                 ))}
+                <g class="needle"><path d="M-5-170 0-158 5-170Z" fill="currentColor"/><circle cy="-176" r="2"/></g>
+              </svg>
+              <div class="lamp">
+                <svg class="static" viewBox="-133 -133 266 266"><path d={exhibits[0]} fill="#271109" fill-rule="evenodd"/></svg>
+                <canvas id="cast" width="720" height="720"></canvas>
               </div>
-              {issue === work && proof && demo && (
-                <section id="proof" tabindex="-1">
-                  <div>
-                    <span>{num} / A local exercise</span>
-                    <h2>
-                      One <em>result.</em>
-                    </h2>
-                    <p>
-                      I discarded the first reply and submitted the same key
-                      again. The small example below keeps both attempts in
-                      memory.
-                    </p>
-                  </div>
-                  <div>
-                    <table>
-                      <caption>Illustrative calls · sequential only</caption>
-                      <thead>
-                        <tr>
-                          <th>Attempt</th>
-                          <th>Key</th>
-                          <th>Order</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <th>First call</th>
-                          <td>{demo.key}</td>
-                          <td>{proof.created}</td>
-                        </tr>
-                        <tr>
-                          <th>Retry</th>
-                          <td>{demo.key}</td>
-                          <td>{proof.retried}</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                    <details>
-                      <summary>Show the test code</summary>
-                      <pre><code>{code}</code></pre>
-                    </details>
-                  </div>
-                </section>
-              )}
             </div>
-          </article>
-        ))}
+            <div class="body" aria-hidden="true">
+              {/* Match the mask’s anonymous request so the browser can share the frame. */}
+              <img class="frame" crossorigin="anonymous" width="760" height="1180" src={frame ? "/meridian.webp" : "/etching.svg"} alt="" draggable="false"/>
+              {core && <img class="static core" width="600" height="480" src="/rest.webp" alt="" draggable="false"/>}
+              <canvas id="leaves" class="core" width="600" height="480"></canvas>
+            </div>
+          </div>
+          <div class="console">
+            <div id="controls" hidden>
+              <div class="scale">
+                <label for="light">{show?'Turn the brass':'Turn the brass · Optical study'}</label>
+                <output aria-live="off" for="light" id="angle">0°</output>
+              </div>
+              <input id="light" type="range" min="0" max="90" step="1" value={show?0:45} />
+              <div class="stops">{stops.map((name,i)=><button type="button" data-angle={i*45}>{name}</button>)}</div>
+            </div>
+            <noscript>Optical study · Brass and shadow, first view</noscript>
+          </div>
+        </div>
       </section>
-      <section id="about">
+      <section id="work" class="bound" tabindex="-1">
+        <div class="bookhead">
+          <h2>{p.incidents.length?'Case notes':'Selected work'}</h2>
+          {show && <p>{p.intro}</p>}
+        </div>
+        {!rows.length && <p>For examples of my work, <a href="#contact">get in touch</a>.</p>}
+        {rows.map((row,i)=><details class="record" id={'case-'+row.id} open data-featured={rows.length===1 || undefined}>
+          <summary>
+            <h3>
+              <small class="number">{num(i)}</small>
+              <Print name={row.motif} slug={row.id}/>
+              <span class="title">{row.name}</span>
+              <span class="subject">{row.title}</span>
+              <small class="date">{row.year}</small>
+              <span class="cross" aria-hidden="true"></span>
+            </h3>
+          </summary>
+          <div class="paper">
+            <div class="margin">
+              {row.year && <small class="mobile-date">{row.year}</small>}
+              {row.role && <p>{row.role}</p>}
+              {row.source && <a href={row.source}>Source for {row.name} ↗</a>}
+            </div>
+            <div class="entry">
+              <p class="lead">{row.lead}</p>
+              {row.notes.map(([label,text])=>text&&<p>{label&&<strong>{label} &nbsp; </strong>}{text}</p>)}
+            {feature?.id===row.id && proof && demo && <section id="proof" aria-label="Example retry">
+              <table>
+                <caption>Two calls in memory · sequential only</caption>
+                <thead><tr><th>Attempt</th><th>Key</th><th>Order</th></tr></thead>
+                <tbody><tr><th>First call</th><td>{demo.key}</td><td>{proof.created}</td></tr>
+                <tr><th>Retry</th><td>{demo.key}</td><td>{proof.retried}</td></tr></tbody>
+              </table>
+              <details><summary>Show the test code</summary><pre><code>{code}</code></pre></details>
+            </section>}
+
+              {rows.length>1 && <a class="return" href="#work">Work index ↑</a>}
+            </div>
+          </div>
+        </details>)}
+        <script is:inline set:html={archive}></script>
+      </section>
+      {(p.about||p.experience?.length) && <section id="about" class="bound">
         <h2>About</h2>
         <div>
-          <p>{p.about}</p>
-          <p>{p.intro}</p>
+          {p.about&&<p>{p.about}</p>}
+          {!!p.experience?.length && <section id="experience">
+            <h3>Experience</h3>
+            {p.experience.map(job=><div class="job"><small>{job.period}</small><h4>{job.role}</h4><p>{job.detail}</p></div>)}
+          </section>}
         </div>
-      </section>
-      {!!p.experience?.length && (
-        <section id="experience">
-          <h2>Experience</h2>
-          <div>
-            {p.experience.map((e) => (
-              <div class="job">
-                <span>{e.period}</span>
-                <h3>{e.role}</h3>
-                <p>{e.detail}</p>
-              </div>
-            ))}
+        {p.instrumentNote && <figure class="plate">
+          <div class="prints">
+            {exhibits.map((d,i)=><div>
+              <svg viewBox="-138 -138 276 276" aria-hidden="true"><circle r="130" stroke="currentColor" fill="none" stroke-width="1.4"/><path d={d} fill="currentColor" fill-rule="evenodd"/></svg>
+              <small>{45*i}° <span>{stops[i]}</span></small>
+            </div>)}
           </div>
-        </section>
-      )}
+
+          <figcaption>In the built-in brass study, three cuts pass through each layer. At 45° the gaps line up to form a keyhole.</figcaption>
+        </figure>}
+      </section>}
     </main>
     <footer id="contact">
-      <span>Correspondence</span>
-      <h2>
-        Get in <em>touch.</em>
-      </h2>
-      <a href={"mailto:" + p.email}>{p.email}</a>
-      <div class="foot">
-        <span>
-          {p.name}
-          {p.sample && " · Fictional portfolio"}
-        </span>
-        {p.github && <a href={p.github}>GitHub</a>}
-        {p.resume && <a href={p.resume}>Résumé</a>}
-        <a href="#top">Top</a>
+      <div class="bound">
+        <div class="closing">
+          <h2>Get in <em>touch.</em></h2>
+          <a class="email" href={'mailto:'+p.email}>{p.email.split(/(?<=[._+-])|(?=@)/).map((part,j)=><>{j>0&&<wbr/>}{part}</>)}</a>
+          {(p.github||p.resume)&&<div class="ways">
+            {p.github && <a href={p.github}>GitHub ↗</a>}
+            {p.resume && <a href={p.resume}>Résumé ↗</a>}
+          </div>}
+        </div>
+        {sculpture ?
+          <img class="ward" src="/ward.webp" alt="" loading="lazy" width="1280" height="1280"/> :
+          <svg class="ward outline" viewBox="-170 -160 340 320" fill="none" stroke="currentColor" aria-hidden="true">
+            <g transform="rotate(-30) scale(.7 1)">
+              {Array.from({length:12},(_,i)=><circle r="113" cx={-85+i*16} stroke-width={i%11===0?5:1.4}/>)}
+              <g transform="translate(-85)"><circle r="105" fill="#FFBE60" stroke-width="2"/>
+              <circle r="95" stroke-width="11" stroke-dasharray="1 4"/>
+              <path fill="currentColor" transform="rotate(30)" d="M-14 5a35 35 0 1 1 28 0l9 52h-46Z"/></g>
+            </g>
+          </svg>}
+      </div>
+      <div class="end bound">
+        <small>{p.name}{p.sample?' · Fictional portfolio':''}</small>
+        <a href="#top">Top ↑</a>
       </div>
     </footer>
-    <script>
-      import "../light.ts";
-    </script>
+    <script src="../light.ts"></script>
   </body>
 </html>
