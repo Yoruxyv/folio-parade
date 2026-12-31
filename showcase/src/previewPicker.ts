@@ -20,7 +20,9 @@ export function enhancePicker() {
     option.setAttribute("role", "option");
     option.setAttribute("aria-selected", String(index === current));
     option.onmousedown = event => event.preventDefault();
-    option.onclick = () => commit(index);
+    // Use the committing action, even if the list opened by another method.
+    // Keyboard and assistive activations can send a click with no click count.
+    option.onclick = event => commit(index, event.detail === 0);
   });
 
   let active = current;
@@ -51,14 +53,16 @@ export function enhancePicker() {
     options[active].removeAttribute("data-active");
     active = current;
   }
-  function commit(index: number) {
+  function commit(index: number, restoreFocus: boolean) {
     if (list.hidden) return;
     close();
-    picker.focus({ preventScroll: true });
-    if (index === current) return;
+    if (index === current) {
+      picker.focus({ preventScroll: true });
+      return;
+    }
     const url = new URL(location.href);
     url.pathname = new URL(options[index].formAction).pathname;
-    url.hash = picker.id;
+    url.hash = restoreFocus ? picker.id : "";
     location.assign(url);
   }
 
@@ -75,7 +79,7 @@ export function enhancePicker() {
       event.preventDefault();
       if (!event.repeat) {
         if (list.hidden) highlight(current);
-        else commit(active);
+        else commit(active, true);
       }
       return;
     }
