@@ -8,3 +8,6 @@ The local font files retain their respective SIL Open Font License notices. Keep
 
 - [fraunces-OFL.txt](public/fonts/fraunces-OFL.txt)
 - [ibm-plex-sans-OFL.txt](public/fonts/ibm-plex-sans-OFL.txt)
+
+
+The SVG mark, the initials plate in [Bookplate.astro](src/Bookplate.astro), the project drawings and ornaments in [Engraving.astro](src/Engraving.astro), and the closing composition in [Colophon.astro](src/Colophon.astro) are original work under the project’s MIT terms. The opening plate, thumbnails, lens and closing all use the same local image when one is supplied. No additional image service is required.

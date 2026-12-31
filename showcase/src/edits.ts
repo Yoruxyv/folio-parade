@@ -402,10 +402,10 @@ export const edits: Record<string, Edit> = {
     "alternative": "Choose Screen Test to walk through the screens of a mobile app."
   },
   "field-glass": {
-    "needs": "One project. A high-resolution image and annotated points are optional.",
-    "media": "Place the file in public/ and check permission for enlarged views. Remove the bundled plate if you replace it.",
+    "needs": "A short introduction and public contact. Add projects, a high-resolution image and points of interest when available.",
+    "media": "Use an image in public/ with permission for enlarged views. The same image supplies the closing crop. Remove the unused butterfly file.",
     "example": "Mark a faint detail near an image edge. Explain how you keep it under the lens after a resize and give it a keyboard target.",
-    "extend": "Replace specimen with a local image filename, alternative text and named points. Coordinates are percentages from the top left. Omit specimen for a text catalogue.",
+    "extend": "Put the illustrated project first in work. Replace specimen, including its labels and points. Measure from the top left in percentages. Omit specimen for an initials plate.",
     "style": "Start with the colors and type sizes in src/style.css. Check the narrow layout before changing the spacing.",
     "alternative": "Choose Northfall to present a series of photographs with a zoom viewer."
   },

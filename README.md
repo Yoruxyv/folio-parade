@@ -162,7 +162,7 @@ Select a **name** for its source and editing guide, or a **screenshot** for desk
 | 48 · [Thread Count](templates/thread-count/) | 50 · [Field Glass](templates/field-glass/) |
 | --- | --- |
 | [![Thread Count desktop and phone comparison](showcase/public/previews/thread-count-small.webp)](docs/previews.md#thread-count--data-engineering) | [![Field Glass desktop and phone comparison](showcase/public/previews/field-glass-small.webp)](docs/previews.md#field-glass--digital-collections) |
-| Reorder woven strips to explain late data.<br>[Guide](https://templates.yoruxyv.dev/portfolios/thread-count/) · [Demo](https://templates.yoruxyv.dev/templates/thread-count/) · [ZIP](https://templates.yoruxyv.dev/downloads/thread-count.zip) | Inspect annotated details through a movable lens.<br>[Guide](https://templates.yoruxyv.dev/portfolios/field-glass/) · [Demo](https://templates.yoruxyv.dev/templates/field-glass/) · [ZIP](https://templates.yoruxyv.dev/downloads/field-glass.zip) |
+| Reorder woven strips to explain late data.<br>[Guide](https://templates.yoruxyv.dev/portfolios/thread-count/) · [Demo](https://templates.yoruxyv.dev/templates/thread-count/) · [ZIP](https://templates.yoruxyv.dev/downloads/thread-count.zip) | Inspect an illustration and explore the project catalogue.<br>[Guide](https://templates.yoruxyv.dev/portfolios/field-glass/) · [Demo](https://templates.yoruxyv.dev/templates/field-glass/) · [ZIP](https://templates.yoruxyv.dev/downloads/field-glass.zip) |
 
 ### Personal sites
 

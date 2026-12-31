@@ -447,7 +447,7 @@ Navigate projects on a miniature keyboard. Use the keys themselves to try the fo
 
 ## Field Glass · Digital collections
 
-Give readers a movable lens and named points on one image. Pair the close views with the engineering behind a collection viewer.
+Introduce yourself beside an interactive illustration. Follow a detail into the project catalogue and back to its exact position.
 
 <a href="../showcase/public/previews/field-glass.jpg"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/field-glass-1152.avif"><source media="(min-resolution: 2.25dppx)" type="image/avif" srcset="../showcase/public/previews/field-glass-2880.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/field-glass-1792.avif"><img src="../showcase/public/previews/field-glass.jpg" loading="lazy" width="76%" alt="Field Glass on desktop. A cobalt butterfly under a brass reading lens."></picture></a>
 <a href="../showcase/public/previews/field-glass-mobile-1170.avif"><picture><source media="(max-width: 540px)" type="image/avif" srcset="../showcase/public/previews/field-glass-mobile-520.avif"><source media="(min-width: 541px)" type="image/avif" srcset="../showcase/public/previews/field-glass-mobile-780.avif"><img src="../showcase/public/previews/field-glass-mobile.webp" loading="lazy" width="22%" alt="Field Glass on a phone. Tap an annotation or drag the lens over the plate. Read the note below the image."></picture></a>

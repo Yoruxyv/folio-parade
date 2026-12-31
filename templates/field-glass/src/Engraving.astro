@@ -1,0 +1,59 @@
+---
+import type { Portfolio } from "./data/portfolio";
+
+interface Props {
+  motif?: Portfolio["work"][number]["motif"];
+  index: number;
+}
+const { motif, index } = Astro.props;
+const id = "ray-" + index;
+---
+<!-- Printers’ marks in the catalogue. The ornaments carry no project claims. -->
+<svg class="engraving" viewBox="-48 -40 96 80" fill="none" stroke="currentColor"
+  stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+  {motif === "viewer" ?
+    <g>
+      <path d="M-3 -27V-38M-3 27V38M-31 0H-42M25 0H36"/>
+      <circle cx="-3" r="30" fill="#f8f2d8" stroke-width="2.5" />
+      <circle cx="-3" r="27" stroke-width="1" />
+      <g stroke-width="1.05">
+        {Array.from({length:20},(_,i)=><path d="M0 -26Q-11 -14 -6 6" transform={"rotate("+ i*18 +" -3 0)"} />)}
+      </g>
+      <circle cx="-3" r="12" fill="#e7a454" />
+      <circle cx="-3" r="8" fill="currentColor"/>
+      <circle cx="-5.5" cy="-2" r="2.6" fill="var(--sheet)" stroke="none" />
+    </g> : motif === "label" ?
+    <g transform="rotate(-22)">
+      <path d="M-29-12H22L37 4 22 20H-29Z" transform="rotate(-25 31 3)" fill="#f2c37f"/>
+      <path d="M-14 4Q-12 10 -5 6T10 7M-21 11L8 11M-21 15L1 15" transform="rotate(-25 31 3)"/>
+      <path d="M-41-20H15L31-4 15 12H-41Z" fill="var(--sheet)" stroke-width="2"/>
+      <path d="M-37-16H13L25-4 13 8H-37Z" stroke-width=".85"/>
+      <circle cx="15" cy="-4" r="3" fill="#edb25a"/>
+      <path d="M-31 -8H-18M-31 2H3M-31-1L-21-4M-18-2q6-7 4 0t6-1l4-4m0 5 7-3M15-4C26-3 35-19 45-8S28 3 23-1"/>
+    </g> : motif === "proof" ?
+    <g transform="rotate(-9)">
+      <path d="M-35-26H34V25H-35Z" fill="var(--sheet)" stroke-width="2" />
+      <path d="M-35-18H34M-35 17H34M-8-18V17M-1-18V17M26-18V17"/>
+      <path d="M-30-22H31M-30 21H31" stroke-width="3" stroke-dasharray="2 6"/>
+      <path d="M-30-18V17M-30-11Q-20-19-8-11M-30 12L-23 1-21 7-13-6-8 9V17H-30ZM-1 8L7-7 15 6 20-1 26 8V17H-1Z" fill="#bad1ec"/>
+      <circle cx="17" cy="-9.5" r="4" fill="#eca446"/>
+      <path d="M-29 14L-23 6M-25 16L-20 10M-19 14L-13 1M-15 16L-10 6M3 7L7 0M3 13L11 1M7 15L13 6M12 15L21 3M16 15L24 8M20 16L24 13" stroke-width="1"/>
+    </g> : motif === "transcript" ?
+    <g>
+      <path d="M-31-23H23V32H-31Z" transform="rotate(-9)" fill="#bad1ec"/>
+      <g transform="rotate(8)">
+        <path d="M-25-30H30V26H-25Z" fill="var(--sheet)"/>
+        <path d="M-18-21H6M-18-17H-6M-18-9Q-2-19-9-6T3-8L8-13M11-7L24-11M-18 1Q-13-8-11 0t14-1M8 1l16-5M-18 10l8-4M-8 9Q2 0-1 9M-18 18L-2 14"/>
+        <circle cx="21" cy="17" r="13" fill="#f3c676"/>
+        <circle cx="21" cy="17" r="9" stroke-width="1" />
+        <path d="M17 10Q14 29 26 17M19 18l5-9" />
+      </g>
+    </g> :
+    <g stroke-width=".92">
+      <defs>
+        <ellipse id={id} rx={9+index%4} ry="34" cx={index%3*3}/>
+      </defs>
+      {Array.from({length:24},(_,i)=>
+        <use href={"#"+id} transform={`rotate(${i*(index%3 ? 15 : 7.5)}) scale(${.79+Math.sin(i*Math.PI*(index%3 ? 2:1)/12*(2+index%4))*.18})`} />)}
+    </g>}
+</svg>

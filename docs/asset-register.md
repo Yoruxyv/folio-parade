@@ -93,4 +93,4 @@ The gallery reuses DM Sans and Instrument Serif. Both licenses are in [the galle
 - [Penumbra](../templates/penumbra/ASSETS.md) · Generated bronze surface, procedural instrument and designed shadow profiles. The instrument uses a constructed projection with layered slices, without a physical light simulation.
 - [Thread Count](../templates/thread-count/ASSETS.md) · Original vector textile, stitches and registration mark generated with local code.
 - [Key Travel](../templates/key-travel/ASSETS.md) · Original mechanical keys built with CSS, type and vector details.
-- [Field Glass](../templates/field-glass/ASSETS.md) · Generated butterfly illustration in public/specimen.webp, optimized as a study plate. It is a fictional illustration and has no taxonomic authority.
+- [Field Glass](../templates/field-glass/ASSETS.md) · Generated butterfly illustration in public/specimen.webp, reused for the lens, thumbnail crops and closing. Original SVG project marks and an initials plate for portfolios without an image.

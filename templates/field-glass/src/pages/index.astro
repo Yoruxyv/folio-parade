@@ -2,26 +2,43 @@
 import { readFileSync } from "node:fs";
 import { imageMetadata } from "astro/assets/utils";
 import { portfolio as p } from "../data/portfolio";
+import { validPoint } from "../aim";
+import Bookplate from "../Bookplate.astro";
+import Engraving from "../Engraving.astro";
+import Colophon from "../Colophon.astro";
 import "../style.css";
-const image = p.specimen?.image ?? "specimen.webp";
-const { width, height } = await imageMetadata(readFileSync("public/" + image));
-const marks = p.specimen?.points ?? [];
-const n = (i: number) => String(i + 1).padStart(2, "0");
----
 
+const plate = p.specimen;
+const image = plate && "/" + plate.image;
+const meta = image ? await imageMetadata(readFileSync("public" + image)) : null;
+const { width, height } = meta || { width: 1200, height: 800 };
+const raster = meta && meta.format !== "svg" ? width : 0;
+// Leave enough resolution in modest photographs for visible enlargement.
+const limit = raster >= 480 ? Math.floor(width * 0.8) : width;
+const points = plate?.points ?? [];
+if (!points.every(validPoint)) throw new Error("Each specimen point needs x and y between 0 and 100.");
+const lead = p.work[0];
+const num = (i: number) => String(i+1).padStart(2,"0");
+
+// A square thumbnail crops the same source. Set both offsets directly
+// so the DOM does not round the transformed height of a fractional image.
+const crop = Math.min(Math.max(6, 6 * width / height), raster ? width / 80 : Infinity);
+const cropHeight = crop * height / width;
+const about = Boolean(p.bio || p.history?.length);
+const compact = points.length <= 3 && points.every(m => m.title.length <= 22);
+---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {p.sample && <meta name="robots" content="noindex" />}
     <title>{p.name} · {p.role}</title>
     <meta name="description" content={p.intro} />
     <link rel="icon" href="/mark.svg" />
   </head>
   <body>
-    <a class="skip" href="#work">
-      Skip to collection
-    </a>
+    <a class="skip" href={lead ? "#work" : about ? "#about" : "#contact"}>Skip to {lead ? "catalogue" : about ? "about" : "contact"}</a>
     <header id="top">
       <a class="seal" href="#top" aria-label="Back to top">
         <svg width="52" height="42" viewBox="-30 -24 60 48" aria-hidden="true">
@@ -33,225 +50,132 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
         </svg>
       </a>
       <span>{p.role}</span>
-      <nav>
-        <a href="#work">Catalogue</a>
-        <a href="#about">About</a>
+      <nav aria-label="Primary">
+        {lead && <a href="#work">Catalogue</a>}
+        {about && <a href="#about">About</a>}
         <a href="#contact">Contact</a>
       </nav>
     </header>
     <main>
-      <section class="plate">
+      <section class="plate" aria-labelledby="title">
         <div class="info">
-          <h1 class:list={{ long: p.name.length > 14 }}>{p.name}</h1>
+          <h1 id="title" class:list={{long:p.name.length>14}}>{p.name}</h1>
           <p>{p.intro}</p>
         </div>
-        <div class="mount">
-          <div class="ruler" aria-hidden="true"></div>
-          <div class="stage">
-            <img
-              class="original"
-              src={"/" + image}
-              width={width}
-              height={height}
-              fetchpriority="high"
-              alt={p.specimen?.alt ?? "An illustrated blue butterfly"}
-            />
+
+        <figure class:list={{compact}} style={`--aspect:${width/height};--limit:${raster ? limit+"px" : "100%"}`}>
+          <div class="stage" id="plate" data-source-width={raster}>
+            {image && plate ?
+              <img class="original" src={image} width={width} height={height} fetchpriority="high" alt={plate.alt} /> :
+              <Bookplate name={p.name} />}
             <div class="lens" hidden aria-hidden="true">
-              <div class="pane">
-                <img src={"/" + image} alt="" />
+              <div class="glass">
+                {image ? <img class="copy" src={image} alt="" /> :
+                  <svg class="copy" viewBox="-600 -400 1200 800"><use href="#bookplate" /></svg>}
               </div>
             </div>
           </div>
-          <div class="caption">
-            <span>Fig. 01</span>
-            <span>Study plate</span>
-            <span id="scale">1 ×</span>
-          </div>
-        </div>
-        <div class="labels">
-          {marks.length > 0 && (
-            <>
-              <div id="points">
-                {marks.map((m, i) => (
-                  <button
-                    type="button"
-                    data-x={m.x}
-                    data-y={m.y}
-                    aria-pressed={i === 0 ? "true" : "false"}
-                    hidden
-                  >
-                    <span>{n(i)}</span> {m.title}
-                  </button>
-                ))}
-              </div>
-              <div id="notes" aria-live="polite">
-                {marks.map((m, i) => (
-                  <p>
-                    <b>
-                      {n(i)} / {m.title}.{" "}
-                    </b>
-                    {m.note}
-                  </p>
-                ))}
-              </div>
-            </>
+          <figcaption>
+            <span id="hint" hidden>Tap image or drag lens</span>
+            <span id="power" hidden></span>
+            <button id="overview" type="button" hidden>Full view</button>
+            <span id="credit">{plate?.title || (plate ? "Study plate" : "Bookplate")}</span>
+          </figcaption>
+          {plate?.caption && <p class="caption">{plate.caption}</p>}
+          {plate?.credit && <small class="credit"><a href={plate.credit.url}>{plate.credit.text} ↗</a>{plate.credit.license && <a href={plate.credit.license.url}>{plate.credit.license.name} ↗</a>}</small>}
+          {compact && points.length > 0 && (!raster || raster >= 480) && (
+            <script is:inline>
+              // Reserve the mobile strip before the deferred viewer arrives.
+              // A failed module must still leave the written list readable.
+              {
+                const figure = document.currentScript.parentElement;
+                figure.classList.add("interactive");
+                document.addEventListener("DOMContentLoaded", () => {
+                  if (!figure.querySelector(".stage[tabindex]"))
+                    figure.classList.remove("interactive");
+                }, { once: true });
+              }
+            </script>
           )}
-          <a href="#work">View the catalogue ↓</a>
+        </figure>
+
+        <div class="margin">
+          {image && points.length > 0 && (
+            <ol id="points" aria-label="Observations">
+              {points.map((m,i)=>(
+                <li>
+                  <div class="crop" aria-hidden="true">
+                    <img src={image} alt="" style={`width:${crop*100}%;left:${50-m.x*crop}%;height:${cropHeight*100}%;top:${50-m.y*cropHeight}%`} />
+                  </div>
+                  <div class="observation">
+                    <h2 id={"note-"+num(i)}>
+                      <span>{m.title}</span>
+                      <button type="button" hidden data-x={m.x} data-y={m.y} aria-describedby={"text-"+num(i)}>{m.title}</button>
+                    </h2>
+                    <p id={"text-"+num(i)}>{m.note}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+          {points.length > 0 && <p id="selection" aria-live="polite" aria-atomic="true">{points[0].note}</p>}
+          {lead && <a class="read" href={"#record-"+lead.id}>{plate?.linkText || "View the project"} ↓</a>}
         </div>
       </section>
-      <section id="work">
-        <div class="folio">
-          <h2>Catalogue</h2>
-          <span>Engineering records</span>
-        </div>
-        {p.work.map((x, i) => (
-          <article id={"record-" + x.id} tabindex="-1">
-            <div class="index">
-              <span>Fig. {n(i + 1)}</span>
-              <svg
-                aria-hidden="true"
-                width="102"
-                height="100"
-                viewBox="-54 -54 108 108"
-              >
-                <g fill="none" stroke="currentColor" stroke-width=".65">
-                  {Array.from({ length: 23 }, (_, j) => (
-                    <ellipse
-                      rx="47"
-                      ry={10 + (i % 5) * 3}
-                      cx={(i % 3) * 3}
-                      transform={"rotate(" + j * (4 + i * 2) + ")"}
-                    />
-                  ))}
-                </g>
-              </svg>
+
+      {lead && <section id="work" tabindex="-1" aria-labelledby="catalogue-title">
+        <h2 id="catalogue-title">Catalogue</h2>
+        {p.work.map((item,i) => (
+          <article id={"record-"+item.id} tabindex="-1">
+            <div class="mark">
+              <Engraving motif={item.motif} index={i} />
             </div>
             <div class="entry">
-              <h3>{x.title}</h3>
-              <p>{x.summary}</p>
-              <small>
-                {x.year} / {x.stack}
-              </small>
+              <h3>{item.title}</h3>
+              <p class="standfirst">{item.summary}</p>
+              {(item.year || item.stack) && <small>{[item.year, item.stack].filter(Boolean).join(" / ")}</small>}
             </div>
             <div class="record">
-              <p>{x.built}</p>
-              <details>
-                <summary>Limitations and checks</summary>
-                <p>{x.cost}</p>
-                <p>{x.check}</p>
-              </details>
-              {x.url && <a href={x.url}>Source material ↗</a>}
+              {item.built && <p>{item.built}</p>}
+              {(item.cost || item.check) && (
+                <details>
+                  <summary>{item.cost && item.check ? "Limitations and checks" : item.cost ? "Limitations" : "Checks"}</summary>
+                  {item.cost && <p>{item.cost}</p>}
+                  {item.check && <p>{item.check}</p>}
+                </details>
+              )}
+              {item.url && <a class="read" href={item.url}>Source for {item.title} ↗</a>}
+              {i===0 && (points.length ?
+                <nav class="returns" aria-label="Locate on the plate">
+                  {points.map((point,j)=><a href="#plate" data-aim={j}>{point.title} ↑</a>)}
+                </nav> :
+                <a class="read" href="#plate">Return to the {plate ? "plate" : "bookplate"} ↑</a>
+              )}
             </div>
           </article>
         ))}
-      </section>
-      <section id="about">
+      </section>}
+
+      {about && <section id="about" aria-labelledby="author">
         <div>
-          <h2>About</h2>
-          <p>{p.bio}</p>
+          <h2 id="author">About</h2>
+          {p.bio && <p>{p.bio}</p>}
         </div>
-        <div>
-          {p.history?.map((x) => (
-            <section>
-              <small>{x.period}</small>
-              <h3>{x.title}</h3>
-              <p>{x.note}</p>
-            </section>
-          ))}
-        </div>
-      </section>
+        {p.history?.length ? (
+          <div>
+            {p.history.map(x => (
+              <section>
+                <small>{x.period}</small>
+                <h3>{x.title}</h3>
+                {x.note && <p>{x.note}</p>}
+              </section>
+            ))}
+          </div>
+        ) : null}
+      </section>}
     </main>
-    <footer id="contact">
-      <div>
-        <h2>Correspondence</h2>
-        <a class="mail" href={"mailto:" + p.email}>
-          {p.email} ↗
-        </a>
-        <nav aria-label="Further links">
-          {p.github && <a href={p.github}>GitHub</a>}
-          {p.resume && <a href={p.resume}>Résumé</a>}
-          <a href="#top">Top ↑</a>
-        </nav>
-        {p.sample && <small>Fictional portfolio · Illustrative plate</small>}
-      </div>
-      <img src={"/" + image} loading="lazy" alt="" />
-    </footer>
-    <script>
-      import { aim } from "../aim";
-      const stage = document.querySelector<HTMLElement>(".stage")!;
-      const lens = document.querySelector<HTMLElement>(".lens")!;
-      const copy = lens.querySelector("img")!;
-      const marks = Array.from(
-        document.querySelectorAll<HTMLButtonElement>("#points button"),
-      );
-      const notes = Array.from(
-        document.querySelectorAll<HTMLElement>("#notes p"),
-      );
-      let point = { x: 50, y: 50 };
-      let drag: number | undefined;
-      function position() {
-        const w = stage.clientWidth,
-          h = stage.clientHeight;
-        if (!w || !h) return;
-        const r = Math.min(w * 0.18, h * 0.29);
-        const x = aim((point.x * w) / 100, w, r),
-          y = aim((point.y * h) / 100, h, r);
-        lens.style.width = r * 2 + "px";
-        lens.style.transform =
-          "translate(" + (x.center - r) + "px," + (y.center - r) + "px)";
-        copy.style.width = 2.45 * w + "px";
-        copy.style.transform =
-          "translate(" + x.offset + "px," + y.offset + "px)";
-      }
-      function choose(i: number) {
-        const { x, y } = marks[i].dataset;
-        point = { x: Number(x), y: Number(y) };
-        lens.hidden = false;
-        lens.classList.remove("held");
-        for (const [j, b] of marks.entries()) {
-          b.setAttribute("aria-pressed", String(i === j));
-          notes[j].hidden = i !== j;
-        }
-        position();
-      }
-      function locate(e: PointerEvent) {
-        const box = stage.getBoundingClientRect();
-        point = {
-          x: ((e.clientX - box.left) / box.width) * 100,
-          y: ((e.clientY - box.top) / box.height) * 100,
-        };
-        position();
-      }
-      marks.forEach((b, i) => {
-        b.hidden = false;
-        b.onclick = () => choose(i);
-      });
-      if (marks.length) {
-        choose(0);
-        document.getElementById("scale")!.textContent = "Drag lens · 2.45 ×";
-        lens.onpointerdown = (e) => {
-          if (!e.isPrimary || e.button !== 0) return;
-          drag = e.pointerId;
-          lens.setPointerCapture(drag);
-          lens.classList.add("held");
-          marks.forEach((b) => b.setAttribute("aria-pressed", "false"));
-          notes.forEach((p) => (p.hidden = true));
-          document.getElementById("notes")!.classList.add("free");
-          locate(e);
-        };
-        marks.forEach((b) =>
-          b.addEventListener("click", () =>
-            document.getElementById("notes")!.classList.remove("free"),
-          ),
-        );
-        lens.onpointermove = (e) => {
-          if (drag === e.pointerId) locate(e);
-        };
-        lens.onlostpointercapture = () => {
-          drag = undefined;
-        };
-        new ResizeObserver(position).observe(stage);
-      }
-    </script>
+
+    <Colophon profile={p} aspect={width/height} />
+    <script>import "../viewer";</script>
   </body>
 </html>
