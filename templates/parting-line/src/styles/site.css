@@ -1,3 +1,9 @@
+/* Match Barlow’s condensed capitals so the title keeps its line breaks during swap. */
+@font-face {
+  font-family:"Title fallback";
+  src:local("Arial Bold"),local("Liberation Sans Bold"),local("Helvetica Neue Bold"),local("Roboto Bold"),local("Arimo Bold"),local("DejaVu Sans Bold");
+  size-adjust:68%;
+}
 @font-face{font-family:Archivo;src:url('../fonts/archivo.woff2') format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:Barlow;src:url('../fonts/barlow-condensed.woff2') format('woff2');font-weight:800;font-display:swap}
 @font-face{font-family:DM;src:url('../fonts/dm-mono.woff2') format('woff2');font-weight:400;font-display:swap}
@@ -101,7 +107,7 @@ svg {flex-shrink:0;vertical-align:middle}
   background:var(--stroke);
 }
 .headline h2 {
-  position:relative;display:block;width:100%;font:800 clamp(5.2rem,9.7vw,12.45rem)/.83 var(--display);
+  position:relative;display:block;width:100%;font:800 clamp(5.2rem,9.7vw,12.45rem)/.83 Barlow,"Title fallback",Impact,"Noto Sans CJK JP",sans-serif;
   letter-spacing:-.025em;text-transform:uppercase;margin:.17em 0 .19em;
 }
 .headline h2.long {font-size:clamp(2.5rem,4.25vw,5.6rem);line-height:1.01;text-wrap:balance}

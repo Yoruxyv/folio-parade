@@ -1698,3 +1698,32 @@ registerCreative(visit, checkPage);
 registerPickerTests(visit, checkPage);
 registerShowcaseTests(options => browser.newPage({ ...options, baseURL: server.origin }));
 registerEditorial(visit, checkPage);
+
+for (const [slug, width, height, target] of [
+  ["bench-check", 768, 1024, ".board"],
+  ["parting-line", 1280, 720, ".copy"],
+  ["copy-night", 768, 1024, ".scanner"],
+]) {
+  test(slug + " keeps the work area in place when display fonts arrive", async t => {
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
+    t.after(() => page.close());
+    const fonts = Promise.withResolvers();
+    await page.route(/\.(woff2|ttf)$/, async route => {
+      await fonts.promise;
+      await route.continue();
+    });
+    const top = () => page.locator(target + ":visible").first().evaluate(el => el.getBoundingClientRect().top);
+    let fallback;
+    try {
+      await page.goto(server.origin + "/demos/" + slug + "/", { waitUntil: "domcontentloaded" });
+      fallback = await top();
+      assert.equal(await page.evaluate(() => document.fonts.status), "loading");
+    } finally {
+      fonts.resolve();
+    }
+    await page.evaluate(() => document.fonts.ready);
+    const settled = await top();
+    // A whole heading line or the waveform changing rows would move the target much farther.
+    assert.ok(Math.abs(settled - fallback) < 16, slug + " moved from " + fallback + " to " + settled);
+  });
+}
