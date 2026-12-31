@@ -42,7 +42,7 @@ export const sets: SetInfo[] = [
       date: "Oct 2026",
       place: "Room take",
       file: "duo.mp3",
-      credit: "Original generated instrumental example.",
+      credit: "Duo parts for tenor and bass. Generated audio with no live players.",
       description:
         "A walking bass sets the pulse. The tenor answers in short, syncopated phrases.",
     },
@@ -69,7 +69,7 @@ export const sets: SetInfo[] = [
       date: "Nov 2026",
       place: "Stage take",
       file: "band.mp3",
-      credit: "Original generated instrumental example.",
+      credit: "Five written parts with the horns trading phrases. Generated audio with no live players.",
       description:
         "Bright horn lines trade places over piano, bass and a swinging ride cymbal.",
     },

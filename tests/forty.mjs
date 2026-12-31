@@ -124,6 +124,8 @@ export function registerForty(visit, checkPage) {
 
   test("visiting-hours offers a badge and the correct link back to its card", async t => {
     const p = await visit(t, "/demos/visiting-hours/", 390);
+    assert.match(await p.locator("header p").innerText(), /I built Pot Log/);
+    assert.match(await p.locator("nav a").first().getAttribute("href"), /topics\/gardening/);
     await p.locator("summary").press("Enter");
     const address = await p.locator("#item0").inputValue();
     const expected = process.env.SITE_URL

@@ -5,6 +5,7 @@ export interface Profile {
   work?: {
     name: string
     outcome: string
+    role?: string
     story: string
     steps?: string[]
     href?: string
@@ -20,6 +21,7 @@ export const profile: Profile = {
   email: 'studio@foldfield.example',
   work: {
     name: 'Ink Shed',
+    role: 'We designed the class list and built the calendar',
     outcome: 'A print workshop calendar on one page',
     story: 'Ink Shed used to publish each class as a separate poster. We gave the studio a single page with a dated list, a materials note for each class and a direct link to its existing booking service. Staff can change the class list without redrawing a poster.',
     steps: ['Pick a class date', 'Check what to bring', 'Open the booking page'],

@@ -129,7 +129,7 @@ function shop(examples: Specimen[]) {
     meaning.hidden = scene !== 1;
     map.hidden = scene !== 2;
     find("#turn span").textContent = [
-      "Turn the sign",
+      "Compare meanings",
       "Show both keys",
       "Wind it back",
     ][scene];

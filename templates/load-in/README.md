@@ -46,3 +46,5 @@ See `LICENSE` for MIT code and original project art. Retain all separate font an
 
 - `display.woff2` is the unmodified Latin subset from [anton](https://fontsource.org/fonts/anton), `@fontsource/anton` 6.0.0, `anton-latin-400-normal.woff2`. Keep `display-OFL.txt` alongside it.
 - `text.woff2` is the unmodified Latin subset from [public-sans](https://fontsource.org/fonts/public-sans), `@fontsource-variable/public-sans` 6.0.0, `public-sans-latin-wght-normal.woff2`. Keep `text-OFL.txt` alongside it.
+
+Use performance.credit to name the players, recording engineer and source for each take. Confirm permission before distributing audio. Delete the example files and their credits when changing acts.
