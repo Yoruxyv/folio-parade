@@ -106,9 +106,21 @@ export async function printPlate(entry:typeof entries[number]) {
   }
   fit('Nº '+number,1021,75,141,51,paper,'Weight')
   const headline=entry.headline.toUpperCase()
-  const letters=headline.split(/\s+/)
-  const top=letters[0]
-  const bottom=letters.length===1?letters[0]:letters.slice(1).join(' ')
+  // Balance the two impressions at a word break, keeping every word.
+  const words=headline.split(/\s+/)
+  const glyphs=Array.from(new Intl.Segmenter().segment(headline),s=>s.segment)
+  const blocks=words.length===1 && glyphs.length>14 ? glyphs : words
+  const space=blocks===glyphs?'':' '
+  let cut=1
+  let imbalance=Infinity
+  let offset=0
+  for (let i=1;i<blocks.length;i++) {
+    offset+=blocks[i-1].length+space.length
+    const delta=Math.abs(2*offset-space.length-headline.length)
+    if(delta<imbalance){ cut=i; imbalance=delta }
+  }
+  const top=blocks.slice(0,cut).join(space)
+  const bottom=blocks.slice(cut).join(space) || top
   // The two impressions share a baseline, with a deliberately off-register shadow.
   c.save()
   c.transform(1,0,-.122,1,85,0)

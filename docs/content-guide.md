@@ -82,3 +82,9 @@ After editing, run `npm run check`, `npm run build` and `npm run preview`. Try t
 | [Thread Count](../templates/thread-count/README.md) · [`src/data/portfolio.ts`](../templates/thread-count/src/data/portfolio.ts) | One data project, its ordering rule and a check for late events. | Use arrival order, inspect the broken pattern and restore row order. |
 | [Key Travel](../templates/key-travel/README.md) · [`src/data/portfolio.ts`](../templates/key-travel/src/data/portfolio.ts) | One project, the behavior under test and a reproducible keyboard check. | Focus a project key and press an arrow or End. Press Enter to read the selected case. |
 | [Field Glass](../templates/field-glass/README.md) · [`src/data/portfolio.ts`](../templates/field-glass/src/data/portfolio.ts) | One project. A high-resolution image and annotated points are optional. | Try Copper ring, then drag the lens to a wingtip. |
+
+## Check the published files
+
+Build your own copy and serve the output at the intended path. Check the page title, share text, download contents, print view and contact links. Remove unwanted public files from both the source and the previous deployment. Keep required notices.
+
+Leave sample pages out of search results. When all example material has been replaced and the page is ready for indexing, remove the flag in the owner data and rebuild. Bench Check uses `demo` in `src/data/profile.ts`, Copy Night uses `fictional` in `src/data/owner.ts` and Double Bill uses `sample` in `src/profile.ts`. Inspect the homepage robots meta tag in the new build. Keep the 404 page excluded. Search directives provide no access control.
