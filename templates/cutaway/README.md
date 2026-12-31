@@ -71,6 +71,7 @@ To add a scenario, copy one complete sample inside the array. Give it a new `id`
 - Keep IDs stable. Use lowercase letters, digits and hyphens, starting with a letter. Fragment IDs must be unique across all sources in the same sample. Other samples may reuse them. Keep references in the order you want readers to see the evidence.
 - For literal `[[` or `]]`, or to keep structured data, replace a source’s `text` with `parts: ["Set keys to ", { id: "keys", text: "−6 dB" }, " and drums to ", { id: "drums", text: "−6 dB" }, "."]`. Use one format per source.
 - Keep marked phrases short. Long inputs show nearby context with ellipses. Choose **Read in context** to reach the exact phrase in the full text. Browser Back restores the result. A sample links to `#mix`, its transcript to `#transcript.mix` and a source to `#source.mix.pass`.
+- Editing a quantity in a source changes the transcript and excerpts only. You supply `value`, `status` and `why` for each result. The page uses `refs` to highlight the marked words without parsing the order. For a correction, cite both the old and new phrases, then check the explanation against **Read in context**.
 - Every example, including hidden text, ships in the HTML. Use cleared material and remove unused files. The build catches broken IDs. Check the values and reasoning yourself.
 
 ## Choose the artwork

@@ -40,7 +40,9 @@ export const menus: Branch[] = [{
 - The seal uses the service’s optional `greeting`, for example `greeting: "Halo Medan"`. Review it when you change hours. Omit it for a neutral seal. Blank greetings and those longer than 14 characters in uppercase use stars. The `tone` setting controls the illustration and colours.
 - Optional branch `directions` and service `destination` use HTTPS. For an external order page supply an object such as `{ label: "Order pickup", url: "https://your-site.example/pickup" }` with your verified address. Omit it when unavailable.
 - A service `photo` has a local `file`, optional `small`, meaningful `alt` and a short `caption`. Pick centred food that survives a tall crop on desktop and a broad crop on phones. Omitting a photo typesets the first dish instead.
-- Check the printed menu and reload every location link. Switch quickly, then use Back. This starter prebuilds every menu and keeps the alternatives in inert templates, so it suits a short local menu.
+- Write times in the branch’s local time and include its zone when visitors may order from elsewhere. `locale` formats values. It does not convert opening times. Check overrides on shared services such as `...morning` before changing a dish or price for just one location.
+- Have the branch lead open each service URL, test the email and order links and compare the printed address, hours and prices with the screen. Reprint or replace saved PDFs after changes.
+- Switch quickly between services, then use Back. This starter prebuilds every menu and keeps the alternatives in inert templates, so it suits a short local menu.
 
 ## Build and check
 

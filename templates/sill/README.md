@@ -50,6 +50,10 @@ You can do all three steps without touching an Astro component. Colors and typog
 
 `showModel: "sample"` follows the supplied Harbor House record and its file. Replace that record to retire the pavilion. Choose `false` to omit it unconditionally or `true` to keep the separate demonstration. **Open demo** lets visitors rotate the pavilion and lift its roof. Never present it as evidence of your own building. The practice and contact details are independent of the study.
 
+## Credit the work
+
+The four bundled plates (`harbor.webp`, `reading.webp`, `hut.webp`, `court.webp`) are AI-generated illustrations of fictional projects. For each replacement in `spaces.ts`, name the design practice and collaborators in `description`, specify your scope in `role` and credit the photographer and drawing author in the visible description or drawing caption. Check permission to publish each image, plan and site detail with the rights holders and client. Keep any required credits with the files in `public/assets/`.
+
 ## Publish
 
 Run `npm run check` after editing the TypeScript files in `src/data/`. Fix any reported errors, then run `npm run build` followed by `npm run preview`. Upload `dist/` to a static host. For a subdirectory, set the environment variable `ASTRO_BASE` to your path (e.g. `/portfolio/`) at build and preview time. The default is `/`.
