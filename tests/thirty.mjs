@@ -300,4 +300,58 @@ export function registerThirty(visit, checkPage) {
     await p.locator("aside:target:focus").waitFor();
     assert.match(await p.locator(".desk").innerText(), /Room 2/);
   });
+
+  test("Aftertalk opens the programme time menu without changing times on Escape", async t => {
+    const p = await visit(t, "/demos/aftertalk/", 1280);
+    const control = p.getByRole("combobox", { name: "Session time zone" });
+    assert.ok((await control.boundingBox()).height >= 44);
+    const time = p.locator(".session:visible time").first();
+    const venue = await time.textContent();
+    await control.evaluate(el => el.scrollIntoView({ block: "center" }));
+    if (await p.evaluate(() => CSS.supports("appearance: base-select") && CSS.supports("selector(select::picker(select))"))) {
+      assert.equal(await control.evaluate(el => getComputedStyle(el, "::picker(select)").appearance), "base-select");
+      await control.press("Space");
+      await p.keyboard.press("End");
+      assert.ok(await control.evaluate(el => el.matches(":open")));
+      await p.keyboard.press("Escape");
+      assert.equal(await control.inputValue(), "venue");
+      assert.equal(await time.textContent(), venue);
+    }
+    await control.selectOption("UTC");
+    assert.match(await p.locator(".zone:visible").innerText(), /Session times in UTC/);
+    await control.selectOption("venue");
+    assert.equal(await time.textContent(), venue);
+  });
+
+  test("Bench Check offers clearing only for marked tasks, including optional ones", async t => {
+    const p = await visit(t, "/demos/bench-check/", 390);
+    const clear = p.getByRole("button", { name: "Clear checks" });
+    assert.ok(await clear.isDisabled());
+    await p.locator('[data-task="phones"]:visible').press("Space");
+    assert.ok(await clear.isEnabled());
+    await p.locator('[data-path="managed"]').press("Enter");
+    assert.ok(await clear.isEnabled());
+    await clear.press("Enter");
+    assert.ok(await clear.isDisabled());
+    assert.equal(await p.locator("input:checked:visible").count(), 0);
+    await p.locator('[data-path="other"]').press("Enter");
+    assert.equal(await clear.count(), 0);
+  });
+
+  test("In Scope counts other service drafts when deciding whether to enable reset", async t => {
+    const p = await visit(t, "/demos/in-scope/", 320);
+    const reset = p.getByRole("button", { name: "Reset all choices" });
+    assert.ok(await reset.isDisabled());
+    await p.locator("#one-page-blog").press("Space");
+    assert.ok(await reset.isEnabled());
+    await p.locator("#one-page-blog").press("Space");
+    assert.ok(await reset.isDisabled());
+    await p.locator('input[value="shop"]').press("Space");
+    await p.locator("#note-shop").fill("A second language");
+    await p.locator('input[value="one-page"]').press("Space");
+    assert.ok(await reset.isEnabled());
+    await reset.press("Enter");
+    assert.equal(await p.locator("#note-shop").inputValue(), "");
+    assert.ok(await reset.isDisabled());
+  });
 }

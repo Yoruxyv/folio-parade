@@ -87,7 +87,8 @@ summary:hover{text-decoration:underline}
 .alt h5{font-size:1.4rem;letter-spacing:-.04em}
 .alt a,.desk a{display:inline-block;font-weight:600;margin-top:1rem}
 .bottom,footer{gap:1rem;justify-content:space-between;padding-block:1.2rem;font-size:.85rem;letter-spacing:.045em;font-weight:490}
-.reset{text-transform:uppercase;text-decoration:underline;min-height:2rem}
+.reset{text-transform:uppercase;text-decoration:underline;min-height:44px}
+.reset:disabled{color:var(--line);cursor:default;text-decoration:none}
 .desk{font-size:1rem;line-height:1.5}
 .flag{width:6.8rem;display:block;color:var(--accent);margin:1.8rem 0 1.5rem -.4rem}
 .desk h4{font-size:clamp(1.35rem,1.65vw,2rem);margin-bottom:1rem}

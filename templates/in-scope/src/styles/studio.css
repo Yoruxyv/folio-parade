@@ -62,7 +62,8 @@ fieldset p,.field p,.talk a{font-size:.94rem}
 fieldset p,.field p{margin:0 0 .65rem;color:#4d4d46}
 textarea{background:#ffffff69;display:block;width:100%;padding:.65rem;resize:vertical;border:1px solid #828578;border-radius:0}
 .clear,.back,.jump,.utility{display:inline-block;padding-block:.52rem;font-size:.94rem;color:var(--red);font-weight:700}
-.clear{text-decoration:underline;text-underline-offset:.25em}
+.clear{min-height:44px;text-decoration:underline;text-underline-offset:.25em}
+.clear:disabled{cursor:default;color:var(--ink);text-decoration:none;opacity:.7}
 .jump{display:none}
 .talk{margin-top:1.35rem}
 .talk a{font-size:1.125rem}

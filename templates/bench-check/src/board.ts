@@ -7,7 +7,10 @@ const inputs = (el: Element) => [...el.querySelectorAll<HTMLInputElement>("[data
 let current: HTMLElement | undefined;
 
 function count(sheet: HTMLElement) {
-  const task = inputs(sheet).filter(x=>x.dataset.required==="yes");
+  const tasks = inputs(sheet);
+  const reset = sheet.querySelector<HTMLButtonElement>(".reset");
+  if (reset) reset.disabled = !tasks.some(task=>task.checked);
+  const task = tasks.filter(x=>x.dataset.required==="yes");
   const done = task.filter(x=>x.checked).length;
   const out = sheet.querySelector<HTMLElement>("[data-progress]");
   if (!out) return "Alternative available";
@@ -74,6 +77,9 @@ for(const button of document.querySelectorAll<HTMLButtonElement>(".reset")){
 printButton.hidden=false;
 printButton.addEventListener("click",()=>window.print());
 window.addEventListener("hashchange",()=>route());
-window.addEventListener("pageshow",()=>route(false));
+window.addEventListener("pageshow",()=>{
+  route(false);
+  if (current) count(current);
+});
 route();
 document.documentElement.classList.add("ready");

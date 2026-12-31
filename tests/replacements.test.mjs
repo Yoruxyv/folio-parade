@@ -462,6 +462,33 @@ test("Bitfield can lead with the first build and omit the model entirely", async
   assert.equal(await page.locator("details[open]").count(), 0);
 });
 
+test("Fold Distance sorts edited dates and omits selectors for a fixed pair", async t => {
+  const dist = await build(t, "fold-distance", false, dir => {
+    const file = join(dir, "src/data/portfolio.ts");
+    const schema = readFileSync(file, "utf8").split("export const portfolio")[0];
+    const entries = [2033, 2018, 2024, 2029, 2015].map((year, i) => ({
+      id: "journal-" + i, year, topic: i < 3 ? "Transport" : "Paper",
+      name: "Dispatch " + year + " with a long replacement title",
+      title: "Observation " + year, context: "A route", decision: "Walk", trade: "Time", proof: "Map",
+    }));
+    const profile = { name: "Asa", role: "Planner", email: "asa@example.org", headline: "Travel",
+      subject: "notes", intro: "Route studies", about: "Planning", entries };
+    writeFileSync(file, schema + "export const portfolio: Portfolio = " + JSON.stringify(profile));
+  });
+  const page = await visit(t, dist, { viewport: { width: 320, height: 720 } });
+  const topic = page.locator("#group");
+  assert.match(await page.locator("#selection").innerText(), /2018.*2033/);
+  await topic.selectOption({ label: "Paper" });
+  assert.equal(await page.locator(".picks select:visible").count(), 1);
+  assert.match(await page.locator("#selection").innerText(), /2015.*2029/);
+  await page.locator("#fold").press("Enter");
+  assert.equal(await page.locator("#pair h2").count(), 2);
+  await topic.selectOption({ label: "Transport" });
+  assert.equal(await page.locator(".picks select:visible").count(), 3);
+  assert.ok(await page.locator("#compare").isHidden());
+  await layout(page);
+});
+
 test("Pocket Borough links similar shop names to distinct directory numbers", async t => {
   const titles = ["Community library reservation calendar", "Community library borrowing history"];
   const dist = await build(t, "pocket-borough", false, dir => {
