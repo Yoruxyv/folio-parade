@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 export function registerFlagships(visit, checkPage, makePage) {
   test("Daymark keeps both visible commands in each project's link names", async (t) => {
     const p = await visit(t, "/demos/daymark/", 390);
+    const home = p.url();
     const stage = p.locator(".stage");
     for (const title of ["Meadow", "Local Line"]) {
       await p.locator(".work").getByRole("link", { name: title }).press("Enter");
@@ -21,13 +22,20 @@ export function registerFlagships(visit, checkPage, makePage) {
       await p.keyboard.press("Shift+Tab");
       assert.ok(await full.evaluate((a) => a === document.activeElement));
 
+      // Chromium opens a blank tab for this modified click. Hold the fast local
+      // navigation until Playwright attaches, then let the real request through.
+      const destination = new URL(await full.getAttribute("href"), home).href;
+      const gate = Promise.withResolvers();
+      await p.context().route(destination, route => gate.promise.then(() => route.continue()));
       const [tab] = await Promise.all([
         p.context().waitForEvent("page"),
         quick.click({ modifiers: ["ControlOrMeta"] }),
-      ]);
-      await tab.waitForURL(new URL(await full.getAttribute("href"), p.url()).href);
+      ]).finally(gate.resolve);
+      await tab.waitForURL(destination);
       assert.equal(await tab.locator("h1").innerText(), title);
       await tab.close();
+      await p.context().unroute(destination);
+      assert.equal(p.url(), home);
       assert.equal(await p.locator("dialog[open]").count(), 0);
     }
   });
