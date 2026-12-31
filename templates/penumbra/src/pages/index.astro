@@ -80,7 +80,10 @@ const exhibits=[
             <div class="screen" aria-hidden="true">
               <svg viewBox="-185 -185 370 370" class="dial" fill="none" stroke="currentColor">
                 <circle r="147"/><circle r="151" stroke-width=".45"/>
-                {Array.from({length:180},(_,i)=><path d={'M0-154V-'+(i%15===0?166:i%5===0?161:157)} stroke-width={i%15===0?1:.5} transform={'rotate('+2*i+')'}/>)}
+                {Array.from({ length: 36 }, (_, i) => (
+                  <path d={i % 3 === 0 ? "M0-154V-166" : "M0-154V-161"}
+                    stroke-width={i % 3 === 0 ? 1 : .5} transform={"rotate(" + 10 * i + ")"} />
+                ))}
                 <g class="needle"><path d="M-5-170 0-158 5-170Z" fill="currentColor"/><circle cy="-176" r="2"/></g>
               </svg>
               <div class="lamp">

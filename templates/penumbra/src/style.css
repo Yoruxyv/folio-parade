@@ -420,10 +420,7 @@ canvas {
   cursor: ew-resize;
   height: 36px;
   margin: 2px 0 -2px;
-  background:
-    linear-gradient(#e7b372, #e7b372) center/100% 1px no-repeat,
-    repeating-linear-gradient(to right, #ffddaa85 0 1px, transparent 1px 2.5%)
-      center/96% 7px no-repeat;
+  background: linear-gradient(#e7b372, #e7b372) center/100% 1px no-repeat;
 }
 #light::-webkit-slider-thumb {
   appearance: none;

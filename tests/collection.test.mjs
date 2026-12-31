@@ -580,6 +580,28 @@ for (const slug of ["daymark", "second-edition"]) {
   });
 }
 
+test("Penumbra keeps a plain one-pixel track and a keyboard-adjustable brass handle", async t => {
+  const page = await visit(t, "/demos/penumbra/", 1440);
+  const dial = page.getByRole("slider", { name: "Turn the brass" });
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const track = await dial.evaluate(input => {
+      const style = getComputedStyle(input);
+      return [style.backgroundImage, style.backgroundSize, style.backgroundRepeat];
+    });
+    assert.match(track[0], /^linear-gradient\(/);
+    assert.doesNotMatch(track[0], /repeating-|\), linear-gradient/);
+    assert.deepEqual(track.slice(1), ["100% 1px", "no-repeat"]);
+    assert.equal(await page.locator(".dial > path").count(), 36);
+    await dial.press("Home");
+    await dial.press("ArrowRight");
+    assert.equal(await dial.inputValue(), "1");
+    assert.equal(await page.locator("#angle").textContent(), "1°");
+    await dial.press("End");
+    assert.equal(await dial.inputValue(), "90");
+  }
+});
+
 test("Penumbra connects all three projections to the incident and preserves case history", async t => {
   const page = await visit(t, "/demos/penumbra/", 390);
   const dial = page.locator("#light");

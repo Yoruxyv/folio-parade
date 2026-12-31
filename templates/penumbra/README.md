@@ -52,7 +52,7 @@ To include a short explanation of the template illustration, set `instrumentNote
 
 ## Test a change
 
-Try the three stops. Drag horizontally over the instrument. Tab to the dial and try arrows, Home and End, then Enter on the stops. Try Back from a case, the code disclosure and the contact links. With scripts off check the first plate, printed views and case text. With reduced motion the selected stop is immediate.
+Try the three stops. Drag horizontally over the instrument. Tab to the brass handle on the plain gold track. Try the arrow keys, Home and End. The angle above the slider shows the current value. Use Enter on the named stops. Try Back from a case, the code disclosure and the contact links. With scripts off check the first plate, printed views and case text. With reduced motion the selected stop is immediate.
 
 Run `npm test` to check the projected shapes, the rotating leaves and the sequential replay. These tests use only Node and the code in this starter.
 
