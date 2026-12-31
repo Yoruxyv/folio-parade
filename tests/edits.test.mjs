@@ -3,7 +3,19 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { edits } from "../showcase/src/edits.ts";
+import { notebookMark } from "../templates/looseleaf/src/branding.ts";
 import { catalog, slugs } from "./catalog.mjs";
+
+test("Looseleaf takes up to three complete initials unless the owner supplies a mark", () => {
+  for (const [name, initials] of [
+    ["Rafi Wira", "RW"], ["  RafiWira  ", "R"], ["Sol   Lian Cruz Vega", "SLC"],
+    ["林海", "林"], ["𠮷野 玲", "𠮷玲"], ["E\u0301lodie Khan", "E\u0301K"],
+  ]) {
+    assert.deepEqual(notebookMark({ name }), { initials, showStar: true });
+  }
+  assert.deepEqual(notebookMark({ name: "Sol", initials: " ", showStar: false }), { initials: "S", showStar: false });
+  assert.deepEqual(notebookMark({ name: "Sol", initials: " SR " }), { initials: "SR", showStar: true });
+});
 
 test("each starter has an editing guide and recommends a related template", () => {
   assert.deepEqual(Object.keys(edits).sort(), [...slugs].sort());

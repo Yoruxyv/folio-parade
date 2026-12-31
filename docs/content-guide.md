@@ -10,7 +10,7 @@ Keep published IDs and slugs stable. Remove sample downloads and private metadat
 
 | Starter and content file | What to prepare | What to check |
 | --- | --- | --- |
-| [Looseleaf](../templates/looseleaf/README.md) · [`projects.ts`](../templates/looseleaf/src/data/projects.ts) | Your role, skills and one project with a short description. | Leave campus activities empty. Check the A4 résumé and its links in print preview. |
+| [Looseleaf](../templates/looseleaf/README.md) · [`projects.ts`](../templates/looseleaf/src/data/projects.ts) | Your role, contact details and one project with a short description. | Skills and campus activities are optional. Set `initials` and `showStar` in `profile.ts`. Check the A4 résumé and its links in print preview. |
 | [Daymark](../templates/daymark/README.md) · [`projects.ts`](../templates/daymark/src/data/projects.ts) | Your role, the problem, your decision and the project’s status. | Open the full case from quick view. Preserve the slug after sharing the link. |
 | [Bitfield](../templates/bitfield/README.md) · [`projects.ts`](../templates/bitfield/src/data/projects.ts) | A build, a constraint and how you checked the outcome. | Remove the sample queue simulation. The model illustrates the written account and carries no measurements. |
 | [Noctilume](../templates/noctilume/README.md) · [`studies.ts`](../templates/noctilume/src/data/studies.ts) | A self-contained HTML sketch or an HTTPS demo link, plus controls. | Test the sketch in its frame and full size. Your sketch handles its own motion preferences. |

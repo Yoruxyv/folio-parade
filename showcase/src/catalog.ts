@@ -52,7 +52,6 @@ const labels: Record<string, string> = {
 
 // Gallery summaries distinguish essential content from optional demo fields.
 const requirements: Partial<Record<string, string>> = {
-  looseleaf: "One project, your role and contact details. Skills and campus entries are optional.",
   "jam-parade": "A title, medium, category and brief. Add an image and alt text when cleared.",
   "witness-mark": "One part, test question, method, observation and uncertainty. Next steps are optional.",
   sidecar: "A byline and one dated Markdown note or publication summary. Projects are optional.",

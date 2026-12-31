@@ -75,7 +75,7 @@ export const cases = {
   }],
   looseleaf: [
     "projects",
-    { campus: [], skills: "TypeScript, SQL and Git" },
+    { initials: "AP", showStar: false, campus: [], skills: "TypeScript, SQL and Git" },
     {
       title: "Borrowing equipment from the robotics club",
       description:
