@@ -80,39 +80,55 @@ export function registerPickerTests(visit, checkPage) {
     await checkContrast(change);
   });
 
-  test("the picker shows the last choice, cancels with Escape and opens only on request", async t => {
+  test("the picker shows the last choice, cancels with Escape and opens only on commit", async t => {
     const p = await visit(t, "/templates/looseleaf/?width=390", 1440);
     const picker = p.locator("#picker");
+    const active = p.locator("[data-active]");
     await picker.press("End");
-    const last = picker.locator("option").last();
-    assert.equal(await picker.inputValue(), await last.getAttribute("value"));
-    await picker.press("Space");
-    const customized = await picker.evaluate(el => getComputedStyle(el).appearance === "base-select");
-    if (customized) {
-      const item = await last.boundingBox();
-      assert.ok(item.y >= 0 && item.y + item.height <= p.viewportSize().height);
-      await checkContrast(last);
-    }
+    const last = p.getByRole("option").last();
+    assert.equal(await picker.getAttribute("aria-activedescendant"), await last.getAttribute("id"));
+    assert.equal(await active.getAttribute("formaction"), await last.getAttribute("formaction"));
+    const item = await last.boundingBox();
+    assert.ok(item.y >= 0 && item.y + item.height <= p.viewportSize().height);
+    await checkContrast(p.locator("#previews"), last);
     await p.keyboard.press("Home");
+    await checkContrast(active);
     await p.keyboard.press("Escape");
-    assert.equal(await picker.inputValue(), await last.getAttribute("value"));
+    assert.equal(await picker.innerText(), "Looseleaf");
+    assert.equal(await picker.getAttribute("aria-activedescendant"), null);
     assert.ok(await picker.evaluate(el => el === document.activeElement));
-    await picker.press("Home");
     await picker.press("Space");
     await p.keyboard.press("ArrowDown");
-    await p.keyboard.press("Enter");
-    assert.equal(await picker.inputValue(), "/templates/daymark/");
+    assert.equal(await active.getAttribute("formaction"), "/templates/daymark/");
     assert.equal(await p.locator(".download").getAttribute("href"), "/downloads/looseleaf.zip");
     await picker.press("Tab");
-    assert.ok(await p.locator("#open").evaluate(el => el === document.activeElement));
+    assert.ok(await p.locator('[data-width="0"]').evaluate(el => el === document.activeElement));
     await p.keyboard.press("Shift+Tab");
     assert.ok(await picker.evaluate(el => el === document.activeElement));
     await p.keyboard.type("bit");
-    assert.equal(await picker.inputValue(), "/templates/bitfield/");
-    await p.locator("#open").press("Enter");
+    assert.equal(await active.getAttribute("formaction"), "/templates/bitfield/");
+    await p.keyboard.press("Enter");
     await p.waitForURL(url => url.pathname === "/templates/bitfield/");
     assert.equal(await p.locator(".download").getAttribute("href"), "/downloads/bitfield.zip");
     assert.ok(await picker.evaluate(el => el.matches(":focus")));
+  });
+
+  test("hover, dismissal and reselecting the current preview never reload the document", async t => {
+    const p = await visit(t, "/templates/counterform/", 1024);
+    const picker = p.locator("#picker");
+    const start = p.url();
+    const documentHandle = await p.locator("html").elementHandle();
+    await picker.click();
+    await p.getByRole("option", { name: "Bitfield" }).hover();
+    assert.equal(await picker.innerText(), "Counterform");
+    await p.locator("#appearance").click();
+    assert.equal(await picker.getAttribute("aria-expanded"), "false");
+    await picker.press("Enter");
+    await p.getByRole("option", { selected: true }).click();
+    assert.equal(p.url(), start);
+    assert.ok(await documentHandle.evaluate(el => el === document.documentElement));
+    assert.equal(await picker.getAttribute("aria-expanded"), "false");
+    assert.ok(await picker.evaluate(el => el === document.activeElement));
   });
 
   test("the preview theme toggle stays reachable on a narrow phone without recoloring the demo", async t => {

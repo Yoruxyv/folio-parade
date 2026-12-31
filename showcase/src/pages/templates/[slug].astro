@@ -2,7 +2,6 @@
 import { catalog, repository } from "../../catalog";
 import Appearance from "../../Appearance.astro";
 import ThemeHead from "../../ThemeHead.astro";
-import "../../picker.css";
 export function getStaticPaths() {
   return catalog.map((item) => ({ params: { slug: item.slug }, props: { item } }));
 }
@@ -32,15 +31,24 @@ const source =
           </svg>
           <span>Gallery</span>
         </a>
-        <select hidden id="picker" class="folio-picker" autocomplete="off" aria-label="Choose a template"
-          aria-description={"Press Open to switch templates. The current ZIP is for " + item.name + "."}>
-          {catalog.map((entry) => (
-            <option selected={entry.slug === item.slug} value={"/templates/" + entry.slug + "/"}>
-              {entry.name}
-            </option>
-          ))}
-        </select>
-        <button hidden type="button" id="open">Open</button>
+        <div class="switcher">
+          <button hidden type="button" id="picker" role="combobox" aria-label="Choose a template"
+            aria-description="Choosing a template opens its preview." aria-expanded="false" aria-controls="previews">
+            <span>{item.name}</span>
+          </button>
+          <form method="get">
+            <details>
+              <summary aria-label={"Choose a template. Current preview: " + item.name}><span>{item.name}</span></summary>
+              <div class="choices">
+                {catalog.map(entry => (
+                  <button type="submit" formaction={"/templates/" + entry.slug + "/"} disabled={entry.slug === item.slug}>
+                    {entry.name}
+                  </button>
+                ))}
+              </div>
+            </details>
+          </form>
+        </div>
       </nav>
       <div class="display">
         <div hidden class="segments" role="group" aria-label="Preview width">
@@ -102,21 +110,14 @@ const source =
       <iframe title={item.name + " website"} src={demo}></iframe>
     </main>
     <script>
-      import "../../picker";
-      const picker = document.querySelector<HTMLSelectElement>("#picker")!;
-      const openButton = document.querySelector<HTMLButtonElement>("#open")!;
+      import { withGalleryContext } from "../../previewContext";
+      import { enhancePicker } from "../../previewPicker";
+      const gallery = document.querySelector<HTMLAnchorElement>(".collection a")!;
+      gallery.href = withGalleryContext(gallery.href, new URLSearchParams(location.search));
       const container = document.querySelector("main")!;
       const frame = document.querySelector("iframe")!;
       const buttons = document.querySelectorAll<HTMLButtonElement>("button[data-width]");
       let target = parseInt(container.style.getPropertyValue("--initial-width"), 10) || 0;
-      // Choosing a name must not replace the page, the active demo or its ZIP.
-      openButton.onclick = () => {
-        if (picker.value === location.pathname) return picker.focus();
-        const url = new URL(location.href);
-        url.pathname = picker.value;
-        url.hash = picker.id;
-        location.assign(url);
-      };
       function markWidth() {
         buttons.forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.width) === target)));
       }
@@ -143,15 +144,10 @@ const source =
           }),
       );
       new ResizeObserver(resize).observe(container);
-      picker.hidden = openButton.hidden = false;
       markWidth();
       document.querySelector<HTMLElement>('[aria-label="Preview width"]')!.hidden = false;
-      if (location.hash === "#" + picker.id) picker.focus();
-      // Some browsers restore the last selected option on history navigation.
-      window.addEventListener("pageshow", () => {
-        picker.value = picker.querySelector<HTMLOptionElement>("option[selected]")!.value;
-      });
       resize();
+      enhancePicker();
     </script>
   </body>
 </html>
@@ -163,9 +159,6 @@ const source =
   }
   [hidden] {
     visibility: hidden;
-  }
-  #picker[hidden], #open[hidden] {
-    display: block;
   }
   h1 {
     position: absolute;
@@ -214,8 +207,10 @@ const source =
   .collection a {
     margin-inline-end: 6px;
   }
-  #picker {
-    width: 12rem;
+  .switcher {
+    position: relative;
+    min-width: 0;
+    width: 13rem;
   }
   button,
   a {
@@ -231,14 +226,80 @@ const source =
     border-radius: 6px;
     padding-inline: 12px;
   }
-  #open {
+  #picker:not([hidden]), summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    width: 100%;
+    padding: 8px 12px;
     border-radius: var(--radius);
-    color: var(--red);
-    border: 1px solid currentColor;
+    background: var(--wash);
+    font-weight: 700;
+    cursor: pointer;
   }
-  #open:hover {
-    background: var(--red);
+  summary::-webkit-details-marker { display: none }
+  .switcher span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :is(#picker, summary)::after {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  #picker:not([hidden]):is(:hover, [aria-expanded=true]), summary:hover {
+    background: var(--hover);
+    color: var(--red);
+  }
+  .choices {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + 6px);
+    left: 0;
+    width: max(100%, 17rem);
+    max-width: calc(100vw - 9rem);
+    max-height: min(408px, 100dvh - 5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 5px;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    box-shadow: var(--menu-shadow);
+    scrollbar-width: thin;
+  }
+  .choices button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding-block: 8px;
+    text-align: left;
+    overflow-wrap: anywhere;
+    font-weight: 400;
+  }
+  .choices button:hover { background: var(--wash) }
+  .choices button:is([aria-selected=true], :disabled) {
+    background: var(--ink);
     color: var(--on-ink);
+    font-weight: 700;
+  }
+  .choices button:is([aria-selected=true], :disabled)::after { content: "✓" / "" }
+  .choices button:is([data-active], :focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+  @media (forced-colors: active) {
+    #picker, summary { border: 1px solid ButtonText }
+    .choices button[data-active] { outline-color: Highlight }
   }
   [data-width] {
     font-size: 0.9375em;
@@ -266,7 +327,7 @@ const source =
     line-height: 1.15;
     gap: 0;
   }
-  /* Let both lines size the button even before a different choice is pending. */
+  /* Reserve the current ZIP label while comparing other options. */
   .download span {
     grid-area: 1 / 1;
   }
@@ -282,9 +343,7 @@ const source =
     letter-spacing: -.03em;
     margin-inline: -4px;
   }
-  /* The selected attribute identifies the loaded page. The checked option
-     can change independently until the visitor confirms with Open. */
-  header:has(#picker option[selected]:not(:checked)) .filename {
+  header:has(.choices [data-active][aria-selected=false]) .filename {
     grid-row: 2;
     visibility: visible;
   }
@@ -319,7 +378,7 @@ const source =
       margin: 0;
       flex: none;
     }
-    .collection span {
+    .collection a span {
       display: none;
     }
   }
@@ -327,7 +386,7 @@ const source =
     header {
       column-gap: 8px;
     }
-    #picker {
+    .switcher {
       width: 11rem;
     }
     [data-width] {
@@ -350,6 +409,7 @@ const source =
       gap: 6px;
       font-size: 0.8125rem;
     }
+    .choices { width: 100%; max-width: none }
     .collection,
     .display,
     .links {
@@ -357,7 +417,7 @@ const source =
       flex: none;
       justify-content: space-between;
     }
-    #picker,
+    .switcher,
     [role="group"] {
       flex: 1;
     }
@@ -406,12 +466,6 @@ const source =
       display: grid;
       grid-template-columns: 40px 1fr;
     }
-    #picker {
-      width: 100%;
-      padding-inline: 6px;
-    }
-    #open {
-      grid-column: 2;
-    }
+    .switcher { width: 100% }
   }
 </style>
