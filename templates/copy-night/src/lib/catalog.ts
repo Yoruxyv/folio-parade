@@ -23,8 +23,9 @@ function publicLink(address:string) {
 
 // One decision for links, accessible text, printed artwork and PNG metadata.
 // Preserve the exact spelling of the supplied path and fragment.
-function flyerLink({publish, destination, label}:Piece['flyer']) {
-  if (publish !== true) return
+function flyerLink(flyer:Piece['flyer']) {
+  if (flyer?.publish !== true) return
+  const {destination, label} = flyer
   const url = publicLink(destination)
   if (!url || Array.from(destination).length > 114) return
   return {destination, label: label?.trim() || 'Destination · ' + url.hostname}
@@ -65,7 +66,7 @@ export const entries=owner.projects.map((p,i)=>{
   const image = stock(p)
   const key = keyFor(p)
   // The physical key can be abbreviated. Only the owner can shorten the print title.
-  const headline = p.flyer.headline?.trim() || p.key?.trim() || p.name.trim()
+  const headline = p.flyer?.headline?.trim() || p.key?.trim() || p.name.trim()
   return {
     p:{...p, key}, headline, number: String(i+1).padStart(2,'0'),
     link, image,

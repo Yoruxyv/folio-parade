@@ -1,9 +1,11 @@
 ---
 import Page from "../layouts/Page.astro";
 import { profile } from "../data/profile";
-import { projects } from "../data/projects";
+import { projects as records } from "../data/projects";
 import PointCloud from "../components/PointCloud.astro";
 
+type Project = (typeof records)[number] & { source?: string; demo?: string };
+const projects: Project[] = records;
 if (!projects.length) throw Error("Add at least one build to src/data/projects.ts");
 const showModel = !("showModel" in profile) || profile.showModel !== false;
 const destination = (url?: string) =>
