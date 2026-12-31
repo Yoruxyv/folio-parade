@@ -1,4 +1,6 @@
 ---
+import { readFileSync } from "node:fs";
+import { imageMetadata } from "astro/assets/utils";
 import { profile } from "../data/profile";
 import "../styles/base.css";
 import "../styles/main.css";
@@ -13,6 +15,9 @@ checkIds(item.stops);
 const title = item.title,
   plan = asset(item.map?.file),
   old = asset(item.map?.before);
+const dimensions = plan && item.map
+  ? await imageMetadata(readFileSync("public/assets/" + item.map.file))
+  : undefined;
 const format = (n: number) => String(n + 1).padStart(2, "0");
 const markable =
   item.stops.length <= 8 &&
@@ -76,6 +81,8 @@ const markable =
               <img
                 class="map"
                 src={plan}
+                width={dimensions?.width}
+                height={dimensions?.height}
                 alt={item.map?.alt}
                 data-old={old}
                 data-first={item.map?.beforeAlt}

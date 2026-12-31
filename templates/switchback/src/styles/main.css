@@ -75,7 +75,14 @@ h2,
 h3 {
   font-family: Display, Impact, sans-serif;
 }
+/* Keep the level title on the same line when the text face loads first. */
+@font-face {
+  font-family: "Level fallback";
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Roboto Bold"), local("Helvetica Neue Bold"), local("DejaVu Sans Bold");
+  size-adjust: 75%;
+}
 h1 {
+  font-family: Display, "Level fallback", Impact, sans-serif;
   font-weight: 600;
   line-height: 1;
   font-size: clamp(62px, 7.6vw, 150px);
