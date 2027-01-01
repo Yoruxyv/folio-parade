@@ -282,7 +282,7 @@ export const edits: Record<string, Edit> = {
     alternative: "Pick Witness Mark for physical tests with measured readings.",
   },
   "copy-night": {
-    needs: "Give your name, occupation, bio, shop and sticker. One project needs a name, role, summary, note, palette and flyer settings. Even a proof without downloads is public.",
+    needs: "Give your name, occupation, bio, shop and sticker. Give each project an ID, name, role, summary, note and palette. Omit the flyer block for a public preview without export controls.",
     media: "Put PNG, JPEG, WebP or self-contained SVG in src/stock/. A wide capture around 2.1∶1 and 1440 px across works well. Enable display for public viewing and derivative only with permission to adapt and redistribute the image.",
     example: "For a library report, put an anonymized row count in excerpt and “Loan audit” in flyer.headline. Set flyer.publish to false and flyer.destination to an empty string to skip export.",
     extend: "Add a project with its own ID and palette. For export, clear all rights, enable flyer.publish and test a public HTTPS destination up to 114 characters. Make label describe that link.",

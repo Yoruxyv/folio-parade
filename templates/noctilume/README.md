@@ -25,7 +25,7 @@ You can do all three steps without touching an Astro component. Colors and typog
 
 ### A study hosted elsewhere
 
-Keep one record in `studies.ts` with `file: ""` and a direct HTTPS `demo`. Write the gesture in `instruction`. Describe what changes in `brief` and why the study exists in `note`. The title and note share the full page with **Launch demo**. A link needs no embed or cover. Test the link on a phone before publishing. A missing HTML file uses this same layout and retains any valid demo and source links.
+Keep one record in `studies.ts` with a direct HTTPS `demo`. You can leave `file` empty or omit it. Use `source` for the public code repository, or omit it to hide the link. Write the gesture in `instruction`. Describe what changes in `brief` and why the study exists in `note`. The link reads **Open** followed by the study title. If you supply both a working local file and a hosted version, **Open sketch** opens the local file and **Launch demo** opens the hosted one. A link needs no embed or cover. Test the link on a phone before publishing. A missing HTML file uses this same layout and retains any valid demo and source links.
 
 To add an optional still to a hosted study, save a JPG, PNG, WebP or AVIF under `public/assets` and add this field to that record.
 

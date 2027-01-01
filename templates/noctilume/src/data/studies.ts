@@ -1,4 +1,5 @@
-// Choose a local HTML file under public/assets, or leave file empty and set demo.
+// Use file for a local HTML sketch in public/assets or demo for a live URL.
+// Omit either unused field. The optional source link points to the code repository.
 export const studies = [
   {
     title: "Afterglow",

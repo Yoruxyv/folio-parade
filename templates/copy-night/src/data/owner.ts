@@ -15,6 +15,7 @@ export const owner: Owner = {
       summary: 'A pocket map of skate spots with lights that stay on after dark.',
       note: 'I drew a night palette for the streets, then built a tile cache so the map would keep working under the railway. Each spot has a lighting note. A missing value stays unknown instead of being marked unsafe.',
       image: { file: 'map.svg', display: true, derivative: true, alt: 'A luminous skate route across a blue river, ending at the floodlit South Bank plaza.' },
+      // Remove flyer for a public preview without a download. Only enable export with permission.
       flyer: { publish: true, label: 'Third-party guide · OSM lighting', destination: 'https://wiki.openstreetmap.org/wiki/Key:lit' },
     },
     {

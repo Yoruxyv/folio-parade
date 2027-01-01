@@ -21,7 +21,8 @@ export interface Piece {
   /** File directly inside src/stock. Omit for a text-only project. */
   image?: { file: string; alt: string; display: boolean; derivative: boolean }
   excerpt?: string
-  flyer: {
+  /** Omit the entire block for a public preview with no export controls. */
+  flyer?: {
     /** Only a valid public HTTPS destination and explicit permission enable export. */
     publish: boolean
     destination: string

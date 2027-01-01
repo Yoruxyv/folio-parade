@@ -422,6 +422,36 @@ test("noctilume supports an external experiment without loading an embedded stud
   }
 });
 
+// When every entry omits the same optional field, a static build can succeed
+// even if Astro reports missing properties on the inferred record type.
+for (const slug of ["bitfield", "noctilume"]) {
+  test(slug + " type-checks when every project omits optional links", async (t) => {
+    const [key, , example] = cases[slug];
+    const record = { ...example, year: "2026" };
+    delete record.source;
+    if (slug === "noctilume") {
+      delete record.file;
+      record.demo = "https://example.org/sketch";
+    } else {
+      delete record.demo;
+    }
+    const dist = await build(t, slug, false, (dir) => {
+      const file = join(dir, "src/data", key + ".ts");
+      writeFileSync(file, "export const " + key + " = " + JSON.stringify([record]));
+      execFileSync(process.execPath, ["node_modules/astro/bin/astro.mjs", "check"], {
+        cwd: dir, stdio: "inherit",
+      });
+    });
+    const page = await visit(t, dist);
+    if (slug === "noctilume") {
+      assert.equal(await page.locator(".actions a").count(), 1);
+      assert.equal(await page.locator(".actions a").getAttribute("href"), record.demo);
+    } else {
+      assert.equal(await page.getByRole("link", { name: /Source code|Live demo/, includeHidden: true }).count(), 0);
+    }
+  });
+}
+
 function updateRows(dir, name, change) {
   const file = join(dir, "src/data/" + name + ".ts");
   const data = JSON.parse(readFileSync(file, "utf8").split(" = ")[1]);

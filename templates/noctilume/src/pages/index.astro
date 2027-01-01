@@ -3,7 +3,12 @@ import Page from "../layouts/Page.astro";
 import { profile } from "../data/profile";
 import { studies as records } from "../data/studies";
 import { asset } from "../asset";
-type Study = (typeof records)[number] & { still?: { image: string; alt: string } };
+type Study = (typeof records)[number] & {
+  file?: string;
+  demo?: string;
+  source?: string;
+  still?: { image: string; alt: string };
+};
 const studies: Study[] = records;
 const number = (i: number) => String(i + 1).padStart(2, "0");
 // A miniature belongs to a particular sample, even if the gallery is reordered.

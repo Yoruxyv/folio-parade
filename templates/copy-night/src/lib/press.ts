@@ -162,7 +162,7 @@ export async function printPlate(entry:typeof entries[number]) {
     line(clusters.slice(0,split).join('').trim(),1343,48)
     line(clusters.slice(split).join('').trim(),1395,48)
   } else line(p.name,1343,76)
-  const command=link && p.flyer.includeCommand === true ? p.excerpt?.split('\n')[0]:undefined
+  const command=link && p.flyer?.includeCommand === true ? p.excerpt?.split('\n')[0]:undefined
   const credit=owner.name+'  /  '+p.role
   line(credit,1343+(gap===52?106:84),45,command?609:1113)
   if(command) fit(command,702,1343+(gap===52?106:84),470,30,black,'Weight')

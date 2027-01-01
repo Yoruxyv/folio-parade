@@ -191,6 +191,7 @@ export function registerAccuracyOwners(build, visit, layout) {
           { ...piece, id: "private", image, flyer: { ...flyer, destination: "https://dev.home.arpa/" } },
           { ...piece, id: "overlong", image, flyer: { ...flyer, destination: "https://" + "a".repeat(64) + ".org/" } },
           { ...piece, id: "malformed", image, flyer: { ...flyer, destination: "https:///developer.mozilla.org/" } },
+          { ...piece, id: "omitted", image },
         ],
       };
       writeFileSync(join(dir, "src/data/owner.ts"), "export const owner = " + JSON.stringify(owner));
@@ -203,7 +204,7 @@ export function registerAccuracyOwners(build, visit, layout) {
     await page.locator("#disabled .case-link").press("Enter");
     await page.locator("#case-disabled:focus").waitFor();
     assert.equal(await page.locator("#disabled .make").getAttribute("aria-expanded"), "false");
-    for (const id of ["invalid", "disabled", "malformed", "private", "overlong"]) {
+    for (const id of ["invalid", "disabled", "malformed", "private", "overlong", "omitted"]) {
       await page.goto("http://localhost/#" + id);
       const make = page.locator("#" + id + " .make");
       assert.match(await make.innerText(), /Public · no export/);
@@ -240,7 +241,7 @@ export function registerAccuracyOwners(build, visit, layout) {
       }
       return editions.map(data => data === editions[0]);
     });
-    assert.deepEqual(matches, [true, true, true, true, false, true, true, true]);
+    assert.deepEqual(matches, [true, true, true, true, false, true, true, true, true]);
     await layout(page);
   });
 }
