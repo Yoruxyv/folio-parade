@@ -50,7 +50,7 @@ closing: { x: 32, y: 38 }
 
 For a transparent cutout, try `closing: { x: 23, y: 45, bleed: true }`. This lets the edge of the drawing cross the page boundary. On phones a smaller crop sits in the upper right above the address. Check both views. For a photograph, drawing on paper or screenshot, omit `bleed`. The opening, thumbnails, lens and ending all use the same file.
 
-Omit `specimen` entirely for an engraved bookplate generated from your initials and a matching gold seal at the end. Remove unused artwork from `public/`, including the sample butterfly, and update [ASSETS.md](ASSETS.md). Keep the [licence](LICENSE) and font notices.
+Omit `specimen` entirely for an engraved bookplate with the initials of the first two words of your name and a matching gold seal at the end. Remove unused artwork from `public/`, including the sample butterfly, and update [ASSETS.md](ASSETS.md). Keep the [licence](LICENSE) and font notices.
 
 ## Try the viewer
 

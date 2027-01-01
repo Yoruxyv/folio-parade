@@ -3,9 +3,11 @@ import Page from "../layouts/Page.astro";
 import { profile } from "../data/profile";
 import { artworks } from "../data/artworks";
 
+const letters = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const initials = profile.name
+  .trim()
   .split(/\s+/)
-  .map((part) => part[0])
+  .map((part) => letters.segment(part).containing(0)?.segment)
   .join("");
 const categories = [...new Set(artworks.map((work) => work.category))];
 import { asset } from "../asset";

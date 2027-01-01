@@ -1,6 +1,9 @@
 ---
 const {name} = Astro.props;
-const initials = String(name).trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]).join("").toUpperCase();
+const letters = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+const initials = String(name).trim().split(/\s+/).slice(0, 2)
+  .map((part) => letters.segment(part).containing(0)?.segment)
+  .join("").toUpperCase();
 ---
 <svg class="original" width="1200" height="800" viewBox="-600 -400 1200 800" role="img" aria-label={"Engraved bookplate with the initials " + initials}>
   <g id="bookplate" fill="none" stroke="currentColor">

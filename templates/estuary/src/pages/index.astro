@@ -3,10 +3,12 @@ import Page from "../layouts/Page.astro";
 import { profile } from "../data/profile";
 import { papers } from "../data/papers";
 
+const letters = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const initials = profile.name
+  .trim()
   .replace(/^Dr\.\s+/, "")
   .split(/\s+/)
-  .map((part) => part[0])
+  .map((part) => letters.segment(part).containing(0)?.segment)
   .join("");
 import { asset } from "../asset";
 type Fieldwork = {

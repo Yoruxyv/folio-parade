@@ -14,9 +14,11 @@ const exampleFor = (project: (typeof projects)[number]) =>
     ? "receipt-queue"
     : undefined;
 const experience: { position: string; description: string; dates: string }[] = profile.experience;
+const letters = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const initials = profile.name
+  .trim()
   .split(/\s+/)
-  .map((part) => part[0])
+  .map((part) => letters.segment(part).containing(0)?.segment)
   .join("");
 ---
 
