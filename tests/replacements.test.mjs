@@ -256,6 +256,9 @@ for (const slug of Object.keys(cases)) {
         break;
       }
       case "looseleaf": {
+        assert.equal((await page.locator(".seal").textContent()).trim(), "AP");
+        assert.equal(await page.locator(".imprint span").textContent(), "AP");
+        assert.equal(await page.locator(".seal svg, .imprint b").count(), 0);
         await page.locator("#resume").press("Enter");
         assert.equal(await page.locator(".record section:visible").count(), 1);
         assert.equal(await page.locator("#turn").count(), 0);

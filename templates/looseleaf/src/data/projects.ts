@@ -1,12 +1,14 @@
-export const projects = [
+// Keep at least one project. Copy or remove a whole { ... } entry at a time.
+export const projects: Project[] = [
   {
     meta: "Campus project · 2026",
     title: "Room for One",
     description:
       "A study-room booking tool for our student club. I wrote the reservation logic and added a database constraint after two students claimed the same slot in a test. The second request now offers the next opening.",
     stack: "TypeScript, SQLite",
-    source: "",
-    demo: "",
+    // Both links are optional. Use a full https:// or http:// address or leave "" to hide a link.
+    source: "", // Public code repository
+    demo: "", // Working site or app
   },
   {
     meta: "Personal tool · 2025",
@@ -27,3 +29,12 @@ export const projects = [
     demo: "",
   },
 ];
+
+type Project = {
+  meta: string;
+  title: string;
+  description: string;
+  stack: string;
+  source?: string;
+  demo?: string;
+};

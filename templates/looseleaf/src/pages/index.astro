@@ -1,5 +1,6 @@
 ---
 import Page from "../layouts/Page.astro";
+import { notebookMark } from "../branding";
 import { profile } from "../data/profile";
 import { projects } from "../data/projects";
 
@@ -7,33 +8,31 @@ import { projects } from "../data/projects";
 const campus: { meta: string; title: string; description: string }[] = profile.campus;
 const destination = (url?: string) =>
   url && URL.canParse(url.trim()) && /^https?:\/\/\S+$/i.test(url.trim()) ? url.trim() : undefined;
-const initials = profile.name
-  .split(/\s+/)
-  .slice(0, 3)
-  .map((part) => part[0])
-  .join("");
+const { initials, showStar } = notebookMark(profile);
 ---
 
 <Page>
   <header>
     <a class="seal" href="#top">
       {initials}
-      <span>
-        <svg
-          aria-hidden="true"
-          height="15"
-          style="display: inline-block; vertical-align: middle"
-          viewBox="0 0 20 20"
-          width="15"
-        >
-          <path
-            d="M10 0v20M0 10h20M3 3l14 14M3 17 17 3"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.4"
-          ></path>
-        </svg>
-      </span>
+      {showStar && (
+        <span>
+          <svg
+            aria-hidden="true"
+            height="15"
+            style="display: inline-block; vertical-align: middle"
+            viewBox="0 0 20 20"
+            width="15"
+          >
+            <path
+              d="M10 0v20M0 10h20M3 3l14 14M3 17 17 3"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+            ></path>
+          </svg>
+        </span>
+      )}
     </a>
     <div id="views" role="group" aria-label="Reading view" hidden>
       <button id="book" aria-pressed="true">
@@ -89,7 +88,7 @@ const initials = profile.name
       </div>
       <aside>
         <div class="imprint" aria-hidden="true">
-          <span>{initials}</span> Student notebook <b>✦</b>
+          <span>{initials}</span> Student notebook {showStar && <b>✦</b>}
         </div>
         <svg
           class="flight"

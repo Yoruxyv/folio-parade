@@ -12,9 +12,9 @@ export const edits: Record<string, Edit> = {
   looseleaf: {
     needs: "Start with your name, role, a short bio, contact details and one project. Leave skills blank or the campus list empty if you have no entries yet.",
     media: "The page draws the notebook and pencil. You can print your résumé directly without a headshot, project images or separate PDF.",
-    example: "For a library loan tracker, put the course and term in meta, the tools in stack and your fix for duplicate returns in description. Leave source and demo blank for a private class project.",
+    example: "For a library loan tracker, put the course and term in meta and the tools in stack. Use source for a public code repository and demo for the app visitors can try. Paste a full HTTPS or HTTP address or leave either field blank to hide its link.",
     extend: "Copy a project for each piece of work. Adding a course or volunteer role to campus reveals an extra page. Check both in A4 print preview.",
-    style: "Change --ink and --paper in src/styles/base.css. Adjust the printed layout separately in src/styles/resume.css.",
+    style: "The first letters of up to three words in your name form the mark. A name without spaces gives one letter. Set initials in src/data/profile.ts to choose a short mark and set showStar to false to hide the stars. Change --ink and --paper in src/styles/base.css. Adjust print in src/styles/resume.css.",
     alternative: "Use Upstream to credit other contributors to a shared project.",
   },
   daymark: {
